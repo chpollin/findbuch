@@ -2,9 +2,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["rdflib", "pyshacl"]
 # ///
-"""Validate the worked example against the shapes and prove what the shapes catch and accept.
+"""Validate the test fixture against the shapes and prove what the shapes catch and accept.
 
-Data flow: the schema files and example/example.ttl form the data graph, the shape files the shapes graph.
+Data flow: the model files and tests/fixtures/example.ttl form the data graph, the shape files the shapes graph.
 Validation runs with inference "none", so class targets and sh:class follow rdfs:subClassOf in the data
 graph and no rdfs:range can turn a node into an instance of a class. The example must conform.
 
@@ -41,12 +41,12 @@ SH = Namespace("http://www.w3.org/ns/shacl#")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
 
 DATA_FILES = (
-    "schema/core.ttl",
-    "schema/holdings.ttl",
-    "schema/relations.ttl",
-    "example/example.ttl",
+    "model/core.ttl",
+    "model/holdings.ttl",
+    "model/relations.ttl",
+    "tests/fixtures/example.ttl",
 )
-SHAPE_FILES = ("schema/core-shapes.ttl", "schema/holdings.ttl", "schema/relations.ttl")
+SHAPE_FILES = ("model/core-shapes.ttl", "model/holdings.ttl", "model/relations.ttl")
 CONFIRMED = FBV["status-confirmed"]
 
 PREFIXES = {
@@ -740,8 +740,8 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     ),
     "reading carrying a status": (
         "ReadingShape",
-        EX["reading-leopold"],
-        lambda g: g.add((EX["reading-leopold"], FB.status, FBV["status-proposal"])),
+        EX["reading-mustermund"],
+        lambda g: g.add((EX["reading-mustermund"], FB.status, FBV["status-proposal"])),
     ),
 }
 
@@ -805,7 +805,7 @@ ACCEPTED: dict[str, Mutation] = {
         f"ex:recy a fb:Reconciliation ; fb:ofRecord ex:r-letter-ed ; fb:entity ex:anna ; fb:candidate auth:viaf-1 ; {SURVEY} ."
     ),
     "reconciliation with one candidate proposed by an agent": _patch(
-        add=f"ex:recx a fb:Reconciliation ; fb:ofRecord ex:r-work ; fb:entity ex:leopold ; fb:candidate auth:p-100 ; {SURVEY} ."
+        add=f"ex:recx a fb:Reconciliation ; fb:ofRecord ex:r-work ; fb:entity ex:mustermund ; fb:candidate auth:p-100 ; {SURVEY} ."
     ),
     "record with only its entry text": _patch(
         add=_record("ex:rx", "ex:catalogue", "ex:p11")
@@ -865,7 +865,7 @@ ACCEPTED: dict[str, Mutation] = {
     ),
     "reading with a raw answer": lambda g: g.add(
         (
-            EX["reading-leopold"],
+            EX["reading-mustermund"],
             FB.rawAnswer,
             Literal('{"candidates": ["p-100", "p-200"], "decisive": null}'),
         )

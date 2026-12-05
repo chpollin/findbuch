@@ -2,11 +2,11 @@
 # requires-python = ">=3.11"
 # dependencies = ["rdflib"]
 # ///
-"""Check that the JSON-LD context covers the model and carries the worked example without loss.
+"""Check that the JSON-LD context covers the model and carries the test fixture without loss.
 
-Data flow: example/example.ttl is parsed, serialized as JSON-LD compacted with
-schema/findbuch.context.jsonld, and the JSON-LD text is parsed back. The context travels
-inline in the output, so the round trip needs no network. The schema files are parsed
+Data flow: tests/fixtures/example.ttl is parsed, serialized as JSON-LD compacted with
+model/findbuch.context.jsonld, and the JSON-LD text is parsed back. The context travels
+inline in the output, so the round trip needs no network. The model files are parsed
 separately to list the classes and properties the model declares.
 
 Three conditions must hold.
@@ -30,9 +30,9 @@ from rdflib import RDF, RDFS, Graph
 from rdflib.compare import isomorphic
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTEXT = ROOT / "schema" / "findbuch.context.jsonld"
-EXAMPLE = ROOT / "example" / "example.ttl"
-SCHEMA_FILES = ("schema/core.ttl", "schema/holdings.ttl", "schema/relations.ttl")
+CONTEXT = ROOT / "model" / "findbuch.context.jsonld"
+EXAMPLE = ROOT / "tests" / "fixtures" / "example.ttl"
+SCHEMA_FILES = ("model/core.ttl", "model/holdings.ttl", "model/relations.ttl")
 FULL_NAMESPACES = (
     "https://example.org/findbuch/core#",
     "https://example.org/findbuch/holdings#",

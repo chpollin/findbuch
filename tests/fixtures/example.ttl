@@ -1,4 +1,4 @@
-# Worked example of the Findbuch model, version 0.5. Every institution, person, record, identifier and number is invented.
+# Test fixture of the Findbuch model, version 0.5. Every institution, person, record, identifier and number is invented.
 # The nine cases follow patterns met in the reference cases and use each class of the core and of both extensions.
 # Records are the captured layer and keep the text of the source. Quantities, datings, statements and
 # reconciliations are the derived layer and point to their record.
@@ -44,8 +44,8 @@ cv:unit-decorations a skos:Concept ; skos:inScheme cv:unit ; skos:prefLabel "dec
 ex:archive  a schema:Organization ; schema:name "Stadtarchiv Musterstadt" .
 ex:anna     a schema:Person ; schema:name "Anna Beispiel" .
 ex:carl     a schema:Person ; schema:name "Carl Muster" .
-ex:leopold  a schema:Person ; schema:name "Herzog Leopold von Musterland" .
-ex:vita     a schema:CreativeWork ; schema:name "Vita Leopoldi" .
+ex:mustermund  a schema:Person ; schema:name "Herzog Mustermund von Musterland" .
+ex:vita     a schema:CreativeWork ; schema:name "Vita Mustermundi" .
 
 # Sources
 
@@ -65,7 +65,7 @@ ex:snap a fb:Snapshot ; fb:manifestChecksum "sha256:0000 (invented)" .
 ex:agent  a fb:LLMAgent ; fb:model "example-model-1" ; fb:promptChecksum "sha256:5555 (invented)" .
 ex:expert a fb:PersonProducer ; fb:role "Archivist, Stadtarchiv Musterstadt" .
 ex:nameRule a fb:Rule ; fb:status fbv:status-proposal ;
-    fb:ruleText "Select every record whose subject heading is the controlled term for Duke Leopold." .
+    fb:ruleText "Select every record whose subject heading is the controlled term for Duke Mustermund." .
 ex:unitRule a fb:Rule ; fb:status fbv:status-confirmed ;
     fb:ruleText "Count the records of the image database in the decorative units the database itself uses." .
 ex:parser a fb:RuleRun .
@@ -79,7 +79,7 @@ ex:p3  a fb:PlaceOfEvidence ; fb:inSource ex:catalogue ; fb:locator "S. 21, Übe
 ex:p4  a fb:PlaceOfEvidence ; fb:inSource ex:report ; fb:locator "S. 278" ; fb:readOn "2026-01-09"^^xsd:date .
 ex:p5  a fb:PlaceOfEvidence ; fb:inSource ex:edition ; fb:locator "S. 45, Nr. 17" ; fb:readOn "2026-01-09"^^xsd:date .
 ex:p6  a fb:PlaceOfEvidence ; fb:inSource ex:imageDb ; fb:locator "Datensatz md0001, Feld Schlagwort" ; fb:readOn "2026-01-10"^^xsd:date .
-ex:p7  a fb:PlaceOfEvidence ; fb:inSource ex:workIndex ; fb:locator "Personenregister, Leopold" ; fb:readOn "2026-01-10"^^xsd:date .
+ex:p7  a fb:PlaceOfEvidence ; fb:inSource ex:workIndex ; fb:locator "Personenregister, Mustermund" ; fb:readOn "2026-01-10"^^xsd:date .
 ex:p8  a fb:PlaceOfEvidence ; fb:inSource ex:dataRepo ; fb:locator "Datensatz 10.0000/example, Feld Beschreibung" ; fb:readOn "2026-01-10"^^xsd:date .
 ex:p9  a fb:PlaceOfEvidence ; fb:inSource ex:portal ; fb:locator "Objekt 0410, Felder Beschreibung und Digitalisat" ; fb:readOn "2026-01-10"^^xsd:date .
 ex:p10 a fb:PlaceOfEvidence ; fb:inSource ex:edition ; fb:locator "S. 312, Register, Muster, Carl" ; fb:readOn "2026-01-09"^^xsd:date .
@@ -208,13 +208,13 @@ ex:empty-open a fb:EmptyResult ; fb:inSource ex:imageDb ; fb:searchedFor ex:anna
 # the record, the statement and the reaches under the selection rule, and the first reach also under the counting rule.
 
 ex:r-miniature a fb:Record ; fb:inSource ex:imageDb ; fb:selectionState fbv:selectionState-selected ;
-    dcterms:identifier "md0001" ; dcterms:description "Leopold. Dekoreinheit, p. 280" ; fb:holderText "Musterbibliothek" ;
-    fb:wording "md0001. Leopold. Dekoreinheit, p. 280. Musterbibliothek" ;
+    dcterms:identifier "md0001" ; dcterms:description "Mustermund. Dekoreinheit, p. 280" ; fb:holderText "Musterbibliothek" ;
+    fb:wording "md0001. Mustermund. Dekoreinheit, p. 280. Musterbibliothek" ;
     fb:evidence ex:p6 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:parser ; fb:byRule ex:nameRule ;
     fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:st-depicted a fbr:Statement ; fb:ofRecord ex:r-miniature ; fb:fromField dcterms:description ; fb:wording "Leopold" ;
-    fb:entity ex:leopold ; fbr:meaning cv:meaning-depicted ;
+ex:st-depicted a fbr:Statement ; fb:ofRecord ex:r-miniature ; fb:fromField dcterms:description ; fb:wording "Mustermund" ;
+    fb:entity ex:mustermund ; fbr:meaning cv:meaning-depicted ;
     fbr:evidenceType fbv:evidence-index ; fbr:linkControl fbv:link-sourceTerm ; fb:evidence ex:p6 ;
     fb:assertedBy fbv:asserter-source ; fb:assertingParty cv:party-cataloguer ;
     fb:producedBy ex:parser ; fb:byRule ex:nameRule ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
@@ -237,24 +237,24 @@ ex:dec3 a fb:Decision ; fb:decides ex:unitRule ; fb:verdict fbv:status-confirmed
 # of the agent, which keeps the question put to the agent and its answer.
 
 ex:r-work a fb:Record ; fb:inSource ex:workIndex ; fb:selectionState fbv:selectionState-selected ;
-    dcterms:identifier "/werk/0001" ; dcterms:title "Admonitio Leopoldi" ;
-    fb:wording "Admonitio Leopoldi. Register: Leopold, Herzog" ;
+    dcterms:identifier "/werk/0001" ; dcterms:title "Admonitio Mustermundi" ;
+    fb:wording "Admonitio Mustermundi. Register: Mustermund, Herzog" ;
     fb:evidence ex:p7 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:parser ; fb:byRule ex:nameRule ;
     fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:st-register a fbr:Statement ; fb:ofRecord ex:r-work ; fb:fromField fb:wording ; fb:wording "Leopold, Herzog" ;
-    fb:entity ex:leopold ; fbr:meaning cv:meaning-author, cv:meaning-subject, cv:meaning-mentioned ;
+ex:st-register a fbr:Statement ; fb:ofRecord ex:r-work ; fb:fromField fb:wording ; fb:wording "Mustermund, Herzog" ;
+    fb:entity ex:mustermund ; fbr:meaning cv:meaning-author, cv:meaning-subject, cv:meaning-mentioned ;
     fbr:evidenceType fbv:evidence-index ; fbr:linkControl fbv:link-sourceTerm ; fb:evidence ex:p7 ;
     fb:assertedBy fbv:asserter-source ; fb:assertingParty cv:party-editor ;
     fb:producedBy ex:parser ; fb:byRule ex:nameRule ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:rec-leopold a fb:Reconciliation ; fb:ofRecord ex:r-work ; fb:entity ex:leopold ;
-    fb:candidate auth:p-100, auth:p-200 ; fb:basedOn ex:reading-leopold ;
+ex:rec-mustermund a fb:Reconciliation ; fb:ofRecord ex:r-work ; fb:entity ex:mustermund ;
+    fb:candidate auth:p-100, auth:p-200 ; fb:basedOn ex:reading-mustermund ;
     fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:reading-leopold a fb:Reading ; fb:producedBy ex:agent ; fb:readingOf ex:r-work ; fb:readOn "2026-01-12"^^xsd:date ;
+ex:reading-mustermund a fb:Reading ; fb:producedBy ex:agent ; fb:readingOf ex:r-work ; fb:readOn "2026-01-12"^^xsd:date ;
     fb:question "Which entries of the authority file may denote the person under the register heading of this record?" ;
-    fb:answer "Two entries fit the heading 'Leopold, Herzog', p-100 and p-200. The record gives nothing that decides between them." ;
+    fb:answer "Two entries fit the heading 'Mustermund, Herzog', p-100 and p-200. The record gives nothing that decides between them." ;
     fb:inSnapshot ex:snap .
 
 # Case 6. The description of a dataset names a work about the person. The survey concludes the connection from a word match,
@@ -262,18 +262,18 @@ ex:reading-leopold a fb:Reading ; fb:producedBy ex:agent ; fb:readingOf ex:r-wor
 # The survey also looked Anna Beispiel up in the authority file itself, without a record.
 
 ex:r-dataset a fb:Record ; fb:inSource ex:dataRepo ; fb:selectionState fbv:selectionState-selected ;
-    dcterms:identifier "10.0000/example" ; dcterms:description "Annotated corpus, including the Vita Leopoldi" ;
-    fb:wording "10.0000/example. Annotated corpus, including the Vita Leopoldi" ;
+    dcterms:identifier "10.0000/example" ; dcterms:description "Annotated corpus, including the Vita Mustermundi" ;
+    fb:wording "10.0000/example. Annotated corpus, including the Vita Mustermundi" ;
     fb:evidence ex:p8 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:st-match a fbr:Statement ; fb:ofRecord ex:r-dataset ; fb:fromField dcterms:description ; fb:wording "Vita Leopoldi" ;
-    fb:entity ex:leopold ; fbr:via ex:vita ; fbr:meaning cv:meaning-mentioned ;
+ex:st-match a fbr:Statement ; fb:ofRecord ex:r-dataset ; fb:fromField dcterms:description ; fb:wording "Vita Mustermundi" ;
+    fb:entity ex:mustermund ; fbr:via ex:vita ; fbr:meaning cv:meaning-mentioned ;
     fbr:evidenceType fbv:evidence-text ; fbr:linkControl fbv:link-nameMatch ; fb:evidence ex:p8 ; fb:basedOn ex:reading-dataset ;
     fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
 ex:reading-dataset a fb:Reading ; fb:producedBy ex:agent ; fb:readingOf ex:r-dataset ; fb:readOn "2026-01-12"^^xsd:date ;
     fb:question "Does this record name a person of the case, directly or through a work about the person? Quote the words." ;
-    fb:answer "It names the Vita Leopoldi, a work about Duke Leopold. Only the name agrees." ;
+    fb:answer "It names the Vita Mustermundi, a work about Duke Mustermund. Only the name agrees." ;
     fb:inSnapshot ex:snap .
 
 ex:rec-anna a fb:Reconciliation ; fb:entity ex:anna ; fb:candidate auth:p-400 ;

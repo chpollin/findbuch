@@ -2,9 +2,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["rdflib"]
 # ///
-"""Run the competency questions of schema/requirements.md as SPARQL queries over the worked example.
+"""Run the competency questions of knowledge/specification.md as SPARQL queries over the test fixture.
 
-Data flow: the schema files and example/example.ttl are parsed into one graph, each question runs as a
+Data flow: the model files and tests/fixtures/example.ttl are parsed into one graph, each question runs as a
 query, and its rows, shortened to local names, are compared with the expected rows. No inference runs,
 so every query names the classes the example states.
 
@@ -19,10 +19,10 @@ from rdflib import Graph, URIRef
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = (
-    "schema/core.ttl",
-    "schema/holdings.ttl",
-    "schema/relations.ttl",
-    "example/example.ttl",
+    "model/core.ttl",
+    "model/holdings.ttl",
+    "model/relations.ttl",
+    "tests/fixtures/example.ttl",
 )
 EXAMPLE_IRI = "https://example.org/"
 PREFIXES = """
@@ -42,9 +42,9 @@ DCT_EXTENT = "http://purl.org/dc/terms/extent"
 QUESTIONS = [
     (
         1,
-        "Which records concern Duke Leopold, in which meaning, in which source, at which place of evidence?",
+        "Which records concern Duke Mustermund, in which meaning, in which source, at which place of evidence?",
         """SELECT ?record ?meaning ?source ?place WHERE {
-             ?s a fbr:Statement ; fb:entity ex:leopold ; fb:ofRecord ?record ; fbr:meaning ?meaning .
+             ?s a fbr:Statement ; fb:entity ex:mustermund ; fb:ofRecord ?record ; fbr:meaning ?meaning .
              ?record fb:inSource ?source .
              OPTIONAL { ?s fb:evidence ?place } }""",
         {
@@ -202,7 +202,7 @@ QUESTIONS = [
         """SELECT ?record ?entity WHERE {
              ?s a fbr:Statement ; fb:assertedBy fbv:asserter-survey ; fbr:linkControl fbv:link-nameMatch ;
                 fb:ofRecord ?record ; fb:entity ?entity }""",
-        {("r-dataset", "leopold")},
+        {("r-dataset", "mustermund")},
     ),
     (
         11,
@@ -297,8 +297,8 @@ QUESTIONS = [
              ?r a fb:Reconciliation ; fb:entity ?entity ; fb:candidate ?candidate ; fb:assertedBy ?asserter .
              { SELECT ?r (IF(COUNT(?any) > 1, "open", "match") AS ?state) WHERE { ?r fb:candidate ?any } GROUP BY ?r } }""",
         {
-            ("leopold", "p-100", "open", "asserter-survey"),
-            ("leopold", "p-200", "open", "asserter-survey"),
+            ("mustermund", "p-100", "open", "asserter-survey"),
+            ("mustermund", "p-200", "open", "asserter-survey"),
             ("carl", "p-300", "match", "asserter-source"),
             ("anna", "p-400", "match", "asserter-survey"),
         },
@@ -327,18 +327,18 @@ QUESTIONS = [
              ?reading fb:producedBy ?agent ; fb:question ?question ; fb:answer ?answer }""",
         {
             (
-                "rec-leopold",
-                "reading-leopold",
+                "rec-mustermund",
+                "reading-mustermund",
                 "agent",
                 "Which entries of the authority file may denote the person under the register heading of this record?",
-                "Two entries fit the heading 'Leopold, Herzog', p-100 and p-200. The record gives nothing that decides between them.",
+                "Two entries fit the heading 'Mustermund, Herzog', p-100 and p-200. The record gives nothing that decides between them.",
             ),
             (
                 "st-match",
                 "reading-dataset",
                 "agent",
                 "Does this record name a person of the case, directly or through a work about the person? Quote the words.",
-                "It names the Vita Leopoldi, a work about Duke Leopold. Only the name agrees.",
+                "It names the Vita Mustermundi, a work about Duke Mustermund. Only the name agrees.",
             ),
         },
     ),

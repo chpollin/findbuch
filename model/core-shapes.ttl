@@ -1,7 +1,7 @@
 # SHACL shapes of Findbuch Core. Draft 0.5. They state what must be complete and consistent.
 # Validate with inference "none" and with the schema files loaded into the data graph. Class targets and
 # sh:class then follow rdfs:subClassOf in the data graph, and no rdfs:range can make a node an instance of a class.
-# The shapes catch typical errors of agents. They do not make data trustworthy, and schema/method.md names what they leave
+# The shapes catch typical errors of agents. They do not make data trustworthy, and knowledge/model-method.md names what they leave
 # to the procedure and to people.
 
 @prefix fb:      <https://example.org/findbuch/core#> .
