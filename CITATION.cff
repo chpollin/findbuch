@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this template, please cite it using these metadata."
+type: software
+title: "Findbuch. Agent-Built Finding Aids as Knowledge Graphs"
+abstract: "A Promptotyping profile and template repository for registers of evidence about holdings across institutions, surveyed by LLM agents, frozen with checksums, built into a knowledge graph and released as a static exploration interface."
+authors:
+  - family-names: Pollin
+    given-names: Christopher
+    affiliation: "Digital Humanities Craft OG"
+    orcid: "https://orcid.org/0000-0002-4879-129X"
+keywords:
+  - ai-agents
+  - archives
+  - digital-humanities
+  - finding-aids
+  - knowledge-graph
+  - promptotyping
+license: MIT
+version: 0.1.0
