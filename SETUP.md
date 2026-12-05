@@ -38,8 +38,8 @@ report them.
    procedure/freeze.md, procedure/graph.md and procedure/checks.md. Report every
    check that failed and every value you could not place. Never drop a value
    silently.
-6. Build a first view as procedure/explore.md describes and tell me how to open
-   it.
+6. Prepare a local projection as procedure/release.md describes, build a first
+   view from it as procedure/explore.md describes, and tell me how to open it.
 7. Tell me what a subject expert has to check before anything is published, and
    prepare that check as procedure/human.md describes.
 

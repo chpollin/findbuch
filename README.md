@@ -1,6 +1,6 @@
 # Findbuch. Agent-Built Finding Aids as Knowledge Graphs
 
-This README is a first outline. It states what the repository is meant to become and what exists today. Nothing here is validated, and the procedure documents are stubs.
+This README is a first outline. It states what the repository is meant to become and what exists today. Nothing here is validated. The procedure documents and the graph model are drafts.
 
 A Findbuch in the sense of this repository is a register of evidence. It records which holdings on a subject exist, which institution keeps them, how deeply a finding aid describes them and at which place of the source that is stated. It collects references and copies no content. In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many institutions and their finding aids.
 

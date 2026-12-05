@@ -1,0 +1,148 @@
+# Worked example of the Findbuch model. Every institution, person, holding and number is invented.
+# It uses each class of the core ontology at least once.
+
+@prefix fb:      <https://example.org/findbuch/ns#> .
+@prefix fbv:     <https://example.org/findbuch/vocab#> .
+@prefix cv:      <https://example.org/findbuch/example/vocab#> .
+@prefix ex:      <https://example.org/findbuch/example/> .
+@prefix rico:    <https://www.ica.org/standards/RiC/ontology#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# Case vocabulary. A case fills these two schemes for itself.
+
+cv:objectKind a skos:ConceptScheme ; skos:prefLabel "Object kinds of the example case"@en .
+cv:kind-letter a skos:Concept ; skos:inScheme cv:objectKind ; skos:prefLabel "letter"@en, "Brief"@de .
+cv:kind-diary  a skos:Concept ; skos:inScheme cv:objectKind ; skos:prefLabel "diary"@en, "Tagebuch"@de .
+
+cv:meaning a skos:ConceptScheme ; skos:prefLabel "Meanings of the example case"@en .
+cv:meaning-sender    a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "sender"@en, "Absender"@de .
+cv:meaning-addressee a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "addressee"@en, "Adressat"@de .
+cv:meaning-holder    a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "holder"@en, "Verwahrer"@de .
+
+# What exists, in RiC-O
+
+ex:archive a rico:CorporateBody ; rico:name "Stadtarchiv Musterstadt" .
+ex:museum  a rico:CorporateBody ; rico:name "Museum Musterstadt" .
+ex:anna    a rico:Person ; rico:name "Anna Beispiel" .
+ex:bernhard a rico:Person ; rico:name "Bernhard Muster" ;
+    rico:identifier "gnd:000000000 (invented)" .
+
+ex:estate a rico:RecordSet ; rico:title "Nachlass Anna Beispiel" ;
+    rico:hasOrHadHolder ex:archive .
+ex:folder7 a rico:RecordSet ; rico:title "Mappe 7" ;
+    rico:isOrWasIncludedIn ex:estate .
+ex:letter1 a rico:Record ; rico:title "Brief vom 3. Mai 1921" ;
+    rico:isOrWasIncludedIn ex:folder7 .
+
+# Two finding aids for the same estate
+
+ex:inventory a fb:FindingAid ; dcterms:title "Online-Inventar des Stadtarchivs Musterstadt" ;
+    dcterms:publisher ex:archive .
+ex:edition a fb:FindingAid ; dcterms:title "Briefwechsel Beispiel und Muster. Edition" .
+ex:museumCatalogue a fb:FindingAid ; dcterms:title "Sammlungskatalog des Museums Musterstadt" ;
+    dcterms:publisher ex:museum .
+
+# Frozen state and producers
+
+ex:snapshot1 a fb:Snapshot ; fb:manifestChecksum "sha256:0000 (invented)" ; dcterms:created "2026-01-10"^^xsd:date .
+
+ex:agent a fb:LLMAgent ; fb:model "example-model-1" ; fb:promptChecksum "sha256:1111 (invented)" .
+ex:expert a fb:PersonProducer ; fb:role "Archivist, Stadtarchiv Musterstadt" .
+ex:kindRule a fb:Rule ;
+    fb:ruleText "A unit whose title contains the word Korrespondenz gets the object kind letter." ;
+    fb:status fbv:status-doubted .
+ex:kindRuleRun a fb:RuleRun ; fb:appliedRule ex:kindRule .
+
+# Places of evidence
+
+ex:p1 a fb:PlaceOfEvidence ; fb:inFindingAid ex:inventory ; fb:locator "Bestandsübersicht, Eintrag NL 12" ; fb:readOn "2026-01-08"^^xsd:date .
+ex:p2 a fb:PlaceOfEvidence ; fb:inFindingAid ex:inventory ; fb:locator "NL 12, Mappe 7" ; fb:readOn "2026-01-08"^^xsd:date .
+ex:p3 a fb:PlaceOfEvidence ; fb:inFindingAid ex:edition ; fb:locator "S. 45, Nr. 17" ; fb:readOn "2026-01-09"^^xsd:date .
+ex:p4 a fb:PlaceOfEvidence ; fb:inFindingAid ex:edition ; fb:locator "S. 9, Editionsbericht" ; fb:readOn "2026-01-09"^^xsd:date .
+
+# Descriptions at three levels
+
+ex:d1 a fb:Description ; fb:inFindingAid ex:inventory ; fb:describes ex:estate ;
+    fb:level fbv:level-holding ; fb:wording "NL 12 Nachlass Anna Beispiel, 3 Schachteln" ;
+    fb:access fbv:access-open ;
+    fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+ex:d2 a fb:Description ; fb:inFindingAid ex:inventory ; fb:describes ex:folder7 ;
+    fb:level fbv:level-unit ; fb:wording "Mappe 7: Korrespondenz 1919–1925" ;
+    fb:objectKind cv:kind-letter ; fb:byRule ex:kindRule ;
+    fb:evidence ex:p2 ; fb:producedBy ex:kindRuleRun ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+ex:d3 a fb:Description ; fb:inFindingAid ex:edition ; fb:describes ex:letter1 ;
+    fb:level fbv:level-piece ; fb:wording "17. Anna Beispiel an Bernhard Muster, Musterstadt, 3. Mai 1921" ;
+    fb:objectKind cv:kind-letter ;
+    fb:evidence ex:p3 ; fb:producedBy ex:agent ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snapshot1 .
+
+# State of description. The inventory covers the whole estate down to the folder,
+# the edition covers a selection down to the single letter.
+
+ex:s1 a fb:DescriptionState ; fb:ofFindingAid ex:inventory ; fb:ofHolding ex:estate ;
+    fb:depth fbv:level-unit ; fb:coverage fbv:coverage-complete ;
+    fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+ex:s2 a fb:DescriptionState ; fb:ofFindingAid ex:edition ; fb:ofHolding ex:estate ;
+    fb:depth fbv:level-piece ; fb:coverage fbv:coverage-selection ;
+    fb:selection "Only the correspondence with Bernhard Muster." ;
+    fb:evidence ex:p4 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+# Statements. The edition names sender and addressee in a field.
+# The agent inferred that folder 7 concerns Bernhard Muster, which stays a proposal.
+
+ex:st1 a fb:Statement ; fb:fromDescription ex:d3 ; fb:concerns ex:anna ; fb:meaning cv:meaning-sender ;
+    fb:sourceField "Kopfzeile" ; fb:wording "Anna Beispiel an Bernhard Muster" ;
+    fb:evidenceType fbv:evidence-field ; fb:linkControl fbv:link-sourceTerm ;
+    fb:evidence ex:p3 ; fb:producedBy ex:agent ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snapshot1 .
+
+ex:st2 a fb:Statement ; fb:fromDescription ex:d3 ; fb:concerns ex:bernhard ; fb:meaning cv:meaning-addressee ;
+    fb:sourceField "Kopfzeile" ; fb:wording "Anna Beispiel an Bernhard Muster" ;
+    fb:evidenceType fbv:evidence-field ; fb:linkControl fbv:link-authority ;
+    fb:evidence ex:p3 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+ex:st3 a fb:Statement ; fb:fromDescription ex:d2 ; fb:concerns ex:bernhard ; fb:meaning cv:meaning-addressee ;
+    fb:evidenceType fbv:evidence-inferred ; fb:linkControl fbv:link-nameMatch ;
+    fb:evidence ex:p2 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+ex:st4 a fb:Statement ; fb:fromDescription ex:d1 ; fb:concerns ex:archive ; fb:meaning cv:meaning-holder ;
+    fb:sourceField "Bestandsübersicht" ;
+    fb:evidenceType fbv:evidence-field ; fb:linkControl fbv:link-sourceTerm ;
+    fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+# Quantities in two counting units for the same estate. They are never added.
+
+ex:q1 a fb:Quantity ; fb:quantityOf ex:estate ; fb:value 3.0 ;
+    fb:countingUnit fbv:unit-boxes ; fb:precision fbv:precision-exact ;
+    fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+ex:q2 a fb:Quantity ; fb:quantityOf ex:estate ; fb:value 41.0 ;
+    fb:countingUnit fbv:unit-pieces ; fb:precision fbv:precision-exact ;
+    fb:wording "41 Briefe ediert" ;
+    fb:evidence ex:p4 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+# Empty results. The museum catalogue was searched without result, a third catalogue was not checked.
+
+ex:e1 a fb:EmptyResult ; fb:inFindingAid ex:museumCatalogue ; fb:searchedFor ex:anna ;
+    fb:emptyCase fbv:empty-noResult ; fb:query "Beispiel, Anna" ;
+    fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+ex:e2 a fb:EmptyResult ; fb:inFindingAid ex:museumCatalogue ; fb:searchedFor ex:bernhard ;
+    fb:emptyCase fbv:empty-notChecked ;
+    fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+# Decisions. The archivist read two entries beside the edition and confirmed them.
+# The researcher's doubt about the rule is a decision as well.
+
+ex:dec1 a fb:Decision ; fb:decides ex:d3 ; fb:verdict fbv:status-confirmed ;
+    fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ;
+    fb:purpose "Sample check for the first internal release." .
+ex:dec2 a fb:Decision ; fb:decides ex:st1 ; fb:verdict fbv:status-confirmed ;
+    fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ;
+    fb:purpose "Sample check for the first internal release." .
+ex:dec3 a fb:Decision ; fb:decides ex:kindRule ; fb:verdict fbv:status-doubted ;
+    fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ;
+    fb:purpose "A folder titled Korrespondenz may hold postcards and telegrams as well." .
