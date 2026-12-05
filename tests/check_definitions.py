@@ -5,23 +5,26 @@
 """Check that the model documents quote the model files exactly and explain every class and value list.
 
 Data flow: the model files are parsed into one graph, and knowledge/model*.md are read as text. A term
-entry in a document is a line that starts with a compact IRI in backticks, such as `fb:Record`, and the
+entry in a document is a line that starts with a compact IRI in backticks, such as `findbuch:Record`, and the
 blockquote directly below it, if any, is its quoted definition. A value is a list item that starts with
 its compact IRI in backticks.
 
-Four conditions must hold.
-- Every class of the fb:, fbh: and fbr: namespaces has a term entry whose blockquote equals its
-  skos:definition.
-- Every concept scheme of fbv: has a term entry. Its blockquote, required where the scheme has scope
-  notes, equals them joined by a space.
-- Every concept of an fbv: scheme has a list item that contains its English label and its scope note.
+Five conditions must hold.
+- Every class of the findbuch: namespace has a term entry whose blockquote equals its skos:definition.
+- Every concept scheme has a term entry whose blockquote equals its skos:definition.
+- Every concept of a scheme has a list item that contains its English label, its definition if it has
+  one, and its scope notes.
 - Every term entry and list item names a class, scheme or concept the model declares.
+- Every name follows the naming rule, so that no two kinds of term can share a name. A class is UpperCamel
+  and a property lowerCamel, neither with a hyphen nor ending in List. A scheme is its stem followed by
+  List, and a value is the stem of its scheme, a hyphen and a name.
 
-Usage: python tests/check_definitions.py. The exit code is 0 only if all four conditions hold.
+Usage: python tests/check_definitions.py. The exit code is 0 only if all five conditions hold.
 """
 
 import re
 import sys
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from rdflib import RDF, RDFS, Graph, URIRef
@@ -30,9 +33,13 @@ from rdflib.namespace import SKOS
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = sorted((ROOT / "knowledge").glob("model*.md"))
 MODEL_FILES = ("model/core.ttl", "model/holdings.ttl", "model/relations.ttl")
-OWN = ("fb:", "fbh:", "fbr:", "fbv:")
-TERM = re.compile(r"^`((?:fb|fbh|fbr|fbv):[A-Za-z-]+)`")
-ITEM = re.compile(r"^- `((?:fb|fbh|fbr|fbv):[A-Za-z-]+)`(.*)$")
+OWN = "findbuch:"
+TERM = re.compile(r"^`(findbuch:[A-Za-z-]+)`")
+ITEM = re.compile(r"^- `(findbuch:[A-Za-z-]+)`(.*)$")
+CLASS_NAME = re.compile(r"^findbuch:[A-Z][A-Za-z]*$")
+PROPERTY_NAME = re.compile(r"^findbuch:[a-z][A-Za-z]*$")
+SCHEME_NAME = re.compile(r"^findbuch:(?P<stem>[a-z][A-Za-z]*)List$")
+VALUE_NAME = re.compile(r"^findbuch:(?P<stem>[a-z][A-Za-z]*)-[A-Za-z]+$")
 
 
 def _entries() -> tuple[dict[str, tuple[str, str | None]], dict[str, tuple[str, str]]]:
@@ -68,6 +75,36 @@ def _english(graph: Graph, node: URIRef, prop: URIRef) -> list[str]:
     ]
 
 
+def _naming(
+    classes: Iterable[str],
+    properties: Iterable[str],
+    schemes: Iterable[str],
+    concepts: dict[str, URIRef],
+    graph: Graph,
+    curie: Callable[[URIRef], str],
+) -> list[str]:
+    """Return a message for every name that breaks the naming rule."""
+    errors = [
+        f"class {c} breaks the naming rule" for c in classes if not CLASS_NAME.match(c)
+    ]
+    errors += [
+        f"property {p} breaks the naming rule"
+        for p in properties
+        if not PROPERTY_NAME.match(p) or p.endswith("List")
+    ]
+    errors += [
+        f"value list {s} breaks the naming rule"
+        for s in schemes
+        if not SCHEME_NAME.match(s)
+    ]
+    for name, node in concepts.items():
+        match = VALUE_NAME.match(name)
+        scheme = curie(graph.value(node, SKOS.inScheme))
+        if not match or scheme != f"findbuch:{match['stem']}List":
+            errors.append(f"value {name} breaks the naming rule for its list {scheme}")
+    return errors
+
+
 def main() -> int:
     graph = Graph()
     for name in MODEL_FILES:
@@ -99,23 +136,33 @@ def main() -> int:
                 f"{terms[name][0]} the quotation of {name} differs from its skos:definition"
             )
     for name, node in sorted(schemes.items()):
-        notes = " ".join(_english(graph, node, SKOS.scopeNote)) or None
+        definition = " ".join(_english(graph, node, SKOS.definition))
+        if not definition:
+            errors.append(f"value list {name} has no skos:definition")
         if name not in terms:
             errors.append(f"value list {name} is not explained in the model documents")
-        elif terms[name][1] != notes:
+        elif terms[name][1] != definition:
             errors.append(
-                f"{terms[name][0]} the quotation of {name} differs from its skos:scopeNote"
+                f"{terms[name][0]} the quotation of {name} differs from its skos:definition"
             )
     for name, node in sorted(concepts.items()):
         if name not in items:
             errors.append(f"value {name} is not listed in the model documents")
             continue
         place, text = items[name]
-        for expected in _english(graph, node, SKOS.prefLabel) + _english(
-            graph, node, SKOS.scopeNote
+        for expected in (
+            _english(graph, node, SKOS.prefLabel)
+            + _english(graph, node, SKOS.definition)
+            + _english(graph, node, SKOS.scopeNote)
         ):
             if expected not in text:
                 errors.append(f"{place} the entry of {name} lacks {expected!r}")
+    properties = {
+        curie(p)
+        for p in graph.subjects(RDF.type, RDF.Property)
+        if curie(p).startswith(OWN)
+    }
+    errors += _naming(classes.keys(), properties, schemes, concepts, graph, curie)
     known = classes.keys() | schemes.keys() | concepts.keys()
     for name, (place, _) in sorted({**terms, **items}.items()):
         if name not in known:
@@ -126,7 +173,8 @@ def main() -> int:
     for error in errors:
         print(f"FAIL {error}")
     print(
-        f"classes {len(classes)}, value lists {len(schemes)}, values {len(concepts)}, "
+        f"classes {len(classes)}, properties {len(properties)}, value lists {len(schemes)}, "
+        f"values {len(concepts)}, "
         f"term entries {len(terms)}, list items {len(items)}, errors {len(errors)}"
     )
     return 0 if not errors else 1

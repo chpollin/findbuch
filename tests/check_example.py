@@ -29,16 +29,13 @@ from rdflib import RDF, RDFS, XSD, BNode, Graph, Literal, Namespace
 from rdflib.term import Node
 
 ROOT = Path(__file__).resolve().parent.parent
-FB = Namespace("https://example.org/findbuch/core#")
-FBH = Namespace("https://example.org/findbuch/holdings#")
-FBR = Namespace("https://example.org/findbuch/relations#")
-FBV = Namespace("https://example.org/findbuch/vocab#")
-CV = Namespace("https://example.org/findbuch/example/vocab#")
-EX = Namespace("https://example.org/findbuch/example/")
+FB = Namespace("https://example.org/findbuch/")
+EX = Namespace("https://example.org/musterland/")
 AUTH = Namespace("https://example.org/authority/")
 DCT = Namespace("http://purl.org/dc/terms/")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
+SCHEMA = Namespace("https://schema.org/")
 
 DATA_FILES = (
     "model/core.ttl",
@@ -47,17 +44,15 @@ DATA_FILES = (
     "tests/fixtures/example.ttl",
 )
 SHAPE_FILES = ("model/core-shapes.ttl", "model/holdings.ttl", "model/relations.ttl")
-CONFIRMED = FBV["status-confirmed"]
+CONFIRMED = FB["status-confirmed"]
 
 PREFIXES = {
-    "fb": FB,
-    "fbh": FBH,
-    "fbr": FBR,
-    "fbv": FBV,
-    "cv": CV,
-    "ex": EX,
+    "findbuch": FB,
+    "musterland": EX,
     "auth": AUTH,
     "skos": SKOS,
+    "schema": SCHEMA,
+    "rdfs": RDFS,
     "dcterms": DCT,
     "xsd": XSD,
     "prov": Namespace("http://www.w3.org/ns/prov#"),
@@ -66,8 +61,8 @@ TURTLE_HEAD = "".join(f"@prefix {p}: <{ns}> .\n" for p, ns in PREFIXES.items())
 SPARQL_HEAD = "".join(f"PREFIX {p}: <{ns}>\n" for p, ns in PREFIXES.items())
 
 # Claim tails for patches: the survey or the source asserts, the agent produced, status proposal.
-SURVEY = "fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap"
-SOURCE = "fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap"
+SURVEY = "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot musterland:snap"
+SOURCE = "findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy musterland:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot musterland:snap"
 
 Mutation = Callable[[Graph], object]
 
@@ -85,7 +80,7 @@ def _patch(add: str = "", update: str = "") -> Mutation:
 
 
 def _record(node: str, source: str, place: str, extra: str = "") -> str:
-    return f'{node} a fb:Record ; fb:inSource {source} ; fb:wording "x" ; fb:evidence {place} ; {extra} {SOURCE} .'
+    return f'{node} a findbuch:Record ; findbuch:inSource {source} ; findbuch:wording "x" ; findbuch:evidence {place} ; {extra} {SOURCE} .'
 
 
 def _load() -> tuple[Graph, Graph]:
@@ -172,7 +167,7 @@ def _literal_decision(g: Graph) -> None:
 
 
 def _agent_decides(g: Graph) -> None:
-    _decision(g, "dec-agent", EX.same1, FBV["status-rejected"], "2026-02-01")
+    _decision(g, "dec-agent", EX.same1, FB["status-rejected"], "2026-02-01")
     g.set((EX["dec-agent"], FB.producedBy, EX.agent))
 
 
@@ -183,9 +178,9 @@ def _proposed_same_item_names_item(g: Graph) -> None:
         (FB.links, EX["r-report"]),
         (FB.links, EX["r-letter-portal"]),
         (FB.item, EX["item-letter17"]),
-        (FB.assertedBy, FBV["asserter-survey"]),
+        (FB.assertedBy, FB["asserter-survey"]),
         (FB.producedBy, EX.agent),
-        (FB.status, FBV["status-proposal"]),
+        (FB.status, FB["status-proposal"]),
         (FB.inSnapshot, EX.snap),
     ):
         g.add((node, p, o))
@@ -198,24 +193,26 @@ def _second_snapshot(g: Graph) -> None:
 
 
 def _case_scheme_value(g: Graph, scheme: str, extends: Node, concept: str) -> None:
-    g.add((CV[scheme], RDF.type, SKOS.ConceptScheme))
-    g.add((CV[scheme], FB.extends, extends))
-    g.add((CV[concept], RDF.type, SKOS.Concept))
-    g.add((CV[concept], SKOS.inScheme, CV[scheme]))
+    g.add((EX[scheme], RDF.type, SKOS.ConceptScheme))
+    g.add((EX[scheme], FB.extends, extends))
+    g.add((EX[concept], RDF.type, SKOS.Concept))
+    g.add((EX[concept], SKOS.inScheme, EX[scheme]))
 
 
 def _level_from_case_scheme(g: Graph) -> None:
-    _case_scheme_value(g, "level", FBV.level, "level-fascicle")
-    g.set((EX["r-cv"], FBH.level, CV["level-fascicle"]))
+    _case_scheme_value(g, "levelList", FB.levelList, "level-fascicle")
+    g.set((EX["r-cv"], FB.level, EX["level-fascicle"]))
 
 
 def _evidence_type_from_case_scheme(g: Graph) -> None:
-    _case_scheme_value(g, "evidenceType", FBV.evidenceType, "evidence-colophon")
-    g.set((EX["st-register"], FBR.evidenceType, CV["evidence-colophon"]))
+    _case_scheme_value(
+        g, "evidenceTypeList", FB.evidenceTypeList, "evidenceType-colophon"
+    )
+    g.set((EX["st-register"], FB.evidenceType, EX["evidenceType-colophon"]))
 
 
 def _reach_population_stated_by_source(g: Graph) -> None:
-    g.set((EX.reach1, FB.assertedBy, FBV["asserter-source"]))
+    g.set((EX.reach1, FB.assertedBy, FB["asserter-source"]))
     g.add((EX.reach1, FB.evidence, EX.p6))
 
 
@@ -225,8 +222,8 @@ def _confirmed_rules_confirm_reach(g: Graph) -> None:
 
 
 def _later_person_decision_doubts(g: Graph) -> None:
-    _decision(g, "dec-later", EX.same1, FBV["status-doubted"], "2026-02-01")
-    g.set((EX.same1, FB.status, FBV["status-doubted"]))
+    _decision(g, "dec-later", EX.same1, FB["status-doubted"], "2026-02-01")
+    g.set((EX.same1, FB.status, FB["status-doubted"]))
 
 
 def _person_produces_confirmed_claim(g: Graph) -> None:
@@ -236,8 +233,8 @@ def _person_produces_confirmed_claim(g: Graph) -> None:
 
 # When the confirmation of same2 is withdrawn, it no longer names the item, and the item node goes.
 _DROP_ITEM = (
-    "DELETE WHERE { ex:same2 fb:status ?s } ; DELETE WHERE { ex:same2 fb:item ?i } ; "
-    "DELETE WHERE { ex:item-letter17 ?p ?o } ; "
+    "DELETE WHERE { musterland:same2 findbuch:status ?s } ; DELETE WHERE { musterland:same2 findbuch:item ?i } ; "
+    "DELETE WHERE { musterland:item-letter17 ?p ?o } ; "
 )
 
 
@@ -262,28 +259,30 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "RecordShape",
         EX["r-draft"],
         _patch(
-            update='DELETE WHERE { ex:r-draft dcterms:date ?d } ; INSERT DATA { ex:r-draft dcterms:date "1892-05-31"^^xsd:date }'
+            update='DELETE WHERE { musterland:r-draft dcterms:date ?d } ; INSERT DATA { musterland:r-draft dcterms:date "1892-05-31"^^xsd:date }'
         ),
     ),
     "record carries an interpreted link to a person": (
         "RecordShape",
         EX["r-draft"],
-        _patch(update="INSERT DATA { ex:r-draft dcterms:creator ex:carl }"),
+        _patch(
+            update="INSERT DATA { musterland:r-draft dcterms:creator musterland:carl }"
+        ),
     ),
     "record carries a property of a representation": (
         "RecordShape",
         EX["r-report"],
-        _patch(update='INSERT DATA { ex:r-report fb:extent "2 Blatt" }'),
+        _patch(update='INSERT DATA { musterland:r-report findbuch:extent "2 Blatt" }'),
     ),
     "selection state value outside its list": (
         "RecordShape",
         EX["r-clipping"],
-        lambda g: g.set((EX["r-clipping"], FB.selectionState, FBV["status-proposal"])),
+        lambda g: g.set((EX["r-clipping"], FB.selectionState, FB["status-proposal"])),
     ),
     "object kind taken from the meaning scheme": (
         "RecordShape",
         EX["r-cv"],
-        lambda g: g.set((EX["r-cv"], FB.objectKind, CV["meaning-sender"])),
+        lambda g: g.set((EX["r-cv"], FB.objectKind, EX["meaning-sender"])),
     ),
     "record cites a place of evidence in another source": (
         "RecordShape",
@@ -295,7 +294,7 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX["r-report"],
         lambda g: g.add((EX["r-report"], FB.within, EX["r-estate"])),
     ),
-    "cycle in fb:within": (
+    "cycle in findbuch:within": (
         "RecordShape",
         EX["r-estate"],
         lambda g: g.add((EX["r-estate"], FB.within, EX["r-draft"])),
@@ -304,8 +303,8 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "RecordShape",
         EX["r-letter-cat"],
         _patch(
-            add="ex:item-b a fb:Item . ex:samex a fb:SameItem ; fb:links ex:r-letter-cat, ex:r-cv ; fb:item ex:item-b ; "
-            "fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:expert ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snap ."
+            add="musterland:item-b a findbuch:Item . musterland:samex a findbuch:SameItem ; findbuch:links musterland:r-letter-cat, musterland:r-cv ; findbuch:item musterland:item-b ; "
+            "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:expert ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
         ),
     ),
     "claim without asserter": (
@@ -326,7 +325,7 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "unknown status": (
         "ClaimShape",
         EX["q-sheets"],
-        lambda g: g.set((EX["q-sheets"], FB.status, FBV["status-checked"])),
+        lambda g: g.set((EX["q-sheets"], FB.status, FB["status-checked"])),
     ),
     "person who is the subject of a letter used as producer": (
         "ClaimShape",
@@ -336,7 +335,9 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "survey-asserted claim with an asserting party": (
         "ClaimShape",
         EX["st-match"],
-        lambda g: g.add((EX["st-match"], FB.assertingParty, CV["party-cataloguer"])),
+        lambda g: g.add(
+            (EX["st-match"], FB.assertingParty, EX["assertingParty-cataloguer"])
+        ),
     ),
     "claim of a rule run without rule": (
         "ClaimShape",
@@ -362,8 +363,8 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "DerivedClaimShape",
         EX.qx,
         _patch(
-            add="ex:qx a fb:Quantity ; fb:ofRecord ex:r-report ; fb:fromField dcterms:extent ; fb:value 3 ; "
-            f"fb:countingUnit fbv:unit-sheets ; fb:precision fbv:precision-exact ; {SURVEY} ."
+            add="musterland:qx a findbuch:Quantity ; findbuch:ofRecord musterland:r-report ; findbuch:fromField dcterms:extent ; findbuch:value 3 ; "
+            f"findbuch:countingUnit findbuch:countingUnit-sheets ; findbuch:precision findbuch:precision-exact ; {SURVEY} ."
         ),
     ),
     "source-asserted quantity evidenced in another source than its record": (
@@ -379,27 +380,27 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "agent alone rejects a claim": (
         "StatusShape",
         EX["st-sender"],
-        lambda g: g.set((EX["st-sender"], FB.status, FBV["status-rejected"])),
+        lambda g: g.set((EX["st-sender"], FB.status, FB["status-rejected"])),
     ),
     "agent alone doubts a claim": (
         "StatusShape",
         EX["q-counted"],
-        lambda g: g.set((EX["q-counted"], FB.status, FBV["status-doubted"])),
+        lambda g: g.set((EX["q-counted"], FB.status, FB["status-doubted"])),
     ),
     "unconfirmed rule confirms a claim": (
         "StatusShape",
         EX["st-depicted"],
         lambda g: g.set((EX["st-depicted"], FB.status, CONFIRMED)),
     ),
-    # The run still carries fb:appliedRule from draft 0.4. It no longer counts, only fb:byRule on the claim does.
+    # The run still carries findbuch:appliedRule from draft 0.4. It no longer counts, only findbuch:byRule on the claim does.
     "rule run confirms a claim under an unconfirmed rule it names": (
         "StatusShape",
         EX.qx,
         _patch(
-            add="ex:run2 a fb:RuleRun ; fb:appliedRule ex:unitRule . "
-            "ex:qx a fb:Quantity ; fb:ofRecord ex:r-miniature ; fb:value 1 ; fb:countingUnit cv:unit-decorations ; "
-            "fb:precision fbv:precision-exact ; fb:byRule ex:nameRule ; fb:assertedBy fbv:asserter-survey ; "
-            "fb:producedBy ex:run2 ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snap ."
+            add="musterland:run2 a findbuch:RuleRun ; findbuch:appliedRule musterland:unitRule . "
+            "musterland:qx a findbuch:Quantity ; findbuch:ofRecord musterland:r-miniature ; findbuch:value 1 ; findbuch:countingUnit musterland:countingUnit-decorations ; "
+            "findbuch:precision findbuch:precision-exact ; findbuch:byRule musterland:nameRule ; findbuch:assertedBy findbuch:asserter-survey ; "
+            "findbuch:producedBy musterland:run2 ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
         ),
     ),
     "same-text claim confirmed without a person": (
@@ -416,15 +417,13 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "StatusShape",
         EX.same2,
         lambda g: _decision(
-            g, "dec-late", EX.same2, FBV["status-rejected"], "2026-02-01"
+            g, "dec-late", EX.same2, FB["status-rejected"], "2026-02-01"
         ),
     ),
     "two decisions of persons with the same date disagree": (
         "StatusShape",
         EX.same2,
-        lambda g: _decision(
-            g, "dec-tie", EX.same2, FBV["status-doubted"], "2026-01-20"
-        ),
+        lambda g: _decision(g, "dec-tie", EX.same2, FB["status-doubted"], "2026-01-20"),
     ),
     "rule confirmed by a person confirms a name-match statement": (
         "StatementShape",
@@ -440,16 +439,18 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "PersonShape",
         EX.agent2,
         _patch(
-            add='ex:agent2 a fb:PersonProducer ; fb:model "example-model-1" ; fb:role "archivist" . '
-            "ex:qx a fb:Quantity ; fb:ofRecord ex:r-estate ; fb:value 1 ; fb:countingUnit fbv:unit-boxes ; "
-            "fb:precision fbv:precision-exact ; fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent2 ; "
-            "fb:status fbv:status-confirmed ; fb:inSnapshot ex:snap ."
+            add='musterland:agent2 a findbuch:PersonProducer ; findbuch:model "example-model-1" ; findbuch:role "archivist" . '
+            "musterland:qx a findbuch:Quantity ; findbuch:ofRecord musterland:r-estate ; findbuch:value 1 ; findbuch:countingUnit findbuch:countingUnit-boxes ; "
+            "findbuch:precision findbuch:precision-exact ; findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:agent2 ; "
+            "findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
         ),
     ),
     "rule run typed also as LLM agent": (
         "LLMAgentShape",
         EX.parser,
-        _patch(update='INSERT DATA { ex:parser a fb:LLMAgent ; fb:model "m" }'),
+        _patch(
+            update='INSERT DATA { musterland:parser a findbuch:LLMAgent ; findbuch:model "m" }'
+        ),
     ),
     "llm agent without model": (
         "LLMAgentShape",
@@ -510,13 +511,13 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "ItemShape",
         EX["item-letter17"],
         lambda g: g.add(
-            (EX["item-letter17"], FB.transmission, FBV["transmission-original"])
+            (EX["item-letter17"], FB.transmission, FB["transmission-original"])
         ),
     ),
     "item that no confirmed same-item claim names": (
         "ItemShape",
         EX["item-orphan"],
-        _patch(add="ex:item-orphan a fb:Item ."),
+        _patch(add="musterland:item-orphan a findbuch:Item ."),
     ),
     "state of description in another source than its record": (
         "DescriptionStateShape",
@@ -526,40 +527,40 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "state of description on a record without level": (
         "DescriptionStateShape",
         EX.state1,
-        lambda g: g.remove((EX["r-estate"], FBH.level, None)),
+        lambda g: g.remove((EX["r-estate"], FB.level, None)),
     ),
     "selection without words": (
         "DescriptionStateShape",
         EX.state1,
-        lambda g: g.set((EX.state1, FBH.coverage, FBV["coverage-selection"])),
+        lambda g: g.set((EX.state1, FB.coverage, FB["coverage-selection"])),
     ),
     "counting unit used as depth": (
         "DescriptionStateShape",
         EX.state1,
-        lambda g: g.set((EX.state1, FBH.depth, FBV["unit-boxes"])),
+        lambda g: g.set((EX.state1, FB.depth, FB["countingUnit-boxes"])),
     ),
     "depth shallower than the level of the holding record": (
         "DescriptionStateShape",
         EX.state1,
         lambda g: [
-            g.set((EX["r-estate"], FBH.level, FBV["level-unit"])),
-            g.set((EX.state1, FBH.depth, FBV["level-holding"])),
+            g.set((EX["r-estate"], FB.level, FB["level-unit"])),
+            g.set((EX.state1, FB.depth, FB["level-holding"])),
         ],
     ),
     "level taken from a closed list": (
         "LevelShape",
         EX["r-cv"],
-        lambda g: g.set((EX["r-cv"], FBH.level, FBV["coverage-complete"])),
+        lambda g: g.set((EX["r-cv"], FB.level, FB["coverage-complete"])),
     ),
     "holding placed within a single piece": (
         "LevelShape",
         EX.rx,
         _patch(
             add=_record(
-                "ex:rx",
-                "ex:catalogue",
-                "ex:p2",
-                "fb:within ex:r-cv ; fbh:level fbv:level-holding ;",
+                "musterland:rx",
+                "musterland:catalogue",
+                "musterland:p2",
+                "findbuch:within musterland:r-cv ; findbuch:level findbuch:level-holding ;",
             )
         ),
     ),
@@ -606,7 +607,7 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "level used as counting unit": (
         "QuantityShape",
         EX["q-sheets"],
-        lambda g: g.set((EX["q-sheets"], FB.countingUnit, FBV["level-piece"])),
+        lambda g: g.set((EX["q-sheets"], FB.countingUnit, FB["level-piece"])),
     ),
     "negative quantity": (
         "QuantityShape",
@@ -630,8 +631,8 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "DatingShape",
         EX.dx,
         _patch(
-            add='ex:dx a fb:Dating ; fb:ofRecord ex:r-report ; fb:earliest "1925"^^xsd:gYear ; '
-            f'fb:latest "1880"^^xsd:gYear ; {SURVEY} .'
+            add='musterland:dx a findbuch:Dating ; findbuch:ofRecord musterland:r-report ; findbuch:earliest "1925"^^xsd:gYear ; '
+            f'findbuch:latest "1880"^^xsd:gYear ; {SURVEY} .'
         ),
     ),
     "reconciliation with a name instead of a node": (
@@ -647,13 +648,13 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "stated absence asserted by the survey": (
         "EmptyResultShape",
         EX["empty-stated"],
-        lambda g: g.set((EX["empty-stated"], FB.assertedBy, FBV["asserter-survey"])),
+        lambda g: g.set((EX["empty-stated"], FB.assertedBy, FB["asserter-survey"])),
     ),
     "unchecked source with a query and a place of evidence": (
         "EmptyResultShape",
         EX["empty-open"],
         _patch(
-            update='INSERT DATA { ex:empty-open fb:query "Beispiel" ; fb:evidence ex:p6 }'
+            update='INSERT DATA { musterland:empty-open findbuch:query "Beispiel" ; findbuch:evidence musterland:p6 }'
         ),
     ),
     "measured reach without population": (
@@ -697,12 +698,12 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "asserter value used as meaning": (
         "StatementShape",
         EX["st-sender"],
-        lambda g: g.set((EX["st-sender"], FBR.meaning, FBV["asserter-source"])),
+        lambda g: g.set((EX["st-sender"], FB.meaning, FB["asserter-source"])),
     ),
     "counting unit used as meaning": (
         "StatementShape",
         EX["st-sender"],
-        lambda g: g.set((EX["st-sender"], FBR.meaning, FBV["unit-pieces"])),
+        lambda g: g.set((EX["st-sender"], FB.meaning, FB["countingUnit-pieces"])),
     ),
     "statement with a name instead of a node": (
         "StatementShape",
@@ -712,20 +713,20 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "statement without evidence type": (
         "StatementShape",
         EX["st-match"],
-        lambda g: g.remove((EX["st-match"], FBR.evidenceType, None)),
+        lambda g: g.remove((EX["st-match"], FB.evidenceType, None)),
     ),
     "authority link control on a survey-asserted statement": (
         "StatementShape",
         EX["st-match"],
-        lambda g: g.set((EX["st-match"], FBR.linkControl, FBV["link-authority"])),
+        lambda g: g.set((EX["st-match"], FB.linkControl, FB["linkControl-authority"])),
     ),
     "records confirmed both as one item and as one text": (
         "SameTextShape",
         EX.textx,
         _patch(
-            add="ex:textx a fb:SameText ; fb:links ex:r-letter-cat, ex:r-letter-ed ; "
-            "fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:expert ; "
-            "fb:status fbv:status-confirmed ; fb:inSnapshot ex:snap ."
+            add="musterland:textx a findbuch:SameText ; findbuch:links musterland:r-letter-cat, musterland:r-letter-ed ; "
+            "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:expert ; "
+            "findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
         ),
     ),
     "reading produced by a person": (
@@ -741,7 +742,64 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "reading carrying a status": (
         "ReadingShape",
         EX["reading-mustermund"],
-        lambda g: g.add((EX["reading-mustermund"], FB.status, FBV["status-proposal"])),
+        lambda g: g.add((EX["reading-mustermund"], FB.status, FB["status-proposal"])),
+    ),
+    "reading of a source as a whole": (
+        "ReadingShape",
+        EX["reading-stated"],
+        lambda g: g.set((EX["reading-stated"], FB.readingOf, EX.catalogue)),
+    ),
+    "reading outcome from the status list": (
+        "ReadingShape",
+        EX["reading-stated"],
+        lambda g: g.set((EX["reading-stated"], FB.outcome, FB["status-doubted"])),
+    ),
+    "reading with two outcomes": (
+        "ReadingShape",
+        EX["reading-stated"],
+        lambda g: g.add((EX["reading-stated"], FB.outcome, FB["outcome-agrees"])),
+    ),
+    "outcome on a claim": (
+        "OutcomeShape",
+        EX["q-stated"],
+        lambda g: g.add((EX["q-stated"], FB.outcome, FB["outcome-doubts"])),
+    ),
+    "outcome value used as a status": (
+        "ClaimShape",
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.status, FB["outcome-doubts"])),
+    ),
+    "outcome value used as the verdict of a decision": (
+        "DecisionShape",
+        EX.dec1,
+        lambda g: g.set((EX.dec1, FB.verdict, FB["outcome-agrees"])),
+    ),
+    "search term as text": (
+        "EmptyResultShape",
+        EX["empty-search"],
+        lambda g: g.set(
+            (EX["empty-search"], FB.searchedFor, Literal("Beispiel, Anna"))
+        ),
+    ),
+    "local node without label": (
+        "LocalNodeShape",
+        EX.carl,
+        lambda g: g.remove((EX.carl, SCHEMA.name, None)),
+    ),
+    "local node without type": (
+        "LocalNodeShape",
+        EX.archive,
+        lambda g: g.remove((EX.archive, RDF.type, None)),
+    ),
+    "local node typed with a class of the model": (
+        "LocalNodeShape",
+        EX.anna,
+        lambda g: g.add((EX.anna, RDF.type, FB.Person)),
+    ),
+    "intermediate node of a statement without type": (
+        "ViaShape",
+        EX.vita,
+        lambda g: g.remove((EX.vita, RDF.type, None)),
     ),
 }
 
@@ -757,19 +815,19 @@ ACCEPTED: dict[str, Mutation] = {
         (EX["rep-iiif"], FB.rights, Literal("CC BY-NC-SA laut Portal"))
     ),
     "several content kinds on one representation": lambda g: g.add(
-        (EX["rep-iiif"], FB.contentKind, FBV["content-transcription"])
+        (EX["rep-iiif"], FB.contentKind, FB["contentKind-transcription"])
     ),
     "one digitised volume as representation of three records": _patch(
-        add="ex:repv a fb:Representation ; fb:ofRecord ex:r-draft, ex:r-cv, ex:r-letter-cat ; fb:form fbv:form-iiif ; "
-        "fb:contentKind fbv:content-facsimile ; fb:portion fbv:portion-containing ; "
-        f"fb:address <https://example.org/iiif/vol2> ; fb:rights fbv:rights-notStated ; {SURVEY} ."
+        add="musterland:repv a findbuch:Representation ; findbuch:ofRecord musterland:r-draft, musterland:r-cv, musterland:r-letter-cat ; findbuch:form findbuch:form-iiif ; "
+        "findbuch:contentKind findbuch:contentKind-facsimile ; findbuch:portion findbuch:portion-containing ; "
+        f"findbuch:address <https://example.org/iiif/vol2> ; findbuch:rights findbuch:rights-notStated ; {SURVEY} ."
     ),
     "claim in two snapshots": _second_snapshot,
     "reach whose population the source states": _reach_population_stated_by_source,
     "reach of a source read in full without rule": _patch(
-        add='ex:reachx a fb:Reach ; fb:inSource ex:catalogue ; fb:query "Read the whole catalogue by hand." ; '
-        "fb:countingUnit fbv:unit-records ; fb:populationState fbv:population-measured ; "
-        f"fb:population 55 ; fb:selected 55 ; {SURVEY} ."
+        add='musterland:reachx a findbuch:Reach ; findbuch:inSource musterland:catalogue ; findbuch:query "Read the whole catalogue by hand." ; '
+        "findbuch:countingUnit findbuch:countingUnit-records ; findbuch:populationState findbuch:populationState-measured ; "
+        f"findbuch:population 55 ; findbuch:selected 55 ; {SURVEY} ."
     ),
     "survey-asserted statement without place of evidence": lambda g: g.remove(
         (EX["st-match"], FB.evidence, None)
@@ -777,91 +835,107 @@ ACCEPTED: dict[str, Mutation] = {
     "level from a case scheme": _level_from_case_scheme,
     "evidence type from a case scheme": _evidence_type_from_case_scheme,
     "source kind from a case scheme": _patch(
-        add="cv:sourceKind a skos:ConceptScheme ; fb:extends fbv:sourceKind . "
-        "cv:source-dealer a skos:Concept ; skos:inScheme cv:sourceKind . "
-        'ex:dealer a fb:Source ; fb:sourceKind cv:source-dealer ; dcterms:title "Auktionskatalog 12" .'
+        add="musterland:sourceKindList a skos:ConceptScheme ; findbuch:extends findbuch:sourceKindList . "
+        "musterland:sourceKind-dealer a skos:Concept ; skos:inScheme musterland:sourceKindList . "
+        'musterland:dealer a findbuch:Source ; findbuch:sourceKind musterland:sourceKind-dealer ; dcterms:title "Auktionskatalog 12" .'
     ),
     "source with two kinds": _patch(
-        add="ex:calendar a fb:Source ; fb:sourceKind fbv:source-edition, fbv:source-findingAid ; "
+        add="musterland:calendar a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-edition, findbuch:sourceKind-findingAid ; "
         'dcterms:title "Urkundenregesten" .'
     ),
     "rule run whose rules are all confirmed confirms a claim": _confirmed_rules_confirm_reach,
     "later decision of a person changes the status": _later_person_decision_doubts,
     "person corrects a decision on the same day, with times": _patch(
         update=_DROP_ITEM
-        + 'DELETE WHERE { ex:dec1 fb:decidedOn ?t } ; INSERT DATA { ex:dec1 fb:decidedOn "2026-01-20T10:00:00"^^xsd:dateTime . '
-        "ex:same2 fb:status fbv:status-doubted }",
-        add="ex:decfix a fb:Decision ; fb:decides ex:same2 ; fb:verdict fbv:status-doubted ; fb:producedBy ex:expert ; "
-        'fb:decidedOn "2026-01-20T15:00:00"^^xsd:dateTime .',
+        + 'DELETE WHERE { musterland:dec1 findbuch:decidedOn ?t } ; INSERT DATA { musterland:dec1 findbuch:decidedOn "2026-01-20T10:00:00"^^xsd:dateTime . '
+        "musterland:same2 findbuch:status findbuch:status-doubted }",
+        add="musterland:decfix a findbuch:Decision ; findbuch:decides musterland:same2 ; findbuch:verdict findbuch:status-doubted ; findbuch:producedBy musterland:expert ; "
+        'findbuch:decidedOn "2026-01-20T15:00:00"^^xsd:dateTime .',
     ),
     "later decision of a person returns a claim to proposal": _patch(
-        update=_DROP_ITEM + "INSERT DATA { ex:same2 fb:status fbv:status-proposal }",
-        add="ex:decback a fb:Decision ; fb:decides ex:same2 ; fb:verdict fbv:status-proposal ; fb:producedBy ex:expert ; "
-        'fb:decidedOn "2026-03-01"^^xsd:date .',
+        update=_DROP_ITEM
+        + "INSERT DATA { musterland:same2 findbuch:status findbuch:status-proposal }",
+        add="musterland:decback a findbuch:Decision ; findbuch:decides musterland:same2 ; findbuch:verdict findbuch:status-proposal ; findbuch:producedBy musterland:expert ; "
+        'findbuch:decidedOn "2026-03-01"^^xsd:date .',
     ),
     "claim produced and confirmed by a person": _person_produces_confirmed_claim,
     "two authority files for one person as two reconciliations": _patch(
-        add=f"ex:recx a fb:Reconciliation ; fb:ofRecord ex:r-letter-ed ; fb:entity ex:anna ; fb:candidate auth:gnd-1 ; {SURVEY} . "
-        f"ex:recy a fb:Reconciliation ; fb:ofRecord ex:r-letter-ed ; fb:entity ex:anna ; fb:candidate auth:viaf-1 ; {SURVEY} ."
+        add=f"musterland:recx a findbuch:Reconciliation ; findbuch:ofRecord musterland:r-letter-ed ; findbuch:entity musterland:anna ; findbuch:candidate auth:gnd-1 ; {SURVEY} . "
+        f"musterland:recy a findbuch:Reconciliation ; findbuch:ofRecord musterland:r-letter-ed ; findbuch:entity musterland:anna ; findbuch:candidate auth:viaf-1 ; {SURVEY} ."
     ),
     "reconciliation with one candidate proposed by an agent": _patch(
-        add=f"ex:recx a fb:Reconciliation ; fb:ofRecord ex:r-work ; fb:entity ex:mustermund ; fb:candidate auth:p-100 ; {SURVEY} ."
+        add=f"musterland:recx a findbuch:Reconciliation ; findbuch:ofRecord musterland:r-work ; findbuch:entity musterland:mustermund ; findbuch:candidate auth:p-100 ; {SURVEY} ."
     ),
     "record with only its entry text": _patch(
-        add=_record("ex:rx", "ex:catalogue", "ex:p11")
+        add=_record("musterland:rx", "musterland:catalogue", "musterland:p11")
     ),
     "entry listed under two sections of a bibliography": _patch(
-        add=_record("ex:sec1", "ex:workIndex", "ex:p7")
+        add=_record("musterland:sec1", "musterland:workIndex", "musterland:p7")
         + " "
-        + _record("ex:sec2", "ex:workIndex", "ex:p7")
+        + _record("musterland:sec2", "musterland:workIndex", "musterland:p7")
         + " "
-        + _record("ex:rx", "ex:workIndex", "ex:p7", "fb:within ex:sec1, ex:sec2 ;")
+        + _record(
+            "musterland:rx",
+            "musterland:workIndex",
+            "musterland:p7",
+            "findbuch:within musterland:sec1, musterland:sec2 ;",
+        )
     ),
     "record with two landing pages": _patch(
-        update="INSERT DATA { ex:r-letter-portal fb:landingPage <https://example.org/portal/permalink/0410> }"
+        update="INSERT DATA { musterland:r-letter-portal findbuch:landingPage <https://example.org/portal/permalink/0410> }"
     ),
     "record with two holder texts": _patch(
-        update='INSERT DATA { ex:r-report fb:holderText "Stadtarchiv Musterstadt" }'
+        update='INSERT DATA { musterland:r-report findbuch:holderText "Stadtarchiv Musterstadt" }'
     ),
     "dating with only a latest date": _patch(
-        add=f'ex:dx a fb:Dating ; fb:ofRecord ex:r-cv ; fb:latest "1899"^^xsd:gYear ; {SURVEY} .'
+        add=f'musterland:dx a findbuch:Dating ; findbuch:ofRecord musterland:r-cv ; findbuch:latest "1899"^^xsd:gYear ; {SURVEY} .'
     ),
     "dating of a circa date as a span": _patch(
-        add='ex:dx a fb:Dating ; fb:ofRecord ex:r-cv ; fb:earliest "1885"^^xsd:gYear ; '
-        f'fb:latest "1895"^^xsd:gYear ; {SURVEY} .'
+        add='musterland:dx a findbuch:Dating ; findbuch:ofRecord musterland:r-cv ; findbuch:earliest "1885"^^xsd:gYear ; '
+        f'findbuch:latest "1895"^^xsd:gYear ; {SURVEY} .'
     ),
     "later handwritten copy": _patch(
         add=_record(
-            "ex:rx",
-            "ex:catalogue",
-            "ex:p11",
-            "fb:transmission fbv:transmission-laterCopy ;",
+            "musterland:rx",
+            "musterland:catalogue",
+            "musterland:p11",
+            "findbuch:transmission findbuch:transmission-laterCopy ;",
         )
     ),
     "holding described in two sources with different hierarchies": _patch(
-        add=_record("ex:h2", "ex:portal", "ex:p9", "fbh:level fbv:level-part ;")
+        add=_record(
+            "musterland:h2",
+            "musterland:portal",
+            "musterland:p9",
+            "findbuch:level findbuch:level-part ;",
+        )
         + " "
         + _record(
-            "ex:h2c",
-            "ex:portal",
-            "ex:p9",
-            "fb:within ex:h2 ; fbh:level fbv:level-unit ;",
+            "musterland:h2c",
+            "musterland:portal",
+            "musterland:p9",
+            "findbuch:within musterland:h2 ; findbuch:level findbuch:level-unit ;",
         )
-        + " ex:sameH a fb:SameUnit ; fb:links ex:r-estate, ex:h2 ; "
-        "fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:expert ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snap ."
+        + " musterland:sameH a findbuch:SameUnit ; findbuch:links musterland:r-estate, musterland:h2 ; "
+        "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:expert ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
     ),
     "aggregator record as copy of a catalogue record": _patch(
-        add=f"ex:copyx a fb:CopyOf ; fb:copy ex:r-letter-portal ; fb:original ex:r-letter-cat ; {SURVEY} ."
+        add=f"musterland:copyx a findbuch:CopyOf ; findbuch:copy musterland:r-letter-portal ; findbuch:original musterland:r-letter-cat ; {SURVEY} ."
     ),
     "same letter listed twice in one catalogue": _patch(
-        add=_record("ex:dup", "ex:catalogue", "ex:p11", "fb:within ex:r-estate ;")
-        + f" ex:samed a fb:SameItem ; fb:links ex:dup, ex:r-letter-cat ; {SURVEY} ."
+        add=_record(
+            "musterland:dup",
+            "musterland:catalogue",
+            "musterland:p11",
+            "findbuch:within musterland:r-estate ;",
+        )
+        + f" musterland:samed a findbuch:SameItem ; findbuch:links musterland:dup, musterland:r-letter-cat ; {SURVEY} ."
     ),
     "claim resting on two readings": _patch(
-        add="ex:readingx a fb:Reading ; fb:producedBy ex:agent ; fb:readingOf ex:p8 ; "
-        'fb:question "Under which heading does the dataset list this record?" ; '
-        'fb:answer "Under the heading of the work, not under a person." . '
-        "ex:st-match fb:basedOn ex:readingx ."
+        add="musterland:readingx a findbuch:Reading ; findbuch:producedBy musterland:agent ; findbuch:readingOf musterland:p8 ; "
+        'findbuch:question "Under which heading does the dataset list this record?" ; '
+        'findbuch:answer "Under the heading of the work, not under a person." . '
+        "musterland:st-match findbuch:basedOn musterland:readingx ."
     ),
     "reading with a raw answer": lambda g: g.add(
         (
@@ -869,6 +943,39 @@ ACCEPTED: dict[str, Mutation] = {
             FB.rawAnswer,
             Literal('{"candidates": ["p-100", "p-200"], "decisive": null}'),
         )
+    ),
+    "reading that contradicts a dating": _patch(
+        add="musterland:readingc a findbuch:Reading ; findbuch:producedBy musterland:agent ; findbuch:readingOf musterland:d-clipping ; "
+        'findbuch:question "Does the dating agree with what the clipping reports?" ; '
+        'findbuch:answer "The clipping reports a lecture of 1902, which lies after the latest year of the dating." ; '
+        "findbuch:outcome findbuch:outcome-contradicts ."
+    ),
+    "reading of a claim without outcome": _patch(
+        add="musterland:readingn a findbuch:Reading ; findbuch:producedBy musterland:agent ; findbuch:readingOf musterland:st-register ; "
+        'findbuch:question "Which meanings does the register heading allow?" ; '
+        'findbuch:answer "Author, subject or mentioned. The register does not say which." .'
+    ),
+    "contradicting reading leaves a confirmed claim confirmed": _patch(
+        add="musterland:readingk a findbuch:Reading ; findbuch:producedBy musterland:agent ; findbuch:readingOf musterland:same2 ; "
+        'findbuch:question "Do the three records describe the same letter?" ; '
+        'findbuch:answer "The portal record gives only the year, so it may describe another letter of 1921." ; '
+        "findbuch:outcome findbuch:outcome-contradicts ."
+    ),
+    "record resting on the reading of its capture": _patch(
+        add="musterland:readingr a findbuch:Reading ; findbuch:producedBy musterland:parser ; findbuch:readingOf musterland:p12 ; "
+        'findbuch:question "Split the entry at its first full stop into identifier and text." ; '
+        'findbuch:answer "Identifier 2/2, text Lebenslauf, selbstverfasst, Fotokopie." . '
+        "musterland:r-cv findbuch:basedOn musterland:readingr ."
+    ),
+    "subject node as a SKOS concept with a label": _patch(
+        add='musterland:subject-music a skos:Concept ; skos:prefLabel "Musik"@de . '
+        "musterland:st-subject a findbuch:Statement ; findbuch:ofRecord musterland:r-clipping ; findbuch:entity musterland:subject-music ; "
+        "findbuch:meaning musterland:meaning-subject ; findbuch:evidenceType findbuch:evidenceType-text ; "
+        f"findbuch:linkControl findbuch:linkControl-nameMatch ; {SURVEY} ."
+    ),
+    "place node with an RDFS label": _patch(
+        add='musterland:musterstadt a schema:Place ; rdfs:label "Musterstadt" . '
+        f"musterland:recp a findbuch:Reconciliation ; findbuch:entity musterland:musterstadt ; findbuch:candidate auth:g-1 ; {SURVEY} ."
     ),
 }
 

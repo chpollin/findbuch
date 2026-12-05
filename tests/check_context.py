@@ -13,7 +13,7 @@ Three conditions must hold.
 - The graph parsed back is isomorphic to the graph of the example, so no triple, datatype
   or blank node is lost or changed by a coercion of the context.
 - No key and no @type value of the compacted output still holds an IRI of the Findbuch
-  namespaces, full or as a compact IRI such as fb:portion, so every class and property the
+  namespace, full or as a compact IRI such as findbuch:portion, so every class and property the
   example uses has a term whose coercion fits its values.
 - Every class and property that core.ttl, holdings.ttl and relations.ttl declare has a term,
   including those the example does not use.
@@ -33,19 +33,14 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "model" / "findbuch.context.jsonld"
 EXAMPLE = ROOT / "tests" / "fixtures" / "example.ttl"
 SCHEMA_FILES = ("model/core.ttl", "model/holdings.ttl", "model/relations.ttl")
-FULL_NAMESPACES = (
-    "https://example.org/findbuch/core#",
-    "https://example.org/findbuch/holdings#",
-    "https://example.org/findbuch/relations#",
-    "https://example.org/findbuch/vocab#",
-)
-# A full IRI or a compact IRI with one of our prefixes in a key or a @type value means the
+FULL_NAMESPACES = ("https://example.org/findbuch/",)
+# A full IRI or a compact IRI with our prefix in a key or a @type value means the
 # context has no term for that class or property, or its coercion did not fit the value.
-OUR_NAMESPACES = (*FULL_NAMESPACES, "fb:", "fbh:", "fbr:", "fbv:")
+OUR_NAMESPACES = (*FULL_NAMESPACES, "findbuch:")
 
 
 def _uncompacted(node: object) -> Iterator[str]:
-    """Yield every key and @type value that still names a class or property of our namespaces by IRI."""
+    """Yield every key and @type value that still names a class or property of our namespace by IRI."""
     if isinstance(node, list):
         for entry in node:
             yield from _uncompacted(entry)
@@ -115,7 +110,7 @@ def main() -> int:
         for entry in leftovers:
             print("  ", entry)
     else:
-        print("every key and @type of the Findbuch namespaces is compacted to a term")
+        print("every key and @type of the Findbuch namespace is compacted to a term")
 
     missing = sorted(_declared() - _term_iris(context))
     if missing:
