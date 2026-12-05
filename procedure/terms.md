@@ -13,68 +13,70 @@ language: en
 ---
 # Terms
 
-This document defines the terms the procedure uses, each with the German word of the reference cases where one is established.
+The terms of the model are defined in [schema/glossary.md](../schema/glossary.md), which is canonical. The procedure uses them in that sense and does not redefine them. Where a procedure document and the glossary differ, the glossary holds, and the agent reports the difference as a data note on the template.
 
-## Findbuch
+## Terms of the model
 
-A register of evidence about holdings across institutions and their finding aids. In archival usage the word names the finding aid of a single holding.
+Source, Record, Item, Representation, Place of evidence, Snapshot, Claim, Quantity, Dating, Reconciliation, Empty result, Reach, Producer (an LLM agent with its exact model, a person by role, or a rule run), Rule and Decision belong to Findbuch Core. The claims between records are same item, same text, same unit and copy of. The holdings extension adds the level of a record and the State of description with depth and coverage. The relations extension adds the Statement with meaning, type of evidence and control of the link.
 
-## Finding aid (Findmittel)
+The status values are proposal, confirmed, doubted and rejected. The selection state of a record is selected or candidate. The three empty cases are not checked, searched without result and absence stated by the source.
 
-A catalogue, inventory, list or database by which an institution describes what it keeps.
+## Terms of the procedure
 
-## Holding (Bestand)
+These terms name parts of the work that the model does not represent.
 
-A body of material that an institution keeps and describes as one, such as the papers of a person.
+### Findbuch
 
-## Description unit
+The aggregation of metadata records from many sources that a case builds. In archival usage the word names the finding aid of a single holding.
 
-One description as the source gives it, at whatever level the source chose.
+### Finding aid
 
-## Depth of description (Erschließungstiefe)
+A catalogue, inventory, list or database by which an institution describes what it keeps. It is one kind of source among several.
 
-The level down to which a finding aid describes a holding: the whole estate, single folders or every single letter. An entry "folder with correspondence" describes the folder. Entries with sender, recipient and date describe the single letters.
+### Register
 
-## Coverage (Abdeckung)
+The working files in `register/` that the survey and derive roles write, as [Formats](formats.md) gives them. A snapshot freezes the register, and the graph is built from the snapshot.
 
-The extent to which a finding aid records an explicitly named holding or part of a holding. An inventory may list all folders of an estate, an edition of letters only the correspondence with one person. A selection can be named without numbers. A percentage requires that the total is known in the same unit. Depth and coverage are independent of each other.
+### Kind of case
 
-## Place of evidence (Fundstelle)
+Regional or material-bound, or person- or subject-bound, as [Overview](overview.md#two-kinds-of-case) describes.
 
-The exact place in a source where a statement stands, such as section, page, anchor or field.
+### Scope rule
 
-## Counting unit (Zähleinheit)
+The sentence against which the survey tests whether an entry belongs to the case, written in [Scope](scope.md).
 
-What a number counts, such as holdings, described units, sheets or boxes. Every number names its counting unit, and unlike units are never added.
+### Selection rule
 
-## Population and selection
+A rule by which records are selected from one source. It is a Rule of the model with the kind `selection`.
 
-The population is everything a source offers in one counting unit. The selection is the part a stated rule takes from it.
+### Population
 
-## Statement
+Everything a source offers in one counting unit, from which a selection rule selects. Its size is part of the Reach.
 
-One connection of a description unit with the subject, with source field, wording, asserting party, meaning, degree of control and status.
+### Probe
 
-## Producer
+The comparison of a selection rule's result with a second route to the same entries, listing misses and false hits.
 
-Who produced an entry or decision: an LLM agent, a person or a rule.
+### Known-item list
 
-## Proposal
+The versioned list of entries known beforehand, with the result each selection rule is expected to give for them.
 
-The status of everything an LLM agent produces until a person with subject knowledge or a validated deterministic rule confirms it.
+### Data note
 
-## Verification, agentic review, scholarly validation
+A report by one role about an error in a file another role owns, resolved by the owning role.
 
-Verification checks against formalised requirements. Agentic review is the examination by an LLM agent against named criteria. Scholarly validation is the judgement of subject experts whether statements are warranted by the sources and fit the purpose.
+### Manifest
 
-## Snapshot and manifest
+The list of every file of a snapshot with path, byte count and SHA-256.
 
-A snapshot is a frozen state of the register. Its manifest lists every file with path, size and checksum.
+### Case catalogue
 
-## Projection
+The competency questions of the case with their concrete parameters, expected answers and places of evidence, against which checks run.
 
-A view derived from the graph for one audience and purpose.
+### Projection
 
-## Empty cases
+A selection from the graph for one audience and purpose, built by positive selection as [Release](release.md) describes.
 
-Three results that are kept apart: the source was not checked, a search gave no result, or the source states that something is absent.
+### Verification, agentic review, scholarly validation
+
+Verification tests a result against a requirement written down in advance, best as code that can fail. Agentic review is the examination by an LLM agent against named criteria, and its findings are evidence. Scholarly validation is the judgement of a person with subject knowledge whether a result is warranted by the sources and fits the purpose.

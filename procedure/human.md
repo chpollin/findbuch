@@ -13,41 +13,52 @@ language: en
 ---
 # Human decisions
 
-This document lists what a person decides or checks in a Findbuch case, so that an agent knows what to put before the researcher and what to carry out on its own.
+This document lists what a person decides or checks in a case, and how the agent puts it before them and records the answer. Everything else the agent decides itself and reports.
 
-## The rule on proposals
+## The rule on status
 
-Every entry, assignment and reading an LLM agent produces is a proposal. It stays one until a person with the necessary subject knowledge or a validated deterministic rule confirms it. A check by another agent session does not confirm it, because a reviewer on the same LLM can share its blind spots. A confirmation is recorded as a decision of its own with the person's role, the date and the purpose, and it overwrites nothing.
+Everything an LLM agent produces is a proposal. Only a person confirms, doubts or rejects it, by a dated decision. A rule run produces confirmed claims only when every rule it applied is confirmed, and never a statement whose link rests on a name match. A check by another agent session decides nothing, because a reviewer on the same LLM can share the blind spots of the first. An agent that doubts a claim writes a data note, and the status stays `proposal` until a person decides.
+
+## How a decision is put and recorded
+
+1. Put one question at a time, as a question a yes or no can answer, with the agent's recommendation, a concrete example from the case and what changes for the person with each answer. A question that can be answered only by knowing the tools is the agent's to decide.
+2. Put records and claims beside their places of evidence, opened in the source.
+3. Put rules with the counts of each reading and one worked record.
+4. Record the answer as a row of `register/decisions.csv` with the person as producer, the verdict, the answer in the person's words, the purpose where the person gave one, and the date. A decision overwrites nothing, and a later decision of a person supersedes an earlier one.
+5. Set the `status` of the target to the verdict of the latest decision.
+6. Record a decision on scope, kind of case or rules also in `knowledge/specification.md`, with its date.
 
 ## What the researcher decides
 
-The agent prepares each of these with a recommendation and concrete examples, puts it as a question that can be answered without knowing the tools, and records the answer in `knowledge/`.
-
-- the subject, the axis and the scope rule of the case, and every change to them
-- the kinds of object and the vocabulary of meanings
-- every assignment rule that was doubted, on the basis of counts for each reading
-- the purpose and audience of each release and what is released for it
-- rights at borrowed catalogue text and at reproductions, per source
-- whether and where anything is published
+- the kind of case, the subject, the extensions and the scope rule, and every change to them
+- the routes of custody the case follows, and whether sources with unclear rights or large downloads are used
+- the case's own lists of object kinds, meanings, asserting parties, levels and counting units
+- every selection rule after its probe, and the known-item list
+- every derivation rule, and every doubted rule on the counts of its readings
+- statements with undecided meaning, reconciliations with several candidates, and the proposed claims between records
+- the base address of the case's identifiers
+- the audience and grant of every projection, and every public release
+- rights to borrowed wording and reproductions, and the clearing of personal data
+- whether a pattern the model does not cover is put to the template as a proposal
 - the wording of statements about the limits of the Findbuch
 
 ## What a subject expert checks
 
-Scholarly validation answers whether the entries are warranted by the sources and whether the Findbuch fits its purpose. The agent prepares it so that the expert's time goes into judgement.
+Scholarly validation answers whether the records and claims are warranted by the sources and whether the Findbuch fits its purpose. The agent prepares it so that the expert's time goes into judgement.
 
-1. Start with the case catalogue, the research questions with their expected answers. As long as an agent has set the expected answers, the checks only measure agreement with an agent.
-2. Draw a sample of entries by a stated rule across institutions and levels. Give the expert each entry beside the cited place of the source.
-3. Record per entry what the expert found, with role and date, as a decision of its own. A deviation goes back to the survey.
-4. State in the release what was validated, by which sample, and what was not.
+1. Start with the case catalogue, the competency questions with their expected answers. As long as an agent has set the expected answers, the checks measure agreement with an agent.
+2. Draw a sample of records and claims by a rule stated in advance, across sources, levels and producers, and give the expert each beside its place of evidence.
+3. Record the expert's judgement per item as a decision. A deviation goes back to the role that owns the file.
+4. State in the release what was validated, on which sample, and what was not.
 
 ## Condition for version 1.0
 
-A version 1.0 of a case requires that a named person, or a person named by role, with the necessary subject knowledge has accepted the state for a stated purpose. Until then a version states its checking level honestly, for example "built" or "reviewed by agents", and says that no person has validated it.
+A version 1.0 of a case requires that a person with the necessary subject knowledge, named or named by role, has accepted the state for a stated purpose. Until then a version states its checking level, for example "built" or "reviewed by agents", and says that no person has validated it.
 
 ## What the agent decides and reports
 
-Technical and organisational choices that can be taken back stay with the agent, among them file layout, order of work, tooling and the wording of internal documents. It reports them and does not ask.
+Technical and organisational choices that can be taken back stay with the agent, among them the order of work, file layout within the formats, tooling, scripts and the wording of internal documents. The agent reports them and does not ask.
 
 ## Limits
 
-The reference cases have so far recorded a researcher's decision on rules, and none of them has completed a scholarly validation of entries. This document therefore describes the intended practice and is itself untested.
+The reference cases have recorded decisions of a researcher on rules, and none has completed a scholarly validation of records. This document describes the intended practice and is itself untested.

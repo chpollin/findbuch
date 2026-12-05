@@ -13,51 +13,83 @@ language: en
 ---
 # Overview
 
-This document states what a Findbuch is, how the procedure runs from the first question to an accepted release, and who acts at each step.
+This document tells the agent what a Findbuch is, in which order the steps run, which roles the agents take and where the knowledge of a case is written.
 
 ## What a Findbuch is
 
-A Findbuch in the sense of this repository is a register of evidence about holdings. An entry states what exists, which institution keeps it, how deeply a finding aid describes it and at which place of the source that is stated. The register collects references. It copies no content and replaces no catalogue, and every entry leads back to the finding aid it was taken from.
+A Findbuch aggregates metadata records from many sources, such as catalogues, inventories, databases, editions, bibliographies, reports, aggregators and datasets. It never holds the originals. Its unit is the metadata record, and its purpose is to let a person search what is documented where, how deeply, and how far each entry can be trusted. In archival usage a Findbuch is the finding aid of a single holding, and here the word names a register across many sources.
 
-In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many institutions and their finding aids.
+The work runs in two layers.
 
-A Findbuch is worth building where material on one subject is spread over many institutions that describe it at different depth, so that a researcher today has to consult the catalogues one by one.
+- The captured layer holds each record as its source gives it, with its text fields unchanged (title, description, identifier, extent, date, holder as worded), its source and its place of evidence. The captured layer alone gives a first searchable Findbuch.
+- The derived layer holds what agents and rules read out of the records, namely quantities, datings, statements about persons and subjects, reconciliations with authority files, states of description, and claims that relate records to each other. Each derived claim points back to the record and the field it came from.
 
-## What you have at the end
+Everything an agent produces is a proposal. Only a person confirms, doubts or rejects, by a dated decision. The survey also records its own gaps, meaning sources not checked, searches without result, absences the source states, and how much of each source was taken (reach). Records are related only by claims of four kinds, same item (the same physical object, and only a confirmed claim names an item), same text (a draft and the sent letter), same unit (the same holding in two sources) and copy of (an aggregator's copy of a catalogue entry).
 
-- a register of entries, each with its place of evidence, its producer and its status
-- a frozen state of that register with checksums
-- a knowledge graph built from the frozen state
-- a static exploration interface that searches by fixed rules and uses no LLM at runtime
-- a record of what was checked, by which kind of check, and what a subject expert accepted
+The terms are defined in [schema/glossary.md](../schema/glossary.md), and [Terms](terms.md) adds the few the procedure needs beyond the model.
 
-## Who acts
+## Two kinds of case
 
-Three kinds of actors take part, and every procedure document names which of them acts.
+A case is either bound to a region or a kind of material, or bound to a person or subject. The kind decides the extension of the model, the shape of the survey and the main views, and [Scope](scope.md) settles it first.
 
-- LLM agents survey sources, write the register, build and check. Everything an agent produces is a proposal.
-- The researcher who owns the case decides its scope, its rules and its release, and settles every question the procedure reserves for a person.
-- A subject expert judges whether the entries are warranted by the sources and fit the purpose. The researcher may be that expert.
+- A regional or material-bound case asks what institutions of a region hold of a kind of material and how deeply they describe it. Its unit of orientation is the holding, the list of institutions can often be closed against a public register, and it uses the holdings extension with level, state of description, depth and coverage.
+- A person- or subject-bound case asks which records connect with a person, body, place or subject, wherever they are kept. Its unit is the single record, the list of sources stays open, material may have changed hands, and it uses the relations extension with statements, meanings, types of evidence and control of the link.
 
-Where several agent sessions work on one case, one session writes the register and the others read it. The roles and handovers follow Research Mission Control, and a case that runs with a single agent keeps the same order of steps.
+A case may use both extensions. Each step names where the two kinds differ.
 
-## Course of the procedure
+## Roles of the agents
 
-1. [Scope](scope.md). The researcher and the agent write the scope rule of the case and the terms it needs.
-2. [Sources](sources.md). The agent finds the sources and writes a profile for each, with its population and its selection rule.
-3. [Survey](survey.md). The agent records entries from the sources, each with its place of evidence.
-4. [Freeze](freeze.md). The register is frozen with a manifest and checksums before anything is built from it.
-5. [Graph](graph.md). The agent builds the knowledge graph from the frozen state.
-6. [Checks](checks.md). Verification and agentic review run before every build, and scholarly validation before a release.
-7. [Release](release.md). A view is released per audience and purpose.
-8. [Explore](explore.md). The exploration interface is built and accepted against research questions.
+Several agent sessions work on a case in separate roles, each with its own context.
 
-The steps repeat. A finding at a later step goes back to the step that owns it, so an error in an entry returns to the survey and is never corrected downstream. [Human decisions](human.md) lists what the person decides, [Pitfalls](pitfalls.md) the failure patterns observed so far, and [Terms](terms.md) the vocabulary.
+- The survey role finds and profiles the sources and writes the captured layer.
+- The derive role reads the frozen captured layer and writes the derived claims.
+- The check role checks entries against their places of evidence, runs the checks and prepares what a person validates. Of the register it writes only data notes.
+- The build role freezes snapshots, builds the graph, the release and the views.
+- The stranger role uses the result as an outsider would, with the research questions and without the knowledge of the other sessions, and reports where it could not find its way.
 
-## Relation to Promptotyping
+With a single harness the roles run as separate sessions with fresh context. The check and stranger sessions never start from the context of the session whose work they check. Each role writes only the files [Formats](formats.md) assigns to it and sends everything else as a data note.
 
-The procedure is a profile of Promptotyping, the working practice that translates research data and their contexts into research artefacts with LLM agents on the basis of a curated knowledge base. Promptotyping supplies the knowledge documents in `knowledge/` and the iteration from exploration to implementation. This profile adds the steps specific to a register of evidence. One feature sets it apart from most Promptotyping cases: the agents produce the research data themselves by reading finding aids, which is why the rule on proposals and the checks carry so much weight here.
+The working assumption of the method is that the knowledge structure, meaning fixed terms, the rule that agents only propose, and gaps that are marked, is what lets one person stay in control of work done by several agents. The author has observed this in the reference cases. It has not been tested against a comparison.
+
+The persons are the researcher who owns the case and decides what [Human decisions](human.md) reserves, and a subject expert who judges whether entries are warranted by the sources. The researcher may be that expert.
+
+## Order of the steps
+
+1. [Scope](scope.md). Kind of case, subject, scope rule, levels, kinds and counting units.
+2. [Sources](sources.md). A profile for each source with its selection rule and reach.
+3. [Survey](survey.md). The captured layer, record by record, with places of evidence and empty results.
+4. [Freeze](freeze.md). A snapshot with manifest and checksums.
+5. [Graph](graph.md). The graph in the terms of the model, validated against its shapes.
+6. [Checks](checks.md). Verification, agentic review, use by the stranger, and the preparation of scholarly validation.
+7. [Release](release.md). A selection per audience and purpose.
+8. [Explore](explore.md). Views and search, accepted against the research questions.
+9. [Derive](derive.md). The derived layer, after which steps 4 to 8 run again.
+
+The first pass runs steps 1 to 8 on one source and gives a searchable Findbuch of the captured layer. Later passes add sources by steps 2 to 8 and add the derived layer by step 9. A finding at a later step goes back to the role that owns the file, so an error in a record is corrected in the survey and never downstream.
+
+[Formats](formats.md) gives every file the steps write, [Human decisions](human.md) what the person decides, [Pitfalls](pitfalls.md) the failures seen so far and [Terms](terms.md) the procedure's own terms.
+
+## Where the knowledge of a case is written
+
+The procedure in `procedure/` and the model in `schema/` stay unchanged in a case. What holds in the case goes into `knowledge/`.
+
+- `knowledge/project.md`, the charter from [Scope](scope.md)
+- `knowledge/specification.md`, the user stories and competency questions of the case, the decisions on scope and rules, and the scenarios of patterns the model does not cover
+- `knowledge/data.md`, the layout of the register, the mapping to the model, the case's own value lists and the list of snapshots
+- `knowledge/sources/`, one profile per source
+- `knowledge/journal.md`, what is open and how the case reached its state
+
+The requirements of the model itself stay in [schema/requirements.md](../schema/requirements.md). A case writes its own competency questions in its specification, and the case catalogue of [Checks](checks.md) turns them into expected answers.
+
+## When a case meets a pattern the model does not cover
+
+The model is developed by SAMOD, as [schema/method.md](../schema/method.md) describes, and a case takes part in that cycle. When a source shows something the model cannot record, the agent models nothing at first.
+
+1. Write the scenario in plain language into `knowledge/specification.md`, with one record of the source as example.
+2. Write the user story and the competency question it raises, with the expected answer for that record.
+3. Check whether the case's own value lists answer the question, for instance a new counting unit, object kind, meaning or level. If they do, add the values to `knowledge/data.md` and continue.
+4. If they do not, the model needs a change. Put the scenario and the question before the researcher as a proposal for the template, and record the records concerned as data notes until it is decided. The case does not change `schema/`.
 
 ## State of the procedure
 
-The procedure is drawn from several projects of one author and has not been run by a fresh agent on a new case. No person has validated it. Each document names the limits known for its step.
+The procedure is drawn from two reference cases of one author, a regional case on letters and personal documents in the holdings of one region and a person case on how collections in several countries describe one historical person. Every case named in the procedure appears only in invented form. LLM agents wrote the procedure, no person has validated it, and it has been tried once by a fresh agent, whose findings this version takes up.
