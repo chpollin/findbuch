@@ -1,48 +1,47 @@
 ---
-title: Project
+title: Findbuch template
 project:
   name: Findbuch
-  repository: findbuch
+  repository: findbuch-template
 method:
   name: Promptotyping
   url: https://dhcraft.org/Promptotyping/
-status: stub
+status: draft
 created: 2026-12-05
 updated: 2026-12-05
 language: en
+version: "0.1.0"
+authors: [Christopher Pollin]
+generated-with: Claude Code (Claude Opus 5.5)
+template:
+  name: Project template
+  version: "0.3"
+  url: https://dhcraft.org/Promptotyping/templates/project.md
+related: [INDEX, specification, model, model-method, journal, procedure/overview]
 ---
-# Project
+# Findbuch template
 
-The charter of the case, written in the step [Scope](../procedure/scope.md) and accepted by the researcher. The bracketed lines are instructions and are replaced when the section is filled.
+This repository is a template from which LLM agents, directed by a researcher, build a Findbuch for one case, a register across many sources of what archival, library and museum material is documented where, how deeply and how reliably. It holds the model the register is written in, the procedure the agents follow and the tests that keep both consistent. A case is started from a copy of the repository and continues this knowledge base in `knowledge/case/`.
 
-## Subject and purpose
+## Purpose
 
-[What the Findbuch is about, who uses it, and what a user is to find with it.]
+A researcher looking for material on a person, a holding or a region needs to know which catalogues, inventories, databases, editions, bibliographies, reports, aggregators and datasets describe it and how far each entry can be trusted. The template lets agents collect those entries at scale while one person stays in control of what counts as established. In archival usage a Findbuch is the finding aid of a single holding, and here the word names a register across many sources.
 
-## Kind of case and extensions
+## Scope
 
-[Regional or material-bound, or person- or subject-bound. The extensions the case uses, holdings, relations or both, and the competency questions that call for each.]
+The template covers two kinds of case, a regional or material-bound case that asks what the institutions of a region hold of a kind of material, and a person- or subject-bound case that asks which records connect with a person, body, place or subject wherever they are kept. It covers the model with its two extensions, the procedure from scope to views, and checks of the model on invented data. The scripts and views of a case are written in the case and are no part of the template.
 
-## Scope rule
+## Decided
 
-[The rule in one sentence. The five tested entries, each with its place of evidence and whether it falls inside or outside. The cases the rule leaves open and how they enter. What is out of scope on purpose.]
+- A Findbuch aggregates metadata records and never holds the originals.
+- The work runs in two layers. The captured layer keeps each entry as its source gives it, and the derived layer holds what agents, rules and persons read out of it, each claim pointing back to its record.
+- Everything an agent produces is a proposal, and only a person confirms, doubts or rejects, by a dated decision.
+- The model is an application profile with RDFS classes and properties, SKOS value lists and SHACL shapes. It carries no logical axioms, assumes no reasoner and is validated without inference.
+- The model is developed by SAMOD, as [model-method.md](model-method.md) describes, and a case that meets a pattern the model does not cover proposes it as a scenario.
+- A case chooses its working format and keeps the knowledge of the case in `knowledge/case/`, and it changes neither the model nor the template's own knowledge documents.
 
-## Routes of custody
+## State
 
-[For a person- or subject-bound case: which of dealers' and auction catalogues, heirs and private owners, changing custody and material known only from secondary sources the case follows, and how.]
+The procedure is drawn from two reference cases of one author, a regional case on letters and personal documents in the holdings of one region and a person case on how collections in several countries describe one historical person. Every case named in the template appears only in invented form. LLM agents wrote the model and the procedure, a researcher corrected them at the points that shaped the model, and a fresh agent has tried the procedure once. No person with archival or library subject knowledge has validated the model, the questions or the procedure.
 
-## Levels, object kinds and counting units
-
-[The levels of description the sources use, the object kinds in scope with the wording that evidences each, the counting units. The lists themselves are kept in data.md.]
-
-## Rights and restrictions
-
-[The restrictions and kinds of personal data the case expects, and the audiences it plans for.]
-
-## Persons and roles
-
-[The researcher and the subject expert, by role. Which session takes which role of procedure/overview.md.]
-
-## Acceptance
-
-[Date and words of the researcher's acceptance of this charter.]
+The working assumption is that the knowledge structure, meaning fixed terms, the rule that agents only propose, and gaps that are marked, is what lets one person stay in control of work done by several agents. The author has observed this in the reference cases, and it has not been tested against a comparison.

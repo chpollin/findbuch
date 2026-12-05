@@ -2,35 +2,119 @@
 title: Index
 project:
   name: Findbuch
-  repository: findbuch
+  repository: findbuch-template
 method:
   name: Promptotyping
   url: https://dhcraft.org/Promptotyping/
-status: stub
+status: draft
 created: 2026-12-05
 updated: 2026-12-05
 language: en
+version: "0.1.0"
+generated-with: Claude Code (Claude Opus 5.5)
+template:
+  name: Index template
+  version: "0.5"
+  url: https://dhcraft.org/Promptotyping/templates/index.md
+related: [project, specification, model, model-holdings, model-relations, model-method, journal, procedure/overview, procedure/case-files, procedure/scope, procedure/sources, procedure/survey, procedure/freeze, procedure/graph, procedure/checks, procedure/release, procedure/explore, procedure/derive, procedure/human-decisions, procedure/pitfalls]
 ---
 # Index
 
-The knowledge base of the case set up in this repository. An agent reads this file first to see whether a case has been started and where it stands, then `journal.md` for what is open.
-
-## State of the case
-
-No case has been started. [The first agent replaces this line with the subject of the case, its kind, the step reached and the latest snapshot.]
+This knowledge base holds everything the Findbuch template knows, the model a case writes in, the procedure its agents follow and the state of the template. It is written for the agents and the researcher of a case and for whoever develops the template. A case adds its own documents in `knowledge/case/`, which the agent creates in its first session as [Case files](procedure/case-files.md#knowledge-documents-of-the-case) describes.
 
 ## Documents
 
-- [project.md](project.md), the charter of the case from procedure/scope.md
-- [specification.md](specification.md), the user stories, competency questions, decisions and scenarios of the case
-- [data.md](data.md), the register, its mapping to the model, the case's own lists and the snapshots
-- [sources/](sources/), one profile per source, from the template [sources/source-profile.md](sources/source-profile.md)
-- [journal.md](journal.md), what is open and how the case reached its state
+| Path | Function | Routing question | Updated |
+|---|---|---|---|
+| [project.md](project.md) | Charter | What is the template, and what is decided? | on a change of purpose, scope or decisions |
+| [specification.md](specification.md) | Specification | Which questions must the model answer, and why does each property exist? | on a new scenario or requirement |
+| [model.md](model.md) | Domain knowledge | What does Findbuch Core record, and how is it written? | with every change of `model/core.ttl` |
+| [model-holdings.md](model-holdings.md) | Domain knowledge | How are levels and states of description recorded? | with every change of `model/holdings.ttl` |
+| [model-relations.md](model-relations.md) | Domain knowledge | How are connections with persons and subjects recorded? | with every change of `model/relations.ttl` |
+| [model-method.md](model-method.md) | Method | How is the model developed and tested, and where do its rules end? | on a change of the tests or the method |
+| [journal.md](journal.md) | Journal | What is open, and how did the template reach its state? | at the end of every session |
+| [procedure/overview.md](procedure/overview.md) | Procedure | Which kind of case, which roles, which order of steps? | on a change of roles or steps |
+| [procedure/case-files.md](procedure/case-files.md) | Procedure | Where does a case write, and what does each entry hold? | on a change of the case layout |
+| [procedure/scope.md](procedure/scope.md) to [procedure/derive.md](procedure/derive.md) | Procedure | What does the agent do in this step? | when a case finds a step that does not fit |
+| [procedure/human-decisions.md](procedure/human-decisions.md) | Procedure | What does a person decide, and how is it recorded? | on a change of the status rule |
+| [procedure/pitfalls.md](procedure/pitfalls.md) | Procedure | Which failures happened before? | when a case meets a new failure |
 
-## Reading order
+The steps between scope and derive are [sources](procedure/sources.md), [survey](procedure/survey.md), [freeze](procedure/freeze.md), [graph](procedure/graph.md), [checks](procedure/checks.md), [release](procedure/release.md) and [explore](procedure/explore.md), in the order the overview gives.
 
-For orientation, `INDEX.md`, `journal.md` and `project.md`. For survey and derive, add `data.md` and the profiles of the sources concerned. For checks and release, add `specification.md`.
+## Storage zones
+
+- `knowledge/` holds the durable knowledge documents of the template, and `knowledge/case/` those of the case built from it.
+- `model/` holds the model files, which are canonical for every definition, and the JSON-LD context. Its [README](../model/README.md) says what each file is.
+- `tests/` holds the checks of the template and `tests/fixtures/` their invented test data. Case agents do not read the fixtures.
+- `register/`, `snapshots/`, `checks/`, `release/`, `scripts/` and `build/` exist only in a case, as [Case files](procedure/case-files.md#where-the-case-lives) describes. `register/` is working data, `snapshots/` frozen states that never change, and `build/` generated output that is never edited.
+
+## Reading paths
+
+- Starting a case: [../SETUP.md](../SETUP.md), then [procedure/overview.md](procedure/overview.md), [procedure/case-files.md](procedure/case-files.md) and [model.md](model.md), then the step at hand. The extension documents follow once the case has chosen its extensions.
+- Continuing a case: `knowledge/case/journal.md` for what is open, then the step at hand and the case documents it names.
+- Deciding on a proposal of an agent: [procedure/human-decisions.md](procedure/human-decisions.md), then the pattern of the claim in the model documents.
+- Changing the model: [model-method.md](model-method.md), [specification.md](specification.md), the model documents and [journal.md](journal.md), since a change runs one SAMOD iteration with its tests.
+
+## Convention
+
+The knowledge base follows the [Promptotyping convention](https://dhcraft.org/Promptotyping/templates/convention.md), which explains the naming of files, the frontmatter schema and the routing of content to documents. Links are relative Markdown links, and `tests/check_links.py` checks them.
 
 ## Terms
 
-The terms of the model are defined in [schema/glossary.md](../schema/glossary.md) and those of the procedure in [procedure/terms.md](../procedure/terms.md). Terms that only this case uses are defined in `data.md` with its own lists.
+The terms of the model are defined in the model documents, quoted from the model files, and the procedure uses them in that sense. Where a procedure document and the model differ, the model files hold, and the agent of a case reports the difference as a data note on the template. These terms name parts of the work the model does not represent.
+
+### Case catalogue
+
+The competency questions of a case with their concrete parameters, expected answers and places of evidence, against which the checks run.
+
+### Data note
+
+A report by one role about an error in an entry another role owns, resolved by the owning role.
+
+### Findbuch
+
+The register across many sources that a case builds, aggregating metadata records about archival, library and museum material. In archival usage the word names the finding aid of a single holding.
+
+### Finding aid
+
+A catalogue, inventory, list or database by which an institution describes what it keeps. It is one kind of source among several.
+
+### Kind of case
+
+Regional or material-bound, or person- or subject-bound, as the [procedure overview](procedure/overview.md#two-kinds-of-case) describes.
+
+### Known-item list
+
+The versioned list of entries known beforehand, with the result each selection rule is expected to give for them.
+
+### Manifest
+
+The list of every file of a snapshot with path, byte count and SHA-256.
+
+### Population
+
+Everything a source offers in one counting unit, from which a selection rule selects. Its size is part of the reach.
+
+### Probe
+
+The comparison of a selection rule's result with a second route to the same entries, listing misses and false hits.
+
+### Projection
+
+A selection from the graph for one audience and purpose, built by positive selection as [Release](procedure/release.md) describes.
+
+### Register
+
+The working data in `register/` that the survey and derive roles write. A snapshot freezes the register, and the graph is built from the snapshot.
+
+### Scope rule
+
+The sentence against which the survey tests whether an entry belongs to the case, written in [Scope](procedure/scope.md).
+
+### Selection rule
+
+A rule by which records are selected from one source, a rule of the model that selects.
+
+### Verification, agentic review, scholarly validation
+
+Verification tests a result against a requirement written down in advance, best as code that can fail. Agentic review is the examination by an LLM agent against named criteria, and its findings are evidence. Scholarly validation is the judgement of a person with subject knowledge whether a result is warranted by the sources and fits its purpose.

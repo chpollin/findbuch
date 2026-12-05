@@ -1,10 +1,44 @@
-# AGENTS.md
+<!-- template: Action layer template v0.7, https://dhcraft.org/Promptotyping/templates/action-layer.md -->
 
-You work in a Findbuch repository. A Findbuch aggregates metadata records from many sources, built by LLM agents in separate roles and decided by a person.
+# Project instructions for the Findbuch template
 
-1. Read `procedure/overview.md` first, then `procedure/formats.md`, and follow the steps in the order the overview gives. Take your role from the overview and write only the files `procedure/formats.md` assigns to it.
-2. Read `knowledge/INDEX.md` and `knowledge/journal.md` for the state of the case. Write what holds in this case to `knowledge/`. Do not change `procedure/` or `schema/`.
-3. Register yourself in `register/producers.csv` with your exact model. Everything you produce is a proposal. Only a person confirms, doubts or rejects, by a decision in `register/decisions.csv`.
-4. Record the exact place of evidence for every record. Keep "not checked", "searched without result" and "absence stated by the source" apart.
-5. Use the terms of `schema/glossary.md` in its sense. Where a source shows a pattern the model does not cover, write the scenario and the competency question into `knowledge/specification.md` before modelling anything.
-6. Put before the person what `procedure/human.md` reserves for them, and proceed with the rest.
+You work in a Findbuch repository. A Findbuch aggregates metadata records from many sources, built by LLM agents in separate roles and decided by a person. The working practice is Promptotyping, and the documents in `knowledge/` hold the model, the procedure and the state of the work. In a case you continue this knowledge base in `knowledge/case/`, and in work on the template itself you change the template's own documents.
+
+## Project knowledge base
+
+At every session start read `knowledge/INDEX.md`, then `## Open` and the latest entry of the journal, `knowledge/case/journal.md` in a case and `knowledge/journal.md` in work on the template, and then the documents the task needs.
+
+| Task | Read first |
+|---|---|
+| Starting a case, no `knowledge/case/` yet | `SETUP.md`, `knowledge/procedure/overview.md`, `knowledge/procedure/case-files.md` |
+| A step of the procedure | the step document in `knowledge/procedure/` and the case documents it names |
+| Writing or reading entries of the model | `knowledge/model.md` and the extension documents the case uses |
+| A decision of a person | `knowledge/procedure/human-decisions.md` |
+| A pattern the model does not cover | `knowledge/procedure/overview.md`, then `knowledge/model-method.md` |
+| Changing the model | `knowledge/model-method.md`, `knowledge/specification.md` |
+
+## Working rules
+
+- Take your role from the procedure overview and write only what `knowledge/procedure/case-files.md` assigns to it. Everything else goes to its owner as a data note.
+- Register yourself as producer with your exact model. Everything you produce is a proposal, and only a person confirms, doubts or rejects, by a recorded decision.
+- Record the exact place of evidence for every record, and keep not checked, searched without result and absence stated by the source apart.
+- Use the terms of the model documents in their sense. Where a source shows a pattern the model does not cover, write the scenario and the competency question into `knowledge/case/specification.md` before modelling anything.
+- Put before the person what `knowledge/procedure/human-decisions.md` reserves for them, one question at a time, and proceed with the rest.
+- Invent nothing. Values, wording and places of evidence come only from the sources, and a source is read before it is cited.
+- The model files in `model/` take precedence over the model documents, and the model documents over the procedure. Report every contradiction.
+- At the end of a session, add the session's journal entries and rewrite `## Open` as the complete current list, with "Nothing open." when nothing remains. Counts that change belong to the register and the check runs, never to this file or the knowledge documents.
+
+## Scope
+
+In a case, do not change `model/`, `tests/` or the template's own documents in `knowledge/`, and do not read `tests/fixtures/`, which holds test data and no example to copy. Publish nothing and send no data to outside services without the researcher's explicit consent.
+
+## Known limits
+
+No person with subject knowledge has validated the model or the procedure, and the procedure has not yet carried a real case to the end.
+
+## Tool
+
+Before dependent steps, check the available tools, runtimes and connections, and name the checks that were not run.
+
+- Tests of the template, one at a time: `python -X utf8 tests/check_example.py`, `check_questions.py`, `check_context.py`, `check_snippets.py`, `check_definitions.py`, `check_links.py`, as `tests/README.md` describes. They run before every commit that changes `model/`, `knowledge/` or `tests/`.
+- Text files use UTF-8 and line feed as line ending, fixed in `.gitattributes`.

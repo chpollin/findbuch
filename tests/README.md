@@ -1,20 +1,51 @@
 # tests
 
-Three checks of model version 0.5 run from a fresh checkout. They need `rdflib` and `pyshacl`, which each script also declares as inline metadata. The first two are the data test and the query test of the SAMOD cycle described in `schema/method.md`, and the first also holds its model test. They take minutes, and copies of one script are not run in parallel.
-
-- `check_example.py` validates the worked example against the shapes with inference `none` and the schema files in the data graph. It then applies planted errors, each to a fresh copy of the example, and counts one as caught only if the shape named for it reports a violation whose focus node is the node the entry names. A second group applies correct variations and requires each to conform. Several entries of both groups come from an independent review of draft 0.4, which found wrong datasets that passed and correct ones that were rejected.
-- `check_questions.py` runs the competency questions of `schema/requirements.md` as SPARQL queries over the worked example and compares each answer with the expected rows.
-- `check_context.py` converts the worked example to JSON-LD compacted with `schema/findbuch.context.jsonld`, parses it back and requires a graph isomorphic to the example. It also requires that no key or type of the output still names a class or property of the Findbuch namespaces by IRI and that every class and property the schema files declare has a term.
+The checks of the template run from a fresh checkout. They need `rdflib` and, for two of them, `pyshacl`, which each script declares as inline metadata. Each exits with 0 only if all its checks pass and prints its counts. Run them one at a time, since the example check takes minutes.
 
     python -X utf8 tests/check_example.py
     python -X utf8 tests/check_questions.py
     python -X utf8 tests/check_context.py
+    python -X utf8 tests/check_snippets.py
+    python -X utf8 tests/check_definitions.py
+    python -X utf8 tests/check_links.py
 
-Each script exits with 0 only if all its checks pass and prints its counts. The model is not checked with a reasoner, since it is an application profile for exchanging and mapping data and carries no logical axioms a reasoner could test. The checks show that the shapes behave as intended on invented data. They do not show that the model fits real sources, which no person with subject knowledge has yet judged.
+## What each check does
+
+- `check_example.py` holds the model test and the data test of the SAMOD cycle in [knowledge/model-method.md](../knowledge/model-method.md). It validates the fixture against the shapes with inference none and the model files in the data graph. It then applies planted errors, each to a fresh copy of the fixture, and counts one as caught only if the shape named for it reports a violation whose focus node is the node the entry names. A second group applies correct variations and requires each to conform. Several entries of both groups come from an independent review of draft 0.4, which found wrong datasets that passed and correct ones that were rejected.
+- `check_questions.py` is the query test. It runs the competency questions of [knowledge/specification.md](../knowledge/specification.md) as SPARQL queries over the fixture and compares each answer with the expected rows.
+- `check_context.py` converts the fixture to JSON-LD compacted with `model/findbuch.context.jsonld`, parses it back and requires a graph isomorphic to the fixture. It also requires that no key or type of the output still names a class or property of the Findbuch namespaces by IRI and that every class and property the model files declare has a term.
+- `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, as the next section describes.
+- `check_links.py` resolves every relative link and anchor in the Markdown files of the repository.
+
+The model is not checked with a reasoner, since it is an application profile for exchanging and mapping data and carries no logical axioms a reasoner could test. The checks show that the shapes behave as intended on invented data. They do not show that the model fits real sources, which no person with subject knowledge has yet judged.
+
+## Snippets and definitions
+
+Every fenced block marked `json-ld` in `knowledge/model*.md` is a snippet. It names the shared context by its path relative to the document, `../model/findbuch.context.jsonld`, which the check replaces by the content of the file, and it declares its own prefixes for invented identifiers. A snippet that cannot stand alone names the fixture nodes it rests on in a comment on the line directly above its fence.
+
+    <!-- fixture: ex:catalogue ex:agent ex:snap -->
+
+The check builds a graph from the model files, the case value lists of the fixture (every subject under `cv:`) and the triples whose subject is a named fixture node, validates it with and without the snippet, and fails on every violation the snippet adds. Comparing with and without keeps the incomplete fixture nodes from counting. To show that it can fail, it then removes the producers of the snippet's nodes and requires a new violation.
+
+`check_definitions.py` reads the model documents for term entries, a line that starts with a compact IRI in backticks followed by a blockquote, and for list items that start with the compact IRI of a value. Every class must have an entry whose blockquote equals its `skos:definition`, every value list an entry whose blockquote equals its scope notes where it has any, and every value a list item with its English label and scope note. An entry that names nothing the model declares fails as well.
+
+## The fixture
+
+`fixtures/example.ttl` holds invented data for model version 0.5. No person, institution, identifier or number in it is real, and case agents do not read it. Its nine cases follow patterns met in the reference cases, and together they instantiate every class except the abstract claim and producer, use every value list, and use every property except `fbh:selection` and `fb:rawAnswer`. The tests exercise the first through the planted error "selection without words" and the second through the correct variation "reading with a raw answer". Each place of evidence serves one entry, and each case scheme under `cv:` names the core scheme it extends.
+
+1. A catalogue describes an estate. The record keeps the entry text with title, date, extent and holder as worded, and beside it stand a stated quantity, two counted quantities that differ from it, a dating and a statement naming the holder. The survey read the whole catalogue, so its reach names no rule and says how the catalogue was read.
+2. A museum report describes a sent letter, and the catalogue holds its draft. A person rejected the agent's proposal that both describe one object, stating the question and giving an answer and no purpose, and a same-text claim records that they carry one text. A digitised volume that contains the draft stands beside it as a representation.
+3. The catalogue states that the letters were not handed over. A curriculum vitae is listed as a photocopy and a letter as a later handwritten copy, and a newspaper clipping that the selection rule did not select stands as a candidate record with a dating that has only a latest date.
+4. An image database indexes a miniature under a controlled term, with a measured reach in a counting unit of the case. A rule run produced the record, the statement and the reaches, and each names its rules, one of which a person confirmed.
+5. A register lists a work under a person without saying in what sense, so the statement names three meanings and is open. A reconciliation with two authority candidates is open too, and it rests on a reading in which the agent was asked which authority entries may denote the person.
+6. The description of a dataset names a work about the person, and the survey concludes the connection from a word match. The statement rests on a reading that keeps the agent's question and answer. The survey also reconciles a person with an authority file without a record.
+7. A letter is described in the catalogue, the edition and a portal. A person confirmed that the three records describe one object, so the same-item claim names an item without properties. The register of the edition gives an authority identifier, captured as a record, so the source asserts the reconciliation. Two digital representations stand beside the records.
+8. The introduction of the edition describes the estate in words of its own, and a person confirmed, with a time of day, that it is the same unit of description as the catalogue record.
+9. The portal passes on the catalogue entry of the estate word for word, and a copy claim records that the two are one entry.
 
 ## Errors the shapes leave uncaught
 
-Some wrong data from the review stay uncaught on purpose, since `schema/method.md` leaves them to the procedure and to people.
+Some wrong data from the review stay uncaught on purpose, since [knowledge/model-method.md](../knowledge/model-method.md#limits-of-the-rules) leaves them to the procedure and to people.
 
 - A derived claim whose wording does not occur in its record, such as "54 Schreiben" read from a record that says "53 Schreiben".
 - A place of evidence whose locator does not lead to the entry.

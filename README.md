@@ -30,6 +30,9 @@ The checks of the model run from a fresh checkout and need Python with `rdflib` 
     python -X utf8 tests/check_example.py
     python -X utf8 tests/check_questions.py
     python -X utf8 tests/check_context.py
+    python -X utf8 tests/check_snippets.py
+    python -X utf8 tests/check_definitions.py
+    python -X utf8 tests/check_links.py
 
 ## What the repository holds
 
@@ -37,29 +40,27 @@ The checks of the model run from a fresh checkout and need Python with `rdflib` 
 |---|---|
 | [SETUP.md](SETUP.md) | the start prompt that sets up a case |
 | [AGENTS.md](AGENTS.md) | the working rules for every agent in the repository |
-| [procedure/](procedure/overview.md) | the procedure, step by step, independent of any case |
-| [schema/](schema/README.md) | the data model with its requirements, scenarios, glossary and method |
-| [example/](example/README.md) | one worked example with invented data that uses every element of the model |
-| [tests/](tests/README.md) | the checks of the model |
-| [knowledge/](knowledge/INDEX.md) | the knowledge base of your own case, empty until you start one |
+| [knowledge/](knowledge/INDEX.md) | the knowledge base of the template, with the model documents, the specification and the procedure in [knowledge/procedure/](knowledge/procedure/overview.md), continued by your case in `knowledge/case/` |
+| [model/](model/README.md) | the model files and the JSON-LD context |
+| [tests/](tests/README.md) | the checks of the model and the documents, with invented test data |
 
-`procedure/` and `schema/` stay as they are in a case. What holds in one case goes into `knowledge/`.
+`model/`, `tests/` and the template's own documents in `knowledge/` stay as they are in a case. What holds in one case goes into `knowledge/case/`.
 
 ## The procedure
 
-Each document is an instruction to the agent. It names what the agent does, what it checks and what it puts before the person for a decision. [Overview](procedure/overview.md) is the entry.
+Each document is an instruction to the agent. It names what the agent does, what it checks and what it puts before the person for a decision. [Overview](knowledge/procedure/overview.md) is the entry.
 
-1. [Scope](procedure/scope.md) settles the kind of case, the subject and the rule for what belongs to it.
-2. [Sources](procedure/sources.md) profiles each source with its selection rule and reach.
-3. [Survey](procedure/survey.md) writes the captured layer, record by record.
-4. [Freeze](procedure/freeze.md) fixes a snapshot with checksums.
-5. [Graph](procedure/graph.md) builds the knowledge graph and validates it against the model.
-6. [Checks](procedure/checks.md) verifies entries and prepares what a person validates.
-7. [Release](procedure/release.md) selects what an audience may see.
-8. [Explore](procedure/explore.md) builds views and search.
-9. [Derive](procedure/derive.md) adds the derived layer, after which steps 4 to 8 run again.
+1. [Scope](knowledge/procedure/scope.md) settles the kind of case, the subject and the rule for what belongs to it.
+2. [Sources](knowledge/procedure/sources.md) profiles each source with its selection rule and reach.
+3. [Survey](knowledge/procedure/survey.md) writes the captured layer, record by record.
+4. [Freeze](knowledge/procedure/freeze.md) fixes a snapshot with checksums.
+5. [Graph](knowledge/procedure/graph.md) builds the knowledge graph and validates it against the model.
+6. [Checks](knowledge/procedure/checks.md) verifies entries and prepares what a person validates.
+7. [Release](knowledge/procedure/release.md) selects what an audience may see.
+8. [Explore](knowledge/procedure/explore.md) builds views and search.
+9. [Derive](knowledge/procedure/derive.md) adds the derived layer, after which steps 4 to 8 run again.
 
-[Formats](procedure/formats.md) gives every file the steps write, [Human decisions](procedure/human.md) what stays with the person, [Pitfalls](procedure/pitfalls.md) the failures seen so far and [Terms](procedure/terms.md) the words the procedure adds to the model.
+[Case files](knowledge/procedure/case-files.md) says where a case writes and what each entry holds, [Human decisions](knowledge/procedure/human-decisions.md) what stays with the person, [Pitfalls](knowledge/procedure/pitfalls.md) the failures seen so far, and the [index](knowledge/INDEX.md#terms) the words the procedure adds to the model.
 
 A case is either bound to a region or a kind of material, and then asks what institutions hold and how deeply they describe it, or bound to a person or subject, and then asks which records connect with it wherever they are kept. The steps say where the two differ.
 
@@ -77,17 +78,17 @@ Its central things are these.
 
 Two extensions add what only some cases need. Holdings adds the level of a record and the state of description. Relations adds the statement that connects a record with a person, body, place or subject.
 
-[schema/README.md](schema/README.md) describes the files, [schema/glossary.md](schema/glossary.md) defines every term, and [schema/requirements.md](schema/requirements.md) states the user stories and competency questions the model must answer.
+[model/README.md](model/README.md) describes the files, [knowledge/model.md](knowledge/model.md) explains every term, and [knowledge/specification.md](knowledge/specification.md) states the user stories and competency questions the model must answer.
 
 ## How the model is developed
 
-The model follows SAMOD, the Simplified Agile Methodology for Ontology Development (Peroni, 2017, DOI 10.1007/978-3-319-54627-8_5). Each step starts from a scenario in plain language, states the questions the model must answer, and passes only when the example data conform and the questions return their expected answers. [schema/method.md](schema/method.md) describes the cycle and where this work deviates from it. Validation uses SHACL without inference, the tests include wrong data that must be rejected and correct data that must be accepted, and LLM agents fill the role of the engineer.
+The model follows SAMOD, the Simplified Agile Methodology for Ontology Development (Peroni, 2017, DOI 10.1007/978-3-319-54627-8_5). Each step starts from a scenario in plain language, states the questions the model must answer, and passes only when the example data conform and the questions return their expected answers. [knowledge/model-method.md](knowledge/model-method.md) describes the cycle and where this work deviates from it. Validation uses SHACL without inference, the tests include wrong data that must be rejected and correct data that must be accepted, and LLM agents fill the role of the engineer.
 
 ## State and limits
 
 - The procedure has been tried once by a fresh agent and revised from its findings. It has not yet carried a case of another person to the end.
-- The model has been tested on its worked example and on the real data of one case. An independent review found errors in two earlier drafts, and the current draft takes them up.
-- The rules catch typical errors of agents. They do not make data trustworthy. Whether a quoted wording really stands in the source, whether a place of evidence is exact and whether the questions are the right ones are judgements for people, and [schema/README.md](schema/README.md) lists these limits.
+- The model has been tested on its invented test data and on the real data of one case. An independent review found errors in two earlier drafts, and the current draft takes them up.
+- The rules catch typical errors of agents. They do not make data trustworthy. Whether a quoted wording really stands in the source, whether a place of evidence is exact and whether the questions are the right ones are judgements for people, and [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.
 - The namespaces of the model are placeholders.
 - The review by people with subject knowledge is open.
 

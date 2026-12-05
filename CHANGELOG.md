@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased, template as a Promptotyping project, 2026-12-05
+
+All knowledge of the template lies in `knowledge/`, following the Promptotyping convention, with an index, charter, specification, journal, model documents and the procedure in `knowledge/procedure/`. The model files moved from `schema/` to `model/`. The glossary and the scenarios are merged into `knowledge/model.md`, `knowledge/model-holdings.md` and `knowledge/model-relations.md`, which explain each pattern once with its definitions quoted from the model files and a JSON-LD snippet. The requirements became `knowledge/specification.md`, the method `knowledge/model-method.md`. The procedure is shortened, prescribes no working format and names the fields of each entry by reference to the model, and a case keeps its knowledge in `knowledge/case/`, created in its first session. The worked example became test data in `tests/fixtures/example.ttl`, which case agents do not read, and its invented duke is now named Mustermund. New checks validate the snippets, compare the quoted definitions with the model files and resolve every relative link. The model itself is unchanged. No person has validated this state.
+
 ## Unreleased, model draft 0.5 and README, 2026-12-05
 
 The model is rebuilt on source, record, item and representation with a captured and a derived layer, documented in SAMOD form with scenarios, glossary, method and a JSON-LD context. Draft 0.5 takes up an independent review of draft 0.4. It keeps one notion of deciding, lets only persons decide, adds the same-unit and copy claims, binds case value lists to the core lists they extend and states the limits of its rules. The README describes the repository in this state. No person has validated this state.
