@@ -19,7 +19,7 @@ Three rules hold throughout.
 - Every claim says whether the source asserts it or the survey concluded it.
 - The survey records its own gaps. A source that was not checked, a search without result and an absence the source states are three different things, and for each source the Findbuch says how much of it was taken.
 
-Several agents work on a case in separate roles. One surveys the sources, one derives, one checks entries against their places of evidence, one builds, and one uses the result as a stranger would. The working assumption of the method is that this knowledge structure, with fixed terms, proposals and marked gaps, lets one person stay in control of work done by several agents. The author has observed this in two cases of his own. It has not been tested by comparison.
+Several agents work on a case in separate roles. One surveys the sources, one derives, one checks entries against their places of evidence, one builds, and one uses the result as a stranger would. The working assumption of the method is that this knowledge structure, with fixed terms, proposals and marked gaps, lets one person stay in control of work done by several agents. The author has observed this in the two reference cases. It has not been tested by comparison.
 
 ## Start
 
