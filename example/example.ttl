@@ -154,6 +154,7 @@ ex:d-draft a fb:Dating ; fb:ofRecord ex:r-draft ; fb:fromField dcterms:date ; fb
 ex:same1 a fb:SameItem ; fb:links ex:r-report, ex:r-draft ;
     fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-rejected ; fb:inSnapshot ex:snap .
 ex:dec4 a fb:Decision ; fb:decides ex:same1 ; fb:verdict fbv:status-rejected ;
+    fb:question "Do the report and the catalogue describe the same physical letter?" ;
     fb:answer "The report describes the sent letter, the catalogue holds the draft. Same text, two carriers." ;
     fb:producedBy ex:expert ; fb:decidedOn "2026-01-21"^^xsd:date ; fb:inSnapshot ex:snap .
 
@@ -232,7 +233,8 @@ ex:dec3 a fb:Decision ; fb:decides ex:unitRule ; fb:verdict fbv:status-confirmed
     fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ; fb:purpose "Check of the counting rules before the first internal release." .
 
 # Case 5. A register lists a work under the person without saying in what sense. Three meanings stay candidates.
-# The survey found two authority entries that may be the duke, so the reconciliation is open.
+# The survey found two authority entries that may be the duke, so the reconciliation is open. It rests on a reading
+# of the agent, which keeps the question put to the agent and its answer.
 
 ex:r-work a fb:Record ; fb:inSource ex:workIndex ; fb:selectionState fbv:selectionState-selected ;
     dcterms:identifier "/werk/0001" ; dcterms:title "Admonitio Leopoldi" ;
@@ -247,10 +249,16 @@ ex:st-register a fbr:Statement ; fb:ofRecord ex:r-work ; fb:fromField fb:wording
     fb:producedBy ex:parser ; fb:byRule ex:nameRule ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
 ex:rec-leopold a fb:Reconciliation ; fb:ofRecord ex:r-work ; fb:entity ex:leopold ;
-    fb:candidate auth:p-100, auth:p-200 ;
+    fb:candidate auth:p-100, auth:p-200 ; fb:basedOn ex:reading-leopold ;
     fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-# Case 6. The description of a dataset names a work about the person. The survey concludes the connection from a word match.
+ex:reading-leopold a fb:Reading ; fb:producedBy ex:agent ; fb:readingOf ex:r-work ; fb:readOn "2026-01-12"^^xsd:date ;
+    fb:question "Which entries of the authority file may denote the person under the register heading of this record?" ;
+    fb:answer "Two entries fit the heading 'Leopold, Herzog', p-100 and p-200. The record gives nothing that decides between them." ;
+    fb:inSnapshot ex:snap .
+
+# Case 6. The description of a dataset names a work about the person. The survey concludes the connection from a word match,
+# and the statement rests on the reading in which the agent was asked about the record.
 # The survey also looked Anna Beispiel up in the authority file itself, without a record.
 
 ex:r-dataset a fb:Record ; fb:inSource ex:dataRepo ; fb:selectionState fbv:selectionState-selected ;
@@ -260,8 +268,13 @@ ex:r-dataset a fb:Record ; fb:inSource ex:dataRepo ; fb:selectionState fbv:selec
 
 ex:st-match a fbr:Statement ; fb:ofRecord ex:r-dataset ; fb:fromField dcterms:description ; fb:wording "Vita Leopoldi" ;
     fb:entity ex:leopold ; fbr:via ex:vita ; fbr:meaning cv:meaning-mentioned ;
-    fbr:evidenceType fbv:evidence-text ; fbr:linkControl fbv:link-nameMatch ; fb:evidence ex:p8 ;
+    fbr:evidenceType fbv:evidence-text ; fbr:linkControl fbv:link-nameMatch ; fb:evidence ex:p8 ; fb:basedOn ex:reading-dataset ;
     fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+
+ex:reading-dataset a fb:Reading ; fb:producedBy ex:agent ; fb:readingOf ex:r-dataset ; fb:readOn "2026-01-12"^^xsd:date ;
+    fb:question "Does this record name a person of the case, directly or through a work about the person? Quote the words." ;
+    fb:answer "It names the Vita Leopoldi, a work about Duke Leopold. Only the name agrees." ;
+    fb:inSnapshot ex:snap .
 
 ex:rec-anna a fb:Reconciliation ; fb:entity ex:anna ; fb:candidate auth:p-400 ;
     fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .

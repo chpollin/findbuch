@@ -714,6 +714,35 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX["st-match"],
         lambda g: g.remove((EX["st-match"], FBR.evidenceType, None)),
     ),
+    "authority link control on a survey-asserted statement": (
+        "StatementShape",
+        EX["st-match"],
+        lambda g: g.set((EX["st-match"], FBR.linkControl, FBV["link-authority"])),
+    ),
+    "records confirmed both as one item and as one text": (
+        "SameTextShape",
+        EX.textx,
+        _patch(
+            add="ex:textx a fb:SameText ; fb:links ex:r-letter-cat, ex:r-letter-ed ; "
+            "fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:expert ; "
+            "fb:status fbv:status-confirmed ; fb:inSnapshot ex:snap ."
+        ),
+    ),
+    "reading produced by a person": (
+        "ReadingShape",
+        EX["reading-dataset"],
+        lambda g: g.set((EX["reading-dataset"], FB.producedBy, EX.expert)),
+    ),
+    "reading without question": (
+        "ReadingShape",
+        EX["reading-dataset"],
+        lambda g: g.remove((EX["reading-dataset"], FB.question, None)),
+    ),
+    "reading carrying a status": (
+        "ReadingShape",
+        EX["reading-leopold"],
+        lambda g: g.add((EX["reading-leopold"], FB.status, FBV["status-proposal"])),
+    ),
 }
 
 # Correct data that the shapes must accept.
@@ -827,6 +856,19 @@ ACCEPTED: dict[str, Mutation] = {
     "same letter listed twice in one catalogue": _patch(
         add=_record("ex:dup", "ex:catalogue", "ex:p11", "fb:within ex:r-estate ;")
         + f" ex:samed a fb:SameItem ; fb:links ex:dup, ex:r-letter-cat ; {SURVEY} ."
+    ),
+    "claim resting on two readings": _patch(
+        add="ex:readingx a fb:Reading ; fb:producedBy ex:agent ; fb:readingOf ex:p8 ; "
+        'fb:question "Under which heading does the dataset list this record?" ; '
+        'fb:answer "Under the heading of the work, not under a person." . '
+        "ex:st-match fb:basedOn ex:readingx ."
+    ),
+    "reading with a raw answer": lambda g: g.add(
+        (
+            EX["reading-leopold"],
+            FB.rawAnswer,
+            Literal('{"candidates": ["p-100", "p-200"], "decisive": null}'),
+        )
     ),
 }
 

@@ -95,7 +95,7 @@ fb:SameText a rdfs:Class ;
     rdfs:subClassOf fb:Claim ;
     rdfs:label "Same-text claim"@en, "Textgleichheit"@de ;
     skos:definition "The claim that two or more records concern the same text on different carriers, such as a draft and the letter that was sent."@en ;
-    skos:scopeNote "Never names an item, because the carriers differ."@en .
+    skos:scopeNote "Never names an item, because the carriers differ. A confirmed same-text claim therefore never links only records that a confirmed same-item claim puts on one carrier."@en .
 
 fb:SameUnit a rdfs:Class ;
     rdfs:subClassOf fb:Claim ;
@@ -161,6 +161,13 @@ fb:RuleRun a rdfs:Class ; rdfs:subClassOf fb:Producer, prov:SoftwareAgent ;
     rdfs:label "Rule run"@en ;
     skos:definition "A deterministic program that applied one or more rules. Each claim it produced names the rules it was produced by with fb:byRule."@en .
 
+fb:Reading a rdfs:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Reading"@en, "Lesevorgang"@de ;
+    skos:definition "One reading in which an LLM agent or a rule run looked at a record, a place of evidence or a representation and gave an answer to a question put to it."@en ;
+    skos:scopeNote "The trace behind a proposal, so that a person can check how the proposal arose. A claim names the readings it rests on with fb:basedOn."@en ;
+    skos:scopeNote "Not a claim and never a decision. It has no status, and no status rule looks at it. A person does not read in this sense, since what a person judges is a decision."@en .
+
 fb:Rule a rdfs:Class ;
     rdfs:subClassOf prov:Plan ;
     rdfs:label "Rule"@en, "Regel"@de ;
@@ -179,16 +186,18 @@ fb:assertedBy a rdf:Property ; rdfs:domain fb:Claim ; rdfs:range skos:Concept ;
 fb:assertingParty a rdf:Property ; rdfs:domain fb:Claim ; rdfs:range skos:Concept ;
     rdfs:comment "Optional, and only on a claim the source asserts. Value from a case scheme that extends fbv:assertingParty and says who within the source asserts, such as cataloguer, editor or community."@en .
 fb:producedBy a rdf:Property ; rdfs:subPropertyOf prov:wasAttributedTo ; rdfs:range fb:Producer ;
-    rdfs:comment "Used on a claim, a rule and a decision. The producer of a decision is always a person."@en .
+    rdfs:comment "Used on a claim, a rule, a decision and a reading. The producer of a decision is always a person, the producer of a reading never."@en .
 fb:status a rdf:Property ; rdfs:range skos:Concept ;
     rdfs:comment "Value from fbv:status. Used on a claim and a rule. It is the current status. An earlier status follows from the dated decisions of persons."@en .
 fb:inSnapshot a rdf:Property ; rdfs:range fb:Snapshot ;
-    rdfs:comment "A snapshot the claim or decision belongs to. A claim may belong to several."@en .
+    rdfs:comment "A snapshot the claim, decision or reading belongs to. A claim may belong to several."@en .
 fb:evidence a rdf:Property ; rdfs:domain fb:Claim ; rdfs:range fb:PlaceOfEvidence .
 fb:wording a rdf:Property ; rdfs:domain fb:Claim ;
     rdfs:comment "On a record the full text of the entry. On a derived claim the exact span of the record it was derived from. Always unchanged and never empty."@en .
 fb:byRule a rdf:Property ; rdfs:domain fb:Claim ; rdfs:range fb:Rule ;
     rdfs:comment "A rule the claim was produced by. A claim a rule run produced names at least one."@en .
+fb:basedOn a rdf:Property ; rdfs:domain fb:Claim ; rdfs:range fb:Reading ;
+    rdfs:comment "A reading the claim rests on. Optional, and a claim may rest on several."@en .
 
 # Derived claims
 
@@ -206,7 +215,8 @@ fb:inSource a rdf:Property ; rdfs:range fb:Source ;
 fb:landingPage a rdf:Property ;
     rdfs:comment "IRI of the page of a source, or of an entry in its source. Several values are allowed, such as a permalink and a catalogue address."@en .
 fb:locator a rdf:Property ; rdfs:domain fb:PlaceOfEvidence ; rdfs:comment "Section, page, anchor, record number or field."@en .
-fb:readOn a rdf:Property ; rdfs:domain fb:PlaceOfEvidence ; rdfs:range xsd:date .
+fb:readOn a rdf:Property ; rdfs:range xsd:date ;
+    rdfs:comment "The day a place of evidence was read, or the day of a reading."@en .
 fb:checksum a rdf:Property ; rdfs:domain fb:PlaceOfEvidence ; rdfs:comment "Checksum of the retrieved file the place lies in."@en .
 
 # Record. Its text fields are dcterms:title, dcterms:description, dcterms:identifier, dcterms:extent and dcterms:date,
@@ -289,11 +299,21 @@ fb:role a rdf:Property ; rdfs:domain fb:PersonProducer .
 fb:ruleText a rdf:Property ; rdfs:domain fb:Rule .
 fb:decides a rdf:Property ; rdfs:domain fb:Decision ; rdfs:comment "The claim or rule decided on."@en .
 fb:verdict a rdf:Property ; rdfs:domain fb:Decision ; rdfs:range skos:Concept ; rdfs:comment "Value from fbv:status."@en .
-fb:answer a rdf:Property ; rdfs:domain fb:Decision ; rdfs:comment "What was decided, in words."@en .
+fb:answer a rdf:Property ;
+    rdfs:comment "An answer in words. On a decision what the person decided, on a reading what the agent or rule run answered."@en .
+fb:question a rdf:Property ;
+    rdfs:comment "The question or instruction as it was put, in words. Required on a reading, optional on a decision, where it is the question the person was asked."@en .
 fb:purpose a rdf:Property ; rdfs:domain fb:Decision ; rdfs:comment "What the decision was taken for."@en .
 fb:decidedOn a rdf:Property ; rdfs:domain fb:Decision ;
     rdfs:comment "An xsd:date or xsd:dateTime. A time lets a person correct a decision on the same day. Decisions are ordered by their written value, so a decision with a date only counts as earlier than one with a time on that day, and times are given in one time zone."@en .
 fb:manifestChecksum a rdf:Property ; rdfs:domain fb:Snapshot .
+
+# Readings
+
+fb:readingOf a rdf:Property ; rdfs:domain fb:Reading ;
+    rdfs:comment "A record, place of evidence or representation that was read. A reading names at least one."@en .
+fb:rawAnswer a rdf:Property ; rdfs:domain fb:Reading ;
+    rdfs:comment "The unedited output of the agent or rule run, where it differs from the answer in words."@en .
 
 # Value lists
 

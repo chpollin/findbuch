@@ -74,6 +74,9 @@ Each question is given as a user story followed by its competency question. The 
 17. As a researcher who weighs agreement between sources, I want to know which records only pass on the entry of another source, so that I do not count a copy as an independent witness.
 
     Which records pass on the entry of a record in another source, and of which record?
+18. As a person who decides on a proposal, I want to see the question an agent was asked and what it answered, so that I judge the proposal by the reading behind it and not only by its result.
+
+    For a given claim, which readings does it rest on, by which agent or rule run, with which question and answer?
 
 ## Requirements beyond the questions
 
@@ -101,6 +104,7 @@ Each question is given as a user story followed by its competency question. The 
 - A claim or a rule leaves the status proposal only if a person produced it, if the latest decision of a person gives that status, or, for confirmed, if a rule run produced it and all the rules it names with `fb:byRule` are confirmed. Nothing an LLM agent produced counts as confirmed, doubted or rejected without a person. Only persons decide.
 - A person is recorded by `fb:role` and institution, not by name. An LLM agent session is recorded with its `fb:model` and may give the `fb:promptChecksum` of its instructions, so that its output can be traced to the run that produced it.
 - A rule states in `fb:ruleText` what it selects or produces, so that a person can review it before its results.
+- A person who decides on a proposal can see the question an agent was asked and what it answered. A claim names the readings it rests on with `fb:basedOn`. A reading names what was read with `fb:readingOf`, the question with `fb:question` and the answer, and it may keep the unparsed output with `fb:rawAnswer`. A reading is a trace, never a claim or a decision, and carries no status. A decision may state the question it settles with `fb:question`.
 - A decision is dated with `fb:decidedOn`, by date or by time, and `fb:status` is the current status. An earlier status follows from the dated decisions.
 - A release freezes the survey as a snapshot identified by its `fb:manifestChecksum`, and every claim names the snapshots it belongs to with `fb:inSnapshot`.
 
@@ -111,13 +115,13 @@ Each question is given as a user story followed by its competency question. The 
 
 ### Relations and holdings
 
-- A statement says with `fbr:evidenceType` how the source evidences the connection, independently of its meaning and of the control of the link.
+- A statement says with `fbr:evidenceType` how the source evidences the connection, independently of its meaning and of the control of the link. An authority identifier given by the source is a control only of a statement the source asserts.
 - A connection may run through an intermediate thing, `fbr:via`, such as a work about the person through which a dataset mentions the person.
 - A state of description whose coverage is a selection says in words what the source selects, `fbh:selection`, since a selection can be named without numbers.
 
 ### Value lists and validation
 
-- Records belong to one object only through a same-item claim, and only a confirmed one names the item. Contradicting claims stay side by side.
+- Records belong to one object only through a same-item claim, and only a confirmed one names the item. Contradicting claims stay side by side, but records that a confirmed same-item claim puts on one carrier are not also confirmed as one text on different carriers.
 - A case can add its own values for kinds of source, counting units, object kinds, meanings, asserting parties, evidence types and levels without changing the core, in a scheme that names the core scheme it extends with `fb:extends`. Values of one list cannot stand in for values of another.
 - The model reuses Dublin Core terms for the text fields of a record and states its closeness to established vocabularies with `skos:closeMatch`. It adds no logical axioms and is validated without inference.
 

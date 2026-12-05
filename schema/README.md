@@ -13,7 +13,9 @@ Records belong together only through claims. A same-item claim says that records
 
 Every claim says whether the source asserts it or the survey concluded it, who produced it and in which snapshots it stands. A reconciliation with one candidate and a statement with one meaning state a match or a meaning, and with several values they are open. Whether a claim holds is said only by its status and by the decisions of persons, and only persons decide. Its status leaves proposal only through a person, through the latest decision of a person, or through a rule run under rules that are all confirmed. The status is the current one, and an earlier status follows from the dated decisions.
 
-- `core.ttl` is Findbuch Core, which every case uses. It holds source, record, item, representation, place of evidence and snapshot, the claims quantity, dating, reconciliation, same-item, same-text, same-unit, copy, empty result and reach, the producers, the rule and the decision, and the value lists that are the same for every case.
+A claim may name the readings it rests on. A reading records that an LLM agent or a rule run looked at a record, a place of evidence or a representation, with the question it was asked and the answer it gave, so that a person who decides on the proposal sees how it arose. A reading is a trace, not a claim and never a decision, and it carries no status.
+
+- `core.ttl` is Findbuch Core, which every case uses. It holds source, record, item, representation, place of evidence and snapshot, the claims quantity, dating, reconciliation, same-item, same-text, same-unit, copy, empty result and reach, the producers, the rule, the decision and the reading, and the value lists that are the same for every case.
 - `core-shapes.ttl` holds the SHACL shapes of the core. They state what must be complete and check the status rules and the cross-node conditions with SPARQL.
 - `holdings.ttl` is the extension for cases that ask what institutions keep and how deeply it is described. It adds the level of a record and the state of description with depth and coverage.
 - `relations.ttl` is the extension for cases that ask how records connect with a person, body, place or subject. It adds the statement with meaning, type of evidence and control of the link.
@@ -27,9 +29,10 @@ Validation runs with inference `none` and with the schema files loaded into the 
 
 ## Limits of the rules
 
-The shapes catch typical errors of agents, such as a missing place of evidence, a value from the wrong list, a status no person gave or a record that carries an interpretation. They do not make data trustworthy. Four things they deliberately leave unchecked, and the procedure and the people who decide must ensure them.
+The shapes catch typical errors of agents, such as a missing place of evidence, a value from the wrong list, a status no person gave or a record that carries an interpretation. They do not make data trustworthy. What they deliberately leave unchecked, the procedure and the people who decide must ensure.
 
 - That a derived wording really occurs in its record. The shapes check that a derived claim names a field its record has, and leave the comparison of the wording with the record text to the person who confirms the claim.
 - That a place of evidence is exact. The shapes check that it lies in the right source and has a locator and a reading day, and leave it to a person to open the place and find the entry there.
 - That a producer typed as a person is a person. The shapes reject a person node that carries the model or prompt checksum of an LLM agent or is typed as an agent or rule run, and the procedure must ensure that only a person is recorded as a person, since every status rule trusts persons.
+- That a reading is right. The shapes check that a reading names its producer, what it read, the question and the answer, and leave it to the person who decides to judge whether the answer is right and whether the claim follows from it.
 - That the questions are the right ones. The competency questions and the tests show that the model answers its own questions, and only the review by people with subject knowledge can show that these are the questions a case needs.

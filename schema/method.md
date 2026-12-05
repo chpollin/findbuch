@@ -40,11 +40,12 @@ The tests show that the model answers its own competency questions on the worked
 
 ## Limits of the rules
 
-The rules catch typical errors of agents. They do not make data trustworthy, and what a schema cannot prove is left to the procedure and to people. The shapes deliberately leave four things unchecked.
+The rules catch typical errors of agents. They do not make data trustworthy, and what a schema cannot prove is left to the procedure and to people. The shapes deliberately leave the following unchecked.
 
 - That a derived wording really occurs in its record. A substring test would reject legitimate normalisations, such as a span across a line break, and pass a wording copied from the wrong record. The person who confirms the claim compares it with the record.
 - That a place of evidence is exact. Only opening the source shows whether the locator leads to the entry.
 - That a producer typed as a person is a person. The shapes reject what visibly belongs to an LLM agent or a rule run, and the procedure must ensure that only a person is recorded as a person.
+- That a reading is right. The shapes check that it has its producer, question and answer, and the person who decides judges whether the answer holds and whether the claim follows from it.
 - That the questions are the right ones. This is the open review by people with subject knowledge.
 
 Some errors are no errors under the definitions of draft 0.5 and are therefore not checked. The status of a claim is its current status, so a claim that stands confirmed in a snapshot whose decisions came later is consistent, and the earlier status follows from the dated decisions.

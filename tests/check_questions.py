@@ -319,6 +319,29 @@ QUESTIONS = [
              ?copy fb:inSource ?copySource . ?original fb:inSource ?originalSource }""",
         {("r-estate-portal", "portal", "r-estate", "catalogue", "status-proposal")},
     ),
+    (
+        18,
+        "For a claim, which readings does it rest on, by which agent, with which question and answer?",
+        """SELECT ?claim ?reading ?agent ?question ?answer WHERE {
+             ?claim fb:basedOn ?reading .
+             ?reading fb:producedBy ?agent ; fb:question ?question ; fb:answer ?answer }""",
+        {
+            (
+                "rec-leopold",
+                "reading-leopold",
+                "agent",
+                "Which entries of the authority file may denote the person under the register heading of this record?",
+                "Two entries fit the heading 'Leopold, Herzog', p-100 and p-200. The record gives nothing that decides between them.",
+            ),
+            (
+                "st-match",
+                "reading-dataset",
+                "agent",
+                "Does this record name a person of the case, directly or through a work about the person? Quote the words.",
+                "It names the Vita Leopoldi, a work about Duke Leopold. Only the name agrees.",
+            ),
+        },
+    ),
 ]
 
 

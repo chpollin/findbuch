@@ -55,6 +55,7 @@ fbs:ClaimShape a sh:NodeShape ;
     sh:property [ sh:path fb:inSnapshot ; sh:minCount 1 ; sh:class fb:Snapshot ] ;
     sh:property [ sh:path fb:evidence ; sh:class fb:PlaceOfEvidence ] ;
     sh:property [ sh:path fb:byRule ; sh:class fb:Rule ] ;
+    sh:property [ sh:path fb:basedOn ; sh:class fb:Reading ] ;
     sh:property [ sh:path fb:wording ; sh:nodeKind sh:Literal ; sh:pattern "\\S" ] ;
     # What the source asserts has a place of evidence.
     sh:or ( [ sh:not [ sh:property [ sh:path fb:assertedBy ; sh:hasValue fbv:asserter-source ] ] ]
@@ -249,10 +250,22 @@ fbs:SameItemShape a sh:NodeShape ;
     sh:or ( [ sh:property [ sh:path fb:item ; sh:maxCount 0 ] ]
             [ sh:property [ sh:path fb:status ; sh:hasValue fbv:status-confirmed ] ] ) .
 
+# A same-text claim says the carriers differ. If a confirmed same-item claim already puts all its records on one
+# carrier, the two confirmations contradict each other.
+
 fbs:SameTextShape a sh:NodeShape ;
     sh:targetClass fb:SameText ;
     sh:property [ sh:path fb:links ; sh:minCount 2 ; sh:class fb:Record ] ;
-    sh:property [ sh:path fb:item ; sh:maxCount 0 ] .
+    sh:property [ sh:path fb:item ; sh:maxCount 0 ] ;
+    sh:sparql [
+        sh:message "A confirmed same-text claim links only records that a confirmed same-item claim puts on one carrier." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT DISTINCT $this ?value WHERE {
+              $this fb:status fbv:status-confirmed .
+              ?value a fb:SameItem ; fb:status fbv:status-confirmed .
+              FILTER NOT EXISTS { $this fb:links ?record . FILTER NOT EXISTS { ?value fb:links ?record } }
+            }""" ] .
 
 fbs:SameUnitShape a sh:NodeShape ;
     sh:targetClass fb:SameUnit ;
@@ -388,8 +401,24 @@ fbs:DecisionShape a sh:NodeShape ;
     sh:property [ sh:path fb:decidedOn ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ] ;
     sh:property [ sh:path fb:answer ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path fb:question ; sh:nodeKind sh:Literal ] ;
     sh:property [ sh:path fb:purpose ; sh:nodeKind sh:Literal ] ;
     sh:property [ sh:path fb:inSnapshot ; sh:class fb:Snapshot ] .
+
+# A reading is the trace of an LLM agent or a rule run behind a proposal. It is no claim and carries no status.
+
+fbs:ReadingShape a sh:NodeShape ;
+    sh:targetClass fb:Reading ;
+    sh:property [ sh:path fb:producedBy ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:class fb:LLMAgent ] [ sh:class fb:RuleRun ] ) ] ;
+    sh:property [ sh:path fb:readingOf ; sh:minCount 1 ;
+                  sh:or ( [ sh:class fb:Record ] [ sh:class fb:PlaceOfEvidence ] [ sh:class fb:Representation ] ) ] ;
+    sh:property [ sh:path fb:question ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ; sh:pattern "\\S" ] ;
+    sh:property [ sh:path fb:answer ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ; sh:pattern "\\S" ] ;
+    sh:property [ sh:path fb:rawAnswer ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path fb:readOn ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
+    sh:property [ sh:path fb:inSnapshot ; sh:class fb:Snapshot ] ;
+    sh:property [ sh:path fb:status ; sh:maxCount 0 ] .
 
 fbs:SnapshotShape a sh:NodeShape ;
     sh:targetClass fb:Snapshot ;

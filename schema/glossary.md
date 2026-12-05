@@ -62,7 +62,7 @@ The claim that two or more records describe the same physical object. Only a con
 
 German working word Textgleichheit.
 
-The claim that two or more records concern the same text on different carriers, such as a draft and the letter that was sent. It never names an item, because the carriers differ.
+The claim that two or more records concern the same text on different carriers, such as a draft and the letter that was sent. It never names an item, because the carriers differ. A confirmed same-text claim therefore never links only records that a confirmed same-item claim puts on one carrier.
 
 ### Same-unit claim
 
@@ -134,7 +134,13 @@ A stated rule by which records are selected or claims are produced, with a statu
 
 German working word Entscheidung.
 
-The recorded judgement of a person on a claim or a rule, with its verdict and its date or time. Only persons decide. A claim or rule leaves the status proposal only if a person produced it, if the latest decision of a person gives that status, or, for confirmed, if a rule run produced it and all the rules it names with `fb:byRule` are confirmed. A name-match statement is confirmed only through a person. A check by another agent session does not decide. A decision with a time lets a person correct a decision on the same day. Decisions are ordered by their written value, so a decision with a date only counts as earlier than one with a time on that day.
+The recorded judgement of a person on a claim or a rule, with its verdict and its date or time. Only persons decide. A claim or rule leaves the status proposal only if a person produced it, if the latest decision of a person gives that status, or, for confirmed, if a rule run produced it and all the rules it names with `fb:byRule` are confirmed. A name-match statement is confirmed only through a person. A check by another agent session does not decide. A decision with a time lets a person correct a decision on the same day. Decisions are ordered by their written value, so a decision with a date only counts as earlier than one with a time on that day. A decision may state the question it settles, besides its answer and purpose.
+
+### Reading
+
+German working word Lesevorgang.
+
+One reading in which an LLM agent or a rule run looked at a record, a place of evidence or a representation and gave an answer to a question put to it, with the question, the answer and, where kept, the unparsed output. It is the trace behind a proposal, so that a person can check how the proposal arose, and a claim names the readings it rests on. A reading is not a claim and never a decision. It has no status, and no status rule looks at it. A person does not read in this sense, since what a person judges is a decision. The shapes check that a reading has its producer, question and answer, not that the answer is right or that the claim follows from it. It is a kind of `prov:Activity`.
 
 ## Class of the extension Holdings
 
@@ -327,7 +333,7 @@ Open list `fbv:evidenceType`, the value of `fbr:evidenceType` on a statement. A 
 
 Closed list `fbv:linkControl`, the value of `fbr:linkControl` on a statement.
 
-- authority identifier given by the source (`fbv:link-authority`).
+- authority identifier given by the source (`fbv:link-authority`). Only on a statement the source asserts, since the source gives the identifier.
 - controlled term of the source (`fbv:link-sourceTerm`).
 - name match (`fbv:link-nameMatch`). Only the string agrees. It is a lead and never a confirmed identity without a person.
 

@@ -45,7 +45,8 @@ fbv:evidence-text  a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLa
     skos:scopeNote "The relation is read from a title, note or description."@en .
 
 fbv:linkControl a skos:ConceptScheme ; skos:prefLabel "Control of the link"@en .
-fbv:link-authority  a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLabel "authority identifier given by the source"@en .
+fbv:link-authority  a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLabel "authority identifier given by the source"@en ;
+    skos:scopeNote "Only on a statement the source asserts, since the source gives the identifier."@en .
 fbv:link-sourceTerm a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLabel "controlled term of the source"@en .
 fbv:link-nameMatch  a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLabel "name match"@en ;
     skos:scopeNote "Only the string agrees. A lead, never a confirmed identity without a person."@en .
@@ -67,6 +68,9 @@ fbs:StatementShape a sh:NodeShape ;
     sh:property [ sh:path fbr:evidenceType ; sh:minCount 1 ; sh:maxCount 1 ; sh:node fbs:EvidenceTypeValueShape ] ;
     sh:property [ sh:path fbr:linkControl ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( fbv:link-authority fbv:link-sourceTerm fbv:link-nameMatch ) ] ;
+    # An authority identifier given by the source is something the source says.
+    sh:or ( [ sh:not [ sh:property [ sh:path fbr:linkControl ; sh:hasValue fbv:link-authority ] ] ]
+            [ sh:property [ sh:path fb:assertedBy ; sh:hasValue fbv:asserter-source ] ] ) ;
     # A name match is confirmed only by a person, never by a rule.
     sh:sparql [
         sh:message "A statement from a name match is confirmed without a person." ;

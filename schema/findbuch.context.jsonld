@@ -32,6 +32,7 @@
     "RuleRun": "fb:RuleRun",
     "Rule": "fb:Rule",
     "Decision": "fb:Decision",
+    "Reading": "fb:Reading",
     "DescriptionState": "fbh:DescriptionState",
     "Statement": "fbr:Statement",
 
@@ -104,6 +105,11 @@
     "decidedOn": "fb:decidedOn",
     "manifestChecksum": "fb:manifestChecksum",
     "extends": { "@id": "fb:extends", "@type": "@id" },
+
+    "basedOn": { "@id": "fb:basedOn", "@type": "@id" },
+    "readingOf": { "@id": "fb:readingOf", "@type": "@id" },
+    "question": "fb:question",
+    "rawAnswer": "fb:rawAnswer",
 
     "level": { "@id": "fbh:level", "@type": "@id" },
     "depth": { "@id": "fbh:depth", "@type": "@id" },

@@ -19,13 +19,9 @@ Some wrong data from the review stay uncaught on purpose, since `schema/method.m
 - A derived claim whose wording does not occur in its record, such as "54 Schreiben" read from a record that says "53 Schreiben".
 - A place of evidence whose locator does not lead to the entry.
 - A node typed as a person that is in truth an LLM session but carries nothing of an agent.
+- A reading whose answer is wrong, or a claim that does not follow from the readings it rests on.
 
 Others are no errors under the definitions of draft 0.5.
 
 - A claim that stands confirmed in a snapshot while the deciding decision belongs only to a later snapshot. The status is the current status, and the earlier one follows from the dated decisions.
 - An LLM agent that marks its own reconciliation with one candidate as decided. The flag no longer exists, and a reconciliation with one candidate is a proposed match until a person decides.
-
-Two further cases from the review are wrong and stay uncaught, because no decision about them has been taken.
-
-- A statement the survey concluded that gives as control of its link an authority identifier given by the source.
-- Two records that persons confirmed both as one item and as one text on different carriers.
