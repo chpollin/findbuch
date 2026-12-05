@@ -50,7 +50,8 @@ The procedure is drawn from projects of the same author in which LLM agents buil
 
 ## State
 
-- Version 0.1.0, built. No person has validated the procedure.
+- Version 0.1.0, built. All procedure documents exist as drafts written by an LLM agent from the reference cases. No person has validated the procedure.
+- Text is licensed under CC BY 4.0, code under MIT.
 - Every entry an LLM agent produces is a proposal until a person or a validated deterministic rule confirms it. Version 1.0 of a case requires acceptance by a named person with subject knowledge.
 - The procedure has not yet been run by a fresh agent on a new case. That run is the test of this template.
 
@@ -59,4 +60,4 @@ The procedure is drawn from projects of the same author in which LLM agents buil
 - The repository name. The template is to be called `findbuch`. That name is in use for the Styrian case, so this working copy is called `findbuch-template` until the case repository is renamed.
 - Where the template keeps the knowledge about its own development, since `knowledge/` is reserved for the case of the person who uses it.
 - `procedure/` extends the Promptotyping convention, which so far places procedures in the action layer. Whether the convention adopts the folder is undecided.
-- Licence files and citation metadata. Intended are MIT for code and CC BY 4.0 for text.
+- The graph model. `procedure/graph.md` describes what the two reference cases do today. A shared model worked out from the questions both cases must answer is still to be designed.
