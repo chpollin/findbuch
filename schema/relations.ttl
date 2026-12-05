@@ -1,4 +1,5 @@
-# Findbuch extension Relations. Draft 0.3. For cases that ask how records connect items with a person, body, place or subject.
+# Findbuch extension Relations. Draft 0.4. For cases that ask how records connect with a person, body, place or subject.
+# A statement is a derived claim. It points to its record with fb:ofRecord and may name the field with fb:fromField.
 
 @prefix fb:   <https://example.org/findbuch/core#> .
 @prefix fbr:  <https://example.org/findbuch/relations#> .
@@ -6,33 +7,35 @@
 @prefix fbs:  <https://example.org/findbuch/shapes#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 
 <https://example.org/findbuch/relations> a owl:Ontology ;
     owl:imports <https://example.org/findbuch/core> ;
-    owl:versionInfo "0.3.0-draft" .
+    owl:versionInfo "0.4.0-draft" .
 
-fbr:Statement a owl:Class ;
+fbr:Statement a rdfs:Class ;
     rdfs:subClassOf fb:Claim ;
     rdfs:label "Statement"@en, "Aussage"@de ;
-    skos:definition "One connection of a record with a person, body, place or subject."@en ;
+    skos:definition "One connection of a record with a person, body, place or subject, derived from the text of the record."@en ;
     skos:scopeNote "What the connection means, how it is evidenced and how well the identity is controlled are three independent axes. Excludes facts about the person or subject itself, such as dates of life."@en .
 
-fbr:concerns a owl:ObjectProperty ; rdfs:domain fbr:Statement ;
-    rdfs:comment "The person, body, place or subject the record is connected with."@en .
-fbr:via a owl:ObjectProperty ; rdfs:domain fbr:Statement ;
+fbr:concerns a rdf:Property ; rdfs:domain fbr:Statement ;
+    rdfs:comment "The local person, body, place or subject node the record is connected with."@en .
+fbr:via a rdf:Property ; rdfs:domain fbr:Statement ;
     rdfs:comment "An intermediate thing through which the connection runs, such as a work about the person."@en .
-fbr:meaning a owl:ObjectProperty ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
+fbr:meaning a rdf:Property ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
     rdfs:comment "A value from the case scheme of meanings. Several values are the candidates while the meaning is undecided."@en .
-fbr:meaningDecided a owl:DatatypeProperty ; rdfs:domain fbr:Statement ; rdfs:range xsd:boolean .
-fbr:sourceField a owl:DatatypeProperty ; rdfs:domain fbr:Statement ;
-    rdfs:comment "The field or column of the source the statement was read from."@en .
-fbr:evidenceType a owl:ObjectProperty ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept .
-fbr:linkControl a owl:ObjectProperty ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept .
+fbr:meaningDecided a rdf:Property ; rdfs:domain fbr:Statement ; rdfs:range xsd:boolean .
+fbr:evidenceType a rdf:Property ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
+    rdfs:comment "Value from fbv:evidenceType or a case scheme."@en .
+fbr:linkControl a rdf:Property ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
+    rdfs:comment "Value from fbv:linkControl."@en .
 
-fbv:evidenceType a skos:ConceptScheme ; skos:prefLabel "Type of evidence"@en .
+fbv:evidenceType a skos:ConceptScheme ; skos:prefLabel "Type of evidence"@en ;
+    skos:scopeNote "Open. A case adds types of its own in its own scheme."@en .
 fbv:evidence-field a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "structured field"@en ;
     skos:scopeNote "The source has a field for this relation."@en .
 fbv:evidence-index a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "index or subject heading"@en ;
@@ -46,19 +49,29 @@ fbv:link-sourceTerm a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLa
 fbv:link-nameMatch  a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLabel "name match"@en ;
     skos:scopeNote "Only the string agrees. A lead, never a confirmed identity without a person."@en .
 
+fbs:prefixes sh:declare [ sh:prefix "fbr" ; sh:namespace "https://example.org/findbuch/relations#"^^xsd:anyURI ] .
+
 fbs:StatementShape a sh:NodeShape ;
     sh:targetClass fbr:Statement ;
     sh:property [ sh:path fb:ofRecord ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Record ] ;
     sh:property [ sh:path fbr:concerns ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property [ sh:path fbr:meaning ; sh:minCount 1 ; sh:class skos:Concept ] ;
+    sh:property [ sh:path fbr:meaning ; sh:minCount 1 ; sh:node fbs:OpenValueShape ] ;
     sh:property [ sh:path fbr:meaningDecided ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
-    sh:property [ sh:path fb:evidence ; sh:minCount 1 ] ;
-    sh:property [ sh:path fbr:evidenceType ; sh:minCount 1 ; sh:maxCount 1 ;
-                  sh:in ( fbv:evidence-field fbv:evidence-index fbv:evidence-text ) ] ;
+    sh:property [ sh:path fbr:evidenceType ; sh:minCount 1 ; sh:maxCount 1 ; sh:node fbs:OpenValueShape ] ;
     sh:property [ sh:path fbr:linkControl ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( fbv:link-authority fbv:link-sourceTerm fbv:link-nameMatch ) ] ;
     # A decided meaning is exactly one. An undecided one names at least two candidates.
     sh:or ( [ sh:property [ sh:path fbr:meaningDecided ; sh:hasValue true ] ;
               sh:property [ sh:path fbr:meaning ; sh:maxCount 1 ] ]
             [ sh:property [ sh:path fbr:meaningDecided ; sh:hasValue false ] ;
-              sh:property [ sh:path fbr:meaning ; sh:minCount 2 ] ] ) .
+              sh:property [ sh:path fbr:meaning ; sh:minCount 2 ] ] ) ;
+    # A name match is confirmed only by a person, never by a rule.
+    sh:sparql [
+        sh:message "A statement from a name match is confirmed without a person." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this fbr:linkControl fbv:link-nameMatch ; fb:status fbv:status-confirmed .
+              FILTER NOT EXISTS { $this fb:producedBy ?p . ?p a fb:PersonProducer }
+              FILTER NOT EXISTS { ?d fb:decides $this ; fb:verdict fbv:status-confirmed ; fb:producedBy ?dp . ?dp a fb:PersonProducer }
+            }""" ] .

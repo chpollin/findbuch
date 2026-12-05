@@ -1,12 +1,30 @@
-"""Run the competency questions of schema/requirements.md as queries over the worked example."""
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["rdflib"]
+# ///
+"""Run the competency questions of schema/requirements.md as SPARQL queries over the worked example.
+
+Data flow: the schema files and example/example.ttl are parsed into one graph, each question runs as a
+query, and its rows, shortened to local names, are compared with the expected rows. No inference runs,
+so every query names the classes the example states.
+
+Usage: python tests/check_questions.py. The exit code is 0 only if every question returns exactly its
+expected rows.
+"""
 
 import sys
 from pathlib import Path
 
-from rdflib import Graph
+from rdflib import Graph, URIRef
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = ("schema/core.ttl", "schema/holdings.ttl", "schema/relations.ttl", "example/example.ttl")
+FILES = (
+    "schema/core.ttl",
+    "schema/holdings.ttl",
+    "schema/relations.ttl",
+    "example/example.ttl",
+)
+EXAMPLE_IRI = "https://example.org/"
 PREFIXES = """
 PREFIX fb: <https://example.org/findbuch/core#>
 PREFIX fbh: <https://example.org/findbuch/holdings#>
@@ -14,16 +32,21 @@ PREFIX fbr: <https://example.org/findbuch/relations#>
 PREFIX fbv: <https://example.org/findbuch/vocab#>
 PREFIX cv: <https://example.org/findbuch/example/vocab#>
 PREFIX ex: <https://example.org/findbuch/example/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 """
+CC_BY_NC_SA = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+DCT_EXTENT = "http://purl.org/dc/terms/extent"
 
-# Number, question, query, expected rows as local names.
+# Number, question, query, expected rows. IRIs of the example namespaces appear as local names,
+# other IRIs in full, unbound cells as "None".
 QUESTIONS = [
     (
         1,
-        "Which records concern Duke Leopold, in which meaning, in which source, at which place?",
+        "Which records concern Duke Leopold, in which meaning, in which source, at which place of evidence?",
         """SELECT ?record ?meaning ?source ?place WHERE {
-             ?s a fbr:Statement ; fbr:concerns ex:leopold ; fb:ofRecord ?record ; fbr:meaning ?meaning ; fb:evidence ?place .
-             ?record fb:inSource ?source }""",
+             ?s a fbr:Statement ; fbr:concerns ex:leopold ; fb:ofRecord ?record ; fbr:meaning ?meaning .
+             ?record fb:inSource ?source .
+             OPTIONAL { ?s fb:evidence ?place } }""",
         {
             ("r-miniature", "meaning-depicted", "imageDb", "p6"),
             ("r-work", "meaning-author", "workIndex", "p7"),
@@ -34,13 +57,14 @@ QUESTIONS = [
     ),
     (
         2,
-        "Which records does the catalogue place under the estate, at which level, of which kind?",
-        """SELECT ?record ?level ?kind WHERE {
-             ?record fb:within ex:r-estate ; fbh:level ?level ; fb:objectKind ?kind }""",
+        "Which records does the catalogue place under the estate, at which level, of which kind, selected or candidate?",
+        """SELECT ?record ?level ?kind ?scope WHERE {
+             ?record fb:within ex:r-estate ; fbh:level ?level ; fb:objectKind ?kind ; fb:scope ?scope }""",
         {
-            ("r-draft", "level-piece", "kind-letter"),
-            ("r-cv", "level-piece", "kind-cv"),
-            ("r-letter-cat", "level-piece", "kind-letter"),
+            ("r-draft", "level-piece", "kind-letter", "scope-selected"),
+            ("r-cv", "level-piece", "kind-cv", "scope-selected"),
+            ("r-letter-cat", "level-piece", "kind-letter", "scope-selected"),
+            ("r-clipping", "level-piece", "kind-clipping", "scope-candidate"),
         },
     ),
     (
@@ -53,18 +77,19 @@ QUESTIONS = [
     ),
     (
         4,
-        "Which quantities are given for the estate, in which unit, asserted by whom?",
-        """SELECT ?value ?unit ?asserter WHERE {
-             ?q a fb:Quantity ; fb:ofRecord ex:r-estate ; fb:value ?value ; fb:countingUnit ?unit ; fb:assertedBy ?asserter }""",
+        "Which quantities are derived from the estate record, in which unit, from which field, asserted by whom?",
+        """SELECT ?value ?unit ?field ?asserter WHERE {
+             ?q a fb:Quantity ; fb:ofRecord ex:r-estate ; fb:value ?value ; fb:countingUnit ?unit ; fb:assertedBy ?asserter .
+             OPTIONAL { ?q fb:fromField ?field } }""",
         {
-            ("53.0", "unit-pieces", "asserter-source"),
-            ("55.0", "unit-records", "asserter-survey"),
-            ("110.0", "unit-sheets", "asserter-survey"),
+            ("53", "unit-pieces", DCT_EXTENT, "asserter-source"),
+            ("55", "unit-records", "None", "asserter-survey"),
+            ("110", "unit-sheets", "None", "asserter-survey"),
         },
     ),
     (
         5,
-        "For Anna Beispiel and for letters: which sources were not checked, searched without result, or state an absence?",
+        "For Anna Beispiel and for letters, which sources were not checked, searched without result, or state an absence?",
         """SELECT ?source ?case WHERE {
              ?e a fb:EmptyResult ; fb:inSource ?source ; fb:emptyCase ?case ; fb:searchedFor ?what .
              FILTER (?what IN (ex:anna, cv:kind-letter)) }""",
@@ -76,12 +101,35 @@ QUESTIONS = [
     ),
     (
         6,
-        "Which records are proposed or confirmed to be about the same item?",
-        """SELECT ?a ?b ?status WHERE {
-             ?s a fb:SameItem ; fb:links ?a, ?b ; fb:status ?status . FILTER (STR(?a) < STR(?b)) }""",
+        "Which records are claimed to describe the same item or to carry the same text, with which status and item?",
+        """SELECT ?kind ?a ?b ?status ?item WHERE {
+             ?s a ?kind ; fb:links ?a, ?b ; fb:status ?status .
+             FILTER (?kind IN (fb:SameItem, fb:SameText)) FILTER (STR(?a) < STR(?b))
+             OPTIONAL { ?s fb:item ?item } }""",
         {
-            ("r-draft", "r-report", "status-proposal"),
-            ("r-letter-cat", "r-letter-ed", "status-confirmed"),
+            ("SameItem", "r-draft", "r-report", "status-rejected", "None"),
+            ("SameText", "r-draft", "r-report", "status-proposal", "None"),
+            (
+                "SameItem",
+                "r-letter-cat",
+                "r-letter-ed",
+                "status-confirmed",
+                "item-letter17",
+            ),
+            (
+                "SameItem",
+                "r-letter-cat",
+                "r-letter-portal",
+                "status-confirmed",
+                "item-letter17",
+            ),
+            (
+                "SameItem",
+                "r-letter-ed",
+                "r-letter-portal",
+                "status-confirmed",
+                "item-letter17",
+            ),
         },
     ),
     (
@@ -91,20 +139,38 @@ QUESTIONS = [
              ?r a fb:Representation ; fb:ofRecord ?record ; fb:form ?form ; fb:contentKind ?content ;
                 fb:extent ?extent ; fb:rights ?rights }""",
         {
-            ("r-letter-cat", "form-iiif", "content-facsimile", "extent-whole", ""),
-            ("r-letter-ed", "form-text", "content-transcription", "extent-whole", "rights-notStated"),
-            ("r-draft", "form-mets", "content-facsimile", "extent-containing", "rights-notStated"),
+            (
+                "r-letter-cat",
+                "form-iiif",
+                "content-facsimile",
+                "extent-whole",
+                CC_BY_NC_SA,
+            ),
+            (
+                "r-letter-ed",
+                "form-text",
+                "content-transcription",
+                "extent-whole",
+                "rights-notStated",
+            ),
+            (
+                "r-draft",
+                "form-mets",
+                "content-facsimile",
+                "extent-containing",
+                "rights-notStated",
+            ),
         },
     ),
     (
         8,
-        "How much of each source did the survey take, and where is the total not measured?",
-        """SELECT ?source ?state ?population ?selected WHERE {
-             ?r a fb:Reach ; fb:inSource ?source ; fb:populationState ?state ; fb:selected ?selected .
+        "How much of each source did the survey take, by which rule, and where is the total not measured?",
+        """SELECT ?source ?rule ?state ?population ?selected WHERE {
+             ?r a fb:Reach ; fb:inSource ?source ; fb:byRule ?rule ; fb:populationState ?state ; fb:selected ?selected .
              OPTIONAL { ?r fb:population ?population } }""",
         {
-            ("imageDb", "population-measured", "211000", "242"),
-            ("workIndex", "population-notMeasured", "None", "12"),
+            ("imageDb", "nameRule", "population-measured", "211000", "242"),
+            ("workIndex", "nameRule", "population-notMeasured", "None", "12"),
         },
     ),
     (
@@ -112,7 +178,11 @@ QUESTIONS = [
         "Which statements have an undecided meaning, with which candidates?",
         """SELECT ?record ?meaning WHERE {
              ?s a fbr:Statement ; fbr:meaningDecided false ; fb:ofRecord ?record ; fbr:meaning ?meaning }""",
-        {("r-work", "meaning-author"), ("r-work", "meaning-subject"), ("r-work", "meaning-mentioned")},
+        {
+            ("r-work", "meaning-author"),
+            ("r-work", "meaning-subject"),
+            ("r-work", "meaning-mentioned"),
+        },
     ),
     (
         10,
@@ -124,11 +194,36 @@ QUESTIONS = [
     ),
     (
         11,
-        "Which claims has a person confirmed, and for what purpose?",
-        """SELECT ?claim ?purpose WHERE {
-             ?d a fb:Decision ; fb:decides ?claim ; fb:verdict fbv:status-confirmed ; fb:purpose ?purpose ;
-                fb:producedBy ?p . ?p a fb:PersonProducer }""",
-        {("same2", "Sample check for the first internal release.")},
+        "Which claims and rules has a person decided, with which verdict, answer and purpose?",
+        """SELECT ?target ?verdict ?answer ?purpose WHERE {
+             ?d a fb:Decision ; fb:decides ?target ; fb:verdict ?verdict ; fb:producedBy ?p . ?p a fb:PersonProducer .
+             OPTIONAL { ?d fb:answer ?answer } OPTIONAL { ?d fb:purpose ?purpose } }""",
+        {
+            (
+                "same2",
+                "status-confirmed",
+                "None",
+                "Sample check for the first internal release.",
+            ),
+            (
+                "nameRule",
+                "status-proposal",
+                "None",
+                "The rule misses records that use another name form.",
+            ),
+            (
+                "unitRule",
+                "status-confirmed",
+                "None",
+                "Check of the counting rules before the first internal release.",
+            ),
+            (
+                "same1",
+                "status-rejected",
+                "The report describes the sent letter, the catalogue holds the draft. Same text, two carriers.",
+                "None",
+            ),
+        },
     ),
     (
         12,
@@ -137,15 +232,48 @@ QUESTIONS = [
              ?claim fb:byRule ?rule . ?rule fb:status ?status . FILTER (?status != fbv:status-confirmed) }""",
         {("st-depicted", "nameRule"), ("reach1", "nameRule"), ("reach2", "nameRule")},
     ),
+    (
+        13,
+        "Which records hold material of the Stadtarchiv Musterstadt according to the captured holder text?",
+        """SELECT ?record ?source ?holder WHERE {
+             ?record a fb:Record ; fb:inSource ?source ; fb:holderText ?holder .
+             FILTER (CONTAINS(LCASE(STR(?holder)), "stadtarchiv musterstadt")) }""",
+        {
+            ("r-estate", "catalogue", "Stadtarchiv Musterstadt"),
+            ("r-letter-portal", "portal", "Stadtarchiv Musterstadt, NL 12"),
+        },
+    ),
+    (
+        14,
+        "Which records are dated within 1890 to 1900 according to the derived datings, to the year?",
+        """SELECT ?record ?from ?to WHERE {
+             ?d a fb:Dating ; fb:ofRecord ?record .
+             OPTIONAL { ?d fb:earliest ?earliest } OPTIONAL { ?d fb:latest ?latest }
+             BIND (xsd:integer(SUBSTR(STR(COALESCE(?earliest, ?latest)), 1, 4)) AS ?from)
+             BIND (xsd:integer(SUBSTR(STR(COALESCE(?latest, ?earliest)), 1, 4)) AS ?to)
+             FILTER (?from >= 1890 && ?to <= 1900) }""",
+        {("r-report", "1892", "1892"), ("r-draft", "1892", "1892")},
+    ),
+    (
+        15,
+        "Which local persons are reconciled with which authority entries, who asserts it, and which are undecided?",
+        """SELECT ?entity ?candidate ?decided ?asserter WHERE {
+             ?r a fb:Reconciliation ; fb:entity ?entity ; fb:candidate ?candidate ; fb:decided ?decided ; fb:assertedBy ?asserter }""",
+        {
+            ("leopold", "p-100", "false", "asserter-survey"),
+            ("leopold", "p-200", "false", "asserter-survey"),
+            ("carl", "p-300", "true", "asserter-source"),
+        },
+    ),
 ]
 
 
-def local(value) -> str:
-    """Shorten an IRI to its local name. Foreign IRIs outside the example become empty."""
+def _cell(value: object) -> str:
+    """Shorten an IRI of the example namespaces to its local name. Other IRIs and literals stay as text."""
     text = str(value)
-    if text.startswith("https://example.org/findbuch/"):
+    if isinstance(value, URIRef) and text.startswith(EXAMPLE_IRI):
         return text.rsplit("#", 1)[-1].rsplit("/", 1)[-1]
-    return "" if text.startswith("http") else text
+    return text
 
 
 def main() -> int:
@@ -154,13 +282,16 @@ def main() -> int:
         graph.parse(ROOT / name)
     failed = 0
     for number, question, query, expected in QUESTIONS:
-        rows = {tuple(local(cell) for cell in row) for row in graph.query(PREFIXES + query)}
+        rows = {
+            tuple(_cell(cell) for cell in row) for row in graph.query(PREFIXES + query)
+        }
         ok = rows == expected
         failed += not ok
         print(f"{'answered' if ok else 'FAILED  '} {number:>2}. {question}")
         if not ok:
             print("   missing:", sorted(expected - rows))
             print("   unexpected:", sorted(rows - expected))
+    print(f"questions answered {len(QUESTIONS) - failed} of {len(QUESTIONS)}")
     return 1 if failed else 0
 
 
