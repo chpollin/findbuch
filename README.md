@@ -1,63 +1,98 @@
 # Findbuch. Agent-Built Finding Aids as Knowledge Graphs
 
-This README is a first outline. It states what the repository is meant to become and what exists today. Nothing here is validated. The procedure documents and the graph model are drafts.
+A Findbuch in the sense of this repository aggregates metadata records from many sources, such as catalogues, inventories, databases, editions, bibliographies and aggregators. It never holds the originals. A person searches it to learn what is documented where, how deeply, and how far each entry can be trusted. In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many sources.
 
-A Findbuch in the sense of this repository is a register of evidence. It records which holdings on a subject exist, which institution keeps them, how deeply a finding aid describes them and at which place of the source that is stated. It collects references and copies no content. In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many institutions and their finding aids.
+This repository is a template. It holds the procedure by which LLM agents in an AI harness build such a Findbuch together with a researcher, and the data model the result is written in. Someone with a subject of their own clones the repository, hands the start prompt to a harness such as Claude Code, and is guided through a first complete pass.
 
-The repository is a template. It holds the procedure by which LLM agents survey sources, record entries with their evidence, freeze a state, build a knowledge graph from it, check it and release an exploration interface, with a researcher who decides and a subject expert who accepts the result. Someone with other data clones the repository, hands the start prompt to an AI harness such as Claude Code, and is guided through setting up and running a case of their own.
+Everything here is a draft. LLM agents wrote the procedure and the model, a researcher corrected them at the points that determined their shape, and no person with archival or library subject knowledge has validated them.
 
-The procedure is a Promptotyping profile. Promptotyping is the working practice, and this repository adds the procedure for one kind of research artefact.
+## The idea
 
-## How the repository is organised
+The work runs in two layers.
 
-| Path | Holds | Read by |
-|---|---|---|
-| `SETUP.md` | the start prompt that sets up a case | the person, once |
-| `AGENTS.md` | the working rules for every agent in the repository | agents, first |
-| `procedure/` | the procedure, step by step, independent of any case | agents and people |
-| `knowledge/` | the knowledge base of your own case, following the Promptotyping convention | agents and people |
-| `example/` | a small case with invented data | agents and people |
-| `schema/` | context and profile of the core schema | agents |
-| `tests/` | checks that run from a fresh checkout | agents |
+- The captured layer takes each record from its source unchanged, with its text fields as the source words them, its source and the exact place where it stands. This layer alone gives a first searchable Findbuch.
+- The derived layer holds what agents read out of the records afterwards, such as quantities, datings, connections with persons and subjects, and matches with authority files. Each derived claim points back to the record and the field it came from.
 
-The two folders `procedure/` and `knowledge/` hold different kinds of knowledge. `procedure/` states how the work is done and stays as it is. `knowledge/` states what holds in one case and grows with it.
+Three rules hold throughout.
+
+- Everything an agent produces is a proposal. Only a person confirms, doubts or rejects, by a dated decision.
+- Every claim says whether the source asserts it or the survey concluded it.
+- The survey records its own gaps. A source that was not checked, a search without result and an absence the source states are three different things, and for each source the Findbuch says how much of it was taken.
+
+Several agents work on a case in separate roles. One surveys the sources, one derives, one checks entries against their places of evidence, one builds, and one uses the result as a stranger would. The working assumption of the method is that this knowledge structure, with fixed terms, proposals and marked gaps, lets one person stay in control of work done by several agents. The author has observed this in two cases of his own. It has not been tested by comparison.
+
+## Start
+
+Clone the repository, open it in an AI harness that can read and write files and run commands, and give it the start prompt in [SETUP.md](SETUP.md). The agent reads the procedure, clarifies the case with you and carries one source through all steps, up to a view you can open locally.
+
+The checks of the model run from a fresh checkout and need Python with `rdflib` and `pyshacl`.
+
+    python -X utf8 tests/check_example.py
+    python -X utf8 tests/check_questions.py
+    python -X utf8 tests/check_context.py
+
+## What the repository holds
+
+| Path | Holds |
+|---|---|
+| [SETUP.md](SETUP.md) | the start prompt that sets up a case |
+| [AGENTS.md](AGENTS.md) | the working rules for every agent in the repository |
+| [procedure/](procedure/overview.md) | the procedure, step by step, independent of any case |
+| [schema/](schema/README.md) | the data model with its requirements, scenarios, glossary and method |
+| [example/](example/README.md) | one worked example with invented data that uses every element of the model |
+| [tests/](tests/README.md) | the checks of the model |
+| [knowledge/](knowledge/INDEX.md) | the knowledge base of your own case, empty until you start one |
+
+`procedure/` and `schema/` stay as they are in a case. What holds in one case goes into `knowledge/`.
 
 ## The procedure
 
-Each step is written as an instruction to the agent and names what the agent does, what it checks and what it puts before the person for a decision.
+Each document is an instruction to the agent. It names what the agent does, what it checks and what it puts before the person for a decision. [Overview](procedure/overview.md) is the entry.
 
-1. [Overview](procedure/overview.md)
-2. [Scope](procedure/scope.md), delimiting the case by region and material or by person or subject
-3. [Sources](procedure/sources.md), finding and profiling sources
-4. [Survey](procedure/survey.md), recording entries with their evidence
-5. [Freeze](procedure/freeze.md), freezing a state with checksums
-6. [Graph](procedure/graph.md), building the knowledge graph
-7. [Checks](procedure/checks.md), verification, agentic review and scholarly validation
-8. [Release](procedure/release.md), releasing per purpose and audience
-9. [Explore](procedure/explore.md), views and search
-10. [Human decisions](procedure/human.md)
-11. [Pitfalls](procedure/pitfalls.md)
-12. [Terms](procedure/terms.md)
+1. [Scope](procedure/scope.md) settles the kind of case, the subject and the rule for what belongs to it.
+2. [Sources](procedure/sources.md) profiles each source with its selection rule and reach.
+3. [Survey](procedure/survey.md) writes the captured layer, record by record.
+4. [Freeze](procedure/freeze.md) fixes a snapshot with checksums.
+5. [Graph](procedure/graph.md) builds the knowledge graph and validates it against the model.
+6. [Checks](procedure/checks.md) verifies entries and prepares what a person validates.
+7. [Release](procedure/release.md) selects what an audience may see.
+8. [Explore](procedure/explore.md) builds views and search.
+9. [Derive](procedure/derive.md) adds the derived layer, after which steps 4 to 8 run again.
 
-## What the procedure rests on
+[Formats](procedure/formats.md) gives every file the steps write, [Human decisions](procedure/human.md) what stays with the person, [Pitfalls](procedure/pitfalls.md) the failures seen so far and [Terms](procedure/terms.md) the words the procedure adds to the model.
 
-The procedure is drawn from projects of the same author in which LLM agents built graphs from frozen source states. Each contributes the part it has worked out furthest. These repositories are private or local at present.
+A case is either bound to a region or a kind of material, and then asks what institutions hold and how deeply they describe it, or bound to a person or subject, and then asks which records connect with it wherever they are kept. The steps say where the two differ.
 
-- A regional finding aid for letters and personal documents in Graz and Styria contributes freezing with a manifest, the round trip, release per field and purpose, the protection of hidden units, quantities and coverage.
-- Charlemagne in European Collections contributes the single statement as unit, evidence types, the closed producer register, rules with status and reach probes.
-- Stefan Zweig Digital contributes persons, roles, holders and provenance in an ontology aligned with Records in Contexts.
-- Further cases with the same patterns are Luschan, M³GIM, Klawiter-Rescue and the Barbarossa regesta.
+## The model
 
-## State
+Findbuch Core is an application profile with a small vocabulary of its own. It declares classes and properties in RDFS, value lists in SKOS and rules in SHACL, and it takes the text fields of a record from Dublin Core. It serves the exchange and mapping of data and guides the agents that fill it. It adds no logical axioms and uses no reasoner.
 
-- Version 0.1.0, built. All procedure documents exist as drafts written by an LLM agent from the reference cases. No person has validated the procedure.
-- Text is licensed under CC BY 4.0, code under MIT.
-- Every entry an LLM agent produces is a proposal until a person or a validated deterministic rule confirms it. Version 1.0 of a case requires acceptance by a named person with subject knowledge.
-- The procedure has not yet been run by a fresh agent on a new case. That run is the test of this template.
+Its central things are these.
 
-## Open
+- A source is a catalogue, database, edition or other place where metadata stand.
+- A record is one metadata entry as its source gives it.
+- An item is the physical object records are about. It appears only where a person has confirmed that several records describe the same object.
+- A representation is a digital form of what a record describes, such as an image, an IIIF manifest, a METS container or a text.
+- A claim is anything derived or concluded, with its producer, its status and the place of its evidence.
 
-- The repository name. The template is to be called `findbuch`. That name is in use for the Styrian case, so this working copy is called `findbuch-template` until the case repository is renamed.
-- Where the template keeps the knowledge about its own development, since `knowledge/` is reserved for the case of the person who uses it.
-- `procedure/` extends the Promptotyping convention, which so far places procedures in the action layer. Whether the convention adopts the folder is undecided.
-- The graph model. `procedure/graph.md` describes what the two reference cases do today. A shared model worked out from the questions both cases must answer is still to be designed.
+Two extensions add what only some cases need. Holdings adds the level of a record and the state of description. Relations adds the statement that connects a record with a person, body, place or subject.
+
+[schema/README.md](schema/README.md) describes the files, [schema/glossary.md](schema/glossary.md) defines every term, and [schema/requirements.md](schema/requirements.md) states the user stories and competency questions the model must answer.
+
+## How the model is developed
+
+The model follows SAMOD, the Simplified Agile Methodology for Ontology Development (Peroni, 2017, DOI 10.1007/978-3-319-54627-8_5). Each step starts from a scenario in plain language, states the questions the model must answer, and passes only when the example data conform and the questions return their expected answers. [schema/method.md](schema/method.md) describes the cycle and where this work deviates from it. Validation uses SHACL without inference, the tests include wrong data that must be rejected and correct data that must be accepted, and LLM agents fill the role of the engineer.
+
+## State and limits
+
+- The procedure has been tried once by a fresh agent and revised from its findings. It has not yet carried a case of another person to the end.
+- The model has been tested on its worked example and on the real data of one case. An independent review found errors in two earlier drafts, and the current draft takes them up.
+- The rules catch typical errors of agents. They do not make data trustworthy. Whether a quoted wording really stands in the source, whether a place of evidence is exact and whether the questions are the right ones are judgements for people, and [schema/README.md](schema/README.md) lists these limits.
+- The namespaces of the model are placeholders.
+- The review by people with subject knowledge is open.
+
+The procedure is drawn from two cases of one author, a regional case and a case on one historical person. Both appear here only in invented form.
+
+## Licence and citation
+
+Text and documentation are under CC BY 4.0, see [LICENSE](LICENSE). Code is under MIT, see [LICENSE-MIT](LICENSE-MIT). [CITATION.cff](CITATION.cff) says how to cite the repository.

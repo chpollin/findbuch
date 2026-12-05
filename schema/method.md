@@ -51,7 +51,7 @@ Some errors are no errors under the definitions of draft 0.5 and are therefore n
 
 ## Adding a scenario
 
-A case that meets a pattern the scenarios do not cover runs one iteration.
+A change to this template runs one iteration, as follows. A case that meets a pattern the model does not cover changes nothing here. It writes the scenario and the question into its own `knowledge/specification.md` and proposes the change, as [the overview of the procedure](../procedure/overview.md) describes.
 
 1. Write the scenario in plain language with invented names, and the example it rests on.
 2. State the user story and the competency question in `requirements.md`, and the expected rows.
