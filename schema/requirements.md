@@ -21,7 +21,7 @@ Out of scope are the originals themselves, the internal structure of an image ma
 
 ## Competency questions
 
-Each question is given as a user story followed by its competency question. Each competency question runs as a query with its expected answer on the worked example in `tests/check_questions.py`. A question the model cannot answer is a defect of the model.
+Each question is given as a user story followed by its competency question. The cases of the worked example that motivate the questions are told in [scenarios.md](scenarios.md). Each competency question runs as a query with its expected answer on the worked example in `tests/check_questions.py`. A question the model cannot answer is a defect of the model.
 
 1. As a researcher, I want to see every record connected with a person, so that I can go to the place in each source where the connection stands.
 
