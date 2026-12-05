@@ -1,6 +1,5 @@
-# Worked example of the Findbuch model. Every institution, person, holding and number is invented.
-# It uses each class of the core and of both extensions at least once.
-# The first part is a case by place (an estate in an archive), the last part a case by subject (a museum object).
+# Worked example of the Findbuch model. Every institution, person, record and number is invented.
+# The seven cases follow patterns met in the reference cases and use each class of the core and of both extensions.
 
 @prefix fb:      <https://example.org/findbuch/core#> .
 @prefix fbh:     <https://example.org/findbuch/holdings#> .
@@ -8,181 +7,208 @@
 @prefix fbv:     <https://example.org/findbuch/vocab#> .
 @prefix cv:      <https://example.org/findbuch/example/vocab#> .
 @prefix ex:      <https://example.org/findbuch/example/> .
-@prefix rico:    <https://www.ica.org/standards/RiC/ontology#> .
+@prefix schema:  <https://schema.org/> .
 @prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 
-# Case vocabulary. A case fills these two schemes for itself.
+# Case vocabulary. A case fills these schemes for itself.
 
 cv:objectKind a skos:ConceptScheme ; skos:prefLabel "Object kinds of the example case"@en .
-cv:kind-letter a skos:Concept ; skos:inScheme cv:objectKind ; skos:prefLabel "letter"@en, "Brief"@de .
-cv:kind-diary  a skos:Concept ; skos:inScheme cv:objectKind ; skos:prefLabel "diary"@en, "Tagebuch"@de .
+cv:kind-letter a skos:Concept ; skos:inScheme cv:objectKind ; skos:prefLabel "letter"@en .
+cv:kind-cv     a skos:Concept ; skos:inScheme cv:objectKind ; skos:prefLabel "curriculum vitae"@en .
 
 cv:meaning a skos:ConceptScheme ; skos:prefLabel "Meanings of the example case"@en .
-cv:meaning-sender    a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "sender"@en, "Absender"@de .
-cv:meaning-addressee a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "addressee"@en, "Adressat"@de .
-cv:meaning-depicted  a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "depicted"@en, "dargestellt"@de .
-cv:meaning-holder    a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "holder"@en, "Verwahrer"@de .
+cv:meaning-sender    a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "sender"@en .
+cv:meaning-addressee a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "addressee"@en .
+cv:meaning-holder    a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "holder"@en .
+cv:meaning-depicted  a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "depicted"@en .
+cv:meaning-author    a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "author or issuer"@en .
+cv:meaning-subject   a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "subject"@en .
+cv:meaning-mentioned a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "mentioned"@en .
 
-# What exists, in RiC-O
+cv:party a skos:ConceptScheme ; skos:prefLabel "Asserting parties of the example case"@en .
+cv:party-cataloguer a skos:Concept ; skos:inScheme cv:party ; skos:prefLabel "cataloguer"@en .
+cv:party-editor     a skos:Concept ; skos:inScheme cv:party ; skos:prefLabel "editor"@en .
 
-ex:archive a rico:CorporateBody ; rico:name "Stadtarchiv Musterstadt" .
-ex:museum  a rico:CorporateBody ; rico:name "Museum Musterstadt" .
-ex:anna    a rico:Person ; rico:name "Anna Beispiel" .
-ex:bernhard a rico:Person ; rico:name "Bernhard Muster" ;
-    rico:identifier "gnd:000000000 (invented)" .
+cv:unit-decorations a skos:Concept ; skos:inScheme fbv:unit ; skos:prefLabel "decorative units"@en ;
+    skos:scopeNote "The unit in which the image database counts."@en .
 
-ex:estate a rico:RecordSet ; rico:title "Nachlass Anna Beispiel" ;
-    rico:hasOrHadHolder ex:archive .
-ex:folder7 a rico:RecordSet ; rico:title "Mappe 7" ;
-    rico:isOrWasIncludedIn ex:estate .
-ex:letter1 a rico:Record ; rico:title "Brief vom 3. Mai 1921" ;
-    rico:isOrWasIncludedIn ex:folder7 .
+# Persons and bodies that statements concern
 
-# Two finding aids for the same estate
+ex:archive  a schema:Organization ; schema:name "Stadtarchiv Musterstadt" .
+ex:anna     a schema:Person ; schema:name "Anna Beispiel" .
+ex:carl     a schema:Person ; schema:name "Carl Muster" .
+ex:leopold  a schema:Person ; schema:name "Herzog Leopold von Musterland" .
+ex:vita     a schema:CreativeWork ; schema:name "Vita Leopoldi" .
 
-ex:inventory a fb:FindingAid ; dcterms:title "Online-Inventar des Stadtarchivs Musterstadt" ;
-    dcterms:publisher ex:archive .
-ex:edition a fb:FindingAid ; dcterms:title "Briefwechsel Beispiel und Muster. Edition" .
-ex:museumCatalogue a fb:FindingAid ; dcterms:title "Sammlungskatalog des Museums Musterstadt" ;
-    dcterms:publisher ex:museum .
+# Sources
 
-# Frozen state and producers
+ex:catalogue a fb:Source ; fb:sourceKind fbv:source-findingAid ; dcterms:title "Katalog Nachlass Anna Beispiel" .
+ex:report    a fb:Source ; fb:sourceKind fbv:source-report ; dcterms:title "Jahresbericht des Museums Musterstadt" .
+ex:edition   a fb:Source ; fb:sourceKind fbv:source-edition ; dcterms:title "Briefwechsel Beispiel und Muster. Edition" .
+ex:imageDb   a fb:Source ; fb:sourceKind fbv:source-findingAid ; dcterms:title "Bilddatenbank der Musterbibliothek" .
+ex:workIndex a fb:Source ; fb:sourceKind fbv:source-bibliography ; dcterms:title "Verzeichnis erzählender Quellen" .
+ex:dataRepo  a fb:Source ; fb:sourceKind fbv:source-dataset ; dcterms:title "Forschungsdatenrepositorium" .
+ex:portal    a fb:Source ; fb:sourceKind fbv:source-aggregator ; dcterms:title "Kulturportal Musterland" .
 
-ex:snapshot1 a fb:Snapshot ; fb:manifestChecksum "sha256:0000 (invented)" ; dcterms:created "2026-01-10"^^xsd:date .
+# Snapshot, producers, rules
 
-ex:agent a fb:LLMAgent ; fb:model "example-model-1" ; fb:promptChecksum "sha256:1111 (invented)" .
+ex:snap a fb:Snapshot ; fb:manifestChecksum "sha256:0000 (invented)" .
+ex:agent  a fb:LLMAgent ; fb:model "example-model-1" .
 ex:expert a fb:PersonProducer ; fb:role "Archivist, Stadtarchiv Musterstadt" .
-ex:kindRule a fb:Rule ;
-    fb:ruleText "A unit whose title contains the word Korrespondenz gets the object kind letter." ;
-    fb:status fbv:status-doubted .
-ex:kindRuleRun a fb:RuleRun ; fb:appliedRule ex:kindRule .
+ex:nameRule a fb:Rule ; fb:status fbv:status-proposal ;
+    fb:ruleText "Select every record whose subject heading is the controlled term for Duke Leopold." .
+ex:parser a fb:RuleRun ; fb:appliedRule ex:nameRule .
 
 # Places of evidence
 
-ex:p1 a fb:PlaceOfEvidence ; fb:inFindingAid ex:inventory ; fb:locator "Bestandsübersicht, Eintrag NL 12" ; fb:readOn "2026-01-08"^^xsd:date .
-ex:p2 a fb:PlaceOfEvidence ; fb:inFindingAid ex:inventory ; fb:locator "NL 12, Mappe 7" ; fb:readOn "2026-01-08"^^xsd:date .
-ex:p3 a fb:PlaceOfEvidence ; fb:inFindingAid ex:edition ; fb:locator "S. 45, Nr. 17" ; fb:readOn "2026-01-09"^^xsd:date .
-ex:p4 a fb:PlaceOfEvidence ; fb:inFindingAid ex:edition ; fb:locator "S. 9, Editionsbericht" ; fb:readOn "2026-01-09"^^xsd:date .
+ex:p1 a fb:PlaceOfEvidence ; fb:inSource ex:catalogue ; fb:locator "S. 3, Zusammenfassung" ; fb:readOn "2026-01-08"^^xsd:date .
+ex:p2 a fb:PlaceOfEvidence ; fb:inSource ex:catalogue ; fb:locator "S. 6, Nr. 2/1" ; fb:readOn "2026-01-08"^^xsd:date .
+ex:p3 a fb:PlaceOfEvidence ; fb:inSource ex:catalogue ; fb:locator "S. 21, Übergabevermerk" ; fb:readOn "2026-01-08"^^xsd:date .
+ex:p4 a fb:PlaceOfEvidence ; fb:inSource ex:report ; fb:locator "S. 278" ; fb:readOn "2026-01-09"^^xsd:date .
+ex:p5 a fb:PlaceOfEvidence ; fb:inSource ex:edition ; fb:locator "S. 45, Nr. 17" ; fb:readOn "2026-01-09"^^xsd:date .
+ex:p6 a fb:PlaceOfEvidence ; fb:inSource ex:imageDb ; fb:locator "Datensatz md0001, Feld Schlagwort" ; fb:readOn "2026-01-10"^^xsd:date .
+ex:p7 a fb:PlaceOfEvidence ; fb:inSource ex:workIndex ; fb:locator "Personenregister, Leopold" ; fb:readOn "2026-01-10"^^xsd:date .
+ex:p8 a fb:PlaceOfEvidence ; fb:inSource ex:dataRepo ; fb:locator "Datensatz 10.0000/example, Feld Beschreibung" ; fb:readOn "2026-01-10"^^xsd:date .
+ex:p9 a fb:PlaceOfEvidence ; fb:inSource ex:portal ; fb:locator "Objekt 0410, Feld Digitalisat" ; fb:readOn "2026-01-10"^^xsd:date .
 
-# Descriptions at three levels
+# Case 1. A catalogue describes an estate down to the single piece.
+# Its summary states 53 writings, the survey counts 55 records and 110 sheets. Both numbers stay.
 
-ex:d1 a fb:Description ; fb:inFindingAid ex:inventory ; fb:describes ex:estate ;
-    fbh:level fbv:level-holding ; fb:wording "NL 12 Nachlass Anna Beispiel, 3 Schachteln" ;
-    fb:access fbv:access-open ;
-    fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+ex:r-estate a fb:Record ; fb:inSource ex:catalogue ; fb:identifier "NL 12" ; fbh:level fbv:level-holding ;
+    fb:wording "Nachlass Anna Beispiel. 53 Schreiben" ;
+    fb:evidence ex:p1 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:d2 a fb:Description ; fb:inFindingAid ex:inventory ; fb:describes ex:folder7 ;
-    fbh:level fbv:level-unit ; fb:wording "Mappe 7: Korrespondenz 1919–1925" ;
-    fb:objectKind cv:kind-letter ; fb:byRule ex:kindRule ;
-    fb:evidence ex:p2 ; fb:producedBy ex:kindRuleRun ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+ex:state1 a fbh:DescriptionState ; fb:inSource ex:catalogue ; fb:ofRecord ex:r-estate ;
+    fbh:depth fbv:level-piece ; fbh:coverage fbv:coverage-complete ;
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:d3 a fb:Description ; fb:inFindingAid ex:edition ; fb:describes ex:letter1 ;
-    fbh:level fbv:level-piece ; fb:wording "17. Anna Beispiel an Bernhard Muster, Musterstadt, 3. Mai 1921" ;
-    fb:objectKind cv:kind-letter ;
-    fb:evidence ex:p3 ; fb:producedBy ex:agent ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snapshot1 .
+ex:q-stated a fb:Quantity ; fb:ofRecord ex:r-estate ; fb:value 53.0 ; fb:countingUnit fbv:unit-pieces ; fb:precision fbv:precision-exact ;
+    fb:wording "53 Schreiben" ; fb:evidence ex:p1 ;
+    fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+ex:q-counted a fb:Quantity ; fb:ofRecord ex:r-estate ; fb:value 55.0 ; fb:countingUnit fbv:unit-records ; fb:precision fbv:precision-exact ;
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+ex:q-sheets a fb:Quantity ; fb:ofRecord ex:r-estate ; fb:value 110.0 ; fb:countingUnit fbv:unit-sheets ; fb:precision fbv:precision-exact ;
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-# State of description. The inventory covers the whole estate down to the folder,
-# the edition covers a selection down to the single letter.
+ex:st-holder a fbr:Statement ; fb:ofRecord ex:r-estate ; fbr:concerns ex:archive ;
+    fbr:meaning cv:meaning-holder ; fbr:meaningDecided true ; fbr:sourceField "Titelblatt" ;
+    fbr:evidenceType fbv:evidence-field ; fbr:linkControl fbv:link-sourceTerm ; fb:evidence ex:p1 ;
+    fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:s1 a fbh:DescriptionState ; fb:inFindingAid ex:inventory ; fbh:ofHolding ex:estate ;
-    fbh:depth fbv:level-unit ; fbh:coverage fbv:coverage-complete ;
-    fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+# Case 2. Two sources may describe the same letter. The same-item claim stays a proposal, so neither record has an item.
 
-ex:s2 a fbh:DescriptionState ; fb:inFindingAid ex:edition ; fbh:ofHolding ex:estate ;
-    fbh:depth fbv:level-piece ; fbh:coverage fbv:coverage-selection ;
-    fbh:selection "Only the correspondence with Bernhard Muster." ;
-    fb:evidence ex:p4 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+ex:r-report a fb:Record ; fb:inSource ex:report ; fb:identifier "Mu/0001" ; fb:objectKind cv:kind-letter ;
+    fb:wording "Brief von Carl Muster an Anna Beispiel" ;
+    fb:evidence ex:p4 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-# Statements. The edition names sender and addressee in a field.
-# The agent inferred that folder 7 concerns Bernhard Muster, which stays a proposal.
+ex:r-draft a fb:Record ; fb:inSource ex:catalogue ; fb:identifier "2/1" ; fb:within ex:r-estate ; fbh:level fbv:level-piece ;
+    fb:objectKind cv:kind-letter ; fb:transmission fbv:transmission-draft ;
+    fb:wording "Carl Muster an Anna Beispiel, 31. Mai 1892, Entwurf" ;
+    fb:evidence ex:p2 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:st1 a fbr:Statement ; fbr:fromDescription ex:d3 ; fbr:concerns ex:anna ; fbr:meaning cv:meaning-sender ;
-    fbr:sourceField "Kopfzeile" ; fb:wording "Anna Beispiel an Bernhard Muster" ;
-    fbr:evidenceType fbv:evidence-field ; fbr:linkControl fbv:link-sourceTerm ;
-    fb:evidence ex:p3 ; fb:producedBy ex:agent ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snapshot1 .
+ex:same1 a fb:SameItem ; fb:links ex:r-report, ex:r-draft ;
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:st2 a fbr:Statement ; fbr:fromDescription ex:d3 ; fbr:concerns ex:bernhard ; fbr:meaning cv:meaning-addressee ;
-    fbr:sourceField "Kopfzeile" ; fb:wording "Anna Beispiel an Bernhard Muster" ;
-    fbr:evidenceType fbv:evidence-field ; fbr:linkControl fbv:link-authority ;
-    fb:evidence ex:p3 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+# Case 3. The catalogue states that the letters did not come to the archive, and lists a curriculum vitae as a photocopy.
 
-ex:st3 a fbr:Statement ; fbr:fromDescription ex:d2 ; fbr:concerns ex:bernhard ; fbr:meaning cv:meaning-addressee ;
-    fb:wording "Korrespondenz 1919–1925" ;
-    fbr:evidenceType fbv:evidence-inferred ; fbr:linkControl fbv:link-nameMatch ;
-    fb:evidence ex:p2 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+ex:empty-stated a fb:EmptyResult ; fb:inSource ex:catalogue ; fb:searchedFor cv:kind-letter ;
+    fb:emptyCase fbv:empty-absenceStated ; fb:wording "Die Briefe wurden nicht übergeben." ; fb:evidence ex:p3 ;
+    fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:st4 a fbr:Statement ; fbr:fromDescription ex:d1 ; fbr:concerns ex:archive ; fbr:meaning cv:meaning-holder ;
-    fbr:sourceField "Bestandsübersicht" ;
-    fbr:evidenceType fbv:evidence-field ; fbr:linkControl fbv:link-sourceTerm ;
-    fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+ex:r-cv a fb:Record ; fb:inSource ex:catalogue ; fb:identifier "2/2" ; fb:within ex:r-estate ; fbh:level fbv:level-piece ;
+    fb:objectKind cv:kind-cv ; fb:transmission fbv:transmission-reproduction ;
+    fb:wording "Lebenslauf, selbstverfasst, Fotokopie" ;
+    fb:evidence ex:p2 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-# Quantities in two counting units for the same estate. They are never added.
-
-ex:q1 a fb:Quantity ; fb:quantityOf ex:estate ; fb:value 3.0 ;
-    fb:countingUnit fbv:unit-boxes ; fb:precision fbv:precision-exact ;
-    fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
-
-ex:q2 a fb:Quantity ; fb:quantityOf ex:estate ; fb:value 41.0 ;
-    fb:countingUnit fbv:unit-pieces ; fb:precision fbv:precision-exact ;
-    fb:wording "41 Briefe ediert" ;
-    fb:evidence ex:p4 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
-
-# Empty results. The museum catalogue was searched without result, a third catalogue was not checked.
-
-ex:e1 a fb:EmptyResult ; fb:inFindingAid ex:museumCatalogue ; fb:searchedFor ex:anna ;
+ex:empty-search a fb:EmptyResult ; fb:inSource ex:portal ; fb:searchedFor ex:anna ;
     fb:emptyCase fbv:empty-noResult ; fb:query "Beispiel, Anna" ;
-    fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
-
-ex:e2 a fb:EmptyResult ; fb:inFindingAid ex:museumCatalogue ; fb:searchedFor ex:bernhard ;
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+ex:empty-open a fb:EmptyResult ; fb:inSource ex:imageDb ; fb:searchedFor ex:anna ;
     fb:emptyCase fbv:empty-notChecked ;
-    fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-# Decisions. The archivist read two entries beside the edition and confirmed them.
-# The researcher's doubt about the rule is a decision as well.
+# Case 4. An image database indexes a miniature under a controlled term. The cataloguers assert it.
+# The database knows its total, so the reach is measured, in a counting unit of its own.
 
-ex:dec1 a fb:Decision ; fb:decides ex:d3 ; fb:verdict fbv:status-confirmed ;
-    fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ;
-    fb:purpose "Sample check for the first internal release." .
-ex:dec2 a fb:Decision ; fb:decides ex:st1 ; fb:verdict fbv:status-confirmed ;
-    fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ;
-    fb:purpose "Sample check for the first internal release." .
-ex:dec3 a fb:Decision ; fb:decides ex:kindRule ; fb:verdict fbv:status-doubted ;
-    fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ;
-    fb:purpose "A folder titled Korrespondenz may hold postcards and telegrams as well." .
+ex:r-miniature a fb:Record ; fb:inSource ex:imageDb ; fb:identifier "md0001" ;
+    fb:wording "Leopold. Dekoreinheit, p. 280" ;
+    fb:evidence ex:p6 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:parser ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-# A case by subject. The museum catalogue has an entry whose title names Duke Leopold of Musterland.
-# The object is no archival record, so the description has no level and no state of description.
+ex:st-depicted a fbr:Statement ; fb:ofRecord ex:r-miniature ; fbr:concerns ex:leopold ;
+    fbr:meaning cv:meaning-depicted ; fbr:meaningDecided true ; fbr:sourceField "Schlagwort" ; fb:wording "Leopold" ;
+    fbr:evidenceType fbv:evidence-index ; fbr:linkControl fbv:link-sourceTerm ; fb:evidence ex:p6 ;
+    fb:assertedBy fbv:asserter-source ; fb:assertingParty cv:party-cataloguer ;
+    fb:producedBy ex:parser ; fb:byRule ex:nameRule ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:leopold a rico:Person ; rico:name "Herzog Leopold von Musterland" .
-ex:statuette a cv:MuseumObject ; dcterms:title "Reiterstatuette" .
-cv:MuseumObject a <http://www.w3.org/2002/07/owl#Class> .
-
-ex:p5 a fb:PlaceOfEvidence ; fb:inFindingAid ex:museumCatalogue ; fb:locator "Inv.-Nr. K 204, Feld Titel" ; fb:readOn "2026-01-09"^^xsd:date .
-
-ex:d4 a fb:Description ; fb:inFindingAid ex:museumCatalogue ; fb:describes ex:statuette ;
-    fb:wording "Reiterstatuette, sog. Herzog Leopold, Bronze" ;
-    fb:evidence ex:p5 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
-
-ex:st5 a fbr:Statement ; fbr:fromDescription ex:d4 ; fbr:concerns ex:leopold ; fbr:meaning cv:meaning-depicted ;
-    fbr:sourceField "Titel" ; fb:wording "sog. Herzog Leopold" ;
-    fbr:evidenceType fbv:evidence-text ; fbr:linkControl fbv:link-nameMatch ;
-    fb:evidence ex:p5 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
-
-# Reach. In the museum catalogue the total is known, in the inventory it is not.
-
-ex:nameRule a fb:Rule ;
-    fb:ruleText "Select every entry whose title or subject field contains the name form Leopold." ;
-    fb:status fbv:status-proposal .
-
-ex:r1 a fb:Reach ; fb:inFindingAid ex:museumCatalogue ; fb:byRule ex:nameRule ;
-    fb:query "Leopold" ; fb:countingUnit fbv:unit-entries ;
-    fb:populationState fbv:population-measured ; fb:population 12000 ; fb:selected 14 ;
+ex:reach1 a fb:Reach ; fb:inSource ex:imageDb ; fb:byRule ex:nameRule ; fb:countingUnit cv:unit-decorations ;
+    fb:populationState fbv:population-measured ; fb:population 211000 ; fb:selected 242 ;
     fb:knownItemsExpected 3 ; fb:knownItemsFound 2 ;
-    fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:parser ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+ex:reach2 a fb:Reach ; fb:inSource ex:workIndex ; fb:byRule ex:nameRule ; fb:countingUnit fbv:unit-records ;
+    fb:populationState fbv:population-notMeasured ; fb:selected 12 ;
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:parser ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
 
-ex:r2 a fb:Reach ; fb:inFindingAid ex:inventory ; fb:byRule ex:nameRule ;
-    fb:query "Leopold" ; fb:countingUnit fbv:unit-entries ;
-    fb:populationState fbv:population-notMeasured ; fb:selected 0 ;
-    fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+# Case 5. A register lists a work under the person without saying in what sense. Three meanings stay candidates.
+
+ex:r-work a fb:Record ; fb:inSource ex:workIndex ; fb:identifier "/werk/0001" ;
+    fb:wording "Admonitio Leopoldi" ;
+    fb:evidence ex:p7 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:parser ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+
+ex:st-register a fbr:Statement ; fb:ofRecord ex:r-work ; fbr:concerns ex:leopold ;
+    fbr:meaning cv:meaning-author, cv:meaning-subject, cv:meaning-mentioned ; fbr:meaningDecided false ;
+    fbr:sourceField "Personenregister" ;
+    fbr:evidenceType fbv:evidence-index ; fbr:linkControl fbv:link-sourceTerm ; fb:evidence ex:p7 ;
+    fb:assertedBy fbv:asserter-source ; fb:assertingParty cv:party-editor ;
+    fb:producedBy ex:parser ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+
+# Case 6. The description of a dataset names a work about the person. The survey concludes the connection from a word match.
+
+ex:r-dataset a fb:Record ; fb:inSource ex:dataRepo ; fb:identifier "10.0000/example" ;
+    fb:wording "Annotated corpus, including the Vita Leopoldi" ;
+    fb:evidence ex:p8 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+
+ex:st-match a fbr:Statement ; fb:ofRecord ex:r-dataset ; fbr:concerns ex:leopold ; fbr:via ex:vita ;
+    fbr:meaning cv:meaning-mentioned ; fbr:meaningDecided true ; fbr:sourceField "Beschreibung" ; fb:wording "Vita Leopoldi" ;
+    fbr:evidenceType fbv:evidence-text ; fbr:linkControl fbv:link-nameMatch ; fb:evidence ex:p8 ;
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+
+# Case 7. A letter with digital representations. An archivist confirmed that the catalogue record
+# and the edition record are about the same letter, so both point to one item.
+
+ex:item-letter17 a fb:Item ; rdfs:label "Letter of Anna Beispiel to Carl Muster, 3 May 1921" .
+
+ex:r-letter-cat a fb:Record ; fb:inSource ex:catalogue ; fb:identifier "2/17" ; fb:within ex:r-estate ; fbh:level fbv:level-piece ;
+    fb:objectKind cv:kind-letter ; fb:transmission fbv:transmission-original ; fb:about ex:item-letter17 ;
+    fb:wording "Anna Beispiel an Carl Muster, 3. Mai 1921" ;
+    fb:evidence ex:p2 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+ex:r-letter-ed a fb:Record ; fb:inSource ex:edition ; fb:identifier "Nr. 17" ; fb:objectKind cv:kind-letter ; fb:about ex:item-letter17 ;
+    fb:wording "17. Anna Beispiel an Carl Muster, Musterstadt, 3. Mai 1921" ;
+    fb:evidence ex:p5 ; fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+
+ex:same2 a fb:SameItem ; fb:links ex:r-letter-cat, ex:r-letter-ed ;
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snap .
+ex:dec1 a fb:Decision ; fb:decides ex:same2 ; fb:verdict fbv:status-confirmed ;
+    fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ; fb:purpose "Sample check for the first internal release." .
+ex:dec2 a fb:Decision ; fb:decides ex:nameRule ; fb:verdict fbv:status-proposal ;
+    fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ; fb:purpose "The rule misses records that use another name form." .
+
+ex:st-sender a fbr:Statement ; fb:ofRecord ex:r-letter-ed ; fbr:concerns ex:anna ;
+    fbr:meaning cv:meaning-sender ; fbr:meaningDecided true ; fbr:sourceField "Kopfzeile" ;
+    fbr:evidenceType fbv:evidence-field ; fbr:linkControl fbv:link-sourceTerm ; fb:evidence ex:p5 ;
+    fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+
+ex:rep-iiif a fb:Representation ; fb:ofRecord ex:r-letter-cat ; fb:form fbv:form-iiif ; fb:contentKind fbv:content-facsimile ;
+    fb:extent fbv:extent-whole ; fb:address <https://example.org/iiif/letter17/manifest> ;
+    fb:provider ex:portal ; fb:rights <https://creativecommons.org/licenses/by-nc-sa/4.0/> ; fb:evidence ex:p9 ;
+    fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+ex:rep-text a fb:Representation ; fb:ofRecord ex:r-letter-ed ; fb:form fbv:form-text ; fb:contentKind fbv:content-transcription ;
+    fb:extent fbv:extent-whole ; fb:address <https://example.org/edition/letter17.xml> ;
+    fb:provider ex:edition ; fb:rights fbv:rights-notStated ; fb:evidence ex:p5 ;
+    fb:assertedBy fbv:asserter-source ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .
+ex:rep-volume a fb:Representation ; fb:ofRecord ex:r-draft ; fb:form fbv:form-mets ; fb:contentKind fbv:content-facsimile ;
+    fb:extent fbv:extent-containing ; fb:address <https://example.org/mets/volume2.xml> ;
+    fb:provider ex:portal ; fb:rights fbv:rights-notStated ;
+    fb:assertedBy fbv:asserter-survey ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snap .

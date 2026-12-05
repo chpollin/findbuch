@@ -1,12 +1,10 @@
-# Findbuch extension Holdings. Draft 0.2. For cases that ask what institutions keep and how deeply it is described.
-# Holdings, their parts and their holders are described with RiC-O:
-# a rico:RecordSet or rico:Record rico:isOrWasIncludedIn a larger rico:RecordSet, and rico:hasOrHadHolder an agent.
+# Findbuch extension Holdings. Draft 0.3. For cases that ask what institutions keep and how deeply it is described.
+# The extension works on records. The hierarchy of a holding is the hierarchy of its records in the source (fb:within).
 
 @prefix fb:   <https://example.org/findbuch/core#> .
 @prefix fbh:  <https://example.org/findbuch/holdings#> .
 @prefix fbv:  <https://example.org/findbuch/vocab#> .
 @prefix fbs:  <https://example.org/findbuch/shapes#> .
-@prefix rico: <https://www.ica.org/standards/RiC/ontology#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -14,30 +12,22 @@
 
 <https://example.org/findbuch/holdings> a owl:Ontology ;
     owl:imports <https://example.org/findbuch/core> ;
-    owl:versionInfo "0.2.0-draft" .
+    owl:versionInfo "0.3.0-draft" .
 
 fbh:DescriptionState a owl:Class ;
     rdfs:subClassOf fb:Claim ;
     rdfs:label "State of description"@en, "Erschließungsstand"@de ;
-    rdfs:comment "The relation of one finding aid to one holding: down to which level it describes the holding (depth) and how much of the named holding it records (coverage). Depth and coverage belong to this pair and never to the holding alone."@en .
+    skos:definition "How one source describes one holding: down to which level (depth) and how much of the named holding it records (coverage)."@en ;
+    skos:scopeNote "Belongs to the pair of source and holding record. Excludes a property of the holding alone, such as 'well described'."@en .
 
-fbh:level a owl:ObjectProperty ; rdfs:domain fb:Description ; rdfs:range skos:Concept ;
-    rdfs:comment "Value from fbv:level. The level of a description as the source gives it."@en .
-fbh:ofHolding a owl:ObjectProperty ; rdfs:domain fbh:DescriptionState ; rdfs:range rico:RecordResource .
+fbh:level a owl:ObjectProperty ; rdfs:domain fb:Record ; rdfs:range skos:Concept ;
+    rdfs:comment "Value from fbv:level. The level of a record as the source gives it."@en .
 fbh:depth a owl:ObjectProperty ; rdfs:domain fbh:DescriptionState ; rdfs:range skos:Concept ;
-    rdfs:comment "The deepest level from fbv:level down to which the finding aid describes the holding."@en .
+    rdfs:comment "The deepest level from fbv:level down to which the source describes the holding."@en .
 fbh:coverage a owl:ObjectProperty ; rdfs:domain fbh:DescriptionState ; rdfs:range skos:Concept ;
     rdfs:comment "Value from fbv:coverage."@en .
 fbh:selection a owl:DatatypeProperty ; rdfs:domain fbh:DescriptionState ;
-    rdfs:comment "What a selecting finding aid records, in words. A selection can be named without numbers."@en .
-
-# Restated from RiC-O so that the shapes work without loading RiC-O itself.
-
-rico:RecordSet rdfs:subClassOf rico:RecordResource .
-rico:Record rdfs:subClassOf rico:RecordResource .
-rico:RecordPart rdfs:subClassOf rico:RecordResource .
-
-# Vocabularies
+    rdfs:comment "What a selecting source records, in words. A selection can be named without numbers."@en .
 
 fbv:level a skos:ConceptScheme ; skos:prefLabel "Level of description"@en, "Beschreibungsebene"@de .
 fbv:level-holding a skos:Concept ; skos:inScheme fbv:level ; skos:prefLabel "holding"@en, "Bestand"@de .
@@ -47,30 +37,22 @@ fbv:level-unit    a skos:Concept ; skos:inScheme fbv:level ; skos:broader fbv:le
 fbv:level-piece   a skos:Concept ; skos:inScheme fbv:level ; skos:broader fbv:level-unit ; skos:prefLabel "single piece"@en, "Einzelstück"@de .
 
 fbv:coverage a skos:ConceptScheme ; skos:prefLabel "Coverage"@en, "Abdeckung"@de .
-fbv:coverage-complete  a skos:Concept ; skos:inScheme fbv:coverage ; skos:prefLabel "complete"@en ;
-    skos:scopeNote "The finding aid states that it records the whole named holding."@en .
-fbv:coverage-selection a skos:Concept ; skos:inScheme fbv:coverage ; skos:prefLabel "selection"@en ;
-    skos:scopeNote "The finding aid records a named part. The selection is given in words."@en .
+fbv:coverage-complete  a skos:Concept ; skos:inScheme fbv:coverage ; skos:prefLabel "complete"@en .
+fbv:coverage-selection a skos:Concept ; skos:inScheme fbv:coverage ; skos:prefLabel "selection"@en .
 fbv:coverage-unknown   a skos:Concept ; skos:inScheme fbv:coverage ; skos:prefLabel "not stated"@en .
-
-# Shapes
 
 fbs:LevelShape a sh:NodeShape ;
     sh:targetSubjectsOf fbh:level ;
     sh:property [ sh:path fbh:level ; sh:maxCount 1 ;
                   sh:in ( fbv:level-holding fbv:level-part fbv:level-unit fbv:level-piece ) ] .
 
-# A description of a holding or one of its parts names its level.
-
-fbs:HoldingDescriptionShape a sh:NodeShape ;
-    sh:targetClass fb:Description ;
-    sh:or ( [ sh:not [ sh:property [ sh:path fb:describes ; sh:qualifiedValueShape [ sh:class rico:RecordResource ] ; sh:qualifiedMinCount 1 ] ] ]
-            [ sh:property [ sh:path fbh:level ; sh:minCount 1 ] ] ) .
+# A state of description is attached to the record of a holding, and that record names its level.
 
 fbs:DescriptionStateShape a sh:NodeShape ;
     sh:targetClass fbh:DescriptionState ;
-    sh:property [ sh:path fb:inFindingAid ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:FindingAid ] ;
-    sh:property [ sh:path fbh:ofHolding ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path fb:inSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Source ] ;
+    sh:property [ sh:path fb:ofRecord ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:node [ sh:property [ sh:path fbh:level ; sh:minCount 1 ] ] ] ;
     sh:property [ sh:path fbh:depth ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( fbv:level-holding fbv:level-part fbv:level-unit fbv:level-piece ) ] ;
     sh:property [ sh:path fbh:coverage ; sh:minCount 1 ; sh:maxCount 1 ;

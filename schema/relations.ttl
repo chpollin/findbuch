@@ -1,4 +1,4 @@
-# Findbuch extension Relations. Draft 0.2. For cases that ask how descriptions connect things with a person, body, place or subject.
+# Findbuch extension Relations. Draft 0.3. For cases that ask how records connect items with a person, body, place or subject.
 
 @prefix fb:   <https://example.org/findbuch/core#> .
 @prefix fbr:  <https://example.org/findbuch/relations#> .
@@ -7,39 +7,38 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 
 <https://example.org/findbuch/relations> a owl:Ontology ;
     owl:imports <https://example.org/findbuch/core> ;
-    owl:versionInfo "0.2.0-draft" .
+    owl:versionInfo "0.3.0-draft" .
 
 fbr:Statement a owl:Class ;
     rdfs:subClassOf fb:Claim ;
     rdfs:label "Statement"@en, "Aussage"@de ;
-    rdfs:comment "One connection of a description with a person, body, place or subject, in a named meaning. The meaning, the way the source makes the connection, and the control of the identity are three independent axes."@en .
+    skos:definition "One connection of a record with a person, body, place or subject."@en ;
+    skos:scopeNote "What the connection means, how it is evidenced and how well the identity is controlled are three independent axes. Excludes facts about the person or subject itself, such as dates of life."@en .
 
-fbr:fromDescription a owl:ObjectProperty ; rdfs:domain fbr:Statement ; rdfs:range fb:Description .
 fbr:concerns a owl:ObjectProperty ; rdfs:domain fbr:Statement ;
-    rdfs:comment "The person, body, place or subject the description is connected with."@en .
+    rdfs:comment "The person, body, place or subject the record is connected with."@en .
+fbr:via a owl:ObjectProperty ; rdfs:domain fbr:Statement ;
+    rdfs:comment "An intermediate thing through which the connection runs, such as a work about the person."@en .
 fbr:meaning a owl:ObjectProperty ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
-    rdfs:comment "Value from the case scheme of meanings, such as sender, addressee, holder, depicted."@en .
+    rdfs:comment "A value from the case scheme of meanings. Several values are the candidates while the meaning is undecided."@en .
+fbr:meaningDecided a owl:DatatypeProperty ; rdfs:domain fbr:Statement ; rdfs:range xsd:boolean .
 fbr:sourceField a owl:DatatypeProperty ; rdfs:domain fbr:Statement ;
     rdfs:comment "The field or column of the source the statement was read from."@en .
-fbr:evidenceType a owl:ObjectProperty ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
-    rdfs:comment "Value from fbv:evidenceType."@en .
-fbr:linkControl a owl:ObjectProperty ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
-    rdfs:comment "Value from fbv:linkControl."@en .
-
-# Vocabularies
+fbr:evidenceType a owl:ObjectProperty ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept .
+fbr:linkControl a owl:ObjectProperty ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept .
 
 fbv:evidenceType a skos:ConceptScheme ; skos:prefLabel "Type of evidence"@en .
-fbv:evidence-field    a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "structured field"@en ;
+fbv:evidence-field a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "structured field"@en ;
     skos:scopeNote "The source has a field for this relation."@en .
-fbv:evidence-text     a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "running text"@en ;
-    skos:scopeNote "The relation is stated in a title or note."@en .
-fbv:evidence-index    a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "index or subject heading"@en .
-fbv:evidence-inferred a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "inferred"@en ;
-    skos:scopeNote "The source does not state the relation. A producer concluded it."@en .
+fbv:evidence-index a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "index or subject heading"@en ;
+    skos:scopeNote "The source lists the record under a heading or in a register, often without saying in what sense."@en .
+fbv:evidence-text  a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "running text"@en ;
+    skos:scopeNote "The relation is read from a title, note or description."@en .
 
 fbv:linkControl a skos:ConceptScheme ; skos:prefLabel "Control of the link"@en .
 fbv:link-authority  a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLabel "authority identifier given by the source"@en .
@@ -47,16 +46,19 @@ fbv:link-sourceTerm a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLa
 fbv:link-nameMatch  a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLabel "name match"@en ;
     skos:scopeNote "Only the string agrees. A lead, never a confirmed identity without a person."@en .
 
-# Shapes
-
 fbs:StatementShape a sh:NodeShape ;
     sh:targetClass fbr:Statement ;
-    sh:property [ sh:path fbr:fromDescription ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Description ] ;
+    sh:property [ sh:path fb:ofRecord ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Record ] ;
     sh:property [ sh:path fbr:concerns ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property [ sh:path fbr:meaning ; sh:minCount 1 ; sh:maxCount 1 ; sh:class skos:Concept ] ;
+    sh:property [ sh:path fbr:meaning ; sh:minCount 1 ; sh:class skos:Concept ] ;
+    sh:property [ sh:path fbr:meaningDecided ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path fb:evidence ; sh:minCount 1 ] ;
     sh:property [ sh:path fbr:evidenceType ; sh:minCount 1 ; sh:maxCount 1 ;
-                  sh:in ( fbv:evidence-field fbv:evidence-text fbv:evidence-index fbv:evidence-inferred ) ] ;
+                  sh:in ( fbv:evidence-field fbv:evidence-index fbv:evidence-text ) ] ;
     sh:property [ sh:path fbr:linkControl ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( fbv:link-authority fbv:link-sourceTerm fbv:link-nameMatch ) ] ;
-    sh:or ( [ sh:property [ sh:path fbr:evidenceType ; sh:hasValue fbv:evidence-inferred ] ]
-            [ sh:property [ sh:path fbr:sourceField ; sh:minCount 1 ] ] ) .
+    # A decided meaning is exactly one. An undecided one names at least two candidates.
+    sh:or ( [ sh:property [ sh:path fbr:meaningDecided ; sh:hasValue true ] ;
+              sh:property [ sh:path fbr:meaning ; sh:maxCount 1 ] ]
+            [ sh:property [ sh:path fbr:meaningDecided ; sh:hasValue false ] ;
+              sh:property [ sh:path fbr:meaning ; sh:minCount 2 ] ] ) .

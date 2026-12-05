@@ -1,8 +1,9 @@
-# SHACL shapes of Findbuch Core. Draft 0.2. They state what must be complete, which the ontology cannot.
+# SHACL shapes of Findbuch Core. Draft 0.3. They state what must be complete, which the ontology cannot.
 
 @prefix fb:   <https://example.org/findbuch/core#> .
 @prefix fbv:  <https://example.org/findbuch/vocab#> .
 @prefix fbs:  <https://example.org/findbuch/shapes#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
@@ -10,30 +11,20 @@ fbs:prefixes
     sh:declare [ sh:prefix "fb" ; sh:namespace "https://example.org/findbuch/core#"^^xsd:anyURI ] ,
                [ sh:prefix "fbv" ; sh:namespace "https://example.org/findbuch/vocab#"^^xsd:anyURI ] .
 
-# Every claim has exactly one producer, one status and one snapshot.
+# Every claim says who asserts it and has one producer, one status and one snapshot.
 # The target is the superclass, so claims of an extension are covered through RDFS inference.
 
 fbs:ClaimShape a sh:NodeShape ;
     sh:targetClass fb:Claim ;
+    sh:property [ sh:path fb:assertedBy ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( fbv:asserter-source fbv:asserter-survey ) ] ;
     sh:property [ sh:path fb:producedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Producer ] ;
     sh:property [ sh:path fb:status ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( fbv:status-proposal fbv:status-confirmed fbv:status-doubted fbv:status-rejected ) ] ;
-    sh:property [ sh:path fb:inSnapshot ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Snapshot ] .
-
-# Every claim read from a source has a place of evidence.
-# Exempt are an empty result, which may have none, and a reach, which the survey measured itself.
-
-fbs:EvidenceShape a sh:NodeShape ;
-    sh:targetClass fb:Claim ;
-    sh:sparql [
-        sh:message "A claim read from a source has no place of evidence." ;
-        sh:prefixes fbs:prefixes ;
-        sh:select """
-            SELECT $this WHERE {
-              FILTER NOT EXISTS { $this fb:evidence ?place }
-              FILTER NOT EXISTS { $this a fb:EmptyResult }
-              FILTER NOT EXISTS { $this a fb:Reach }
-            }""" ] .
+    sh:property [ sh:path fb:inSnapshot ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Snapshot ] ;
+    # What the source asserts has a place of evidence.
+    sh:or ( [ sh:not [ sh:property [ sh:path fb:assertedBy ; sh:hasValue fbv:asserter-source ] ] ]
+            [ sh:property [ sh:path fb:evidence ; sh:minCount 1 ] ] ) .
 
 # Nothing is confirmed unless a person produced or confirmed it, or a confirmed rule produced it.
 
@@ -50,46 +41,103 @@ fbs:ConfirmationShape a sh:NodeShape ;
               FILTER NOT EXISTS { ?producer a fb:RuleRun ; fb:appliedRule ?rule . ?rule fb:status fbv:status-confirmed }
             }""" ] .
 
+fbs:SourceShape a sh:NodeShape ;
+    sh:targetClass fb:Source ;
+    sh:property [ sh:path fb:sourceKind ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( fbv:source-findingAid fbv:source-aggregator fbv:source-edition
+                          fbv:source-bibliography fbv:source-report fbv:source-dataset ) ] .
+
 fbs:PlaceOfEvidenceShape a sh:NodeShape ;
     sh:targetClass fb:PlaceOfEvidence ;
-    sh:property [ sh:path fb:inFindingAid ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:FindingAid ] ;
+    sh:property [ sh:path fb:inSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Source ] ;
     sh:property [ sh:path fb:locator ; sh:minCount 1 ] ;
     sh:property [ sh:path fb:readOn ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ] .
 
-fbs:DescriptionShape a sh:NodeShape ;
-    sh:targetClass fb:Description ;
-    sh:property [ sh:path fb:inFindingAid ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:FindingAid ] ;
-    sh:property [ sh:path fb:describes ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property [ sh:path fb:wording ; sh:minCount 1 ] .
+# A record is what a source says, in its wording.
+
+fbs:RecordShape a sh:NodeShape ;
+    sh:targetClass fb:Record ;
+    sh:property [ sh:path fb:assertedBy ; sh:hasValue fbv:asserter-source ] ;
+    sh:property [ sh:path fb:inSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Source ] ;
+    sh:property [ sh:path fb:wording ; sh:minCount 1 ] ;
+    sh:property [ sh:path fb:about ; sh:maxCount 1 ; sh:class fb:Item ] ;
+    sh:property [ sh:path fb:within ; sh:maxCount 1 ; sh:class fb:Record ] ;
+    sh:property [ sh:path fb:transmission ; sh:maxCount 1 ;
+                  sh:in ( fbv:transmission-original fbv:transmission-draft fbv:transmission-copy fbv:transmission-reproduction ) ] .
+
+# Two records share an item only through a confirmed same-item claim.
+
+fbs:SharedItemShape a sh:NodeShape ;
+    sh:targetClass fb:Record ;
+    sh:sparql [
+        sh:message "Two records share an item without a confirmed same-item claim that links them." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this fb:about ?item . ?other fb:about ?item . FILTER (?other != $this)
+              FILTER NOT EXISTS { ?s a fb:SameItem ; fb:links $this, ?other ; fb:status fbv:status-confirmed }
+            }""" ] .
+
+# Nothing is stated about an item directly.
+
+fbs:ItemShape a sh:NodeShape ;
+    sh:targetClass fb:Item ;
+    sh:sparql [
+        sh:message "An item carries a statement of its own. Everything about an item is said by a record." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this ?p ?o .
+              FILTER (?p NOT IN (<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>, <http://www.w3.org/2000/01/rdf-schema#label>))
+            }""" ] .
+
+fbs:SameItemShape a sh:NodeShape ;
+    sh:targetClass fb:SameItem ;
+    sh:property [ sh:path fb:links ; sh:minCount 2 ; sh:class fb:Record ] .
+
+fbs:RepresentationShape a sh:NodeShape ;
+    sh:targetClass fb:Representation ;
+    sh:property [ sh:path fb:ofRecord ; sh:minCount 1 ; sh:class fb:Record ] ;
+    sh:property [ sh:path fb:address ; sh:minCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path fb:form ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( fbv:form-image fbv:form-imageSet fbv:form-iiif fbv:form-mets fbv:form-repository fbv:form-text ) ] ;
+    sh:property [ sh:path fb:contentKind ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( fbv:content-facsimile fbv:content-transcription ) ] ;
+    sh:property [ sh:path fb:extent ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( fbv:extent-whole fbv:extent-part fbv:extent-containing fbv:extent-unknown ) ] ;
+    sh:property [ sh:path fb:rights ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] .
 
 fbs:QuantityShape a sh:NodeShape ;
     sh:targetClass fb:Quantity ;
-    sh:property [ sh:path fb:quantityOf ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path fb:ofRecord ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Record ] ;
     sh:property [ sh:path fb:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
-    sh:property [ sh:path fb:countingUnit ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property [ sh:path fb:precision ; sh:minCount 1 ; sh:maxCount 1 ] .
+    sh:property [ sh:path fb:countingUnit ; sh:minCount 1 ; sh:maxCount 1 ; sh:class skos:Concept ] ;
+    sh:property [ sh:path fb:precision ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( fbv:precision-exact fbv:precision-approximate fbv:precision-minimum ) ] .
 
-# A search without result records the query. A stated absence has a place of evidence.
+# Not checked and searched without result are findings of the survey. A stated absence is said by the source.
 
 fbs:EmptyResultShape a sh:NodeShape ;
     sh:targetClass fb:EmptyResult ;
-    sh:property [ sh:path fb:inFindingAid ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:FindingAid ] ;
+    sh:property [ sh:path fb:inSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Source ] ;
     sh:property [ sh:path fb:searchedFor ; sh:minCount 1 ] ;
     sh:property [ sh:path fb:emptyCase ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( fbv:empty-notChecked fbv:empty-noResult fbv:empty-absenceStated ) ] ;
     sh:or ( [ sh:not [ sh:property [ sh:path fb:emptyCase ; sh:hasValue fbv:empty-noResult ] ] ]
             [ sh:property [ sh:path fb:query ; sh:minCount 1 ] ] ) ;
-    sh:or ( [ sh:not [ sh:property [ sh:path fb:emptyCase ; sh:hasValue fbv:empty-absenceStated ] ] ]
-            [ sh:property [ sh:path fb:evidence ; sh:minCount 1 ] ] ) .
+    sh:or ( [ sh:property [ sh:path fb:emptyCase ; sh:hasValue fbv:empty-absenceStated ] ;
+              sh:property [ sh:path fb:assertedBy ; sh:hasValue fbv:asserter-source ] ]
+            [ sh:not [ sh:property [ sh:path fb:emptyCase ; sh:hasValue fbv:empty-absenceStated ] ] ;
+              sh:property [ sh:path fb:assertedBy ; sh:hasValue fbv:asserter-survey ] ] ) .
 
-# A reach names its finding aid, rule and counting unit. A measured population gives its number.
-# Without a measured population no share can be derived.
+# A reach is measured by the survey. A measured population gives its number, an unmeasured one gives none.
 
 fbs:ReachShape a sh:NodeShape ;
     sh:targetClass fb:Reach ;
-    sh:property [ sh:path fb:inFindingAid ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:FindingAid ] ;
+    sh:property [ sh:path fb:assertedBy ; sh:hasValue fbv:asserter-survey ] ;
+    sh:property [ sh:path fb:inSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Source ] ;
     sh:property [ sh:path fb:byRule ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Rule ] ;
-    sh:property [ sh:path fb:countingUnit ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path fb:countingUnit ; sh:minCount 1 ; sh:maxCount 1 ; sh:class skos:Concept ] ;
     sh:property [ sh:path fb:selected ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
     sh:property [ sh:path fb:populationState ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( fbv:population-measured fbv:population-notMeasured ) ] ;

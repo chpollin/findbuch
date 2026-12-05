@@ -4,23 +4,25 @@ import sys
 from pathlib import Path
 
 from pyshacl import validate
-from rdflib import Graph, Literal, Namespace
+from rdflib import RDFS, Graph, Literal, Namespace
 
 ROOT = Path(__file__).resolve().parent.parent
 FB = Namespace("https://example.org/findbuch/core#")
 FBH = Namespace("https://example.org/findbuch/holdings#")
 FBR = Namespace("https://example.org/findbuch/relations#")
 FBV = Namespace("https://example.org/findbuch/vocab#")
+CV = Namespace("https://example.org/findbuch/example/vocab#")
 EX = Namespace("https://example.org/findbuch/example/")
+SCHEMA_FILES = ("schema/core.ttl", "schema/holdings.ttl", "schema/relations.ttl")
+CONFIRMED = FBV["status-confirmed"]
 
 
-def load() -> tuple[Graph, Graph]:
-    data = Graph()
-    shapes = Graph()
-    for name in ("schema/core.ttl", "schema/holdings.ttl", "schema/relations.ttl"):
+def load(data_file: str = "example/example.ttl") -> tuple[Graph, Graph]:
+    data, shapes = Graph(), Graph()
+    for name in SCHEMA_FILES:
         data.parse(ROOT / name)
         shapes.parse(ROOT / name)
-    data.parse(ROOT / "example/example.ttl")
+    data.parse(ROOT / data_file)
     shapes.parse(ROOT / "schema/core-shapes.ttl")
     return data, shapes
 
@@ -30,55 +32,42 @@ def conforms(data: Graph, shapes: Graph) -> tuple[bool, str]:
     return ok, text
 
 
-def corruptions():
-    """Each corruption breaks one rule the shapes must catch."""
-
-    def no_evidence(g):
-        g.remove((EX.d1, FB.evidence, None))
-
-    def agent_confirms_itself(g):
-        g.set((EX.st2, FB.status, FBV["status-confirmed"]))
-
-    def inferred_confirmed_without_person(g):
-        g.set((EX.st3, FB.status, FBV["status-confirmed"]))
-
-    def doubted_rule_confirms(g):
-        g.set((EX.d2, FB.status, FBV["status-confirmed"]))
-
-    def selection_without_words(g):
-        g.remove((EX.s2, FBH.selection, None))
-
-    def quantity_without_unit(g):
-        g.remove((EX.q1, FB.countingUnit, None))
-
-    def no_result_without_query(g):
-        g.remove((EX.e1, FB.query, None))
-
-    def llm_without_model(g):
-        g.remove((EX.agent, FB.model, None))
-
-    def holding_description_without_level(g):
-        g.remove((EX.d2, FBH.level, None))
-
-    def statement_without_meaning(g):
-        g.remove((EX.st5, FBR.meaning, None))
-
-    def read_statement_without_field(g):
-        g.remove((EX.st1, FBR.sourceField, None))
-
-    def measured_reach_without_population(g):
-        g.remove((EX.r1, FB.population, None))
-
-    def unmeasured_reach_with_population(g):
-        g.add((EX.r2, FB.population, Literal(500)))
-
-    def reach_without_rule(g):
-        g.remove((EX.r1, FB.byRule, None))
-
-    def unknown_status(g):
-        g.set((EX.q2, FB.status, FBV["status-checked"]))
-
-    return [v for k, v in locals().items() if callable(v)]
+# Each corruption breaks one rule the shapes must catch.
+CORRUPTIONS = {
+    "record without place of evidence": lambda g: g.remove((EX["r-estate"], FB.evidence, None)),
+    "record without wording": lambda g: g.remove((EX["r-work"], FB.wording, None)),
+    "claim without asserter": lambda g: g.remove((EX["q-counted"], FB.assertedBy, None)),
+    "source-asserted quantity without evidence": lambda g: g.remove((EX["q-stated"], FB.evidence, None)),
+    "agent confirms its own claim": lambda g: g.set((EX["st-sender"], FB.status, CONFIRMED)),
+    "unconfirmed rule confirms a claim": lambda g: g.set((EX["st-depicted"], FB.status, CONFIRMED)),
+    "records share an item without confirmed same-item claim": lambda g: g.add(
+        (EX["r-report"], FB.about, EX["item-letter17"])
+    ),
+    "same-item claim confirmed without a person": lambda g: g.set((EX.same1, FB.status, CONFIRMED)),
+    "same-item claim with one record": lambda g: g.remove((EX.same1, FB.links, EX["r-draft"])),
+    "statement about an item": lambda g: g.add((EX["item-letter17"], FB.transmission, FBV["transmission-original"])),
+    "source without kind": lambda g: g.remove((EX.report, FB.sourceKind, None)),
+    "representation without rights": lambda g: g.remove((EX["rep-iiif"], FB.rights, None)),
+    "representation without extent": lambda g: g.remove((EX["rep-volume"], FB.extent, None)),
+    "quantity without unit": lambda g: g.remove((EX["q-sheets"], FB.countingUnit, None)),
+    "search without result lacks its query": lambda g: g.remove((EX["empty-search"], FB.query, None)),
+    "stated absence asserted by the survey": lambda g: g.set(
+        (EX["empty-stated"], FB.assertedBy, FBV["asserter-survey"])
+    ),
+    "measured reach without population": lambda g: g.remove((EX.reach1, FB.population, None)),
+    "unmeasured reach with population": lambda g: g.add((EX.reach2, FB.population, Literal(500))),
+    "reach without rule": lambda g: g.remove((EX.reach1, FB.byRule, None)),
+    "decided meaning with two values": lambda g: g.add((EX["st-sender"], FBR.meaning, CV["meaning-addressee"])),
+    "undecided meaning with one value": lambda g: [
+        g.remove((EX["st-register"], FBR.meaning, CV["meaning-subject"])),
+        g.remove((EX["st-register"], FBR.meaning, CV["meaning-mentioned"])),
+    ],
+    "statement without evidence type": lambda g: g.remove((EX["st-match"], FBR.evidenceType, None)),
+    "state of description on a record without level": lambda g: g.remove((EX["r-estate"], FBH.level, None)),
+    "selection without words": lambda g: g.set((EX.state1, FBH.coverage, FBV["coverage-selection"])),
+    "llm agent without model": lambda g: g.remove((EX.agent, FB.model, None)),
+    "unknown status": lambda g: g.set((EX["q-sheets"], FB.status, FBV["status-checked"])),
+}
 
 
 def main() -> int:
@@ -88,14 +77,14 @@ def main() -> int:
         print(text)
         return 1
     print("example conforms")
-    failed = 0
-    for corrupt in corruptions():
+    missed = 0
+    for name, corrupt in CORRUPTIONS.items():
         data, shapes = load()
         corrupt(data)
         ok, _ = conforms(data, shapes)
-        print(("caught    " if not ok else "NOT CAUGHT") + " " + corrupt.__name__)
-        failed += ok
-    return 1 if failed else 0
+        print(("caught    " if not ok else "NOT CAUGHT") + " " + name)
+        missed += ok
+    return 1 if missed else 0
 
 
 if __name__ == "__main__":
