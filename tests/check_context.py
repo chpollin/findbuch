@@ -13,7 +13,7 @@ Three conditions must hold.
 - The graph parsed back is isomorphic to the graph of the example, so no triple, datatype
   or blank node is lost or changed by a coercion of the context.
 - No key and no @type value of the compacted output still holds an IRI of the Findbuch
-  namespaces, full or as a compact IRI such as fb:extent, so every class and property the
+  namespaces, full or as a compact IRI such as fb:portion, so every class and property the
   example uses has a term whose coercion fits its values.
 - Every class and property that core.ttl, holdings.ttl and relations.ttl declare has a term,
   including those the example does not use.

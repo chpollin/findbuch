@@ -44,7 +44,7 @@ QUESTIONS = [
         1,
         "Which records concern Duke Leopold, in which meaning, in which source, at which place of evidence?",
         """SELECT ?record ?meaning ?source ?place WHERE {
-             ?s a fbr:Statement ; fbr:concerns ex:leopold ; fb:ofRecord ?record ; fbr:meaning ?meaning .
+             ?s a fbr:Statement ; fb:entity ex:leopold ; fb:ofRecord ?record ; fbr:meaning ?meaning .
              ?record fb:inSource ?source .
              OPTIONAL { ?s fb:evidence ?place } }""",
         {
@@ -58,13 +58,14 @@ QUESTIONS = [
     (
         2,
         "Which records does the catalogue place under the estate, at which level, of which kind, selected or candidate?",
-        """SELECT ?record ?level ?kind ?scope WHERE {
-             ?record fb:within ex:r-estate ; fbh:level ?level ; fb:objectKind ?kind ; fb:scope ?scope }""",
+        """SELECT ?record ?level ?kind ?state WHERE {
+             ?record fb:within ex:r-estate ; fbh:level ?level ; fb:objectKind ?kind ; fb:selectionState ?state }""",
         {
-            ("r-draft", "level-piece", "kind-letter", "scope-selected"),
-            ("r-cv", "level-piece", "kind-cv", "scope-selected"),
-            ("r-letter-cat", "level-piece", "kind-letter", "scope-selected"),
-            ("r-clipping", "level-piece", "kind-clipping", "scope-candidate"),
+            ("r-draft", "level-piece", "kind-letter", "selectionState-selected"),
+            ("r-cv", "level-piece", "kind-cv", "selectionState-selected"),
+            ("r-copy", "level-piece", "kind-letter", "selectionState-selected"),
+            ("r-letter-cat", "level-piece", "kind-letter", "selectionState-selected"),
+            ("r-clipping", "level-piece", "kind-clipping", "selectionState-candidate"),
         },
     ),
     (
@@ -134,50 +135,61 @@ QUESTIONS = [
     ),
     (
         7,
-        "Which records have a representation, in which form, content, extent and rights?",
-        """SELECT ?record ?form ?content ?extent ?rights WHERE {
+        "Which records have a representation, in which form, content, portion and rights?",
+        """SELECT ?record ?form ?content ?portion ?rights WHERE {
              ?r a fb:Representation ; fb:ofRecord ?record ; fb:form ?form ; fb:contentKind ?content ;
-                fb:extent ?extent ; fb:rights ?rights }""",
+                fb:portion ?portion ; fb:rights ?rights }""",
         {
             (
                 "r-letter-cat",
                 "form-iiif",
                 "content-facsimile",
-                "extent-whole",
+                "portion-whole",
                 CC_BY_NC_SA,
             ),
             (
                 "r-letter-ed",
                 "form-text",
                 "content-transcription",
-                "extent-whole",
+                "portion-whole",
                 "rights-notStated",
             ),
             (
                 "r-draft",
                 "form-mets",
                 "content-facsimile",
-                "extent-containing",
+                "portion-containing",
                 "rights-notStated",
             ),
         },
     ),
     (
         8,
-        "How much of each source did the survey take, by which rule, and where is the total not measured?",
-        """SELECT ?source ?rule ?state ?population ?selected WHERE {
-             ?r a fb:Reach ; fb:inSource ?source ; fb:byRule ?rule ; fb:populationState ?state ; fb:selected ?selected .
+        "How much of each source did the survey take, by which rule or reading, and where is the total not measured?",
+        """SELECT ?source ?rule ?reading ?state ?population ?selected WHERE {
+             ?r a fb:Reach ; fb:inSource ?source ; fb:populationState ?state ; fb:selected ?selected .
+             OPTIONAL { ?r fb:byRule ?rule } OPTIONAL { ?r fb:query ?reading }
              OPTIONAL { ?r fb:population ?population } }""",
         {
-            ("imageDb", "nameRule", "population-measured", "211000", "242"),
-            ("workIndex", "nameRule", "population-notMeasured", "None", "12"),
+            ("imageDb", "nameRule", "None", "population-measured", "211000", "242"),
+            ("imageDb", "unitRule", "None", "population-measured", "211000", "242"),
+            ("workIndex", "nameRule", "None", "population-notMeasured", "None", "12"),
+            (
+                "catalogue",
+                "None",
+                "Read the whole catalogue page by page.",
+                "population-measured",
+                "55",
+                "54",
+            ),
         },
     ),
     (
         9,
-        "Which statements have an undecided meaning, with which candidates?",
+        "Which statements have an open meaning, that is several candidate meanings, and what are they?",
         """SELECT ?record ?meaning WHERE {
-             ?s a fbr:Statement ; fbr:meaningDecided false ; fb:ofRecord ?record ; fbr:meaning ?meaning }""",
+             ?s a fbr:Statement ; fb:ofRecord ?record ; fbr:meaning ?meaning .
+             { SELECT ?s WHERE { ?s fbr:meaning ?any } GROUP BY ?s HAVING (COUNT(?any) > 1) } }""",
         {
             ("r-work", "meaning-author"),
             ("r-work", "meaning-subject"),
@@ -187,9 +199,9 @@ QUESTIONS = [
     (
         10,
         "Which statements did the survey conclude from a name match alone?",
-        """SELECT ?record ?concerns WHERE {
+        """SELECT ?record ?entity WHERE {
              ?s a fbr:Statement ; fb:assertedBy fbv:asserter-survey ; fbr:linkControl fbv:link-nameMatch ;
-                fb:ofRecord ?record ; fbr:concerns ?concerns }""",
+                fb:ofRecord ?record ; fb:entity ?entity }""",
         {("r-dataset", "leopold")},
     ),
     (
@@ -223,14 +235,27 @@ QUESTIONS = [
                 "The report describes the sent letter, the catalogue holds the draft. Same text, two carriers.",
                 "None",
             ),
+            (
+                "unit1",
+                "status-confirmed",
+                "None",
+                "Check of the holding records before the first internal release.",
+            ),
         },
     ),
     (
         12,
-        "Which claims were produced under a rule that is not confirmed?",
+        "Which claims name with fb:byRule a rule that is not confirmed?",
         """SELECT ?claim ?rule WHERE {
              ?claim fb:byRule ?rule . ?rule fb:status ?status . FILTER (?status != fbv:status-confirmed) }""",
-        {("st-depicted", "nameRule"), ("reach1", "nameRule"), ("reach2", "nameRule")},
+        {
+            ("r-miniature", "nameRule"),
+            ("r-work", "nameRule"),
+            ("st-depicted", "nameRule"),
+            ("st-register", "nameRule"),
+            ("reach1", "nameRule"),
+            ("reach2", "nameRule"),
+        },
     ),
     (
         13,
@@ -240,30 +265,59 @@ QUESTIONS = [
              FILTER (CONTAINS(LCASE(STR(?holder)), "stadtarchiv musterstadt")) }""",
         {
             ("r-estate", "catalogue", "Stadtarchiv Musterstadt"),
+            ("r-estate-portal", "portal", "Stadtarchiv Musterstadt"),
             ("r-letter-portal", "portal", "Stadtarchiv Musterstadt, NL 12"),
         },
     ),
     (
         14,
-        "Which records are dated within 1890 to 1900 according to the derived datings, to the year?",
-        """SELECT ?record ?from ?to WHERE {
+        "Which records are dated within 1890 to 1900, and within the open span until 1900, as far as their datings show it?",
+        # A bound of the span is met only by a known bound of the dating, so a dating with only a latest
+        # date lies within a span open at its start and never within a closed one.
+        """SELECT ?start ?end ?record WHERE {
+             VALUES (?start ?end) { (1890 1900) (UNDEF 1900) }
              ?d a fb:Dating ; fb:ofRecord ?record .
              OPTIONAL { ?d fb:earliest ?earliest } OPTIONAL { ?d fb:latest ?latest }
-             BIND (xsd:integer(SUBSTR(STR(COALESCE(?earliest, ?latest)), 1, 4)) AS ?from)
-             BIND (xsd:integer(SUBSTR(STR(COALESCE(?latest, ?earliest)), 1, 4)) AS ?to)
-             FILTER (?from >= 1890 && ?to <= 1900) }""",
-        {("r-report", "1892", "1892"), ("r-draft", "1892", "1892")},
+             BIND (xsd:integer(SUBSTR(STR(?earliest), 1, 4)) AS ?from)
+             BIND (xsd:integer(SUBSTR(STR(?latest), 1, 4)) AS ?to)
+             FILTER ((!BOUND(?start) || (BOUND(?from) && ?from >= ?start))
+                     && (!BOUND(?end) || (BOUND(?to) && ?to <= ?end))) }""",
+        {
+            ("1890", "1900", "r-report"),
+            ("1890", "1900", "r-draft"),
+            ("None", "1900", "r-report"),
+            ("None", "1900", "r-draft"),
+            ("None", "1900", "r-clipping"),
+        },
     ),
     (
         15,
-        "Which local persons are reconciled with which authority entries, who asserts it, and which are undecided?",
-        """SELECT ?entity ?candidate ?decided ?asserter WHERE {
-             ?r a fb:Reconciliation ; fb:entity ?entity ; fb:candidate ?candidate ; fb:decided ?decided ; fb:assertedBy ?asserter }""",
+        "Which local persons are reconciled with which authority entries, who asserts it, and which matches are open?",
+        """SELECT ?entity ?candidate ?state ?asserter WHERE {
+             ?r a fb:Reconciliation ; fb:entity ?entity ; fb:candidate ?candidate ; fb:assertedBy ?asserter .
+             { SELECT ?r (IF(COUNT(?any) > 1, "open", "match") AS ?state) WHERE { ?r fb:candidate ?any } GROUP BY ?r } }""",
         {
-            ("leopold", "p-100", "false", "asserter-survey"),
-            ("leopold", "p-200", "false", "asserter-survey"),
-            ("carl", "p-300", "true", "asserter-source"),
+            ("leopold", "p-100", "open", "asserter-survey"),
+            ("leopold", "p-200", "open", "asserter-survey"),
+            ("carl", "p-300", "match", "asserter-source"),
+            ("anna", "p-400", "match", "asserter-survey"),
         },
+    ),
+    (
+        16,
+        "Which records in different sources are claimed to describe the same unit of description, with which status?",
+        """SELECT ?a ?sourceA ?b ?sourceB ?status WHERE {
+             ?s a fb:SameUnit ; fb:links ?a, ?b ; fb:status ?status . FILTER (STR(?a) < STR(?b))
+             ?a fb:inSource ?sourceA . ?b fb:inSource ?sourceB }""",
+        {("r-estate", "catalogue", "r-estate-ed", "edition", "status-confirmed")},
+    ),
+    (
+        17,
+        "Which records pass on the entry of a record in another source, and are therefore no independent witnesses?",
+        """SELECT ?copy ?copySource ?original ?originalSource ?status WHERE {
+             ?c a fb:CopyOf ; fb:copy ?copy ; fb:original ?original ; fb:status ?status .
+             ?copy fb:inSource ?copySource . ?original fb:inSource ?originalSource }""",
+        {("r-estate-portal", "portal", "r-estate", "catalogue", "status-proposal")},
     ),
 ]
 

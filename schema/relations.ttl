@@ -1,5 +1,6 @@
-# Findbuch extension Relations. Draft 0.4. For cases that ask how records connect with a person, body, place or subject.
-# A statement is a derived claim. It points to its record with fb:ofRecord and may name the field with fb:fromField.
+# Findbuch extension Relations. Draft 0.5. For cases that ask how records connect with a person, body, place or subject.
+# A statement is a derived claim. It points to its record with fb:ofRecord, to the local node with fb:entity, and may name
+# the field with fb:fromField.
 
 @prefix fb:   <https://example.org/findbuch/core#> .
 @prefix fbr:  <https://example.org/findbuch/relations#> .
@@ -14,28 +15,28 @@
 
 <https://example.org/findbuch/relations> a owl:Ontology ;
     owl:imports <https://example.org/findbuch/core> ;
-    owl:versionInfo "0.4.0-draft" .
+    owl:versionInfo "0.5.0-draft" .
 
 fbr:Statement a rdfs:Class ;
     rdfs:subClassOf fb:Claim ;
     rdfs:label "Statement"@en, "Aussage"@de ;
-    skos:definition "One connection of a record with a person, body, place or subject, derived from the text of the record."@en ;
-    skos:scopeNote "What the connection means, how it is evidenced and how well the identity is controlled are three independent axes. Excludes facts about the person or subject itself, such as dates of life."@en .
+    skos:definition "One connection of a record with a person, body, place or subject, derived from the text of the record. With one meaning it states that meaning. With several it is open, and its values are the candidates."@en ;
+    skos:scopeNote "What the connection means, how it is evidenced and how well the identity is controlled are three independent axes. Whether a meaning holds is said only by the status and by the decisions of persons. Excludes facts about the person or subject itself, such as dates of life."@en .
 
-fbr:concerns a rdf:Property ; rdfs:domain fbr:Statement ;
-    rdfs:comment "The local person, body, place or subject node the record is connected with."@en .
 fbr:via a rdf:Property ; rdfs:domain fbr:Statement ;
     rdfs:comment "An intermediate thing through which the connection runs, such as a work about the person."@en .
 fbr:meaning a rdf:Property ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
-    rdfs:comment "A value from the case scheme of meanings. Several values are the candidates while the meaning is undecided."@en .
-fbr:meaningDecided a rdf:Property ; rdfs:domain fbr:Statement ; rdfs:range xsd:boolean .
+    rdfs:comment "A value from a case scheme that extends fbv:meaning. Several values are the candidates while the meaning is open."@en .
 fbr:evidenceType a rdf:Property ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
-    rdfs:comment "Value from fbv:evidenceType or a case scheme."@en .
+    rdfs:comment "Value from fbv:evidenceType or a case scheme that extends it."@en .
 fbr:linkControl a rdf:Property ; rdfs:domain fbr:Statement ; rdfs:range skos:Concept ;
     rdfs:comment "Value from fbv:linkControl."@en .
 
+fbv:meaning a skos:ConceptScheme ; skos:prefLabel "Meaning of a connection"@en ;
+    skos:scopeNote "Open and without values in the extension. A case adds its meanings in a scheme that extends this one."@en .
+
 fbv:evidenceType a skos:ConceptScheme ; skos:prefLabel "Type of evidence"@en ;
-    skos:scopeNote "Open. A case adds types of its own in its own scheme."@en .
+    skos:scopeNote "Open. A case adds types of its own in a scheme that extends this one."@en .
 fbv:evidence-field a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "structured field"@en ;
     skos:scopeNote "The source has a field for this relation."@en .
 fbv:evidence-index a skos:Concept ; skos:inScheme fbv:evidenceType ; skos:prefLabel "index or subject heading"@en ;
@@ -51,20 +52,21 @@ fbv:link-nameMatch  a skos:Concept ; skos:inScheme fbv:linkControl ; skos:prefLa
 
 fbs:prefixes sh:declare [ sh:prefix "fbr" ; sh:namespace "https://example.org/findbuch/relations#"^^xsd:anyURI ] .
 
+fbs:MeaningValueShape a sh:NodeShape ;
+    sh:class skos:Concept ;
+    sh:property [ sh:path ( skos:inScheme [ sh:zeroOrOnePath fb:extends ] ) ; sh:hasValue fbv:meaning ] .
+fbs:EvidenceTypeValueShape a sh:NodeShape ;
+    sh:class skos:Concept ;
+    sh:property [ sh:path ( skos:inScheme [ sh:zeroOrOnePath fb:extends ] ) ; sh:hasValue fbv:evidenceType ] .
+
 fbs:StatementShape a sh:NodeShape ;
     sh:targetClass fbr:Statement ;
     sh:property [ sh:path fb:ofRecord ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fb:Record ] ;
-    sh:property [ sh:path fbr:concerns ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property [ sh:path fbr:meaning ; sh:minCount 1 ; sh:node fbs:OpenValueShape ] ;
-    sh:property [ sh:path fbr:meaningDecided ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
-    sh:property [ sh:path fbr:evidenceType ; sh:minCount 1 ; sh:maxCount 1 ; sh:node fbs:OpenValueShape ] ;
+    sh:property [ sh:path fb:entity ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path fbr:meaning ; sh:minCount 1 ; sh:node fbs:MeaningValueShape ] ;
+    sh:property [ sh:path fbr:evidenceType ; sh:minCount 1 ; sh:maxCount 1 ; sh:node fbs:EvidenceTypeValueShape ] ;
     sh:property [ sh:path fbr:linkControl ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( fbv:link-authority fbv:link-sourceTerm fbv:link-nameMatch ) ] ;
-    # A decided meaning is exactly one. An undecided one names at least two candidates.
-    sh:or ( [ sh:property [ sh:path fbr:meaningDecided ; sh:hasValue true ] ;
-              sh:property [ sh:path fbr:meaning ; sh:maxCount 1 ] ]
-            [ sh:property [ sh:path fbr:meaningDecided ; sh:hasValue false ] ;
-              sh:property [ sh:path fbr:meaning ; sh:minCount 2 ] ] ) ;
     # A name match is confirmed only by a person, never by a rule.
     sh:sparql [
         sh:message "A statement from a name match is confirmed without a person." ;
