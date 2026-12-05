@@ -4,8 +4,8 @@
 # ///
 """Validate every Turtle and JSON-LD snippet of the model documents and of case-files.md against the shapes.
 
-Data flow: each fenced block marked turtle in knowledge/model*.md and knowledge/procedure/case-files.md
-is parsed as Turtle after the prefixes in TURTLE_HEAD, which knowledge/model.md states once. Each block
+Data flow: each fenced block marked turtle in knowledge/model*.md, knowledge/procedure/case-files.md
+and README.md is parsed as Turtle after the prefixes in TURTLE_HEAD, which knowledge/model.md states once. Each block
 marked json-ld is parsed as JSON-LD, with the context reference "../model/findbuch.context.jsonld"
 replaced by the content of that file, so no network is used. The snippet graph is added to a base graph
 made of the model files, the case value lists of tests/fixtures/example.ttl (every concept and concept
@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = [
     *sorted((ROOT / "knowledge").glob("model*.md")),
     ROOT / "knowledge" / "procedure" / "case-files.md",
+    ROOT / "README.md",
 ]
 CONTEXT_REF = "../model/findbuch.context.jsonld"
 CONTEXT = json.loads(

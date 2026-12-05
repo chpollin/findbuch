@@ -1,31 +1,90 @@
 # Findbuch. Agent-Built Finding Aids as Knowledge Graphs
 
-A Findbuch in the sense of this repository aggregates metadata records from many sources, such as catalogues, inventories, databases, editions, bibliographies and aggregators. It never holds the originals. A person searches it to learn what is documented where, how deeply, and how far each entry can be trusted. In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many sources.
+## Overview
 
-This repository is a template. It holds the procedure by which LLM agents in an AI harness build such a Findbuch together with a researcher, and the data model the result is written in. Someone with a subject of their own clones the repository, hands the start prompt to a harness such as Claude Code, and is guided through a first complete pass.
+A Findbuch in the sense of this repository aggregates metadata records from many sources, such as catalogues, inventories, databases, editions, bibliographies and aggregators. It never holds the originals. A person searches it to learn what is documented where, how deeply it is described and how far each entry is supported by evidence. In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many sources.
 
-Everything here is a draft. LLM agents wrote the procedure and the model, a researcher corrected them at the points that determined their shape, and no person with archival or library subject knowledge has validated them.
+This repository is a template. It holds the knowledge by which LLM agents in an AI harness build such a Findbuch together with a researcher, and Findbuch Core, the data model the result is written in. The repository is itself a Promptotyping project. Its knowledge base in `knowledge/` instructs the agent, and a case continues that knowledge base with its own documents.
 
-## The idea
+## Audience and requirements
 
-The work runs in two layers.
+The template addresses researchers, archivists and librarians who want to survey what is documented on a region, a kind of material, a person or a subject across many institutions.
 
-- The captured layer takes each record from its source unchanged, with its text fields as the source words them, its source and the exact place where it stands. This layer alone gives a first searchable Findbuch.
-- The derived layer holds what agents read out of the records afterwards, such as quantities, datings, connections with persons and subjects, and matches with authority files. Each derived claim points back to the record and the field it came from.
+- You need an AI harness that can read and write files and run commands, such as Claude Code.
+- You need Python with `rdflib` and `pyshacl` for the checks.
+- The agent writes the graph, so you do not need to write RDF yourself. Some familiarity with linked data helps when you judge what the agent built.
 
-Three rules hold throughout.
+## Concept
+
+### Captured and derived layer
+
+The captured layer takes each record from its source unchanged. The record keeps its text fields as the source words them, names its source and points to the exact place where it stands. This layer alone gives a searchable Findbuch.
+
+<!-- fixture: musterland:catalogue musterland:agent musterland:snap -->
+```turtle
+musterland:p1 a findbuch:PlaceOfEvidence ;
+    findbuch:inSource musterland:catalogue ;
+    findbuch:locator "S. 3, Zusammenfassung" ;
+    findbuch:readOn "2026-01-08"^^xsd:date .
+
+musterland:r-estate a findbuch:Record ;
+    findbuch:inSource musterland:catalogue ;
+    findbuch:level findbuch:level-holding ;
+    findbuch:selectionState findbuch:selectionState-selected ;
+    dcterms:identifier "NL 12" ;
+    dcterms:title "Nachlass Anna Beispiel" ;
+    dcterms:date "1880–1925" ;
+    dcterms:extent "53 Schreiben" ;
+    findbuch:holderText "Stadtarchiv Musterstadt" ;
+    findbuch:wording "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt" ;
+    findbuch:evidence musterland:p1 ;
+    findbuch:assertedBy findbuch:asserter-source ;
+    findbuch:producedBy musterland:agent ;
+    findbuch:status findbuch:status-proposal ;
+    findbuch:inSnapshot musterland:snap .
+```
+
+The extent, the date and the holder stay text. `findbuch:wording` keeps the whole entry as the source gives it, and `findbuch:evidence` names the page.
+
+The derived layer holds what agents read out of the records afterwards, such as quantities, datings, connections with persons and subjects, and matches with authority files. Each derived claim points back to the record and the field it came from and repeats the words it read.
+
+<!-- fixture: musterland:r-estate musterland:p1 musterland:catalogue musterland:agent musterland:snap -->
+```turtle
+musterland:q-estate-stated a findbuch:Quantity ;
+    findbuch:ofRecord musterland:r-estate ;
+    findbuch:fromField dcterms:extent ;
+    findbuch:wording "53 Schreiben" ;
+    findbuch:value 53 ;
+    findbuch:countingUnit findbuch:countingUnit-pieces ;
+    findbuch:precision findbuch:precision-exact ;
+    findbuch:evidence musterland:p1 ;
+    findbuch:assertedBy findbuch:asserter-source ;
+    findbuch:producedBy musterland:agent ;
+    findbuch:status findbuch:status-proposal ;
+    findbuch:inSnapshot musterland:snap .
+```
+
+The number 53 can now be summed and compared, and anyone can see that it was read from the extent field of record NL 12 and that no person has confirmed it yet.
+
+Both snippets use the prefix `findbuch:` for the terms of the model and `musterland:` for the data of an invented case. They rest on the source, agent and snapshot nodes of the test data, and `tests/check_snippets.py` validates them against the model.
+
+### Working principles
 
 - Everything an agent produces is a proposal. Only a person confirms, doubts or rejects, by a dated decision.
 - Every claim says whether the source asserts it or the survey concluded it.
-- The survey records its own gaps. A source that was not checked, a search without result and an absence the source states are three different things, and for each source the Findbuch says how much of it was taken.
+- An agent leaves a trace of what it read. A reading records the question, the answer, the agent and the date. A reading may check an existing claim and say that it agrees, doubts or contradicts. This is a hint for the person and never changes a status.
+- The survey records its own gaps. A source that was not checked, a search without result and an absence the source states are three different cases, and for each source the Findbuch says how much of it was taken.
+- Records are connected only by claims, for instance that two records describe the same physical object, the same text or the same holding, or that one is an aggregator's copy of the other.
 
-Several agents work on a case in separate roles. One surveys the sources, one derives, one checks entries against their places of evidence, one builds, and one uses the result as a stranger would. The working assumption of the method is that this knowledge structure, with fixed terms, proposals and marked gaps, lets one person stay in control of work done by several agents. The author has observed this in the two reference cases. It has not been tested by comparison.
+### Agent roles
 
-## Start
+Several agents work on a case in separate roles. One surveys the sources, one derives, one checks entries against their places of evidence, one builds the graph and the views, and one uses the result as a stranger would. The working assumption of the method is that a knowledge structure the researcher has shaped, with fixed terms, proposals and marked gaps, lets that person stay in control of work done by several agents. This has been observed in two cases. It has not been tested by comparison.
 
-Clone the repository, open it in an AI harness that can read and write files and run commands, and give it the start prompt in [SETUP.md](SETUP.md). The agent reads the procedure, clarifies the case with you and carries one source through all steps, up to a view you can open locally.
+## Usage
 
-The checks of the model run from a fresh checkout and need Python with `rdflib` and `pyshacl`.
+Clone the repository, open it in the harness and give the agent the start prompt in [SETUP.md](SETUP.md). The agent reads the knowledge base, clarifies the case with you and carries one source through all steps, up to a view you can open locally.
+
+The checks of the model and the documents run from a fresh checkout.
 
     python -X utf8 tests/check_example.py
     python -X utf8 tests/check_questions.py
@@ -34,21 +93,22 @@ The checks of the model run from a fresh checkout and need Python with `rdflib` 
     python -X utf8 tests/check_definitions.py
     python -X utf8 tests/check_links.py
 
-## What the repository holds
+## Repository structure
 
-| Path | Holds |
+| Path | Content |
 |---|---|
 | [SETUP.md](SETUP.md) | the start prompt that sets up a case |
 | [AGENTS.md](AGENTS.md) | the working rules for every agent in the repository |
-| [knowledge/](knowledge/INDEX.md) | the knowledge base of the template, with the model documents, the specification and the procedure in [knowledge/procedure/](knowledge/procedure/overview.md), continued by your case in `knowledge/case/` |
-| [model/](model/README.md) | the model files and the JSON-LD context |
+| [knowledge/](knowledge/INDEX.md) | the knowledge base with the model documents, the specification, the alignment with established vocabularies, the method and the journal |
+| [knowledge/procedure/](knowledge/procedure/overview.md) | the steps of the procedure, each an instruction to the agent |
+| [model/](model/README.md) | the model files in Turtle and the JSON-LD context |
 | [tests/](tests/README.md) | the checks of the model and the documents, with invented test data |
 
-`model/`, `tests/` and the template's own documents in `knowledge/` stay as they are in a case. What holds in one case goes into `knowledge/case/`.
+`model/`, `tests/` and the template's own documents in `knowledge/` stay unchanged in a case. A case writes its own knowledge to `knowledge/case/` and its data in a format the agent proposes and the researcher accepts.
 
-## The procedure
+## Procedure
 
-Each document is an instruction to the agent. It names what the agent does, what it checks and what it puts before the person for a decision. [Overview](knowledge/procedure/overview.md) is the entry.
+Each step document names what the agent does, what it checks and what it puts before the person for a decision. [Overview](knowledge/procedure/overview.md) is the entry.
 
 1. [Scope](knowledge/procedure/scope.md) settles the kind of case, the subject and the rule for what belongs to it.
 2. [Sources](knowledge/procedure/sources.md) profiles each source with its selection rule and reach.
@@ -60,40 +120,42 @@ Each document is an instruction to the agent. It names what the agent does, what
 8. [Explore](knowledge/procedure/explore.md) builds views and search.
 9. [Derive](knowledge/procedure/derive.md) adds the derived layer, after which steps 4 to 8 run again.
 
-[Case files](knowledge/procedure/case-files.md) says where a case writes and what each entry holds, [Human decisions](knowledge/procedure/human-decisions.md) what stays with the person, [Pitfalls](knowledge/procedure/pitfalls.md) the failures seen so far, and the [index](knowledge/INDEX.md#terms) the words the procedure adds to the model.
+[Case files](knowledge/procedure/case-files.md) says where a case writes and how it declares its namespace, [Human decisions](knowledge/procedure/human-decisions.md) lists what stays with the person, and [Pitfalls](knowledge/procedure/pitfalls.md) collects the failures seen so far.
 
-A case is either bound to a region or a kind of material, and then asks what institutions hold and how deeply they describe it, or bound to a person or subject, and then asks which records connect with it wherever they are kept. The steps say where the two differ.
+A case is bound either to a region or a kind of material, and then asks what institutions hold and how deeply they describe it, or to a person or subject, and then asks which records connect with it wherever they are kept. The steps say where the two differ.
 
-## The model
+## Data model
 
-Findbuch Core is an application profile with a small vocabulary of its own. It declares classes and properties in RDFS, value lists in SKOS and rules in SHACL, and it takes the text fields of a record from Dublin Core. It serves the exchange and mapping of data and guides the agents that fill it. It adds no logical axioms and uses no reasoner.
-
-Its central things are these.
+Findbuch Core is an application profile with a small vocabulary of its own. It declares classes and properties in RDFS, value lists in SKOS and rules in SHACL, and it takes the text fields of a record from Dublin Core. It uses no reasoner and adds no logical axioms.
 
 - A source is a catalogue, database, edition or other place where metadata stand.
 - A record is one metadata entry as its source gives it.
-- An item is the physical object records are about. It appears only where a person has confirmed that several records describe the same object.
+- A place of evidence is the exact spot in a source, with the date it was read.
+- A claim is anything derived or concluded, with its producer, its status and its place of evidence.
+- A reading is the trace of what an agent or a rule read and answered.
+- A decision is the dated act by which a person sets a status.
+- An item is the physical object records are about. It appears only where a person has confirmed that at least two records describe the same object.
 - A representation is a digital form of what a record describes, such as an image, an IIIF manifest, a METS container or a text.
-- A claim is anything derived or concluded, with its producer, its status and the place of its evidence.
 
 Two extensions add what only some cases need. Holdings adds the level of a record and the state of description. Relations adds the statement that connects a record with a person, body, place or subject.
 
-[model/README.md](model/README.md) describes the files, [knowledge/model.md](knowledge/model.md) explains every term, and [knowledge/specification.md](knowledge/specification.md) states the user stories and competency questions the model must answer.
+All terms of the model share one namespace with the prefix `findbuch:`. A case keeps its data and its own value lists in a namespace of its own. Most terms have a similar term in an established vocabulary and differ from it in a way that can be named, mostly because they describe a claim about a thing where the standard term describes the thing. [knowledge/model-alignment.md](knowledge/model-alignment.md) lists these correspondences. An export into standard forms does not exist yet.
 
-## How the model is developed
+[knowledge/model.md](knowledge/model.md) explains every term with a tested snippet, [knowledge/specification.md](knowledge/specification.md) states the user stories and competency questions the model must answer, and [model/README.md](model/README.md) describes the files.
 
-The model follows SAMOD, the Simplified Agile Methodology for Ontology Development (Peroni, 2017, DOI 10.1007/978-3-319-54627-8_5). Each step starts from a scenario in plain language, states the questions the model must answer, and passes only when the example data conform and the questions return their expected answers. [knowledge/model-method.md](knowledge/model-method.md) describes the cycle and where this work deviates from it. Validation uses SHACL without inference, the tests include wrong data that must be rejected and correct data that must be accepted, and LLM agents fill the role of the engineer.
+## Model development
 
-## State and limits
+The model follows SAMOD, the Simplified Agile Methodology for Ontology Development (Peroni, 2017, https://doi.org/10.1007/978-3-319-54627-8_5). Each iteration starts from a scenario in plain language, states the questions the model must answer, and passes only when the example data conform and the questions return their expected answers. This work deviates from SAMOD in three respects. Validation uses SHACL without inference in place of a reasoner, the tests include wrong data that must be rejected and correct variations that must be accepted, and LLM agents fill the role of the ontology engineer. [knowledge/model-method.md](knowledge/model-method.md) describes the cycle.
 
+## Status and limitations
+
+- The model is a draft, version 0.6. It has been tested on invented test data and, in an earlier draft, on the real data of one case.
+- LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. A review by people with archival or library subject knowledge is open.
 - The procedure has been tried once by a fresh agent and revised from its findings. It has not yet carried a case of another person to the end.
-- The model has been tested on its invented test data and on the real data of one case. An independent review found errors in two earlier drafts, and the current draft takes them up.
-- The rules catch typical errors of agents. They do not make data trustworthy. Whether a quoted wording really stands in the source, whether a place of evidence is exact and whether the questions are the right ones are judgements for people, and [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.
-- The namespaces of the model are placeholders.
-- The review by people with subject knowledge is open.
+- The rules catch typical errors of agents. Whether a quoted wording really stands in the source, whether a place of evidence is exact, whether an agent's answer is correct and whether the questions are the right ones remain judgements for people. [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.
+- The alignment with established vocabularies rests on a partial reading of their specifications and is unchecked.
+- The address of the namespace is a placeholder.
 
-The procedure is drawn from two cases of one author, a regional case and a case on one historical person. Both appear here only in invented form.
-
-## Licence and citation
+## License and citation
 
 Text and documentation are under CC BY 4.0, see [LICENSE](LICENSE). Code is under MIT, see [LICENSE-MIT](LICENSE-MIT). [CITATION.cff](CITATION.cff) says how to cite the repository.
