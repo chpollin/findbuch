@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-05
 language: en
-version: "0.1.0"
+version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, ../model, ../model-holdings, ../model-relations]
 ---
@@ -48,6 +48,67 @@ The agent creates these documents in the first session, with the sections listed
 
 The case chooses how the register is written and records the choice in `knowledge/case/data.md`. Tables, one file per kind of entry, are easy for people to read and correct, and need a mapping to the model and a build that converts them. JSON-LD files with the shared context `model/findbuch.context.jsonld` are in the terms of the model from the start and validate against the shapes directly, and are harder to review by hand. Text files of the register use UTF-8 and line feed as line ending, since the snapshot checksums depend on it.
 
+## How a case declares its namespace
+
+A case keeps its data and its own value lists in one namespace with a short prefix, and records prefix and address in `knowledge/case/data.md` under Base address. The Styrian case uses `styria:` and the Charlemagne case `charlemagne:`, each with an address of its own, and the template's tests use the invented `musterland:`. The vocabulary of the model keeps its prefix `findbuch:`, and a case never declares terms in it. A case list follows the naming rule of the model, a list is its stem followed by List and a value is the stem, a hyphen and its name, as in `musterland:objectKindList` and `musterland:objectKind-letter`.
+
+In Turtle the case declares its prefix at the head of every file, beside the prefix of the model. This file adds an object kind to the case list and captures a record that uses it.
+
+<!-- fixture: musterland:catalogue musterland:agent musterland:snap -->
+```turtle
+@prefix findbuch:   <https://example.org/findbuch/> .
+@prefix musterland: <https://example.org/musterland/> .
+
+musterland:objectKindList a skos:ConceptScheme ;
+    findbuch:extends findbuch:objectKindList ;
+    skos:prefLabel "Object kinds of the Musterland case"@en ;
+    skos:definition "What kind of object a record of a Musterland source describes, as the source classifies it."@en .
+
+musterland:objectKind-telegram a skos:Concept ;
+    skos:inScheme musterland:objectKindList ;
+    skos:prefLabel "telegram"@en ;
+    skos:definition "A message sent by telegraph and delivered on a printed form."@en .
+
+musterland:p-telegram a findbuch:PlaceOfEvidence ;
+    findbuch:inSource musterland:catalogue ;
+    findbuch:locator "S. 11, Nr. 2/30" ;
+    findbuch:readOn "2026-01-08"^^xsd:date .
+
+musterland:r-telegram a findbuch:Record ;
+    findbuch:inSource musterland:catalogue ;
+    findbuch:objectKind musterland:objectKind-telegram ;
+    findbuch:wording "2/30. Telegramm an Anna Beispiel, 1915" ;
+    findbuch:evidence musterland:p-telegram ;
+    findbuch:assertedBy findbuch:asserter-source ;
+    findbuch:producedBy musterland:agent ;
+    findbuch:status findbuch:status-proposal ;
+    findbuch:inSnapshot musterland:snap .
+```
+
+In JSON-LD the case gives the shared context of the model and, after it, a context of its own that declares the case prefix. The shared context names every class and property of the model as a short term. It writes values of `readOn` as `xsd:date` and the values of list properties and of `searchedFor` as IRIs. The bounds of a dating and the date of a decision allow two datatypes each, so the context leaves them as they are written, and a case writes them as typed values with `@value` and `@type`. A plain string there fails the shapes, which is intended, since a plain string could be a year or a day. This is how a case delivers the same entry with its identifier and date as fields and a dating derived from the date.
+
+<!-- fixture: musterland:catalogue musterland:agent musterland:snap -->
+```json-ld
+{
+  "@context": ["../model/findbuch.context.jsonld", {"musterland": "https://example.org/musterland/"}],
+  "@graph": [
+    {"@id": "musterland:p-telegram", "@type": "PlaceOfEvidence", "inSource": "musterland:catalogue",
+     "locator": "S. 11, Nr. 2/30", "readOn": "2026-01-08"},
+    {"@id": "musterland:r-telegram", "@type": "Record", "inSource": "musterland:catalogue",
+     "identifier": "2/30", "date": "1915", "wording": "2/30. Telegramm an Anna Beispiel, 1915",
+     "evidence": "musterland:p-telegram", "assertedBy": "findbuch:asserter-source",
+     "producedBy": "musterland:agent", "status": "findbuch:status-proposal", "inSnapshot": "musterland:snap"},
+    {"@id": "musterland:d-telegram", "@type": "Dating", "ofRecord": "musterland:r-telegram",
+     "fromField": "dcterms:date", "wording": "1915",
+     "earliest": {"@value": "1915", "@type": "xsd:gYear"}, "latest": {"@value": "1915", "@type": "xsd:gYear"},
+     "evidence": "musterland:p-telegram", "assertedBy": "findbuch:asserter-source",
+     "producedBy": "musterland:agent", "status": "findbuch:status-proposal", "inSnapshot": "musterland:snap"}
+  ]
+}
+```
+
+`tests/check_snippets.py` validates both snippets against the shapes, as it does the snippets of the model documents.
+
 ## What each kind of entry holds
 
 These rules hold for every entry, whatever the format.
@@ -65,7 +126,7 @@ The entries of the model carry the fields of their class. The procedure adds the
 - Reach. The section of the source it covers, the request or file that yields the population, the input checksum, the probe state (misses found, none found, not checked) and, for none found, the second route and its size.
 - Probe finding. The reach, whether it is a miss or a false hit, the entry as the source identifies and labels it, the kind of reason from the case's list, the evidence, producer and status.
 - Known item. The source, the entry as the source identifies and labels it, the result expected under the current selection rule, why it is known, producer and status.
-- Entity. A local person, body, place or subject that statements and reconciliations point to, with its kind and a label and no facts about it.
+- Entity. A local person, body, place or subject that statements and reconciliations point to, typed with a class of schema.org or as `skos:Concept`, with a label and no facts about it, as [model.md](../model.md#local-nodes) describes.
 - Data note. The entry it concerns, the observation, its evidence, who raised it and when, and the resolution with its date.
 - Manifest. Path, byte count and SHA-256 of every file of a snapshot.
 - Grant. What it admits (a record, a field or a kind of claim), the purposes it may serve (display, search, facets, statistics), the decision that granted it and a note on what it leaves out.

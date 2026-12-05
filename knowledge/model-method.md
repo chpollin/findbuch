@@ -38,7 +38,7 @@ Each test is a script that exits with 0 only if all its checks pass, and [tests/
 - The data test is the rest of `check_example.py`. Each planted error is applied to a fresh copy of the fixture and counts as caught only if the shape named for it reports a violation whose focus node is the node the entry names. Each correct variation must conform. The node an entry names shows the pattern it tests.
 - The query test is `check_questions.py`. Each competency question runs as a query over the fixture and must return exactly its expected rows.
 
-`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
+`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, and `check_definitions.py` also tests the naming rule. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
 
 ## Deviations from SAMOD
 
@@ -58,10 +58,10 @@ The shapes catch typical errors of agents, such as a missing place of evidence, 
 - That a derived wording really occurs in its record. The shapes check that a derived claim names a field its record has. A substring test would reject legitimate normalisations, such as a span across a line break, and pass a wording copied from the wrong record, so the person who confirms the claim compares it with the record.
 - That a place of evidence is exact. The shapes check that it lies in the right source and has a locator and a day of reading, and only opening the source shows whether the locator leads to the entry.
 - That a producer typed as a person is a person. The shapes reject a person node that carries the model or prompt checksum of an LLM agent or is typed as an agent or rule run, and the procedure must ensure that only a person is recorded as a person, since every status rule trusts persons.
-- That a reading is right. The shapes check that a reading names its producer, what it read, the question and the answer, and the person who decides judges whether the answer is right and whether the claim follows from it.
+- That a reading is right. The shapes check that a reading names its producer, what it read, the question and the answer, and that an outcome comes from its closed list. The person who decides judges whether the answer is right, whether the claim follows from it and whether an outcome is warranted.
 - That the questions are the right ones, which is the open review by people with subject knowledge.
 
-Some apparent errors are no errors under the definitions of draft 0.5 and are therefore not checked. The status of a claim is its current status, so a claim that stands confirmed in a snapshot whose decisions came later is consistent, and the earlier status follows from the dated decisions.
+Some apparent errors are no errors under the definitions of draft 0.6 and are therefore not checked. The status of a claim is its current status, so a claim that stands confirmed in a snapshot whose decisions came later is consistent, and the earlier status follows from the dated decisions.
 
 ## Adding a scenario
 
@@ -69,7 +69,7 @@ A change to the model runs one iteration. A case that meets a pattern the model 
 
 1. Write the scenario in plain language with invented names, and the exemplar data it rests on.
 2. State the user story and the competency question in [specification.md](specification.md), and the expected rows.
-3. Explain new terms in the model documents, quoting their definitions from the ttl files, with a snippet.
+3. Explain new terms in the model documents, quoting their definitions from the ttl files, with a Turtle snippet. Name the closest term of an established vocabulary in [model-alignment.md](model-alignment.md).
 4. Model the smallest change. A case answers what it can with its own value lists, each extending a core scheme, and leaves the core and the extensions unchanged. What it cannot answer that way is a change to the model.
 5. Add the exemplar data to `tests/fixtures/example.ttl`, the query and its expected rows to `tests/check_questions.py`, and planted errors and correct variations to `tests/check_example.py`.
 6. Run the tests. Once they pass, merge the change, refactor the whole and run all tests again.

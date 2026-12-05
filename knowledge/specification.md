@@ -10,17 +10,17 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-05
 language: en
-version: "0.1.0"
+version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Specification template
   version: "0.3"
   url: https://dhcraft.org/Promptotyping/templates/specification.md
-related: [project, model, model-holdings, model-relations, model-method]
+related: [project, model, model-holdings, model-relations, model-alignment, model-method]
 ---
 # Specification of the Findbuch model
 
-This document states what draft 0.5 of the model is for and which questions it must answer. LLM agents wrote it from the work on the reference cases, and no person with subject knowledge has validated it. The specification of a single case lies in `knowledge/case/specification.md` and adds to this one.
+This document states what draft 0.6 of the model is for and which questions it must answer. LLM agents wrote it from the work on the reference cases, and no person with subject knowledge has validated it. The specification of a single case lies in `knowledge/case/specification.md` and adds to this one.
 
 ## Range of functions
 
@@ -36,48 +36,50 @@ The requirements motivate the properties no competency question uses.
 
 ### Records and derived claims
 
-- FR-01. A record keeps the entry as the source gives it, as plain text, and its full text is its `fb:wording`. Everything read out of it is a derived claim that points to the record and may name the captured field it was read from and repeat the wording it was derived from.
+- FR-01. A record keeps the entry as the source gives it, as plain text, and its full text is its `findbuch:wording`. Everything read out of it is a derived claim that points to the record and may name the captured field it was read from and repeat the wording it was derived from.
 - FR-02. A record that passes on the entry of a record in another source must be recognisable as a copy, so that copy and original are not counted as two independent witnesses.
-- FR-03. A survey records the form of transmission of a document with `fb:transmission` where the source states it, so that an editor can tell an original from a draft or a later copy.
-- FR-04. A researcher planning a visit needs to know whether a source marks an entry as restricted, recorded with `fb:access`.
-- FR-05. A record and a source may give a `fb:landingPage`, so that a person can open the entry in its source.
+- FR-03. A survey records the form of transmission of a document with `findbuch:transmission` where the source states it, so that an editor can tell an original from a draft or a later copy.
+- FR-04. A researcher planning a visit needs to know whether a source marks an entry as restricted, recorded with `findbuch:access`.
+- FR-05. A record and a source may give a `findbuch:landingPage`, so that a person can open the entry in its source.
 
 ### Sources and evidence
 
-- FR-06. Every claim says whether the source asserts it or the survey concluded it. What the source asserts has a place of evidence in that source, and where a source has several voices, `fb:assertingParty` says which of them asserts.
-- FR-07. A place of evidence names the place in its source with `fb:locator` and the day it was read with `fb:readOn`, and it may give the `fb:checksum` of the retrieved file, so that a person can find the place again and see whether the file has changed.
-- FR-08. A source names its kinds with `fb:sourceKind`, so that a person can weigh an aggregator differently from a finding aid.
+- FR-06. Every claim says whether the source asserts it or the survey concluded it. What the source asserts has a place of evidence in that source, and where a source has several voices, `findbuch:assertingParty` says which of them asserts.
+- FR-07. A place of evidence names the place in its source with `findbuch:locator` and the day it was read with `findbuch:readOn`, and it may give the `findbuch:checksum` of the retrieved file, so that a person can find the place again and see whether the file has changed.
+- FR-08. A source names its kinds with `findbuch:sourceKind`, so that a person can weigh an aggregator differently from a finding aid.
 - FR-09. A source counts as not checked only if an empty result says so. A source the survey never listed is unknown to the graph, and no question can say anything about it.
 
 ### Representations
 
-- FR-10. A representation gives its `fb:address` and its `fb:provider`, since the institution that serves an image is often not the holder of the original, and the rights the provider states.
+- FR-10. A representation gives its `findbuch:address` and its `findbuch:provider`, since the institution that serves an image is often not the holder of the original, and the rights the provider states.
 
 ### Producers, rules and decisions
 
-- FR-11. A claim or a rule leaves the status proposal only if a person produced it, if the latest decision of a person gives that status, or, for confirmed, if a rule run produced it and all the rules it names with `fb:byRule` are confirmed. Nothing an LLM agent produced counts as confirmed, doubted or rejected without a person, and only persons decide.
-- FR-12. A person is recorded by `fb:role` and institution and without a name. An LLM agent session is recorded with its `fb:model` and may give the `fb:promptChecksum` of its instructions, so that its output can be traced to the run that produced it.
-- FR-13. A rule states in `fb:ruleText` what it selects or produces, so that a person can review it before its results.
-- FR-14. A person who decides on a proposal can see the question an agent was asked and what it answered. A claim names the readings it rests on with `fb:basedOn`. A reading names what was read with `fb:readingOf`, the question with `fb:question` and the answer, and it may keep the unparsed output with `fb:rawAnswer`. A reading is a trace, never a claim or a decision, and carries no status. A decision may state the question it settles with `fb:question`.
-- FR-15. A decision is dated with `fb:decidedOn`, by date or by time, and `fb:status` is the current status. An earlier status follows from the dated decisions.
-- FR-16. A release freezes the survey as a snapshot identified by its `fb:manifestChecksum`, and every claim names the snapshots it belongs to with `fb:inSnapshot`.
+- FR-11. A claim or a rule leaves the status proposal only if a person produced it, if the latest decision of a person gives that status, or, for confirmed, if a rule run produced it and all the rules it names with `findbuch:byRule` are confirmed. Nothing an LLM agent produced counts as confirmed, doubted or rejected without a person, and only persons decide.
+- FR-12. A person is recorded by `findbuch:role` and institution and without a name. An LLM agent session is recorded with its `findbuch:model` and may give the `findbuch:promptChecksum` of its instructions, so that its output can be traced to the run that produced it.
+- FR-13. A rule states in `findbuch:ruleText` what it selects or produces, so that a person can review it before its results.
+- FR-14. A person who decides on a proposal can see the question an agent was asked and what it answered. A claim names the readings it rests on with `findbuch:basedOn`. A reading names what was read with `findbuch:readingOf`, the question with `findbuch:question` and the answer, and it may keep the unparsed output with `findbuch:rawAnswer`. A reading is a trace, never a claim or a decision, and carries no status. A decision may state the question it settles with `findbuch:question`.
+- FR-24. An agent may check an existing claim by reading it, and the reading may say with `findbuch:outcome` whether its answer agrees with the claim, doubts it or contradicts it, so that a person sees first which proposals another session questioned. The outcome is a hint for the person and never a status, and no status rule looks at it. A record may name the readings its capture rests on.
+- FR-15. A decision is dated with `findbuch:decidedOn`, by date or by time, and `findbuch:status` is the current status. An earlier status follows from the dated decisions.
+- FR-16. A release freezes the survey as a snapshot identified by its `findbuch:manifestChecksum`, and every claim names the snapshots it belongs to with `findbuch:inSnapshot`.
 
 ### Quantities and reach
 
-- FR-17. A quantity says with `fb:precision` whether it is exact, approximate or a minimum, so that a curator can judge a difference between a stated and a counted number.
-- FR-18. A reach may record how many entries known beforehand the survey expected in a source, `fb:knownItemsExpected`, and how many it found, `fb:knownItemsFound`, so that a person can judge what a selection rule misses.
+- FR-17. A quantity says with `findbuch:precision` whether it is exact, approximate or a minimum, so that a curator can judge a difference between a stated and a counted number.
+- FR-18. A reach may record how many entries known beforehand the survey expected in a source, `findbuch:knownItemsExpected`, and how many it found, `findbuch:knownItemsFound`, so that a person can judge what a selection rule misses.
 
 ### Relations and holdings
 
-- FR-19. A statement says with `fbr:evidenceType` how the source evidences the connection, independently of its meaning and of the control of the link. An authority identifier given by the source is a control only of a statement the source asserts.
-- FR-20. A connection may run through an intermediate thing, `fbr:via`, such as a work about the person through which a dataset mentions the person.
-- FR-21. A state of description whose coverage is a selection says in words what the source selects, `fbh:selection`, since a selection can be named without numbers.
+- FR-19. A statement says with `findbuch:evidenceType` how the source evidences the connection, independently of its meaning and of the control of the link. An authority identifier given by the source is a control only of a statement the source asserts.
+- FR-20. A connection may run through an intermediate thing, `findbuch:via`, such as a work about the person through which a dataset mentions the person.
+- FR-21. A state of description whose coverage is a selection says in words what the source selects, `findbuch:selection`, since a selection can be named without numbers.
 
 ### Value lists and validation
 
 - FR-22. Records belong to one object only through a same-item claim, and only a confirmed one names the item. Contradicting claims stay side by side, but records that a confirmed same-item claim puts on one carrier are not also confirmed as one text on different carriers.
-- FR-23. A case can add its own values for kinds of source, counting units, object kinds, meanings, asserting parties, evidence types and levels without changing the core, in a scheme that names the core scheme it extends with `fb:extends`. Values of one list cannot stand in for values of another.
-- NFR-01. The model reuses Dublin Core terms for the text fields of a record and states its closeness to established vocabularies with `skos:closeMatch`. It adds no logical axioms and is validated without inference.
+- FR-23. A case can add its own values for kinds of source, counting units, object kinds, meanings, asserting parties, evidence types and levels without changing the core, in a scheme that names the core scheme it extends with `findbuch:extends`. Values of one list cannot stand in for values of another.
+- FR-25. A local person, body, place or subject node is typed with a class of schema.org or as `skos:Concept` and has a label, so that a statement or reconciliation always points to something a person can recognise. The model declares no class of its own for such nodes.
+- NFR-01. The model reuses Dublin Core terms for the text fields of a record. Core, extensions and value lists share one namespace, and the model states its correspondences with established vocabularies as alignment, by subclass axioms to PROV-O where they hold and otherwise by `rdfs:seeAlso`, as [model-alignment.md](model-alignment.md) lists them, so that an export can be built from them. It adds no further logical axioms and is validated without inference.
 
 ## Epics and user stories
 
@@ -129,7 +131,7 @@ As a person responsible for a release, I want to see what persons have decided a
 
 ### US-12 Unconfirmed rules
 
-As a person who checks the survey, I want to find claims produced under a rule nobody has confirmed, so that I can review the rule before its results. Which claims name with `fb:byRule` a rule whose status is not confirmed?
+As a person who checks the survey, I want to find claims produced under a rule nobody has confirmed, so that I can review the rule before its results. Which claims name with `findbuch:byRule` a rule whose status is not confirmed?
 
 ### US-13 Material of an institution
 
@@ -154,3 +156,7 @@ As a researcher who weighs agreement between sources, I want to know which recor
 ### US-18 Readings behind a claim
 
 As a person who decides on a proposal, I want to see the question an agent was asked and what it answered, so that I judge the proposal by the reading behind it and not only by its result. For a given claim, which readings does it rest on, by which agent or rule run, with which question and answer?
+
+### US-19 Claims another reading questions
+
+As a person who decides on proposals, I want to see which claims another agent session doubted or contradicted when it checked them, so that I look at those first. Which claims have a reading that doubts or contradicts them, with which outcome, question and answer?

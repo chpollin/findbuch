@@ -31,6 +31,7 @@ This knowledge base holds everything the Findbuch template knows, the model a ca
 | [model.md](model.md) | Domain knowledge | What does Findbuch Core record, and how is it written? | with every change of `model/core.ttl` |
 | [model-holdings.md](model-holdings.md) | Domain knowledge | How are levels and states of description recorded? | with every change of `model/holdings.ttl` |
 | [model-relations.md](model-relations.md) | Domain knowledge | How are connections with persons and subjects recorded? | with every change of `model/relations.ttl` |
+| [model-alignment.md](model-alignment.md) | Domain knowledge | Which established term comes closest to each term of the model, and how do they differ? | with every change of a model file |
 | [model-method.md](model-method.md) | Method | How is the model developed and tested, and where do its rules end? | on a change of the tests or the method |
 | [journal.md](journal.md) | Journal | What is open, and how did the template reach its state? | at the end of every session |
 | [procedure/overview.md](procedure/overview.md) | Procedure | Which kind of case, which roles, which order of steps? | on a change of roles or steps |

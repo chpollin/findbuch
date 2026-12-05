@@ -10,14 +10,14 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-05
 language: en
-version: "0.1.0"
+version: "0.2.0"
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Project template
   version: "0.3"
   url: https://dhcraft.org/Promptotyping/templates/project.md
-related: [INDEX, specification, model, model-method, journal, procedure/overview]
+related: [INDEX, specification, model, model-alignment, model-method, journal, procedure/overview]
 ---
 # Findbuch template
 
@@ -37,6 +37,10 @@ The template covers two kinds of case, a regional or material-bound case that as
 - The work runs in two layers. The captured layer keeps each entry as its source gives it, and the derived layer holds what agents, rules and persons read out of it, each claim pointing back to its record.
 - Everything an agent produces is a proposal, and only a person confirms, doubts or rejects, by a dated decision.
 - The model is an application profile with RDFS classes and properties, SKOS value lists and SHACL shapes. It carries no logical axioms, assumes no reasoner and is validated without inference.
+- The vocabulary has one namespace, `findbuch:`, for core, extensions and value lists, with a naming rule that keeps classes, properties, lists and values apart. The shapes have the prefix `fbs:`. A case keeps its data and its own lists in one case namespace with a short prefix, such as `styria:` or `charlemagne:`.
+- The model reuses established vocabularies by alignment. It keeps its own terms, states subclass axioms to PROV-O where they hold and names every other correspondence with `rdfs:seeAlso`, as [model-alignment.md](model-alignment.md) lists them. An export into established vocabularies is built from the alignment later.
+- An agent may check an existing claim by reading it, and the reading may give an outcome, agrees, doubts or contradicts. The outcome is a hint for the person and never a status.
+- The model documents explain the model in Turtle, and JSON-LD appears once, where the procedure shows how a case delivers its data.
 - The model is developed by SAMOD, as [model-method.md](model-method.md) describes, and a case that meets a pattern the model does not cover proposes it as a scenario.
 - A case chooses its working format and keeps the knowledge of the case in `knowledge/case/`, and it changes neither the model nor the template's own knowledge documents.
 

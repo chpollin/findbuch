@@ -10,7 +10,7 @@ status: active
 created: 2026-12-05
 updated: 2026-12-05
 language: en
-version: "0.1.0"
+version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Journal template
@@ -26,11 +26,16 @@ This journal records what is open in the template and how it reached its state. 
 
 - No person with archival or library subject knowledge has reviewed the scenarios, the competency questions, the model or the procedure.
 - A reconciliation records candidates for a local node of one case. How local nodes of different cases are brought together is not modelled.
-- The closed shape of a record does not list `fb:basedOn`, so a record cannot name the readings it rests on, although `fb:basedOn` has the domain claim and a record is a claim. Decide whether records may rest on readings.
-- The JSON-LD context does not coerce `fb:earliest`, `fb:latest` and `fb:decidedOn`, so a plain string in JSON-LD fails the shapes. It has no prefix for case identifiers, and it coerces `fb:searchedFor` to an IRI, so a search term given as text would be read as an address. Decide whether the context should carry these.
-- The value lists carry no `skos:definition`, only labels and in part scope notes, so the model documents can quote scope notes and labels but no definition of a list.
+- The alignment with established vocabularies rests on an audit that read the specifications through extraction and in part, and no person with knowledge of these vocabularies has checked it. No export into them exists.
 
 ## Entries
+
+### 2026-12-05 Model draft 0.6
+
+- Trigger: the researcher decided on one namespace, reuse by alignment, an outcome for readings and Turtle for explanation, and asked for the defects listed under Open to be fixed.
+- Decided: core, extensions and value lists share the namespace `findbuch:`. A value list is named by its stem followed by List and a value by the stem, a hyphen and its name, while classes and properties carry neither, so no two kinds share a name. The shapes keep `fbs:` at an address outside the vocabulary namespace, and the extensions use the prefixes node of the core shapes and add nothing to it. A case keeps data and lists in one case namespace, `musterland:` in the tests. Reuse runs by alignment, with subclass axioms to PROV-O where they hold and `rdfs:seeAlso` elsewhere, since `skos:closeMatch` would have made the classes concepts. `findbuch:producedBy` is no longer a sub-property of `prov:wasAttributedTo`, since it also serves readings, which are activities. A reading may read any claim and give an outcome from a closed list of three values, and a record may rest on readings. Local nodes are typed with a class of schema.org or as `skos:Concept` and labelled, with no class of the model. The context leaves the bounds of a dating and the date of a decision uncoerced, since each allows two datatypes, and a case writes them as typed values. `findbuch:searchedFor` names a node, and search words go into `findbuch:query`. Every value list carries a definition, and so does every value whose label alone does not say what it means. The model documents explain the model in Turtle, and JSON-LD appears once, in the case files.
+- Changed: `model/`, `tests/`, the model documents, `knowledge/model-alignment.md` (new), the specification with FR-24, FR-25 and US-19, the case files, project, index and CHANGELOG.
+- Evidence: `tests/check_example.py`, `check_questions.py`, `check_context.py`, `check_snippets.py`, `check_definitions.py` and `check_links.py` pass. New planted errors and accepted variations cover the outcome, readings of claims, records resting on readings, local nodes and search terms.
 
 ### 2026-12-05 Template as a Promptotyping project
 
