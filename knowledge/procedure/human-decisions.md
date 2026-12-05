@@ -2,7 +2,7 @@
 title: Human decisions
 project:
   name: Findbuch
-  repository: findbuch
+  repository: findbuch-template
 method:
   name: Promptotyping
   url: https://dhcraft.org/Promptotyping/
@@ -10,6 +10,9 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-05
 language: en
+version: "0.1.0"
+generated-with: Claude Code (Claude Opus 5.5)
+related: [overview, checks, case-files]
 ---
 # Human decisions
 
@@ -17,26 +20,26 @@ This document lists what a person decides or checks in a case, and how the agent
 
 ## The rule on status
 
-Everything an LLM agent produces is a proposal. Only a person confirms, doubts or rejects it, by a dated decision. A rule run produces confirmed claims only when every rule it applied is confirmed, and never a statement whose link rests on a name match. A check by another agent session decides nothing, because a reviewer on the same LLM can share the blind spots of the first. An agent that doubts a claim writes a data note, and the status stays `proposal` until a person decides.
+Everything an LLM agent produces is a proposal, and only a person confirms, doubts or rejects it, by a dated decision. A rule run produces confirmed claims only when every rule it applied is confirmed, and never a statement whose link rests on a name match. A check by another agent session decides nothing, because a reviewer on the same LLM can share the blind spots of the first. An agent that doubts a claim writes a data note, and the status stays proposal until a person decides.
 
 ## How a decision is put and recorded
 
 1. Put one question at a time, as a question a yes or no can answer, with the agent's recommendation, a concrete example from the case and what changes for the person with each answer. A question that can be answered only by knowing the tools is the agent's to decide.
-2. Put records and claims beside their places of evidence, opened in the source.
-3. Put rules with the counts of each reading and one worked record.
-4. Record the answer as a row of `register/decisions.csv` with the person as producer, the verdict, the answer in the person's words, the purpose where the person gave one, and the date. A decision overwrites nothing, and a later decision of a person supersedes an earlier one.
-5. Set the `status` of the target to the verdict of the latest decision.
-6. Record a decision on scope, kind of case or rules also in `knowledge/specification.md`, with its date.
+2. Put records and claims beside their places of evidence, opened in the source, and rules with the counts of each reading and one worked record.
+3. Record the answer as a decision with the person as producer, the verdict, the answer in the person's words, the question it settles, the purpose where the person gave one, and the date or time. A decision overwrites nothing, and a later decision of a person supersedes an earlier one.
+4. Set the status of the target to the verdict of the latest decision.
+5. Record a decision on scope, kind of case or rules also in the case specification, with its date.
 
 ## What the researcher decides
 
 - the kind of case, the subject, the extensions and the scope rule, and every change to them
 - the routes of custody the case follows, and whether sources with unclear rights or large downloads are used
-- the case's own lists of object kinds, meanings, asserting parties, levels and counting units
+- the case lists of object kinds, meanings, asserting parties, levels and counting units
 - every selection rule after its probe, and the known-item list
 - every derivation rule, and every doubted rule on the counts of its readings
-- statements with undecided meaning, reconciliations with several candidates, and the proposed claims between records
+- open statements, reconciliations with several candidates, and the proposed claims between records
 - the base address of the case's identifiers
+- the snapshot behind each release and every change of a pinned checksum
 - the audience and grant of every projection, and every public release
 - rights to borrowed wording and reproductions, and the clearing of personal data
 - whether a pattern the model does not cover is put to the template as a proposal
@@ -48,17 +51,15 @@ Scholarly validation answers whether the records and claims are warranted by the
 
 1. Start with the case catalogue, the competency questions with their expected answers. As long as an agent has set the expected answers, the checks measure agreement with an agent.
 2. Draw a sample of records and claims by a rule stated in advance, across sources, levels and producers, and give the expert each beside its place of evidence.
-3. Record the expert's judgement per item as a decision. A deviation goes back to the role that owns the file.
+3. Record the expert's judgement per item as a decision. A deviation goes back to the role that owns the entry.
 4. State in the release what was validated, on which sample, and what was not.
 
 ## Condition for version 1.0
 
-A version 1.0 of a case requires that a person with the necessary subject knowledge, named or named by role, has accepted the state for a stated purpose. Until then a version states its checking level, for example "built" or "reviewed by agents", and says that no person has validated it.
+A version 1.0 of a case requires that a person with the necessary subject knowledge, named or named by role, has accepted the state for a stated purpose. Until then a version states its checking level, for example built or reviewed by agents, and says that no person has validated it.
 
 ## What the agent decides and reports
 
-Technical and organisational choices that can be taken back stay with the agent, among them the order of work, file layout within the formats, tooling, scripts and the wording of internal documents. The agent reports them and does not ask.
+Technical and organisational choices that can be taken back stay with the agent, among them the order of work, the working format and file layout, tooling, scripts and the wording of internal documents. The agent reports them and does not ask.
 
-## Limits
-
-The reference cases have recorded decisions of a researcher on rules, and none has completed a scholarly validation of records. This document describes the intended practice and is itself untested.
+The reference cases have recorded decisions of a researcher on rules, and none has completed a scholarly validation of records, so this practice is itself untested.
