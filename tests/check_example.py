@@ -4,19 +4,24 @@ import sys
 from pathlib import Path
 
 from pyshacl import validate
-from rdflib import Graph, Namespace
+from rdflib import Graph, Literal, Namespace
 
 ROOT = Path(__file__).resolve().parent.parent
-FB = Namespace("https://example.org/findbuch/ns#")
+FB = Namespace("https://example.org/findbuch/core#")
+FBH = Namespace("https://example.org/findbuch/holdings#")
+FBR = Namespace("https://example.org/findbuch/relations#")
 FBV = Namespace("https://example.org/findbuch/vocab#")
 EX = Namespace("https://example.org/findbuch/example/")
 
 
 def load() -> tuple[Graph, Graph]:
     data = Graph()
-    for name in ("schema/findbuch.ttl", "schema/vocabularies.ttl", "example/example.ttl"):
+    shapes = Graph()
+    for name in ("schema/core.ttl", "schema/holdings.ttl", "schema/relations.ttl"):
         data.parse(ROOT / name)
-    shapes = Graph().parse(ROOT / "schema/shapes.ttl")
+        shapes.parse(ROOT / name)
+    data.parse(ROOT / "example/example.ttl")
+    shapes.parse(ROOT / "schema/core-shapes.ttl")
     return data, shapes
 
 
@@ -41,7 +46,7 @@ def corruptions():
         g.set((EX.d2, FB.status, FBV["status-confirmed"]))
 
     def selection_without_words(g):
-        g.remove((EX.s2, FB.selection, None))
+        g.remove((EX.s2, FBH.selection, None))
 
     def quantity_without_unit(g):
         g.remove((EX.q1, FB.countingUnit, None))
@@ -51,6 +56,24 @@ def corruptions():
 
     def llm_without_model(g):
         g.remove((EX.agent, FB.model, None))
+
+    def holding_description_without_level(g):
+        g.remove((EX.d2, FBH.level, None))
+
+    def statement_without_meaning(g):
+        g.remove((EX.st5, FBR.meaning, None))
+
+    def read_statement_without_field(g):
+        g.remove((EX.st1, FBR.sourceField, None))
+
+    def measured_reach_without_population(g):
+        g.remove((EX.r1, FB.population, None))
+
+    def unmeasured_reach_with_population(g):
+        g.add((EX.r2, FB.population, Literal(500)))
+
+    def reach_without_rule(g):
+        g.remove((EX.r1, FB.byRule, None))
 
     def unknown_status(g):
         g.set((EX.q2, FB.status, FBV["status-checked"]))

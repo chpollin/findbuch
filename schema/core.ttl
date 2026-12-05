@@ -1,0 +1,189 @@
+# Findbuch Core. Draft 0.2, a proposal written by an LLM agent, not validated by a person.
+# The core holds what every case needs, whatever its axis. The namespaces are placeholders.
+
+@prefix fb:      <https://example.org/findbuch/core#> .
+@prefix fbv:     <https://example.org/findbuch/vocab#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/findbuch/core> a owl:Ontology ;
+    dcterms:title "Findbuch Core"@en ;
+    owl:versionInfo "0.2.0-draft" ;
+    rdfs:comment "The evidenced claim about an entry of a finding aid, with source, place of evidence, producer and status. The core says nothing about what kind of thing is described. The extensions holdings and relations add that."@en .
+
+# Sources
+
+fb:FindingAid a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Finding aid"@en, "Findmittel"@de ;
+    rdfs:comment "A catalogue, inventory, list, edition or database by which someone describes what is kept. It is kept apart from the things it describes."@en .
+
+fb:PlaceOfEvidence a owl:Class ;
+    rdfs:label "Place of evidence"@en, "Fundstelle"@de ;
+    rdfs:comment "The exact place in a finding aid where something stands, with the day it was read."@en .
+
+fb:Snapshot a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Snapshot"@en, "Eingefrorener Stand"@de ;
+    rdfs:comment "A frozen state of the surveyed register, identified by the checksum of its manifest."@en .
+
+# Claims
+
+fb:Claim a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Claim"@en, "Angabe"@de ;
+    rdfs:comment "Abstract superclass of everything the Findbuch says. A claim has a producer, a status and a snapshot, and it never overwrites another claim."@en .
+
+fb:Description a owl:Class ;
+    rdfs:subClassOf fb:Claim ;
+    rdfs:label "Description"@en, "Beschreibung"@de ;
+    rdfs:comment "One entry as a finding aid gives it. It describes a thing and is not that thing."@en .
+
+fb:Quantity a owl:Class ;
+    rdfs:subClassOf fb:Claim ;
+    rdfs:label "Quantity"@en, "Mengenangabe"@de ;
+    rdfs:comment "A number with its counting unit, as a source gives it for a thing. Quantities in unlike units are never added."@en .
+
+fb:EmptyResult a owl:Class ;
+    rdfs:subClassOf fb:Claim ;
+    rdfs:label "Empty result"@en, "Leerfall"@de ;
+    rdfs:comment "The record that a finding aid was not checked, was searched without result, or itself states an absence."@en .
+
+fb:Reach a owl:Class ;
+    rdfs:subClassOf fb:Claim ;
+    rdfs:label "Reach"@en, "Reichweite"@de ;
+    rdfs:comment "What the survey took from one finding aid: how many entries the finding aid offers in one counting unit, how many a stated rule selected, and whether items known beforehand were found. Reach is a statement of the Findbuch about itself."@en .
+
+# Producers, rules, decisions
+
+fb:Producer a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
+    rdfs:label "Producer"@en, "Urheber"@de .
+
+fb:LLMAgent a owl:Class ;
+    rdfs:subClassOf fb:Producer, prov:SoftwareAgent ;
+    rdfs:comment "A session of an LLM agent. It names the exact model."@en .
+
+fb:PersonProducer a owl:Class ;
+    rdfs:subClassOf fb:Producer, prov:Person ;
+    rdfs:comment "A person, recorded by role and institution."@en .
+
+fb:RuleRun a owl:Class ;
+    rdfs:subClassOf fb:Producer, prov:SoftwareAgent ;
+    rdfs:comment "A deterministic program that applied a rule."@en .
+
+fb:Rule a owl:Class ;
+    rdfs:subClassOf prov:Plan ;
+    rdfs:label "Rule"@en, "Regel"@de ;
+    rdfs:comment "A stated rule by which claims are selected or produced. A rule has a status of its own."@en .
+
+fb:Decision a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Decision"@en, "Entscheidung"@de ;
+    rdfs:comment "The recorded judgement of a producer on a claim or a rule, with date and purpose. A claim leaves the status proposal only through the decision of a person or through a confirmed rule."@en .
+
+# Properties of every claim
+
+fb:producedBy a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasAttributedTo ; rdfs:range fb:Producer .
+fb:status a owl:ObjectProperty ; rdfs:range skos:Concept ; rdfs:comment "Value from fbv:status."@en .
+fb:inSnapshot a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasDerivedFrom ; rdfs:domain fb:Claim ; rdfs:range fb:Snapshot .
+fb:evidence a owl:ObjectProperty ; rdfs:domain fb:Claim ; rdfs:range fb:PlaceOfEvidence .
+fb:wording a owl:DatatypeProperty ; rdfs:domain fb:Claim ; rdfs:comment "The wording of the source, unchanged."@en .
+fb:byRule a owl:ObjectProperty ; rdfs:domain fb:Claim ; rdfs:range fb:Rule .
+
+# Place of evidence
+
+fb:inFindingAid a owl:ObjectProperty ; rdfs:range fb:FindingAid ;
+    rdfs:comment "Used on a place of evidence, a description, an empty result and a reach."@en .
+fb:locator a owl:DatatypeProperty ; rdfs:domain fb:PlaceOfEvidence ;
+    rdfs:comment "Section, page, anchor, record number or field."@en .
+fb:readOn a owl:DatatypeProperty ; rdfs:domain fb:PlaceOfEvidence ; rdfs:range xsd:date .
+
+# Description
+
+fb:describes a owl:ObjectProperty ; rdfs:domain fb:Description ;
+    rdfs:comment "The thing the description is about. The core does not restrict its kind."@en .
+fb:objectKind a owl:ObjectProperty ; rdfs:domain fb:Description ; rdfs:range skos:Concept ;
+    rdfs:comment "Value from the case scheme of object kinds, only where the source classifies."@en .
+fb:access a owl:ObjectProperty ; rdfs:domain fb:Description ; rdfs:range skos:Concept ;
+    rdfs:comment "Value from fbv:access, only as far as the source states it."@en .
+
+# Quantity
+
+fb:quantityOf a owl:ObjectProperty ; rdfs:domain fb:Quantity .
+fb:value a owl:DatatypeProperty ; rdfs:domain fb:Quantity ; rdfs:range xsd:decimal .
+fb:countingUnit a owl:ObjectProperty ; rdfs:range skos:Concept ;
+    rdfs:comment "Value from fbv:unit. Used on a quantity and a reach."@en .
+fb:precision a owl:ObjectProperty ; rdfs:domain fb:Quantity ; rdfs:range skos:Concept ;
+    rdfs:comment "Value from fbv:precision."@en .
+
+# Empty result
+
+fb:emptyCase a owl:ObjectProperty ; rdfs:domain fb:EmptyResult ; rdfs:range skos:Concept ;
+    rdfs:comment "Value from fbv:emptyCase."@en .
+fb:searchedFor a owl:ObjectProperty ; rdfs:domain fb:EmptyResult .
+fb:query a owl:DatatypeProperty ; rdfs:comment "The query as it was put to the finding aid. Used on an empty result and a reach."@en .
+
+# Reach
+
+fb:populationState a owl:ObjectProperty ; rdfs:domain fb:Reach ; rdfs:range skos:Concept ;
+    rdfs:comment "Value from fbv:populationState."@en .
+fb:population a owl:DatatypeProperty ; rdfs:domain fb:Reach ; rdfs:range xsd:integer ;
+    rdfs:comment "Everything the finding aid offers in the counting unit."@en .
+fb:selected a owl:DatatypeProperty ; rdfs:domain fb:Reach ; rdfs:range xsd:integer ;
+    rdfs:comment "What the rule took from the population."@en .
+fb:knownItemsExpected a owl:DatatypeProperty ; rdfs:domain fb:Reach ; rdfs:range xsd:integer .
+fb:knownItemsFound a owl:DatatypeProperty ; rdfs:domain fb:Reach ; rdfs:range xsd:integer .
+
+# Producers, rules, decisions
+
+fb:model a owl:DatatypeProperty ; rdfs:domain fb:LLMAgent ; rdfs:comment "The exact model identifier."@en .
+fb:promptChecksum a owl:DatatypeProperty ; rdfs:domain fb:LLMAgent .
+fb:role a owl:DatatypeProperty ; rdfs:domain fb:PersonProducer ; rdfs:comment "Role and institution of the person."@en .
+fb:appliedRule a owl:ObjectProperty ; rdfs:domain fb:RuleRun ; rdfs:range fb:Rule .
+fb:ruleText a owl:DatatypeProperty ; rdfs:domain fb:Rule .
+fb:decides a owl:ObjectProperty ; rdfs:domain fb:Decision ; rdfs:comment "The claim or rule the decision is about."@en .
+fb:verdict a owl:ObjectProperty ; rdfs:domain fb:Decision ; rdfs:range skos:Concept ; rdfs:comment "Value from fbv:status."@en .
+fb:purpose a owl:DatatypeProperty ; rdfs:domain fb:Decision .
+fb:decidedOn a owl:DatatypeProperty ; rdfs:domain fb:Decision ; rdfs:range xsd:date .
+fb:manifestChecksum a owl:DatatypeProperty ; rdfs:domain fb:Snapshot .
+
+# Core vocabularies, the same for every case
+
+fbv:status a skos:ConceptScheme ; skos:prefLabel "Status"@en .
+fbv:status-proposal  a skos:Concept ; skos:inScheme fbv:status ; skos:prefLabel "proposal"@en, "Vorschlag"@de .
+fbv:status-confirmed a skos:Concept ; skos:inScheme fbv:status ; skos:prefLabel "confirmed"@en, "bestätigt"@de .
+fbv:status-doubted   a skos:Concept ; skos:inScheme fbv:status ; skos:prefLabel "doubted"@en, "bezweifelt"@de .
+fbv:status-rejected  a skos:Concept ; skos:inScheme fbv:status ; skos:prefLabel "rejected"@en, "verworfen"@de .
+
+fbv:emptyCase a skos:ConceptScheme ; skos:prefLabel "Empty case"@en, "Leerfall"@de .
+fbv:empty-notChecked    a skos:Concept ; skos:inScheme fbv:emptyCase ; skos:prefLabel "not checked"@en .
+fbv:empty-noResult      a skos:Concept ; skos:inScheme fbv:emptyCase ; skos:prefLabel "searched without result"@en ;
+    skos:scopeNote "Says nothing about whether material exists."@en .
+fbv:empty-absenceStated a skos:Concept ; skos:inScheme fbv:emptyCase ; skos:prefLabel "absence stated by the source"@en .
+
+fbv:populationState a skos:ConceptScheme ; skos:prefLabel "State of the population"@en .
+fbv:population-measured    a skos:Concept ; skos:inScheme fbv:populationState ; skos:prefLabel "measured"@en .
+fbv:population-notMeasured a skos:Concept ; skos:inScheme fbv:populationState ; skos:prefLabel "not measured"@en ;
+    skos:scopeNote "The finding aid gives no total in this counting unit. No share can be stated."@en .
+
+fbv:unit a skos:ConceptScheme ; skos:prefLabel "Counting unit"@en, "Zähleinheit"@de .
+fbv:unit-entries  a skos:Concept ; skos:inScheme fbv:unit ; skos:prefLabel "entries of a finding aid"@en .
+fbv:unit-holdings a skos:Concept ; skos:inScheme fbv:unit ; skos:prefLabel "holdings"@en .
+fbv:unit-pieces   a skos:Concept ; skos:inScheme fbv:unit ; skos:prefLabel "pieces"@en .
+fbv:unit-sheets   a skos:Concept ; skos:inScheme fbv:unit ; skos:prefLabel "sheets"@en .
+fbv:unit-boxes    a skos:Concept ; skos:inScheme fbv:unit ; skos:prefLabel "boxes"@en .
+
+fbv:precision a skos:ConceptScheme ; skos:prefLabel "Precision of a quantity"@en .
+fbv:precision-exact       a skos:Concept ; skos:inScheme fbv:precision ; skos:prefLabel "exact"@en .
+fbv:precision-approximate a skos:Concept ; skos:inScheme fbv:precision ; skos:prefLabel "approximate"@en .
+fbv:precision-minimum     a skos:Concept ; skos:inScheme fbv:precision ; skos:prefLabel "at least"@en .
+
+fbv:access a skos:ConceptScheme ; skos:prefLabel "Access"@en .
+fbv:access-open       a skos:Concept ; skos:inScheme fbv:access ; skos:prefLabel "open"@en .
+fbv:access-restricted a skos:Concept ; skos:inScheme fbv:access ; skos:prefLabel "restricted"@en .
+fbv:access-notStated  a skos:Concept ; skos:inScheme fbv:access ; skos:prefLabel "not stated"@en .

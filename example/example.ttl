@@ -1,7 +1,10 @@
 # Worked example of the Findbuch model. Every institution, person, holding and number is invented.
-# It uses each class of the core ontology at least once.
+# It uses each class of the core and of both extensions at least once.
+# The first part is a case by place (an estate in an archive), the last part a case by subject (a museum object).
 
-@prefix fb:      <https://example.org/findbuch/ns#> .
+@prefix fb:      <https://example.org/findbuch/core#> .
+@prefix fbh:     <https://example.org/findbuch/holdings#> .
+@prefix fbr:     <https://example.org/findbuch/relations#> .
 @prefix fbv:     <https://example.org/findbuch/vocab#> .
 @prefix cv:      <https://example.org/findbuch/example/vocab#> .
 @prefix ex:      <https://example.org/findbuch/example/> .
@@ -19,6 +22,7 @@ cv:kind-diary  a skos:Concept ; skos:inScheme cv:objectKind ; skos:prefLabel "di
 cv:meaning a skos:ConceptScheme ; skos:prefLabel "Meanings of the example case"@en .
 cv:meaning-sender    a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "sender"@en, "Absender"@de .
 cv:meaning-addressee a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "addressee"@en, "Adressat"@de .
+cv:meaning-depicted  a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "depicted"@en, "dargestellt"@de .
 cv:meaning-holder    a skos:Concept ; skos:inScheme cv:meaning ; skos:prefLabel "holder"@en, "Verwahrer"@de .
 
 # What exists, in RiC-O
@@ -65,52 +69,53 @@ ex:p4 a fb:PlaceOfEvidence ; fb:inFindingAid ex:edition ; fb:locator "S. 9, Edit
 # Descriptions at three levels
 
 ex:d1 a fb:Description ; fb:inFindingAid ex:inventory ; fb:describes ex:estate ;
-    fb:level fbv:level-holding ; fb:wording "NL 12 Nachlass Anna Beispiel, 3 Schachteln" ;
+    fbh:level fbv:level-holding ; fb:wording "NL 12 Nachlass Anna Beispiel, 3 Schachteln" ;
     fb:access fbv:access-open ;
     fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
 
 ex:d2 a fb:Description ; fb:inFindingAid ex:inventory ; fb:describes ex:folder7 ;
-    fb:level fbv:level-unit ; fb:wording "Mappe 7: Korrespondenz 1919–1925" ;
+    fbh:level fbv:level-unit ; fb:wording "Mappe 7: Korrespondenz 1919–1925" ;
     fb:objectKind cv:kind-letter ; fb:byRule ex:kindRule ;
     fb:evidence ex:p2 ; fb:producedBy ex:kindRuleRun ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
 
 ex:d3 a fb:Description ; fb:inFindingAid ex:edition ; fb:describes ex:letter1 ;
-    fb:level fbv:level-piece ; fb:wording "17. Anna Beispiel an Bernhard Muster, Musterstadt, 3. Mai 1921" ;
+    fbh:level fbv:level-piece ; fb:wording "17. Anna Beispiel an Bernhard Muster, Musterstadt, 3. Mai 1921" ;
     fb:objectKind cv:kind-letter ;
     fb:evidence ex:p3 ; fb:producedBy ex:agent ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snapshot1 .
 
 # State of description. The inventory covers the whole estate down to the folder,
 # the edition covers a selection down to the single letter.
 
-ex:s1 a fb:DescriptionState ; fb:ofFindingAid ex:inventory ; fb:ofHolding ex:estate ;
-    fb:depth fbv:level-unit ; fb:coverage fbv:coverage-complete ;
+ex:s1 a fbh:DescriptionState ; fb:inFindingAid ex:inventory ; fbh:ofHolding ex:estate ;
+    fbh:depth fbv:level-unit ; fbh:coverage fbv:coverage-complete ;
     fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
 
-ex:s2 a fb:DescriptionState ; fb:ofFindingAid ex:edition ; fb:ofHolding ex:estate ;
-    fb:depth fbv:level-piece ; fb:coverage fbv:coverage-selection ;
-    fb:selection "Only the correspondence with Bernhard Muster." ;
+ex:s2 a fbh:DescriptionState ; fb:inFindingAid ex:edition ; fbh:ofHolding ex:estate ;
+    fbh:depth fbv:level-piece ; fbh:coverage fbv:coverage-selection ;
+    fbh:selection "Only the correspondence with Bernhard Muster." ;
     fb:evidence ex:p4 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
 
 # Statements. The edition names sender and addressee in a field.
 # The agent inferred that folder 7 concerns Bernhard Muster, which stays a proposal.
 
-ex:st1 a fb:Statement ; fb:fromDescription ex:d3 ; fb:concerns ex:anna ; fb:meaning cv:meaning-sender ;
-    fb:sourceField "Kopfzeile" ; fb:wording "Anna Beispiel an Bernhard Muster" ;
-    fb:evidenceType fbv:evidence-field ; fb:linkControl fbv:link-sourceTerm ;
+ex:st1 a fbr:Statement ; fbr:fromDescription ex:d3 ; fbr:concerns ex:anna ; fbr:meaning cv:meaning-sender ;
+    fbr:sourceField "Kopfzeile" ; fb:wording "Anna Beispiel an Bernhard Muster" ;
+    fbr:evidenceType fbv:evidence-field ; fbr:linkControl fbv:link-sourceTerm ;
     fb:evidence ex:p3 ; fb:producedBy ex:agent ; fb:status fbv:status-confirmed ; fb:inSnapshot ex:snapshot1 .
 
-ex:st2 a fb:Statement ; fb:fromDescription ex:d3 ; fb:concerns ex:bernhard ; fb:meaning cv:meaning-addressee ;
-    fb:sourceField "Kopfzeile" ; fb:wording "Anna Beispiel an Bernhard Muster" ;
-    fb:evidenceType fbv:evidence-field ; fb:linkControl fbv:link-authority ;
+ex:st2 a fbr:Statement ; fbr:fromDescription ex:d3 ; fbr:concerns ex:bernhard ; fbr:meaning cv:meaning-addressee ;
+    fbr:sourceField "Kopfzeile" ; fb:wording "Anna Beispiel an Bernhard Muster" ;
+    fbr:evidenceType fbv:evidence-field ; fbr:linkControl fbv:link-authority ;
     fb:evidence ex:p3 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
 
-ex:st3 a fb:Statement ; fb:fromDescription ex:d2 ; fb:concerns ex:bernhard ; fb:meaning cv:meaning-addressee ;
-    fb:evidenceType fbv:evidence-inferred ; fb:linkControl fbv:link-nameMatch ;
+ex:st3 a fbr:Statement ; fbr:fromDescription ex:d2 ; fbr:concerns ex:bernhard ; fbr:meaning cv:meaning-addressee ;
+    fb:wording "Korrespondenz 1919–1925" ;
+    fbr:evidenceType fbv:evidence-inferred ; fbr:linkControl fbv:link-nameMatch ;
     fb:evidence ex:p2 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
 
-ex:st4 a fb:Statement ; fb:fromDescription ex:d1 ; fb:concerns ex:archive ; fb:meaning cv:meaning-holder ;
-    fb:sourceField "Bestandsübersicht" ;
-    fb:evidenceType fbv:evidence-field ; fb:linkControl fbv:link-sourceTerm ;
+ex:st4 a fbr:Statement ; fbr:fromDescription ex:d1 ; fbr:concerns ex:archive ; fbr:meaning cv:meaning-holder ;
+    fbr:sourceField "Bestandsübersicht" ;
+    fbr:evidenceType fbv:evidence-field ; fbr:linkControl fbv:link-sourceTerm ;
     fb:evidence ex:p1 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
 
 # Quantities in two counting units for the same estate. They are never added.
@@ -146,3 +151,38 @@ ex:dec2 a fb:Decision ; fb:decides ex:st1 ; fb:verdict fbv:status-confirmed ;
 ex:dec3 a fb:Decision ; fb:decides ex:kindRule ; fb:verdict fbv:status-doubted ;
     fb:producedBy ex:expert ; fb:decidedOn "2026-01-20"^^xsd:date ;
     fb:purpose "A folder titled Korrespondenz may hold postcards and telegrams as well." .
+
+# A case by subject. The museum catalogue has an entry whose title names Duke Leopold of Musterland.
+# The object is no archival record, so the description has no level and no state of description.
+
+ex:leopold a rico:Person ; rico:name "Herzog Leopold von Musterland" .
+ex:statuette a cv:MuseumObject ; dcterms:title "Reiterstatuette" .
+cv:MuseumObject a <http://www.w3.org/2002/07/owl#Class> .
+
+ex:p5 a fb:PlaceOfEvidence ; fb:inFindingAid ex:museumCatalogue ; fb:locator "Inv.-Nr. K 204, Feld Titel" ; fb:readOn "2026-01-09"^^xsd:date .
+
+ex:d4 a fb:Description ; fb:inFindingAid ex:museumCatalogue ; fb:describes ex:statuette ;
+    fb:wording "Reiterstatuette, sog. Herzog Leopold, Bronze" ;
+    fb:evidence ex:p5 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+ex:st5 a fbr:Statement ; fbr:fromDescription ex:d4 ; fbr:concerns ex:leopold ; fbr:meaning cv:meaning-depicted ;
+    fbr:sourceField "Titel" ; fb:wording "sog. Herzog Leopold" ;
+    fbr:evidenceType fbv:evidence-text ; fbr:linkControl fbv:link-nameMatch ;
+    fb:evidence ex:p5 ; fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+# Reach. In the museum catalogue the total is known, in the inventory it is not.
+
+ex:nameRule a fb:Rule ;
+    fb:ruleText "Select every entry whose title or subject field contains the name form Leopold." ;
+    fb:status fbv:status-proposal .
+
+ex:r1 a fb:Reach ; fb:inFindingAid ex:museumCatalogue ; fb:byRule ex:nameRule ;
+    fb:query "Leopold" ; fb:countingUnit fbv:unit-entries ;
+    fb:populationState fbv:population-measured ; fb:population 12000 ; fb:selected 14 ;
+    fb:knownItemsExpected 3 ; fb:knownItemsFound 2 ;
+    fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
+
+ex:r2 a fb:Reach ; fb:inFindingAid ex:inventory ; fb:byRule ex:nameRule ;
+    fb:query "Leopold" ; fb:countingUnit fbv:unit-entries ;
+    fb:populationState fbv:population-notMeasured ; fb:selected 0 ;
+    fb:producedBy ex:agent ; fb:status fbv:status-proposal ; fb:inSnapshot ex:snapshot1 .
