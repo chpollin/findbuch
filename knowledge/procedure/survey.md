@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -20,14 +20,14 @@ The agent of the survey role writes the captured layer, one record per metadata 
 
 ## Register yourself as producer
 
-Before the first record, write your producer entry as an LLM agent with the exact model identifier the harness reports, the checksum of the brief you started from and the session role survey. Every entry you write names this producer and has the status proposal, and you never set another status.
+Before the first record, write your producer entry as an LLM agent with the exact model identifier the harness reports, the checksum of the brief you started from and the session role survey. The checksum is the SHA-256 of the brief as the session received it, encoded as UTF-8 with line feeds, and the brief itself is kept in `register/raw/<producer_id>/brief.txt`. Every entry you write names this producer and has the status proposal, and you never set another status.
 
 ## Copy the entry as the source gives it
 
 A record keeps the entry text unchanged, so that every later reading can be checked against it.
 
 1. Copy the full text of the entry into the wording, without correcting, abbreviating or translating.
-2. Copy the fields the entry has (title, description, identifier, extent, date, holder) each unchanged, and leave out a field the entry lacks. "ca. 120 Bl." stays as it stands, and its number is left to Derive.
+2. Copy the fields the entry has (title, description, identifier, extent, date, holder) each unchanged, and leave out a field the entry lacks. "ca. 120 Bl." stays as it stands, and its number is left to Derive. Where a printed entry has no field labels, splitting it into fields is already a reading. Keep the wording whole, and either leave the fields empty or let the record name with `findbuch:basedOn` the reading of the agent or rule run that split it. Where the holder stands only on the title page and holds for all entries, copy it into the holder text of every record and give the title page as a second place of evidence, since the graph keeps no holder on the source and a search by holder text would otherwise miss these records.
 3. Place a record within another only where the same source places the entry under that entry, and never because a group name looks like a heading.
 4. Give the level as the source gives it and never more depth than the source gives. A remark that a holding contains correspondence describes the holding, and only a description of a single letter describes a single letter.
 5. Give object kind, form of transmission and access only where the source classifies the entry itself. A note that a letter was sent by fax describes a letter, and the fax stays a word in the description.
@@ -51,8 +51,8 @@ Opening the address and reading the source are separate checks, and every report
 A section that is partly captured looks complete to every later reader. In the regional reference case the heading of a list of estates stated one total and the list held one title more, and a short name in the list corresponded to two estates elsewhere.
 
 1. Before starting a section, write a reach with the section, its counting unit and the cut-off date.
-2. Go through the section position by position. Each position becomes a record, is matched to an existing record of the same source, or gets a data note with the reason it stays open.
-3. Your own count of positions is the population of the reach, and the records captured are its selected entries. The count the source states stays in the wording of its record and becomes a quantity in Derive.
+2. Go through the section position by position. Each position becomes a record, is matched to an existing record of the same source, is listed by its locator in the reach entry of the register as left out, with the scope or selection rule that excludes it, or gets a data note with the reason it stays open.
+3. Your own count of positions is the population of the reach, and the records the rule selected are its selected entries. A candidate is captured and never counted as selected, and the positions selected, captured as candidates, matched, left out and open add up to the population. The count the source states stays in the wording of its record and becomes a quantity in Derive.
 4. For a source closed to you after some position, record the last position reached and an empty result not checked for the rest.
 
 ## By kind of case

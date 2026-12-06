@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -32,7 +32,7 @@ The scope rule is one sentence that names what counts as evidence that an entry 
 
 1. Draft the rule with the researcher. A regional case might write "An entry belongs when a source states that an institution in the region keeps the material and the material is a letter or a personal document.", a person-bound case "An entry belongs when a source connects it with the person as author, addressee, former owner, depicted person or subject."
 2. For a person- or subject-bound case, list the relations that count, such as written by, addressed to, formerly owned by, depicting, about and mentioning. A bare name match is a lead and enters as a proposal with the link control name match.
-3. Test the rule on five real entries the researcher names, two of which should fall outside, and record the five with their results in the charter.
+3. Test the rule on five real entries the researcher names, two of which should fall outside, and record the five with their results in the charter. Where the first source yields fewer entries outside, take them from another source the case will survey, so that the test still holds two.
 4. Name the entries the rule leaves open. They enter as candidates with a reason and are never left out silently.
 5. State what is out of scope on purpose.
 
@@ -53,12 +53,12 @@ Where no kind of source of the model fits a route, such as an auction catalogue,
 
 Numbers in different units were added in early views of both reference cases, and an entry at folder level was read as if it described single letters. The case therefore names its lists before the survey.
 
-1. List the levels of description the sources use (holdings extension), and keep each source's level as it gives it.
+1. List the levels of description the sources use (holdings extension), and keep each source's level as it gives it. A case without the holdings extension records no level, and a level the source states stays in the wording of the record.
 2. List the object kinds the case covers and the wording by which a source states each.
 3. List the counting units, such as holdings, records, pieces, sheets or boxes. Unlike units are never added.
 4. For a person- or subject-bound case, list the expected meanings of a statement and the asserting parties.
 5. Name the rights and restrictions the case expects, so that [Release](release.md) can be planned.
 
-Values the model does not offer go into the case lists in `knowledge/case/data.md`. The researcher decides which object kinds and meanings are in scope and which restrictions apply.
+Values the model does not offer go into the case lists in `register/case-lists.ttl`, which `knowledge/case/data.md` describes, as [Case files](case-files.md#how-a-case-declares-its-namespace) shows. The researcher decides which object kinds and meanings are in scope and which restrictions apply.
 
 A person- or subject-bound case has no closed denominator. Its Findbuch can say what was checked and what was found, and it cannot say what share of all existing material it covers.

@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: active
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -26,9 +26,16 @@ This journal records what is open in the template and how it reached its state. 
 
 - No person with archival or library subject knowledge has reviewed the scenarios, the competency questions, the model or the procedure.
 - A reconciliation records candidates for a local node of one case. How local nodes of different cases are brought together is not modelled.
+- Candidate scenario from the Charlemagne case, not yet modelled: a case records how stable a reading is across repeated runs (a single run, runs that agree, runs that differ). This differs from the outcome, which is read from the answer of one reading, and the model has no term for it.
 - The alignment with established vocabularies rests on an audit that read the specifications through extraction and in part, and no person with knowledge of these vocabularies has checked it. No export into them exists.
 
 ## Entries
+
+### 2026-12-06 Gaps found by a trial run of the setup
+
+- Trigger: a fresh agent carried an invented case through `SETUP.md` to a validated graph and had to guess at snapshot membership, nodes shown only in the test data, procedure entries outside the model, the place of the case lists, the JSON-LD context and several points of survey and reach.
+- Decided: the register holds no `findbuch:inSnapshot`, and the build creates the snapshot node from the manifest checksum and adds the membership. The case lists are written once, as SKOS in `register/case-lists.ttl`, and `knowledge/case/data.md` describes and links them. The entries the procedure adds stay outside the graph, each in a named place, and none needed a model term. The context declares `schema:` and `rdfs:`, a context path resolves against the file that names it, and builds are compared in sorted form. Acquisitions lie in `register/acquisitions/` from download on, days are UTC days, and the prompt checksum hashes the brief as received. No worked example case was added, as the researcher decided earlier.
+- Changed: `model/findbuch.context.jsonld`, the model documents with snippets for source, LLM agent, person, rule run and snapshot, the procedure documents case-files, freeze, graph, checks, scope, sources, survey and overview, the index with a summary of the convention, `tests/README.md` and the docstring of `tests/check_snippets.py`.
 
 ### 2026-12-05 Model draft 0.6
 

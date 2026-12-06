@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -37,7 +37,7 @@ Several agent sessions work on a case, each in one role and with its own context
 - The build role freezes snapshots and builds the graph, the release and the views.
 - The stranger role uses the result with the research questions alone and reports where it could not find its way.
 
-With a single harness the roles run as separate sessions with fresh context, and the check and stranger sessions never start from the context of the session whose work they check. Each role writes only what [Case files](case-files.md#who-writes-what) assigns to it and sends everything else as a data note.
+With a single harness the roles run as separate sessions with fresh context, and the check and stranger sessions never start from the context of the session whose work they check. Where the harness offers subagents, the session starts each check or stranger session as a fresh subagent whose brief holds only its inputs, for a check the snapshot id, the sample rule and the entries or case catalogue to check, for a stranger the address of the views and the user stories, and records what the subagent reports as a check run. Each role writes only what [Case files](case-files.md#who-writes-what) assigns to it and sends everything else as a data note.
 
 The persons are the researcher, who owns the case and decides what [Human decisions](human-decisions.md) reserves, and a subject expert, who judges whether entries are warranted by the sources. The researcher may be that expert.
 
@@ -61,5 +61,5 @@ The model is developed by SAMOD, as [model-method.md](../model-method.md) descri
 
 1. Write the scenario in plain language into `knowledge/case/specification.md`, with one record of the source as example.
 2. Write the user story and the competency question it raises, with the expected answer for that record.
-3. Check whether the case's own value lists answer the question, for instance with a new counting unit, object kind, meaning or level. If they do, add the values to `knowledge/case/data.md` and continue.
+3. Check whether the case's own value lists answer the question, for instance with a new counting unit, object kind, meaning or level. If they do, add the values to `register/case-lists.ttl` and continue.
 4. If they do not, the model needs a change. Put the scenario and the question before the researcher as a proposal for the template, and keep the records concerned as data notes until it is decided. The case changes nothing in `model/` and in the template's own knowledge documents.

@@ -21,7 +21,7 @@ The model is not checked with a reasoner, since it is an application profile for
 
 ## Snippets and definitions
 
-Every fenced block marked `turtle` or `json-ld` in `knowledge/model*.md` and `knowledge/procedure/case-files.md` is a snippet. A Turtle snippet may use the prefixes that [knowledge/model.md](../knowledge/model.md#how-the-model-is-built) lists without declaring them, and the check puts them in front of it. A JSON-LD snippet names the shared context by its path relative to the document, `../model/findbuch.context.jsonld`, which the check replaces by the content of the file, and it declares the case prefix in a context of its own. A snippet that cannot stand alone names the fixture nodes it rests on in a comment on the line directly above its fence.
+Every fenced block marked `turtle` or `json-ld` in `knowledge/model*.md`, `knowledge/procedure/case-files.md` and `README.md` is a snippet. A Turtle snippet may use the prefixes that [knowledge/model.md](../knowledge/model.md#how-the-model-is-built) lists without declaring them, and the check puts them in front of it. A JSON-LD snippet names the shared context by the path `../model/findbuch.context.jsonld`, which is right for a file in `register/` because a context path resolves against the address of the file that names it, and the check replaces this reference by the content of the file wherever the snippet stands. The snippet declares the case prefix in a context of its own. A snippet that cannot stand alone names the fixture nodes it rests on in a comment on the line directly above its fence.
 
     <!-- fixture: musterland:catalogue musterland:agent musterland:snap -->
 

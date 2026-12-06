@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["rdflib", "pyshacl"]
 # ///
-"""Validate every Turtle and JSON-LD snippet of the model documents and of case-files.md against the shapes.
+"""Validate every Turtle and JSON-LD snippet of the model documents, case-files.md and README.md against the shapes.
 
 Data flow: each fenced block marked turtle in knowledge/model*.md, knowledge/procedure/case-files.md
 and README.md is parsed as Turtle after the prefixes in TURTLE_HEAD, which knowledge/model.md states once. Each block

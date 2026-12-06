@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -20,7 +20,7 @@ Before any record is captured, the agent of the survey role finds the sources of
 
 ## Find the sources
 
-- In a regional or material-bound case, start from a public register of the institutions of the region and list every institution that may hold the material. Each institution's finding aids become sources, and a portal across institutions is a way in whose entries point to the local finding aid. An institution not yet looked at is recorded as an empty result not checked.
+- In a regional or material-bound case, start from a public register of the institutions of the region and list every institution that may hold the material. Each institution's finding aids become sources, and a portal across institutions is a way in whose entries point to the local finding aid. An institution not yet looked at, or known only by its name with no finding aid found, becomes a source titled with its name until its finding aids are profiled, and gets an empty result not checked.
 - In a person- or subject-bound case, start from the known-item list and the sources the researcher names, then follow authority files, aggregators, editions, bibliographies and the routes of custody settled in [Scope](scope.md). Every source known to exist and not yet profiled is noted in the case journal.
 
 The researcher decides whether a source with unclear rights is used and whether a large download or one that needs an account is made.
@@ -92,6 +92,6 @@ A route that yields nothing is a result of that route. In the regional case a ho
 
 1. Record every empty result with source, route, date and its empty case.
 2. Record a route that refused or failed, such as a bot check, with its outcome in words.
-3. Record an absence stated by the source only where the source states it, with its place of evidence.
+3. Record an absence stated by the source only where the source states it, with its place of evidence. An absence stated for a part, such as the letters of one year within an estate, needs a node for that part as what was searched for, a local node typed `skos:Concept` and labelled in the words of the source.
 
 The agent puts before the researcher every empty result for a source the researcher expected to hold material, since it often points to a wrong rule or route. At the end of the step the list of profiles with the open questions on rights, downloads and kinds of link is before the researcher.

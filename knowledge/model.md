@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -77,7 +77,7 @@ A reference to the source as a whole is excluded, and whether the locator really
 
 > A frozen state of the survey, identified by the checksum of its manifest.
 
-A snapshot holds claims and may hold decisions. The status of a claim is its current status, and the status it had in an earlier snapshot follows from the dated decisions. It corresponds in part to `prov:Bundle`, but membership is stated per claim or decision, and a claim may belong to several snapshots.
+A snapshot holds claims and may hold decisions. The status of a claim is its current status, and the status it had in an earlier snapshot follows from the dated decisions. It corresponds in part to `prov:Bundle`, but membership is stated per claim or decision, and a claim may belong to several snapshots. The register is written without `findbuch:inSnapshot`. The build creates the snapshot node with the checksum of the manifest it was built from and adds `findbuch:inSnapshot` to every claim, reading and decision, so the snippets show entries as the built graph holds them.
 
 ### Claim
 
@@ -163,8 +163,22 @@ It concerns the document. A record that passes on the metadata entry of another 
 
 ### In Turtle
 
-<!-- fixture: musterland:catalogue musterland:agent musterland:snap -->
+A source needs at least one kind and a title, and may give its licence and landing page. The LLM agent that captured the record and the snapshot it stands in are explained in the next section and under [Snapshot](#snapshot), and the other snippets name these three nodes in their fixture comment.
+
 ```turtle
+musterland:catalogue a findbuch:Source ;
+    findbuch:sourceKind findbuch:sourceKind-findingAid ;
+    dcterms:title "Katalog Nachlass Anna Beispiel" ;
+    dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
+    findbuch:landingPage <https://example.org/catalogue/nl12> .
+
+musterland:agent a findbuch:LLMAgent ;
+    findbuch:model "example-model-1" ;
+    findbuch:promptChecksum "sha256:5555 (invented)" .
+
+musterland:snap a findbuch:Snapshot ;
+    findbuch:manifestChecksum "sha256:0000 (invented)" .
+
 musterland:p1 a findbuch:PlaceOfEvidence ;
     findbuch:inSource musterland:catalogue ;
     findbuch:locator "S. 3, Zusammenfassung" ;
@@ -252,8 +266,28 @@ The status is the current one, and an earlier status follows from the dated deci
 
 ### In Turtle
 
-<!-- fixture: musterland:agent musterland:expert musterland:snap -->
+An LLM agent needs exactly one model identifier, and a person at least one role and no model or prompt checksum. A rule needs its text and a status. A rule run needs nothing of its own, and every claim it produces names the rules it applied, so here the rule run that applied the confirmed rule produces a confirmed dating.
+
+<!-- fixture: musterland:r-estate musterland:p1 musterland:catalogue musterland:agent musterland:snap -->
 ```turtle
+musterland:expert a findbuch:PersonProducer ;
+    findbuch:role "Archivist, Stadtarchiv Musterstadt" .
+
+musterland:run-dates a findbuch:RuleRun .
+
+musterland:d-estate a findbuch:Dating ;
+    findbuch:ofRecord musterland:r-estate ;
+    findbuch:fromField dcterms:date ;
+    findbuch:wording "1880–1925" ;
+    findbuch:earliest "1880"^^xsd:gYear ;
+    findbuch:latest "1925"^^xsd:gYear ;
+    findbuch:evidence musterland:p1 ;
+    findbuch:assertedBy findbuch:asserter-source ;
+    findbuch:producedBy musterland:run-dates ;
+    findbuch:byRule musterland:rule-years ;
+    findbuch:status findbuch:status-confirmed ;
+    findbuch:inSnapshot musterland:snap .
+
 musterland:rule-years a findbuch:Rule ;
     findbuch:ruleText "Read a date written as two years joined by a dash as the earliest and the latest year." ;
     findbuch:producedBy musterland:agent ;
@@ -281,7 +315,7 @@ The catalogue dates a draft "31. Mai 1892". An LLM agent is asked which day the 
 
 > One reading in which an LLM agent or a rule run looked at a claim or a place of evidence and gave an answer to a question put to it.
 
-A reading is the trace behind a proposal, and a claim, a record included, names the readings it rests on. A reading of an existing claim is a check of that claim by an agent, and its outcome may say whether the answer agrees with the claim, doubts it or contradicts it. A reading is not a claim and never a decision, it has no status, and no status rule looks at it or at its outcome. A person does not read in this sense, since what a person judges is a decision. The shapes check that a reading has its producer, question and answer, and not that the answer is right or that the claim follows from it. It may keep the unparsed output beside the answer in words.
+A reading is the trace behind a proposal, and a claim, a record included, names the readings it rests on. A reading of an existing claim is a check of that claim by an agent, and its outcome may say whether the answer agrees with the claim, doubts it or contradicts it. A reading is not a claim and never a decision, it has no status, and no status rule looks at it or at its outcome. A person does not read in this sense, since what a person judges is a decision. The shapes check that a reading has its producer, question and answer, and not that the answer is right or that the claim follows from it. It may keep the unparsed output beside the answer in words. The outcome is read from the answer of this one reading, so a disagreement between repeated runs of the same reading is not an outcome.
 
 ### Outcome of a reading
 
@@ -687,7 +721,7 @@ The question US-07 asks which records lead to a digital representation and under
 
 ## Value lists and case schemes
 
-A closed list is checked with `sh:in`, and a case cannot extend it. An open list has a core scheme, which may hold values or none. A case adds values in a scheme of its own that names the core scheme with `findbuch:extends`, and a value is accepted on an open-list property only if its scheme is the core scheme of that property or extends it, so a value of one list can never stand in for a value of another. Three open lists have no values in the model, and every case that uses them fills them, the object kinds of a record, the meanings of a statement and the asserting parties within a source. Where a case needs them, it also extends the kinds of source, counting units, evidence types and levels. A case list lives in the case namespace and follows the naming rule of the model, and every list and value it adds carries a definition.
+A closed list is checked with `sh:in`, and a case cannot extend it. An open list has a core scheme, which may hold values or none. A case adds values in a scheme of its own that names the core scheme with `findbuch:extends`, and a value is accepted on an open-list property only if its scheme is the core scheme of that property or extends it, so a value of one list can never stand in for a value of another. Three open lists have no values in the model, and every case that uses them fills them, the object kinds of a record, the meanings of a statement and the asserting parties within a source. Where a case needs them, it also extends the kinds of source, counting units, evidence types and levels. A case list lives in the case namespace and follows the naming rule of the model, and, as in the model, every list it adds carries a definition and every value whose label alone does not say what it means carries one too.
 
 <!-- fixture: musterland:catalogue musterland:r-estate musterland:agent musterland:snap -->
 ```turtle

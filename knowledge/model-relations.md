@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -65,6 +65,8 @@ The list is open, and a case adds types of its own in a scheme that extends it.
 - `findbuch:linkControl-authority`, authority identifier given by the source. The source gives an identifier of an authority file for the person, body, place or subject. Only on a statement the source asserts, since the source gives the identifier.
 - `findbuch:linkControl-sourceTerm`, controlled term of the source. The source names the person, body, place or subject with a term it controls, such as a register heading.
 - `findbuch:linkControl-nameMatch`, name match. Only the string agrees. A lead, never a confirmed identity without a person.
+
+A printed name heading is a controlled term of the source where the source files its entries under it, as a register or index does. A name an agent reads in the text of an entry is a name match, however it is printed.
 
 ### In Turtle
 

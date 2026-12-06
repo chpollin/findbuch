@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -58,7 +58,7 @@ The steps between scope and derive are [sources](procedure/sources.md), [survey]
 
 ## Convention
 
-The knowledge base follows the [Promptotyping convention](https://dhcraft.org/Promptotyping/templates/convention.md), which explains the naming of files, the frontmatter schema and the routing of content to documents. Links are relative Markdown links, and `tests/check_links.py` checks them.
+The knowledge base follows the [Promptotyping convention](https://dhcraft.org/Promptotyping/templates/convention.md), which explains the naming of files, the frontmatter schema and the routing of content to documents. The rules a case needs are these. Every document opens with YAML frontmatter holding `title`, `project` (with `name` and `repository`), `method` (with `name` and `url`), `status` (`draft` until the researcher accepts the document, and `active` for a journal), `created` and `updated` as ISO dates, `language`, `version` as a quoted semantic version, `generated-with` naming harness and model, and `related` listing the documents it builds on. Below it stands one first-level heading with the title. A journal puts `## Open` first and dated entries below, newest first. Links are relative Markdown links, and `tests/check_links.py` checks them.
 
 ## Terms
 

@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -22,17 +22,18 @@ The agent of the build role converts a snapshot of the register into a graph in 
 
 1. Read [model.md](../model.md) and the extension documents the case chose in [Scope](scope.md), and load `model/core.ttl` with the matching extension files.
 2. For a table format, write the mapping of every column to a class or property of the model into `knowledge/case/data.md`, one line per column. The captured fields map to the Dublin Core terms the model names for a record, and every status, selection state and empty case maps to its value in the model's lists. Columns kept outside the graph, such as the internal note, are listed there too.
-3. Write the case lists (object kinds, meanings, asserting parties, kinds of reason of the probe, and any counting units, levels or evidence types the model does not offer) into `knowledge/case/data.md`, each value with a definition and one worked record. The build generates a SKOS scheme from each list that names the core scheme it extends, as [model.md](../model.md#value-lists-and-case-schemes) shows.
+3. Load the case lists (object kinds, meanings, asserting parties, kinds of reason of the probe, and any counting units, levels or evidence types the model does not offer) from `register/case-lists.ttl` of the snapshot, where each is a SKOS scheme that names the core scheme it extends, as [model.md](../model.md#value-lists-and-case-schemes) and [Case files](case-files.md#how-a-case-declares-its-namespace) show.
 4. Use a base address under the reserved domain `.invalid` for the case's own identifiers until the researcher decides where they resolve.
 
 The researcher decides the case lists and the base address. A field the model cannot take is a pattern the model does not cover, as [Overview](overview.md#when-a-source-shows-a-pattern-the-model-does-not-cover) describes.
 
 ## Build and validate
 
-1. Write the build script in `scripts/`. It reads the manifest checksum from `knowledge/case/data.md`, verifies the snapshot as [Freeze](freeze.md) describes, and writes the graph as Turtle and as JSON-LD with `model/findbuch.context.jsonld`.
+1. Write the build script in `scripts/`. It reads the manifest checksum from `knowledge/case/data.md`, verifies the snapshot as [Freeze](freeze.md) describes, and writes the graph as Turtle and as JSON-LD with `model/findbuch.context.jsonld`. The register holds no `findbuch:inSnapshot`, so the build creates the snapshot node as a `findbuch:Snapshot` with that manifest checksum as `findbuch:manifestChecksum` and adds `findbuch:inSnapshot` to every claim, reading and decision.
 2. Make the build fail on a value outside a list, a reference to a record or producer that does not exist, and a status that disagrees with the latest decision of a person. It prints every such value with the entry it came from and never drops one silently. In the regional case values outside fixed lists were emptied without a message, and a material filter then found almost nothing.
 3. Validate the graph against the shapes with SHACL, with inference none and the model files loaded into the data graph, as [model-method.md](../model-method.md#the-three-tests) describes.
 4. For a table format, rebuild the register from the graph and compare every mapped cell with the snapshot as text. A conversion that drops a column, reorders rows or trims a leading zero from a shelfmark damages the evidence and stays invisible otherwise.
+5. Compare two builds by sorted output, such as sorted N-Triples, or by graph isomorphism, never byte by byte on JSON-LD, whose serialisation order is not stable between runs.
 
 The check role confirms that the build fails on purpose, with a test per failure condition that breaks one entry of a copy of the snapshot and expects the refusal.
 

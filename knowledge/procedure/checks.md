@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -40,7 +40,7 @@ A passed test says that the build meets a requirement someone wrote down. A revi
 
 1. Run the build in a check mode that rebuilds the graph from the snapshot and compares it with `build/`.
 2. For each failure condition of [Graph](graph.md#build-and-validate) and each rule of [Freeze](freeze.md), keep a test that breaks exactly that condition on a copy and expects the refusal. A check that has never failed may be unable to fail.
-3. Build twice from fresh copies of the same snapshot and compare the outputs byte by byte.
+3. Build twice from fresh copies of the same snapshot and compare the outputs byte by byte, the graph in sorted form as [Graph](graph.md#build-and-validate) describes.
 
 ## Write the case catalogue and run it
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased, procedure gaps after a trial run, 2026-12-06
+
+A trial run of the setup with an invented case showed where an agent had to guess. The procedure now says that the build adds snapshot membership, keeps the case lists in one SKOS file in the register, states for each procedure entry where it lives outside the graph, and settles candidates, positions left out, unlabelled printed entries, holders named on a title page, institutions without finding aids, absences stated for a part, acquisitions, checksums of briefs and UTC days. The model documents show tested snippets for source, LLM agent, person, rule run and snapshot. The JSON-LD context declares `schema:` and `rdfs:`. The model files are otherwise unchanged. No person has validated this state.
+
 ## Unreleased, model draft 0.6, 2026-12-05
 
 Core, extensions and value lists share one namespace, `findbuch:`, under a naming rule that keeps classes, properties, value lists (stem followed by List) and values (stem, hyphen, name) apart. The shapes keep the prefix `fbs:` at an address of their own, and the test data use one invented case namespace, `musterland:`. Correspondences with established vocabularies are stated as alignment, with subclass axioms to PROV-O where they hold and `rdfs:seeAlso` in place of `skos:closeMatch`, and `knowledge/model-alignment.md` lists them. `findbuch:producedBy` is no longer a sub-property of `prov:wasAttributedTo`. A reading may read any claim and give an outcome, agrees, doubts or contradicts, which no status rule reads, and a record may name the readings it rests on. Local nodes must carry a type from schema.org or `skos:Concept` and a label. Every value list has a definition. The model documents explain the model in Turtle, and the case files show once how a case delivers JSON-LD and declares its prefix. A new competency question asks for claims a reading doubts or contradicts. No person has validated this state.
