@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.1.0"
+version: "0.1.1"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, checks, case-files]
 ---
@@ -27,7 +27,7 @@ Everything an LLM agent produces is a proposal, and only a person confirms, doub
 1. Put one question at a time, as a question a yes or no can answer, with the agent's recommendation, a concrete example from the case and what changes for the person with each answer. A question that can be answered only by knowing the tools is the agent's to decide.
 2. Put records and claims beside their places of evidence, opened in the source, and rules with the counts of each reading and one worked record.
 3. Record the answer as a decision with the person as producer, the verdict, the answer in the person's words, the question it settles, and the time in UTC written with Z. One decision may decide several records, claims or rules that share the verdict. A decision overwrites nothing, and a later decision of a person supersedes an earlier one.
-4. Rebuild, so that the build sets the status of the target from the latest decision. Two decisions with the same time that disagree on the same entry stop the build, and the person settles them with a later one. A decision taken after a snapshot was frozen counts from the next snapshot on.
+4. Rebuild, so that the build sets the status of the target from the latest decision. Two decisions with the same time that disagree on the same entry stop the build until the person settles them with a later one. A decision taken after a snapshot was frozen counts from the next snapshot on.
 5. Record a decision on scope, kind of case or rules also in the case specification, with its date.
 
 ## What the researcher decides
@@ -62,4 +62,4 @@ A version 1.0 of a case requires that a person with the necessary subject knowle
 
 Technical and organisational choices that can be taken back stay with the agent, among them the order of work, the working format and file layout, tooling, scripts and the wording of internal documents. The agent reports them and does not ask.
 
-The reference cases have recorded decisions of a researcher on rules, and none has completed a scholarly validation of records, so this practice is itself untested.
+Of the reference cases only the person case holds a decision of the researcher, which concerns rules. No person has decided on single entries in either case, and no scholarly validation of records has been completed, so this practice is itself untested.

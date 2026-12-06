@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.1.0"
+version: "0.1.1"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [case-files, human-decisions, pitfalls, ../model]
 ---
@@ -53,7 +53,7 @@ The persons are the researcher, who owns the case and decides what [Human decisi
 8. [Explore](explore.md). Views and search, accepted against the user stories.
 9. [Derive](derive.md). The derived layer, after which steps 4 to 8 run again.
 
-The first pass runs steps 1 to 8 on one source and gives a searchable Findbuch of the captured layer. Later passes add sources by steps 2 to 8 and the derived layer by step 9. A finding at a later step goes back to the role that owns the entry, so an error in a record is corrected in the survey and never downstream. [Pitfalls](pitfalls.md) lists the failures seen so far, and the agent reads it before the survey and before the build.
+The first pass runs steps 1 to 6 on one source and ends with a validated graph of its captured layer, which is what a search is built on. Release and Explore are instructions without shipped code, so the case writes the projection, the views and the search in `scripts/`, and neither step has yet been run in a reference case on a graph in the model. Later passes add sources by steps 2 to 8 and the derived layer by step 9. A finding at a later step goes back to the role that owns the entry, so an error in a record is corrected in the survey and never downstream. [Pitfalls](pitfalls.md) lists the failures seen so far, and the agent reads it before the survey and before the build.
 
 ## When a source shows a pattern the model does not cover
 

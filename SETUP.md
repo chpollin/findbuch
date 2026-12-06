@@ -2,7 +2,7 @@
 
 Clone the repository, open it in an AI harness that can read and write files and run commands, such as Claude Code, and give it the start prompt below. The agent reads the procedure, clarifies your case with you and sets it up. You decide, the agent prepares.
 
-This prompt is a draft. A fresh agent has tried the procedure twice on an invented case, and it has not yet carried a real case to the end.
+This prompt is a draft. A fresh agent has tried the procedure twice on an invented case, and it has not yet carried a real case to the end. The first pass ends with a validated graph of one source. The steps Release and Explore, which build a projection and a view, are instructions without shipped code, and neither has yet been run in a reference case on a graph in the model.
 
 ## What the agent creates
 
@@ -33,7 +33,8 @@ concrete example. Decide technical and organisational matters yourself and
 report them.
 
 1. Tell me in a few sentences what a Findbuch is, what I will have after the
-   first pass, and what it cannot do.
+   first pass, namely a validated graph of one source and no view yet, and
+   what it cannot do.
 2. Clarify my case as knowledge/procedure/scope.md describes: subject, kind
    of case, building blocks, scope rule, the institutions and sources I already
    know, levels, object kinds, units, fields, rights. Write the charter to
@@ -49,11 +50,14 @@ report them.
    knowledge/procedure/freeze.md, graph.md and checks.md. Report every check
    that failed and every value you could not place. Never drop a value
    silently.
-6. Prepare a local projection as knowledge/procedure/release.md describes,
-   build a first view from it as knowledge/procedure/explore.md describes,
-   serve it locally and give me the address.
-7. Tell me what a subject expert has to check before anything is published,
+6. Tell me what a subject expert has to check before anything is published,
    and prepare that check as knowledge/procedure/human-decisions.md describes.
+   This ends the first pass.
+7. Ask me whether to build a first view. If I say yes, prepare a local
+   projection as knowledge/procedure/release.md describes and a view from it
+   as knowledge/procedure/explore.md describes. The template gives
+   instructions for these steps and no code, so write the code in scripts/
+   of the case, serve the view locally and give me the address.
 
 Rules that hold throughout:
 - Work in the roles of the procedure overview. Run the check role and the
@@ -78,4 +82,4 @@ Rules that hold throughout:
 
 ## After the first pass
 
-The first pass ends with one source captured, a snapshot, a graph, a local view and a list of what a subject expert has to check. Further sources repeat steps 3 to 6. The derived layer, with quantities, datings, connections, reconciliations and links between records, follows in a later pass as `knowledge/procedure/derive.md` describes. A journal entry on where the procedure did not fit your case helps to improve this template.
+The first pass ends with one source captured, a snapshot, a graph validated against the model and a list of what a subject expert has to check. A view is built by the case in the step Explore, for which the template gives instructions and no code. Further sources repeat steps 3 to 5. The derived layer, with quantities, datings, connections, reconciliations and links between records, follows in a later pass as `knowledge/procedure/derive.md` describes. A journal entry on where the procedure did not fit your case helps to improve this template.

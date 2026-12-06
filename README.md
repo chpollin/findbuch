@@ -18,7 +18,7 @@ The template addresses researchers, archivists and librarians who want to survey
 
 ### Captured and derived layer
 
-The captured layer takes each record in the words of its source and adds the survey's mapping of level, object kind and selection state. The record keeps its text fields as the source words them, names its source and points to the exact place where it stands. This layer alone gives a searchable Findbuch.
+The captured layer takes each record in the words of its source and adds the survey's mapping of level, object kind and selection state. The record keeps its text fields as the source words them, names its source and points to the exact place where it stands. This layer is what a search is built on. The template ships no view or search code, and a case builds them in the step Explore. At present neither reference case has a search over a graph in the model. The regional case had views on an earlier data structure and is rebuilding them on the graph, and the person case has an atlas that does not read the export.
 
 <!-- fixture: ex:catalogue ex:agent -->
 ```turtle
@@ -74,11 +74,11 @@ Two prefixes appear in the snippets. `findbuch:` marks the terms of the model. `
 
 ### Agent roles
 
-Several agents work on a case in separate roles. One surveys the sources, one derives, one checks entries against their places of evidence, one builds the graph and the views, and one uses the result as a stranger would. The working assumption of the method is that a knowledge structure the researcher has shaped, with fixed terms, proposals and marked gaps, lets that person stay in control of work done by several agents. This has been observed in the two reference cases. It has not been tested by comparison.
+Several agents work on a case in separate roles. One surveys the sources, one derives, one checks entries against their places of evidence, one builds the graph and the views, and one uses the result as a stranger would. The working assumption of the method is that a knowledge structure the researcher has shaped, with fixed terms, proposals and marked gaps, lets that person stay in control of work done by several agents. What the two reference cases show so far is that the structure records every entry as a proposal and marks what is undecided. In neither case has a person yet decided on single entries, and the person case holds one decision about rules. The assumption therefore rests on what the structure records, and it has not been tested by comparison.
 
 ## Usage
 
-Clone the repository, open it in the harness and give the agent the start prompt in [SETUP.md](SETUP.md). The agent reads the knowledge base, clarifies the case with you and carries one source through all steps, up to a view you can open locally.
+Clone the repository, open it in the harness and give the agent the start prompt in [SETUP.md](SETUP.md). The agent reads the knowledge base, clarifies the case with you and carries one source through the steps up to a validated graph. A view and a search are built by the case in the steps Release and Explore, for which the template gives instructions and no code.
 
 The checks of the model and the documents run from a fresh checkout.
 
@@ -114,8 +114,8 @@ Each step document names what the agent does, what it checks and what it puts be
 4. [Freeze](knowledge/procedure/freeze.md) fixes a snapshot with checksums.
 5. [Graph](knowledge/procedure/graph.md) builds the knowledge graph and validates it against the model.
 6. [Checks](knowledge/procedure/checks.md) verifies entries and prepares what a person validates.
-7. [Release](knowledge/procedure/release.md) selects what an audience may see.
-8. [Explore](knowledge/procedure/explore.md) builds views and search.
+7. [Release](knowledge/procedure/release.md) selects what an audience may see, with code the case writes.
+8. [Explore](knowledge/procedure/explore.md) builds views and search, with code the case writes.
 9. [Derive](knowledge/procedure/derive.md) adds the derived layer, after which steps 4 to 8 run again.
 
 [Case files](knowledge/procedure/case-files.md) says where a case writes and how it declares its namespace, [Human decisions](knowledge/procedure/human-decisions.md) lists what stays with the person, and [Pitfalls](knowledge/procedure/pitfalls.md) collects the failures seen so far.
@@ -151,7 +151,8 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 
 - The model is a draft, version 0.9.1. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
 - LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. No person with archival or library subject knowledge has reviewed them, and no such review is planned.
-- The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end.
+- The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end. Release and Explore are instructions without shipped code, and neither has yet been run in a reference case on a graph in the model.
+- Validating the graphs of the two reference cases against the shapes shows that they do not yet conform. The remaining violations are missing producer details, locators, days of reading and reach figures in the data. The validation does not show how often a record was captured wrongly, since no rate of capture errors against the sources has been measured, and every entry in both cases is a proposal.
 - The rules catch typical errors of agents. Whether a quoted wording really stands in the source, whether a place of evidence is exact, whether an agent's answer is correct and whether the questions are the right ones remain judgements for people. [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.
 - The alignment with established vocabularies rests in part on the PROV-O and SKOS definitions, on ISAD(G) and EDM read in full and on summaries of other specifications fetched at their sources, and for the rest on a partial reading. No person with knowledge of these vocabularies has checked it.
 

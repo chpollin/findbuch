@@ -10,13 +10,13 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.1.0"
+version: "0.1.1"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, case-files, human-decisions, explore]
 ---
 # Release
 
-The agent of the build role prepares which records, fields and claims reach which audience for which purpose, builds the projection the researcher grants, and proves that nothing withheld can be read or inferred from what is delivered. It decides nothing in this step. The public projection of the regional reference case has been tested with invented data only.
+The agent of the build role prepares which records, fields and claims reach which audience for which purpose, builds the projection the researcher grants, and proves that nothing withheld can be read or inferred from what is delivered. It decides nothing in this step. The template ships no code for this step, and the case writes it in `scripts/`. No reference case has yet run this step on a graph in the model, and the public projection of the regional reference case has been tested with invented data only.
 
 ## Keep the audiences apart
 
