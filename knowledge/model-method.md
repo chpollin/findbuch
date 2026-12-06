@@ -46,7 +46,7 @@ Each test is a script that exits with 0 only if all its checks pass, and [tests/
 - The model test runs without a reasoner. The model is an application profile with no axioms beyond domain, range, subclass and sub-property statements, so a reasoner would have little to test, and validation uses SHACL without inference.
 - The data test goes beyond conformance of the exemplar data. Planted wrong data must be rejected by the shape meant to catch them, at the node they change, and correct variations must be accepted. Several planted errors and variations come from an independent review of draft 0.4, which probed the shapes with wrong datasets that passed and correct ones that were rejected.
 - LLM agents fill the role of the ontology engineer. A researcher corrected the drafts at the points that determined the shape of the model.
-- The review by people with archival or library subject knowledge is open. No such person has validated the scenarios, the questions or the model.
+- No person with archival or library subject knowledge has validated the scenarios, the questions or the model, and no such review is planned.
 
 ## What the tests show
 
@@ -66,7 +66,7 @@ The shapes catch typical errors of agents, such as a missing place of evidence, 
 - That a reading is right. The shapes check that a reading names its producer, what it read and the answer, and the question where an LLM agent read, and that an outcome comes from its closed list. The person who decides judges whether the answer is right, whether the claim follows from it and whether an outcome is warranted.
 - That a quote is the words of the source. A value the survey composed from several fields, such as an identifier joined with a label, is never a quote, and no shape can tell it from words the source wrote.
 - That a status is computed and not written. The shapes check that the status in the graph is the one the decisions and rules give, and the build must take every status from that computation and none from the register.
-- That the questions are the right ones, which is the open review by people with subject knowledge.
+- That the questions are the right ones, which only people with subject knowledge can judge.
 
 Some apparent errors are no errors under the definitions of draft 0.9 and are therefore not checked. A graph describes one snapshot, and its statuses follow from the decisions it holds, so a claim that stood as proposal in an earlier graph and stands confirmed in a later one is consistent.
 

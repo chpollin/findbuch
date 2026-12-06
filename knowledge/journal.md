@@ -24,7 +24,6 @@ This journal records what is open in the template and how it reached its state. 
 
 ## Open
 
-- No person with archival or library subject knowledge has reviewed the scenarios, the competency questions, the model or the procedure.
 - A reconciliation records candidates for a local node of one case. How local nodes of different cases are brought together is not modelled.
 - Candidate scenario, not modelled: how completely one source describes a holding. The model records how deep it goes as the depth of description of a reach, and the completeness goes into `skos:note` and cannot be filtered. It returns when a case needs it.
 - To weigh by the researcher: a core field for the shelfmark as the source gives it, which the fixture keeps as a field of the case; a core role author beside the roles of letters, which the fixture keeps as a case role; the order of records under one parent, which the model does not record.

@@ -148,7 +148,7 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 ## Status and limitations
 
 - The model is a draft, version 0.9. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
-- LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. A review by people with archival or library subject knowledge is open.
+- LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. No person with archival or library subject knowledge has reviewed them, and no such review is planned.
 - The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end.
 - The rules catch typical errors of agents. Whether a quoted wording really stands in the source, whether a place of evidence is exact, whether an agent's answer is correct and whether the questions are the right ones remain judgements for people. [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.
 - The alignment with established vocabularies rests in part on the PROV-O and SKOS definitions, on ISAD(G) and EDM read in full and on summaries of other specifications fetched at their sources, and for the rest on a partial reading. No person with knowledge of these vocabularies has checked it.
