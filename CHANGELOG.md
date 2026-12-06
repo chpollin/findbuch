@@ -1,5 +1,46 @@
 # Changelog
 
+## Unreleased, model draft 0.9, 2026-12-06
+
+Draft 0.9 is a curation release. It takes up a code review of the check scripts and a third review of the model, adds no class or property and prepares the vocabulary for publication. The checks now require the reason a shape gives for a planted error, and the competency questions take their parameters from declared headers.
+
+Renamed labels, old to new.
+
+- German label of `findbuch:Gap` from Lücke to Erhebungslücke, and of `findbuch:gapKind` and `findbuch:gapKindList` from Art der Lücke to Art der Erhebungslücke
+
+Removed rules.
+
+- A holder connection only at a record within no other record of its source. A record within another may have a holder of its own and takes the holders of the nearest record on its path of `findbuch:within`, itself included.
+- `findbuch:query` required on a gap searched without result. The query is optional.
+- The exemption of a class or field that names the model with `rdfs:isDefinedBy` from the namespace tests for case classes and case fields.
+
+Changed rules.
+
+- Two decisions of persons on one node at the same time must agree only while no later decision of a person on that node exists.
+- A case field lies outside every namespace the model uses, those of the model, Dublin Core, RDFS, SKOS, PROV-O, schema.org, RiC-O, OWL and XML Schema, and within the model only `findbuch:holderText` is a field.
+- A case class is detected by its namespace, and the reason given is that questions and build find nodes by their type without inference.
+- `findbuch:entriesInSource` gives, for a selection by query, the number of hits the source reports for the query.
+- A derived claim names derivation rules, and the selection rule of its record stays with the record and the reach.
+
+Added rules.
+
+- `findbuch:Claim` and `findbuch:Producer` are abstract, and a node typed only with one of them is rejected.
+- A property of the model stands only on a node of its declared domain where that domain is a class of the model.
+- A node that decides is typed as a decision, and a graph with a decision names its snapshot.
+- A value lies in one scheme.
+- Every bound of a dating is written with a four-digit year, and `findbuch:inferredBySource` is only true.
+- A source has a reach or a gap not checked for the whole source, never both, and a placeholder source has no reach.
+- A licence of a source is an address with `dcterms:license`, and rights in words are `dcterms:rights`.
+- A gap never names one node as `findbuch:entity` and as `findbuch:concerns`.
+
+Definitions. Source, Gap, Dating, LLM agent (a brief in place of a prompt), `findbuch:ofRecord`, `findbuch:entriesInSource`, `findbuch:earliest`, `findbuch:latest`, `findbuch:gapKindList`, `findbuch:asserter-source` and `findbuch:status-confirmedByRule` are reworded. Claim and Producer say in their scope notes that they are abstract, and Producer that it is not the creator of the material. `findbuch:precision-exact`, `findbuch:form-repository` and `findbuch:sourceKind-aggregator` gain definitions, and every closed list says Closed in its scope note.
+
+Publication. The ontology header gives `owl:versionIRI`, `owl:priorVersion` and the preferred prefix and namespace, every list and value names the ontology with `rdfs:isDefinedBy`, every value without a broader value is a top concept, and the shapes graph has a header with version and licence. CITATION.cff names both licences and version 0.9.0.
+
+Questions. Every query header declares its parameters. Question 14 takes the period as `?from` and `?to`, question 19 makes the question of a reading optional and says that it needs the model in the queried graph, question 20 runs without the model, and question 23 gives the record and its status beside each claim.
+
+Checks. A planted error names a fragment of the message its shape must report. The question check compares rows as a multiset per binding, keeps prefixes and datatypes in its cells, and rejects a bound parameter that is undeclared, absent from the query or without effect. The definition check rejects a duplicate entry and requires `rdfs:isDefinedBy` on lists and values. The link check compares file names case for case and reads images, titled links and headings with code. Term usage counts only the fixture and accepted variations. The scripts pin rdflib and pyshacl, and a ruff configuration sets the house rules.
+
 ## Unreleased, model draft 0.8.5, 2026-12-06
 
 Draft 0.8.5 takes up an archival and an ontology review of draft 0.8, a second trial run with an invented case, a check of the cited standards at their sources and findings from the exports of the two reference cases. Confirmed by rule is now a status of its own, which only the build sets and only for a quantity or dating a rule program derived under rules a person confirmed, so that confirmed always means a decision of a person, and a rule never confirms a rule. The register carries no status, and the build computes every status. Doubted and rejected are defined per carrier, as confirmed is. A connection has exactly one role and a reconciliation exactly one candidate, so that an open role or match is several claims side by side, and a reconciliation says with a kind of match whether its local node is the candidate or a part of it, as an archive known to an authority file only through its abbey. A reconciliation is one per local node and candidate and may rest on several records. The holder is connected only at a record within no other record, and its inheritance along `findbuch:within` and links of the kind part of is one normative sentence, which a competency question follows. A quantity is always asserted by the source, a count of entries stands on a reach, and a reach names a part of its source in words. A dating says separately whether the source marks it as inferred and takes the precision questioned by the source for a date with a question mark. A decision is always a time in UTC written with Z, may decide several nodes, and is never dated after the snapshot was frozen. A gap not checked that names nothing stands for a source not checked at all. A part of a link is never of a broader level than its whole. A case scheme extends exactly one open core list, a field of the case lies outside the namespaces of the model, Dublin Core, RDFS and SKOS, and a case declares no subclass of a class of the model. Working notes return to `skos:note`, and records and claims may name further addresses with `rdfs:seeAlso`. A source may give publisher and year. Reach, rule and gap belong to the core. Several labels and definitions are corrected, among them Producer, Gap, Reading, Reconciliation, the levels holding, file and piece, and the circular definitions of connection, LLM agent and rule. The competency questions moved into `model/questions/`, one query file per question without expected rows, and a new question tells what holds by rule from what a person confirmed. The alignment takes over the statements checked at source, each marked as read in full or through a summarising fetch. The model documents carry the model version apart from their own document version. The checks switch off literal normalisation of rdflib, which rewrote the zone Z as +00:00, and the example check runs its variations in parallel processes. No person has validated this state.
