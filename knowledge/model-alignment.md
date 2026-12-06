@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.4.1"
+version: "0.4.2"
 model-version: "0.9.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
@@ -27,9 +27,9 @@ This document names, for each term of the model, the closest term of an establis
 
 The correspondences have three different bases, and the document keeps them apart.
 
-- Checked against the text. The PROV-O terms in the section on PROV-O were checked for draft 0.8 against the definitions of the PROV-O recommendation of 2013, which were read for every PROV-O term named there. The SKOS documentation properties were checked against sections 7.3 and 7.5 of the SKOS Reference.
-- Checked at source for draft 0.8.5. The statements in the section [Checked at source for draft 0.8.5](#checked-at-source-for-draft-085) come from a check of the standards at their published sources on 2026-12-06. ISAD(G) and EDM 5.2.8 were read in full. Every other standard named there was read through a fetch that summarised the page, and each statement says which of the two it rests on. A statement from a summarising fetch reaches only as far as the summary quoted or stated the source.
-- Unchecked. Every other correspondence comes from an audit made on draft 0.5, which read the specifications through text extraction and in part, and from a later partial reading of RiC-O 1.1 and EDM made on draft 0.7. They are listed under [Unchecked correspondences](#unchecked-correspondences) and stay hypotheses until someone reads the specification in question in full. No person with knowledge of these vocabularies has checked any correspondence.
+- Checked against the text. The PROV-O terms in the section on PROV-O were checked on 2026-12-06 against the definitions of the PROV-O recommendation of 2013, which were read for every PROV-O term named there. The SKOS documentation properties were checked against sections 7.3 and 7.5 of the SKOS Reference.
+- Checked at source. The statements in the section [Checked at source on 2026-12-06](#checked-at-source-on-2026-12-06) come from a check of the standards at their published sources on that day. ISAD(G) and EDM 5.2.8 were read in full. Every other standard named there was read through a fetch that summarised the page, and each statement says which of the two it rests on. A statement from a summarising fetch reaches only as far as the summary quoted or stated the source.
+- Unchecked. Every other correspondence comes from an earlier audit, which read the specifications through text extraction and in part, and from a later partial reading of RiC-O 1.1 and EDM. They are listed under [Unchecked correspondences](#unchecked-correspondences) and stay hypotheses until someone reads the specification in question in full. No person with knowledge of these vocabularies has checked any correspondence.
 
 A difference stated here says how the Findbuch term is defined and where it departs from the standard term as far as the reading went. It makes no claim about every use of the standard term.
 
@@ -43,17 +43,17 @@ These axioms and correspondences were checked against the PROV-O definitions. A 
 
 | Findbuch term | PROV-O term | Basis in the definition |
 |---|---|---|
-| `findbuch:Source`, `findbuch:Record`, `findbuch:Claim`, `findbuch:Decision`, `findbuch:Snapshot`, `findbuch:Reading` | subclass of `prov:Entity` | An entity is a physical, digital, conceptual or other kind of thing with some fixed aspects. A reading is the trace of what was read and answered, and so an entity with fixed aspects. Draft 0.7 made it a `prov:Activity`. |
+| `findbuch:Source`, `findbuch:Record`, `findbuch:Claim`, `findbuch:Decision`, `findbuch:Snapshot`, `findbuch:Reading` | subclass of `prov:Entity` | An entity is a physical, digital, conceptual or other kind of thing with some fixed aspects. A reading is the trace of what was read and answered, and so an entity with fixed aspects. |
 | `findbuch:PlaceOfEvidence` | subclass of `prov:Location` | PROV-O allows a location to be a non-geographic place such as a directory, row or column, expressed by an address or a similar description. The place is named by `findbuch:evidence` and not by `prov:atLocation`, since `prov:atLocation` gives the location of the entity itself. |
 | `findbuch:Producer` | subclass of `prov:Agent` | An agent bears some form of responsibility for an entity. |
-| `findbuch:LLMAgent`, `findbuch:RuleProgram` | subclass of `prov:SoftwareAgent` | PROV-O defines a software agent as running software. Both are now identified by a configuration, the brief or the version, and not by one run, so the fit is close and not exact. |
+| `findbuch:LLMAgent`, `findbuch:RuleProgram` | subclass of `prov:SoftwareAgent` | PROV-O defines a software agent as running software. Both are identified by a configuration, the brief or the version, and not by one run, so the fit is close and not exact. |
 | `findbuch:PersonProducer` | subclass of `prov:Person` | Person agents are people. |
 | `findbuch:Rule` | subclass of `prov:Plan` | A plan is an entity that represents a set of actions or steps intended by one or more agents. |
-| `findbuch:producedBy` | sub-property of `prov:wasAttributedTo` | Attribution ascribes an entity to an agent, with domain `prov:Entity` and range `prov:Agent`. Everything `findbuch:producedBy` serves, records, claims, rules, decisions and readings, is now an entity. |
+| `findbuch:producedBy` | sub-property of `prov:wasAttributedTo` | Attribution ascribes an entity to an agent, with domain `prov:Entity` and range `prov:Agent`. Everything `findbuch:producedBy` serves, records, claims, rules, decisions and readings, is an entity. |
 | `findbuch:Snapshot` | `prov:Bundle`, by `rdfs:seeAlso` | A bundle is a named set of provenance descriptions and itself an entity. The graph that describes a snapshot is not declared as a named graph, so no subclass axiom is stated. |
 | `findbuch:evidence` | `prov:wasDerivedFrom`, no axiom | Derivation transforms one entity into another. A place of evidence is where the evidence stands, and the claim is not transformed from it, so no sub-property axiom is stated. |
 
-Draft 0.7 stated `findbuch:readingOf` as the same as `prov:used`. That line is gone, since `prov:used` has the domain `prov:Activity` and a reading is now an entity.
+The model does not align `findbuch:readingOf` with `prov:used`, since `prov:used` has the domain `prov:Activity` and a reading is an entity.
 
 ## Dublin Core terms and SKOS
 
@@ -63,10 +63,10 @@ Draft 0.7 stated `findbuch:readingOf` as the same as `prov:used`. That line is g
 | `findbuch:decidedOn` | `dcterms:created`, stated as sub-property | Restricted to decisions, and always an `xsd:dateTime` in UTC written with Z. |
 | the text fields of a record | `dcterms:title`, `dcterms:description`, `dcterms:identifier`, `dcterms:extent`, `dcterms:date`, `dcterms:accessRights` | Used directly, each a plain literal in the words of the source. |
 | the time a snapshot was frozen | `dcterms:created` | Used directly on the snapshot node. |
-| working notes of the survey | `skos:note` | Used directly. The SKOS Reference declares every documentation property an annotation property without domain or range, so its use on a record or claim is consistent with it. Draft 0.8 used `skos:editorialNote`, which is meant for the editor or maintainer of a vocabulary, as the next section reports, so draft 0.8.5 returns to the general note. |
+| working notes of the survey | `skos:note` | Used directly. The SKOS Reference declares every documentation property an annotation property without domain or range, so its use on a record or claim is consistent with it. `skos:editorialNote` is meant for the editor or maintainer of a vocabulary, as the next section reports, so working notes use the general note. |
 | the publisher and year of a printed source | `dcterms:publisher`, `dcterms:issued` | Used directly, each a plain literal in the words of the title page. |
 
-## Checked at source for draft 0.8.5
+## Checked at source on 2026-12-06
 
 Each statement names the standard and the basis of the reading, read in full or through a summarising fetch.
 
@@ -85,10 +85,10 @@ Each statement names the standard and the basis of the reading, read in full or 
 
 ## Unchecked correspondences
 
-These correspondences come from the earlier audits and were not re-read for draft 0.8 or 0.8.5, except where the section above says so. Each entry names the term, the candidate in the standard and the difference as the audit saw it. Two lines of the earlier alignment were moved here because the audit's claim of the same meaning does not hold as stated.
+These correspondences come from the earlier audits and were not re-read in the checks above, except where the section above says so. Each entry names the term, the candidate in the standard and the difference as the audit saw it. Two of them need more than a table cell, since the names suggest a closer match than the meanings give.
 
-- The object kind, `findbuch:objectKind`, and `edm:type`. Earlier listed as similar. EDM gives a small fixed set of media types for the provided object, as far as the audit read it, while an object kind is the documentary kind a source names, from a case list. The better candidate is `rico:hasDocumentaryFormType`.
-- The level holding and the RiC record set types Fonds and Collection. The earlier text called the level holding narrower than both. A holding in the sense of the model may be a fonds or a collection, as its label now says, so each of the two is narrower than the level holding, which is the reverse. The level file is close to File, the level part is at most related to Series, the level group of holdings has no evident counterpart, and the level single piece has no record set type.
+- The object kind, `findbuch:objectKind`, and `edm:type`. EDM gives a small fixed set of media types for the provided object, as far as the audit read it, while an object kind is the documentary kind a source names, from a case list. The better candidate is `rico:hasDocumentaryFormType`.
+- The level holding and the RiC record set types Fonds and Collection. A holding in the sense of the model may be a fonds or a collection, as its label says, so each of the two is narrower than the level holding. The level file is close to File, the level part is at most related to Series, the level group of holdings has no evident counterpart, and the level single piece has no record set type.
 
 Classes.
 
@@ -158,11 +158,11 @@ Value lists.
 | `findbuch:levelList` | The record set types of RiC-O, as discussed above. |
 | `findbuch:roleList` | The relation types of RiC-O. |
 
-The audits found no standard term near these terms: `findbuch:fromField`, `findbuch:field`, `findbuch:selectionState`, `findbuch:linkKind`, `findbuch:whole`, `findbuch:contentKind`, `findbuch:portion`, `findbuch:precision`, `findbuch:refersTo`, `findbuch:concerns`, `findbuch:query`, `findbuch:entriesTaken`, `findbuch:llmName`, `findbuch:question`, `findbuch:rawAnswer`, `findbuch:readingOf`, `findbuch:outcome`, `findbuch:extends`, `findbuch:basis`, `findbuch:identityControl`, and the lists `findbuch:assertingPartyList`, `findbuch:statusList`, `findbuch:selectionStateList`, `findbuch:sourceKindList`, `findbuch:objectKindList`, `findbuch:contentKindList`, `findbuch:portionList`, `findbuch:precisionList`, `findbuch:basisList`, `findbuch:identityControlList`, `findbuch:outcomeList` and `findbuch:linkKindList`. The terms added in draft 0.8.5, `findbuch:matchKind` with `findbuch:matchKindList`, `findbuch:inferredBySource`, `findbuch:precision-uncertain` and `findbuch:status-confirmedByRule`, were compared with no standard.
+The audits found no standard term near these terms: `findbuch:fromField`, `findbuch:field`, `findbuch:selectionState`, `findbuch:linkKind`, `findbuch:whole`, `findbuch:contentKind`, `findbuch:portion`, `findbuch:precision`, `findbuch:refersTo`, `findbuch:concerns`, `findbuch:query`, `findbuch:entriesTaken`, `findbuch:llmName`, `findbuch:question`, `findbuch:rawAnswer`, `findbuch:readingOf`, `findbuch:outcome`, `findbuch:extends`, `findbuch:basis`, `findbuch:identityControl`, and the lists `findbuch:assertingPartyList`, `findbuch:statusList`, `findbuch:selectionStateList`, `findbuch:sourceKindList`, `findbuch:objectKindList`, `findbuch:contentKindList`, `findbuch:portionList`, `findbuch:precisionList`, `findbuch:basisList`, `findbuch:identityControlList`, `findbuch:outcomeList` and `findbuch:linkKindList`. `findbuch:matchKind` with `findbuch:matchKindList`, `findbuch:inferredBySource`, `findbuch:precision-uncertain` and `findbuch:status-confirmedByRule` were compared with no standard.
 
 ## RiC-O 1.1 and EDM
 
-This section rests on a reading of RiC-O 1.1 and EDM made on draft 0.7 through text extraction and in part, corrected where the check for draft 0.8.5 above says otherwise, and nobody with knowledge of either has checked it.
+This section rests on an earlier reading of RiC-O 1.1 and EDM through text extraction and in part, corrected where the check at source above says otherwise, and nobody with knowledge of either has checked it.
 
 A Findbuch record is a metadata record in the library sense. In RiC-O a record in the archival sense is the document, and a finding aid is itself a record, as checked above. Reading its entries as record parts that describe a separate node for the described thing is this model's reading. A Findbuch record keeps the entry and stands for the thing without such a node, so no Findbuch class is a subclass of a RiC-O class. The RiC-O properties about the described material, such as holder, extent, dates, level, inclusion, access, sender and addressee, are export targets on a described node. They are never stated on a Findbuch record or claim. The derived claims are not subclasses of `rico:Extent`, `rico:Date`, `rico:Instantiation` or `rico:Relation`, because a claim can be rejected.
 

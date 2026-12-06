@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased, model draft 0.9.1, 2026-12-06
+No draft in this log has been tagged or released, and earlier drafts were applied to the two reference cases. No person with archival or library subject knowledge has validated any of these states.
+
+## Model draft 0.9.1, 2026-12-06
 
 Draft 0.9.1 gives the model its permanent address and a specification page. No class, property, value list or value changed, and no rule changed.
 
@@ -14,7 +16,7 @@ The version address is `core.ttl` at the release tag `v0.9.1` on GitHub, and the
 
 Specification page. `tools/build_spec.py` builds a static page from the model files with one section per class, property, value list and value, whose anchor is the local name of the term, so that every term IRI resolves to its section. It shows labels in English and German, definition, scope note and comment, the class hierarchy, domain and range, the kind of each list and the simple rules and violation messages of the shapes, and it copies the model files, the context and the query files beside the page. `.github/workflows/pages.yml` builds and publishes it from main, and `tests/check_spec.py` checks the targets, links and copies.
 
-## Unreleased, model draft 0.9, 2026-12-06
+## Model draft 0.9, 2026-12-06
 
 Draft 0.9 is a curation release. It takes up a code review of the check scripts and a third review of the model, adds no class or property and prepares the vocabulary for publication. The checks now require the reason a shape gives for a planted error, and the competency questions take their parameters from declared headers.
 
@@ -53,11 +55,18 @@ Publication. The ontology header gives `owl:versionIRI`, `owl:priorVersion` and 
 
 Questions. Every query header declares its parameters. Question 14 takes the period as `?from` and `?to`, question 19 makes the question of a reading optional and says that it needs the model in the queried graph, question 20 runs without the model, and question 23 gives the record and its status beside each claim.
 
-Checks. A planted error names a fragment of the message its shape must report. The question check compares rows as a multiset per binding, keeps prefixes and datatypes in its cells, and rejects a bound parameter that is undeclared, absent from the query or without effect. The definition check rejects a duplicate entry and requires `rdfs:isDefinedBy` on lists and values. The link check compares file names case for case and reads images, titled links and headings with code. Term usage counts only the fixture and accepted variations. The scripts pin rdflib and pyshacl, and a ruff configuration sets the house rules.
+Checks.
 
-## Unreleased, model draft 0.8.5, 2026-12-06
+- A planted error names a fragment of the message its shape must report.
+- The question check compares rows as a multiset per binding, keeps prefixes and datatypes in its cells, and rejects a bound parameter that is undeclared, absent from the query or without effect.
+- The definition check rejects a duplicate entry and requires `rdfs:isDefinedBy` on lists and values.
+- The link check compares file names case for case and reads images, titled links and headings with code.
+- Term usage counts only the fixture and accepted variations.
+- The scripts pin rdflib and pyshacl, and a ruff configuration sets the house rules.
 
-Draft 0.8.5 takes up an archival and an ontology review of draft 0.8, a second trial run with an invented case, a check of the cited standards at their sources and findings from the exports of the two reference cases. Confirmed by rule is now a status of its own, which only the build sets and only for a quantity or dating a rule program derived under rules a person confirmed, so that confirmed always means a decision of a person, and a rule never confirms a rule. The register carries no status, and the build computes every status. Doubted and rejected are defined per carrier, as confirmed is. A connection has exactly one role and a reconciliation exactly one candidate, so that an open role or match is several claims side by side, and a reconciliation says with a kind of match whether its local node is the candidate or a part of it, as an archive known to an authority file only through its abbey. A reconciliation is one per local node and candidate and may rest on several records. The holder is connected only at a record within no other record, and its inheritance along `findbuch:within` and links of the kind part of is one normative sentence, which a competency question follows. A quantity is always asserted by the source, a count of entries stands on a reach, and a reach names a part of its source in words. A dating says separately whether the source marks it as inferred and takes the precision questioned by the source for a date with a question mark. A decision is always a time in UTC written with Z, may decide several nodes, and is never dated after the snapshot was frozen. A gap not checked that names nothing stands for a source not checked at all. A part of a link is never of a broader level than its whole. A case scheme extends exactly one open core list, a field of the case lies outside the namespaces of the model, Dublin Core, RDFS and SKOS, and a case declares no subclass of a class of the model. Working notes return to `skos:note`, and records and claims may name further addresses with `rdfs:seeAlso`. A source may give publisher and year. Reach, rule and gap belong to the core. Several labels and definitions are corrected, among them Producer, Gap, Reading, Reconciliation, the levels holding, file and piece, and the circular definitions of connection, LLM agent and rule. The competency questions moved into `model/questions/`, one query file per question without expected rows, and a new question tells what holds by rule from what a person confirmed. The alignment takes over the statements checked at source, each marked as read in full or through a summarising fetch. The model documents carry the model version apart from their own document version. The checks switch off literal normalisation of rdflib, which rewrote the zone Z as +00:00, and the example check runs its variations in parallel processes. No person has validated this state.
+## Model draft 0.8.5, 2026-12-06
+
+Draft 0.8.5 takes up an archival and an ontology review of draft 0.8, a second trial run with an invented case, a check of the cited standards at their sources and findings from the exports of the two reference cases.
 
 Renamed, old name to new name.
 
@@ -65,13 +74,47 @@ Renamed, old name to new name.
 - `findbuch:searchedFor` to `findbuch:concerns`
 - `skos:editorialNote` to `skos:note` for working notes
 
-Removed: `findbuch:precision-inferred`, replaced by `findbuch:inferredBySource`, and `findbuch:portion-unknown`, so that a portion not determined is left out.
+Removed.
 
-Added: `findbuch:inferredBySource`, `findbuch:matchKind`, `findbuch:matchKindList` with `findbuch:matchKind-same` and `findbuch:matchKind-partOf`, `findbuch:status-confirmedByRule` and `findbuch:precision-uncertain`. The shapes add `fbs:ExtendsShape`, `fbs:CaseFieldShape` and `fbs:CaseClassShape`.
+- `findbuch:precision-inferred`, replaced by `findbuch:inferredBySource`
+- `findbuch:portion-unknown`, so that a portion not determined is left out
 
-## Unreleased, model draft 0.8, 2026-12-06
+Added.
 
-Draft 0.8 settles the decisions of a terminology and evidence pass over draft 0.7, so that the two reference cases migrate once. The status of an entry is now a function of the decisions, the verdict of the latest decision of a person, otherwise confirmed for an entry of a rule program whose rules are all confirmed, except a connection resting on a name match and an open connection or reconciliation, and otherwise proposal, and the shapes check all four conditions. A graph describes one snapshot, which carries its checksum and the time of freezing as `dcterms:created`, and no entry names it. Producers are an LLM agent per LLM and prompt, a rule program per version and a person recorded by function. `findbuch:producedBy` is again a sub-property of `prov:wasAttributedTo`, a reading is a `prov:Entity` and a place of evidence a `prov:Location`. The definitions of record, claim, reading, dating and `findbuch:assertedBy` say what each is and is not. `findbuch:within` stays inside one source, and a record that belongs under a holding of another source is related by a link of the kind part of, which names the whole. A case keeps further fields of its sources as sub-properties of `findbuch:field`, and a record is closed to the fields the model names and those a case declares. The list of levels is closed and holds levels only. The core names the roles holder, creator, sender, addressee and subject, and a record within a holding takes its holder from there unless it states another. A source known only by name is of the kind placeholder and has a gap not checked in place of a reach. A reach names the record of the section it covers and the deepest level the source describes, and reading a source in full is a rule like any other. A dating may be inferred, as a finding aid marks with square brackets. Shelf metres are a unit of the core. The alignment separates correspondences checked against PROV-O and SKOS from unchecked ones, and moves the status, the object kind and the levels of holding into the unchecked list. `knowledge/procedure/graph.md` and the pitfalls add validation in partitions for a large case graph, and the pitfalls say that a register surveyed before the model existed keeps lasting gaps in the LLM name and the day of reading. No person has validated this state.
+- `findbuch:inferredBySource`, `findbuch:matchKind`, `findbuch:matchKindList` with `findbuch:matchKind-same` and `findbuch:matchKind-partOf`, `findbuch:status-confirmedByRule` and `findbuch:precision-uncertain`
+- the shapes `fbs:ExtendsShape`, `fbs:CaseFieldShape` and `fbs:CaseClassShape`
+
+Changed rules.
+
+- Confirmed by rule is a status of its own, which only the build sets and only for a quantity or dating a rule program derived under rules a person confirmed, so that confirmed always means a decision of a person, and a rule never confirms a rule.
+- The register carries no status, and the build computes every status.
+- Doubted and rejected are defined per carrier, as confirmed is.
+- A connection has exactly one role, so that an open role is several connections side by side.
+- A reconciliation has exactly one candidate, so that an open match is several reconciliations side by side, and says with a kind of match whether its local node is the candidate or a part of it, as an archive known to an authority file only through its abbey. A reconciliation is one per local node and candidate and may rest on several records.
+- The holder is connected only at a record within no other record, a rule draft 0.9 removed, and its inheritance along `findbuch:within` and links of the kind part of is one normative sentence, which a competency question follows.
+- A quantity is always asserted by the source, a count of entries stands on a reach, and a reach names a part of its source in words.
+- A dating says separately whether the source marks it as inferred, and takes the precision questioned by the source for a date with a question mark.
+- A decision is always a time in UTC written with Z, may decide several nodes, and is never dated after the snapshot was frozen.
+- A gap not checked that names nothing stands for a source not checked at all.
+- A part of a link is never of a broader level than its whole.
+- A case scheme extends exactly one open core list, a field of the case lies outside the namespaces of the model, Dublin Core, RDFS and SKOS, and a case declares no subclass of a class of the model.
+- Working notes return to `skos:note`, and records and claims may name further addresses with `rdfs:seeAlso`.
+- A source may give publisher and year.
+- Reach, rule and gap belong to the core.
+
+Definitions. Several labels and definitions are corrected, among them Producer, Gap, Reading, Reconciliation, the levels holding, file and piece, and the circular definitions of connection, LLM agent and rule.
+
+Questions and documents.
+
+- The competency questions moved into `model/questions/`, one query file per question without expected rows, and a new question tells what holds by rule from what a person confirmed.
+- The alignment takes over the statements checked at source, each marked as read in full or through a summarising fetch.
+- The model documents carry the model version apart from their own document version.
+
+Checks. The checks switch off literal normalisation of rdflib, which rewrote the zone Z as +00:00, and the example check runs its variations in parallel processes.
+
+## Model draft 0.8, 2026-12-06
+
+Draft 0.8 settles the decisions of a terminology and evidence pass over draft 0.7, so that the two reference cases migrate once.
 
 Renamed, old name to new name.
 
@@ -93,34 +136,121 @@ Renamed, old name to new name.
 - `findbuch:promptChecksum` and `findbuch:manifestChecksum` to `findbuch:checksum`
 - `skos:note` to `skos:editorialNote` for working notes
 
-Removed: `findbuch:inSnapshot`, `findbuch:transmission` with `findbuch:transmissionList` and its values, `findbuch:access` with `findbuch:accessList` and its values, replaced by `dcterms:accessRights` in the words of the source, and `findbuch:rightsList` with `findbuch:rights-notStated`, so that `findbuch:rights` on a representation is a literal or an address. `findbuch:query` is no longer used on a reach.
+Removed.
 
-Added: `findbuch:field`, `findbuch:whole`, `findbuch:deepestLevel`, `findbuch:level-holdingGroup`, `findbuch:linkKind-partOf`, `findbuch:sourceKind-placeholder`, `findbuch:unit-shelfMetres` and `findbuch:precision-inferred`.
+- `findbuch:inSnapshot`
+- `findbuch:transmission` with `findbuch:transmissionList` and its values
+- `findbuch:access` with `findbuch:accessList` and its values, replaced by `dcterms:accessRights` in the words of the source
+- `findbuch:rightsList` with `findbuch:rights-notStated`, so that `findbuch:rights` on a representation is a literal or an address
+- `findbuch:query` on a reach
 
-## Unreleased, model draft 0.7, 2026-12-06
+Added.
 
-Draft 0.7 revises the model from the evidence of two real cases. Terms no real case used are removed, among them the item, the known items, the provider, the purpose of a decision, the intermediate node of a statement, the state of the population and the state of description, which the journal keeps as an open scenario. The four claims between records are one class `findbuch:Link` with a closed list of kinds. Holdings and relations are folded into one vocabulary file and one shapes file, and `knowledge/model.md` explains a core every case needs and the building blocks a case adds, with three levels, an overview and a drawing per main pattern. `findbuch:wording` is renamed `findbuch:quote` and is optional on a record. A record is no claim and does not say who asserts it. Records and claims take working notes in `skos:note`, records further addresses in `rdfs:seeAlso`, and hierarchy and evidence may cross sources. `findbuch:refersTo` says what a number or a dating refers to, precision is optional and gains the value at most, an empty result may name a value of a list and a single record, the kind of a source is optional and the selection state open. `findbuch:within` and `findbuch:decidedOn` are sub-properties of Dublin Core terms. The ontology header carries its metadata, every term its label, definition and defining ontology, and the checks fail on a term without them, without use in the test data or without a competency question or user story. The alignment adds sections on RiC-O 1.1 and EDM. No person has validated this state.
+- `findbuch:field`, `findbuch:whole`, `findbuch:deepestLevel`, `findbuch:level-holdingGroup`, `findbuch:linkKind-partOf`, `findbuch:sourceKind-placeholder`, `findbuch:unit-shelfMetres` and `findbuch:precision-inferred`
 
-## Unreleased, procedure gaps after a trial run, 2026-12-06
+Changed rules.
 
-A trial run of the setup with an invented case showed where an agent had to guess. The procedure now says that the build adds snapshot membership, keeps the case lists in one SKOS file in the register, states for each procedure entry where it lives outside the graph, and settles candidates, positions left out, unlabelled printed entries, holders named on a title page, institutions without finding aids, absences stated for a part, acquisitions, checksums of briefs and UTC days. The model documents show tested snippets for source, LLM agent, person, rule run and snapshot. The JSON-LD context declares `schema:` and `rdfs:`. The model files are otherwise unchanged. No person has validated this state.
+- The status of an entry is a function of the decisions. It is the verdict of the latest decision of a person, otherwise confirmed for an entry of a rule program whose rules are all confirmed, except a connection resting on a name match and an open connection or reconciliation, and otherwise proposal. The shapes check all four conditions.
+- A graph describes one snapshot, which carries its checksum and the time of freezing as `dcterms:created`, and no entry names it.
+- Producers are an LLM agent per LLM and prompt, a rule program per version and a person recorded by function.
+- `findbuch:producedBy` is again a sub-property of `prov:wasAttributedTo`, a reading is a `prov:Entity` and a place of evidence a `prov:Location`.
+- The definitions of record, claim, reading, dating and `findbuch:assertedBy` say what each is and is not.
+- `findbuch:within` stays inside one source, and a record that belongs under a holding of another source is related by a link of the kind part of, which names the whole.
+- A case keeps further fields of its sources as sub-properties of `findbuch:field`, and a record is closed to the fields the model names and those a case declares.
+- The list of levels is closed and holds levels only.
+- The core names the roles holder, creator, sender, addressee and subject, and a record within a holding takes its holder from there unless it states another.
+- A source known only by name is of the kind placeholder and has a gap not checked in place of a reach.
+- A reach names the record of the section it covers and the deepest level the source describes, and reading a source in full is a rule like any other.
+- A dating may be inferred, as a finding aid marks with square brackets.
+- Shelf metres are a unit of the core.
 
-## Unreleased, model draft 0.6, 2026-12-05
+Documents.
 
-Core, extensions and value lists share one namespace, `findbuch:`, under a naming rule that keeps classes, properties, value lists (stem followed by List) and values (stem, hyphen, name) apart. The shapes keep the prefix `fbs:` at an address of their own, and the test data use one invented case namespace, `musterland:`. Correspondences with established vocabularies are stated as alignment, with subclass axioms to PROV-O where they hold and `rdfs:seeAlso` in place of `skos:closeMatch`, and `knowledge/model-alignment.md` lists them. `findbuch:producedBy` is no longer a sub-property of `prov:wasAttributedTo`. A reading may read any claim and give an outcome, agrees, doubts or contradicts, which no status rule reads, and a record may name the readings it rests on. Local nodes must carry a type from schema.org or `skos:Concept` and a label. Every value list has a definition. The model documents explain the model in Turtle, and the case files show once how a case delivers JSON-LD and declares its prefix. A new competency question asks for claims a reading doubts or contradicts. No person has validated this state.
+- The alignment separates correspondences checked against PROV-O and SKOS from unchecked ones, and moves the status, the object kind and the levels of holding into the unchecked list.
+- `knowledge/procedure/graph.md` and the pitfalls add validation in partitions for a large case graph, and the pitfalls say that a register surveyed before the model existed keeps lasting gaps in the LLM name and the day of reading.
 
-## Unreleased, template as a Promptotyping project, 2026-12-05
+## Model draft 0.7, 2026-12-06
 
-All knowledge of the template lies in `knowledge/`, following the Promptotyping convention, with an index, charter, specification, journal, model documents and the procedure in `knowledge/procedure/`. The model files moved from `schema/` to `model/`. The glossary and the scenarios are merged into `knowledge/model.md`, `knowledge/model-holdings.md` and `knowledge/model-relations.md`, which explain each pattern once with its definitions quoted from the model files and a JSON-LD snippet. The requirements became `knowledge/specification.md`, the method `knowledge/model-method.md`. The procedure is shortened, prescribes no working format and names the fields of each entry by reference to the model, and a case keeps its knowledge in `knowledge/case/`, created in its first session. The worked example became test data in `tests/fixtures/example.ttl`, which case agents do not read, and its invented duke is now named Mustermund. New checks validate the snippets, compare the quoted definitions with the model files and resolve every relative link. The model itself is unchanged. No person has validated this state.
+Draft 0.7 revises the model from the evidence of two real cases. It also takes up a trial run of the setup with an invented case, which showed where an agent had to guess.
 
-## Unreleased, model draft 0.5 and README, 2026-12-05
+Renamed.
 
-The model is rebuilt on source, record, item and representation with a captured and a derived layer, documented in SAMOD form with scenarios, glossary, method and a JSON-LD context. Draft 0.5 takes up an independent review of draft 0.4. It keeps one notion of deciding, lets only persons decide, adds the same-unit and copy claims, binds case value lists to the core lists they extend and states the limits of its rules. The README describes the repository in this state. No person has validated this state.
+- `findbuch:wording` to `findbuch:quote`
+- the four claims between records, SameItem, SameText, SameUnit and CopyOf, to one class `findbuch:Link` with the closed list `findbuch:linkKindList`
 
-## Unreleased, procedure aligned with the model, 2026-12-05
+Removed, as terms no real case used.
 
-The procedure follows the two layers of the model, the captured layer of records as the source gives them and the derived layer of claims, and uses the model's terms with `schema/glossary.md` as canonical source. New documents are `procedure/formats.md`, which gives the layout of a case and the columns of every file the steps write, and `procedure/derive.md`, the step that writes the derived layer. Survey, freeze, release and explore hold for regional or material-bound cases and for person- or subject-bound cases and say where the two differ. Scope and survey cover dealers' and auction catalogues, heirs and private owners, changing custody and material known only from secondary sources. The overview names the roles of the agents and states the multi-agent setting as the working assumption of the method, and it adds where a case enters the SAMOD cycle of the model. The status vocabulary, the order of steps and the description of the two reference cases agree across the procedure, `SETUP.md` and `AGENTS.md`, and the reference cases appear only in invented form. The case knowledge stubs carry the sections each document needs, the source profile is a fillable template, and each case keeps its user stories and competency questions in `knowledge/specification.md`. No person has validated this state.
+- the item, the known items, the provider, the purpose of a decision, the intermediate node of a statement and the state of the population
+- the state of description, which the journal keeps as an open scenario
 
-## 0.1.0, built, 2026-12-05
+Changed rules.
 
-README, start prompt, agent instructions, drafts of the twelve procedure documents, a draft of the core ontology with vocabularies and shapes, a worked example with invented data and its check. Stubs for the case knowledge base. No person has validated this state.
+- `findbuch:quote` is optional on a record. A record is no claim and does not say who asserts it.
+- Records and claims take working notes in `skos:note`, and records further addresses in `rdfs:seeAlso`.
+- Hierarchy and evidence may cross sources.
+- `findbuch:refersTo` says what a number or a dating refers to. Precision is optional and gains the value at most.
+- An empty result may name a value of a list and a single record.
+- The kind of a source is optional, and the selection state is an open list.
+- `findbuch:within` and `findbuch:decidedOn` are sub-properties of Dublin Core terms.
+- The ontology header carries its metadata, and every term its label, definition and defining ontology. The checks fail on a term without them, on a term without use in the test data and on a term without a competency question or user story.
+
+Files and documents.
+
+- Holdings and relations are folded into one vocabulary file and one shapes file.
+- `knowledge/model.md` explains a core every case needs and the building blocks a case adds, with three levels, an overview and a drawing per main pattern.
+- The alignment adds sections on RiC-O 1.1 and EDM.
+
+Procedure, after the trial run.
+
+- The build adds snapshot membership, and the case lists stand in one SKOS file in the register.
+- The procedure states for each of its entries where it lives outside the graph.
+- It settles candidates, positions left out, unlabelled printed entries, holders named on a title page, institutions without finding aids, absences stated for a part, acquisitions, checksums of briefs and UTC days.
+- The model documents show tested snippets for source, LLM agent, person, rule run and snapshot, and the JSON-LD context declares `schema:` and `rdfs:`.
+
+## Model draft 0.6, 2026-12-05
+
+Draft 0.6 gives the model one namespace and reuse by alignment. It also makes the template a Promptotyping project.
+
+Model.
+
+- Core, extensions and value lists share one namespace, `findbuch:`, under a naming rule that keeps classes, properties, value lists (stem followed by List) and values (stem, hyphen, name) apart. The shapes keep the prefix `fbs:` at an address of their own, and the test data use one invented case namespace, `musterland:`.
+- Correspondences with established vocabularies are stated as alignment, with subclass axioms to PROV-O where they hold and `rdfs:seeAlso` in place of `skos:closeMatch`, and `knowledge/model-alignment.md` lists them.
+- `findbuch:producedBy` is no longer a sub-property of `prov:wasAttributedTo`.
+- A reading may read any claim and give an outcome, agrees, doubts or contradicts, which no status rule reads, and a record may name the readings it rests on.
+- Local nodes must carry a type from schema.org or `skos:Concept` and a label.
+- Every value list has a definition.
+- A new competency question asks for claims a reading doubts or contradicts.
+
+Documents and repository.
+
+- All knowledge of the template lies in `knowledge/`, following the Promptotyping convention, with an index, charter, specification, journal, model documents and the procedure in `knowledge/procedure/`.
+- The model files moved from `schema/` to `model/`.
+- The glossary and the scenarios are merged into `knowledge/model.md`, `knowledge/model-holdings.md` and `knowledge/model-relations.md`, which explain each pattern once with its definitions quoted from the model files. The model documents explain the model in Turtle, and the case files show once how a case delivers JSON-LD and declares its prefix.
+- The requirements became `knowledge/specification.md`, the method `knowledge/model-method.md`.
+- The procedure is shortened, prescribes no working format and names the fields of each entry by reference to the model, and a case keeps its knowledge in `knowledge/case/`, created in its first session.
+- The worked example became test data in `tests/fixtures/example.ttl`, which case agents do not read, and its invented duke is now named Mustermund.
+- New checks validate the snippets, compare the quoted definitions with the model files and resolve every relative link.
+
+## Model draft 0.5, 2026-12-05
+
+Draft 0.5 takes up an independent review of draft 0.4 and aligns the procedure with the model.
+
+Model.
+
+- The model is rebuilt on source, record, item and representation with a captured and a derived layer, documented in SAMOD form with scenarios, glossary, method and a JSON-LD context.
+- It keeps one notion of deciding, lets only persons decide, adds the same-unit and copy claims, binds case value lists to the core lists they extend and states the limits of its rules.
+- The README describes the repository in this state.
+
+Procedure.
+
+- The procedure follows the two layers of the model and uses the model's terms with `schema/glossary.md` as canonical source.
+- New documents are `procedure/formats.md`, which gives the layout of a case and the columns of every file the steps write, and `procedure/derive.md`, the step that writes the derived layer.
+- Survey, freeze, release and explore hold for regional or material-bound cases and for person- or subject-bound cases and say where the two differ.
+- Scope and survey cover dealers' and auction catalogues, heirs and private owners, changing custody and material known only from secondary sources.
+- The overview names the roles of the agents, states the multi-agent setting as the working assumption of the method and adds where a case enters the SAMOD cycle of the model.
+- The status vocabulary, the order of steps and the description of the two reference cases agree across the procedure, `SETUP.md` and `AGENTS.md`, and the reference cases appear only in invented form.
+- The case knowledge stubs carry the sections each document needs, the source profile is a fillable template, and each case keeps its user stories and competency questions in `knowledge/specification.md`.
+
+## Version 0.1.0, 2026-12-05
+
+README, start prompt, agent instructions, drafts of the twelve procedure documents, a draft of the core ontology with vocabularies and shapes, a worked example with invented data and its check, and stubs for the case knowledge base.
