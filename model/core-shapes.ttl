@@ -223,7 +223,7 @@ fbs:QuantityShape a sh:NodeShape ;
                   sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] ) ] ;
     sh:property [ sh:path findbuch:countingUnit ; sh:minCount 1 ; sh:maxCount 1 ; sh:node fbs:UnitValueShape ] ;
     sh:property [ sh:path findbuch:precision ; sh:maxCount 1 ;
-                  sh:in ( findbuch:precision-exact findbuch:precision-approximate findbuch:precision-minimum findbuch:precision-upperBound ) ] ;
+                  sh:in ( findbuch:precision-exact findbuch:precision-approximate findbuch:precision-lowerBound findbuch:precision-upperBound ) ] ;
     sh:property [ sh:path findbuch:refersTo ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] .
 
 # The earliest date is not after the latest. A year counts from its first day as earliest and to its last day as latest.
@@ -234,7 +234,7 @@ fbs:DatingShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:earliest ; sh:maxCount 1 ; sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:date ] ) ] ;
     sh:property [ sh:path findbuch:latest ; sh:maxCount 1 ; sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:date ] ) ] ;
     sh:property [ sh:path findbuch:precision ; sh:maxCount 1 ;
-                  sh:in ( findbuch:precision-exact findbuch:precision-approximate findbuch:precision-minimum findbuch:precision-upperBound ) ] ;
+                  sh:in ( findbuch:precision-exact findbuch:precision-approximate findbuch:precision-lowerBound findbuch:precision-upperBound ) ] ;
     sh:property [ sh:path findbuch:refersTo ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] ;
     sh:or ( [ sh:property [ sh:path findbuch:earliest ; sh:minCount 1 ] ]
             [ sh:property [ sh:path findbuch:latest ; sh:minCount 1 ] ] ) ;

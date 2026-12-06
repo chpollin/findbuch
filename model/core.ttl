@@ -113,7 +113,7 @@ findbuch:Quantity a rdfs:Class ;
     rdfs:label "Quantity"@en, "Mengenangabe"@de ;
     rdfs:isDefinedBy findbuch: ;
     skos:definition "A number read from the extent a source states, with its counting unit and precision."@en ;
-    skos:scopeNote "It repeats the words it was read from and may name the part of the holding it refers to. It is a reading of a text and never a count of the material."@en ;
+    skos:scopeNote "It repeats the words it was read from and may name the part of the holding it refers to. It is a reading of a text, or a count the survey made of its own records, and never a count of the material."@en ;
     rdfs:comment "The survey may also count what it captured, such as the records of a source in the catalogue. Such a quantity is asserted by the survey and counts records, never sheets or pieces it has not seen."@en .
 
 findbuch:Dating a rdfs:Class ;
@@ -513,7 +513,7 @@ findbuch:precisionList a skos:ConceptScheme ; skos:prefLabel "Precision"@en ;
 findbuch:precision-exact       a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "exact"@en .
 findbuch:precision-approximate a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "approximate"@en ;
     skos:scopeNote "For a source that writes ca."@en .
-findbuch:precision-minimum     a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "at least"@en .
+findbuch:precision-lowerBound  a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "at least"@en .
 findbuch:precision-upperBound  a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "at most"@en .
 
 findbuch:meaningList a skos:ConceptScheme ; skos:prefLabel "Meaning of a connection"@en ;

@@ -424,7 +424,7 @@ The entry of the estate states 53 writings without a qualifier, while the survey
 
 > A number read from the extent a source states, with its counting unit and precision.
 
-It repeats the words it was read from and may name the part of the holding it refers to. It is a reading of a text and never a count of the material.
+It repeats the words it was read from and may name the part of the holding it refers to. It is a reading of a text, or a count the survey made of its own records, and never a count of the material.
 
 A quantity gives its `findbuch:value` and its `findbuch:countingUnit`. Its `findbuch:precision` is optional and left out where the source gives the number without a qualifier, since a default value would be an invention. What the number refers to, such as the letters of one writer within a holding, is said in words with `findbuch:refersTo`. Two differing statements of an extent are two quantities, each with its own asserter. The survey may also count what it captured, such as the records of a source in the catalogue. Such a quantity is asserted by the survey and counts records, never sheets or pieces it has not seen. Quantities in unlike units are never added.
 
@@ -467,7 +467,7 @@ The list is open, and a case adds units of its own in a scheme that extends it.
 
 - `findbuch:precision-exact`, exact.
 - `findbuch:precision-approximate`, approximate. For a source that writes ca.
-- `findbuch:precision-minimum`, at least.
+- `findbuch:precision-lowerBound`, at least.
 - `findbuch:precision-upperBound`, at most.
 
 Two differing statements of an extent are two quantities, each with its own asserter, and never one quantity with a precision.
