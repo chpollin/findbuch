@@ -1,4 +1,5 @@
 # Question 8. How much of each source did the survey take, by which rule, for which holding or part, down to which depth, and where are the entries in the source not measured?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

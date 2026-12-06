@@ -1,4 +1,6 @@
-# Question 14. Which records are dated within 1890 to 1900, and within the open span until 1900, as far as their datings show it, how precise is each dating, and does the source mark it as inferred?
+# Question 14. Which records are dated within a period, as far as their datings show it, how precise is each dating, and does the source mark it as inferred?
+# Parameter ?from: the first year of the period, as xsd:integer. Left unbound, the period is open at its start.
+# Parameter ?to: the last year of the period, as xsd:integer. Left unbound, the period is open at its end.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -10,21 +12,20 @@ PREFIX dcterms: <http://purl.org/dc/terms/>
 # of a piece describes a group, whose dating is the span of its material, so it counts if that span overlaps. A bound
 # of the span is met only by a known bound of the dating. A date the source gives as approximate has that year as both
 # bounds, so the precision is shown beside it.
-SELECT ?start ?end ?record ?precision ?inferred WHERE {
-  VALUES (?start ?end) { (1890 1900) (UNDEF 1900) }
+SELECT ?record ?precision ?inferred WHERE {
   ?d a findbuch:Dating ; findbuch:ofRecord ?record .
   OPTIONAL { ?d findbuch:earliest ?earliest }
   OPTIONAL { ?d findbuch:latest ?latest }
   OPTIONAL { ?d findbuch:precision ?precision }
   OPTIONAL { ?d findbuch:inferredBySource ?inferred }
   OPTIONAL { ?record findbuch:level ?level }
-  BIND (xsd:integer(SUBSTR(STR(?earliest), 1, 4)) AS ?from)
-  BIND (xsd:integer(SUBSTR(STR(?latest), 1, 4)) AS ?to)
+  BIND (xsd:integer(SUBSTR(STR(?earliest), 1, 4)) AS ?first)
+  BIND (xsd:integer(SUBSTR(STR(?latest), 1, 4)) AS ?last)
   BIND (BOUND(?level) && ?level != findbuch:level-piece AS ?group)
   FILTER ((?group
-           && (!BOUND(?start) || (BOUND(?to) && ?to >= ?start))
-           && (!BOUND(?end) || (BOUND(?from) && ?from <= ?end)))
+           && (!BOUND(?from) || (BOUND(?last) && ?last >= ?from))
+           && (!BOUND(?to) || (BOUND(?first) && ?first <= ?to)))
           || (!?group
-           && (!BOUND(?start) || (BOUND(?from) && ?from >= ?start))
-           && (!BOUND(?end) || (BOUND(?to) && ?to <= ?end))))
+           && (!BOUND(?from) || (BOUND(?first) && ?first >= ?from))
+           && (!BOUND(?to) || (BOUND(?last) && ?last <= ?to))))
 }

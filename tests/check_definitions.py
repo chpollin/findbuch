@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rdflib"]
+# dependencies = ["rdflib==7.6.0"]
 # ///
 """Check that the model documents quote the model files exactly and explain every class and value list.
 
@@ -9,7 +9,7 @@ entry in a document is a line that starts with a compact IRI in backticks, such 
 blockquote directly below it, if any, is its quoted definition. A value is a list item that starts with
 its compact IRI in backticks.
 
-Eight conditions must hold.
+Nine conditions must hold.
 - Every class and property of the findbuch: namespace has an English rdfs:label, a skos:definition and
   rdfs:isDefinedBy naming the ontology.
 - Every class and property has a German rdfs:label, and every scheme and value a German skos:prefLabel.
@@ -21,11 +21,12 @@ Eight conditions must hold.
 - Every concept of a scheme has a list item that contains its English label, its definition if it has
   one, and its scope notes.
 - Every term entry and list item names a class, scheme or concept the model declares.
+- No term has two term entries or two list items, since the check would read only one of them.
 - Every name follows the naming rule, so that no two kinds of term can share a name. A class is UpperCamel
   and a property lowerCamel, neither with a hyphen nor ending in List. A scheme is its stem followed by
   List, and a value is the stem of its scheme, a hyphen and a name.
 
-Usage: python tests/check_definitions.py. The exit code is 0 only if all eight conditions hold.
+Usage: python tests/check_definitions.py. The exit code is 0 only if all nine conditions hold.
 """
 
 import re
@@ -38,7 +39,7 @@ from rdflib.namespace import SKOS
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = sorted((ROOT / "knowledge").glob("model*.md"))
-MODEL_FILES = ("model/core.ttl",)
+MODEL_FILE = ROOT / "model/core.ttl"
 ONTOLOGY = URIRef("https://example.org/findbuch/")
 OWN = "findbuch:"
 TERM = re.compile(r"^`(findbuch:[A-Za-z-]+)`")
@@ -49,17 +50,28 @@ SCHEME_NAME = re.compile(r"^findbuch:(?P<stem>[a-z][A-Za-z]*)List$")
 VALUE_NAME = re.compile(r"^findbuch:(?P<stem>[a-z][A-Za-z]*)-[A-Za-z]+$")
 
 
-def _entries() -> tuple[dict[str, tuple[str, str | None]], dict[str, tuple[str, str]]]:
-    """Return term entries with their quoted definitions, and list items with their text."""
+def _entries() -> tuple[
+    dict[str, tuple[str, str | None]], dict[str, tuple[str, str]], list[str]
+]:
+    """Return term entries with their quoted definitions, list items with their text, and duplicates."""
     terms: dict[str, tuple[str, str | None]] = {}
     items: dict[str, tuple[str, str]] = {}
+    duplicates: list[str] = []
     for doc in DOCS:
         lines = doc.read_text(encoding="utf-8").splitlines()
         for number, line in enumerate(lines):
             place = f"{doc.relative_to(ROOT).as_posix()}:{number + 1}"
             if match := ITEM.match(line):
+                if match.group(1) in items:
+                    duplicates.append(
+                        f"{place} {match.group(1)} is listed again, first at {items[match.group(1)][0]}"
+                    )
                 items[match.group(1)] = (place, match.group(2))
             elif match := TERM.match(line):
+                if match.group(1) in terms:
+                    duplicates.append(
+                        f"{place} {match.group(1)} has a second term entry, first at {terms[match.group(1)][0]}"
+                    )
                 rest = iter(lines[number + 1 :])
                 quote = []
                 following = next(rest, "")
@@ -71,7 +83,7 @@ def _entries() -> tuple[dict[str, tuple[str, str | None]], dict[str, tuple[str, 
                     quote.append(following[2:].strip())
                     following = next(rest, None)
                 terms[match.group(1)] = (place, " ".join(quote) or None)
-    return terms, items
+    return terms, items, duplicates
 
 
 def _english(graph: Graph, node: URIRef, prop: URIRef) -> list[str]:
@@ -121,12 +133,10 @@ def _naming(
 
 
 def main() -> int:
-    graph = Graph()
-    for name in MODEL_FILES:
-        graph.parse(ROOT / name)
+    graph = Graph().parse(MODEL_FILE)
     curie = graph.namespace_manager.normalizeUri
-    terms, items = _entries()
-    errors = []
+    terms, items, duplicates = _entries()
+    errors = list(duplicates)
 
     classes = {
         curie(c): c
@@ -147,7 +157,9 @@ def main() -> int:
         for p in graph.subjects(RDF.type, RDF.Property)
         if curie(p).startswith(OWN)
     }
-    text = " ".join(" ".join(doc.read_text(encoding="utf-8").split()) for doc in DOCS)
+    documents = " ".join(
+        " ".join(doc.read_text(encoding="utf-8").split()) for doc in DOCS
+    )
     for name, node in sorted({**classes, **properties}.items()):
         for prop, label in (
             (RDFS.label, "rdfs:label"),
@@ -158,12 +170,12 @@ def main() -> int:
         if (node, RDFS.isDefinedBy, ONTOLOGY) not in graph:
             errors.append(f"{name} has no rdfs:isDefinedBy naming the ontology")
     for name in sorted(properties):
-        if f"`{name}`" not in text:
+        if f"`{name}`" not in documents:
             errors.append(f"property {name} is not named in the model documents")
     for name, node in sorted(classes.items()):
         definition = " ".join(_english(graph, node, SKOS.definition))
         for note in _english(graph, node, SKOS.scopeNote):
-            if note not in text:
+            if note not in documents:
                 errors.append(
                     f"the scope note of {name} is not quoted in the model documents"
                 )
@@ -187,13 +199,13 @@ def main() -> int:
         if name not in items:
             errors.append(f"value {name} is not listed in the model documents")
             continue
-        place, text = items[name]
+        place, entry = items[name]
         for expected in (
             _english(graph, node, SKOS.prefLabel)
             + _english(graph, node, SKOS.definition)
             + _english(graph, node, SKOS.scopeNote)
         ):
-            if expected not in text:
+            if expected not in entry:
                 errors.append(f"{place} the entry of {name} lacks {expected!r}")
     for name, node in sorted({**classes, **properties}.items()):
         if not _german(graph, node, RDFS.label):

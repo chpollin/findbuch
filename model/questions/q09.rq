@@ -1,4 +1,5 @@
 # Question 9. Which records connect with the same local node in several roles that no person has yet rejected, and with which status?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

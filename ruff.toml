@@ -1,0 +1,6 @@
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "PTH", "RUF"]
+# Line length is left to the formatter.
+ignore = ["E501"]

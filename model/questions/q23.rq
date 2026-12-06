@@ -1,4 +1,5 @@
 # Question 23. Which quantities and datings hold because a rule program derived them under confirmed rules, and which because a person confirmed them?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rdflib"]
+# dependencies = ["rdflib==7.6.0"]
 # ///
 """Check that the JSON-LD context covers the model and carries the test fixture without loss.
 
@@ -26,13 +26,17 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
+import rdflib
 from rdflib import RDF, RDFS, Graph
 from rdflib.compare import isomorphic
+
+# Literals keep their written form, so that the round trip compares what the fixture writes.
+rdflib.NORMALIZE_LITERALS = False
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "model" / "findbuch.context.jsonld"
 EXAMPLE = ROOT / "tests" / "fixtures" / "example.ttl"
-SCHEMA_FILES = ("model/core.ttl",)
+MODEL_FILE = ROOT / "model/core.ttl"
 FULL_NAMESPACES = ("https://example.org/findbuch/",)
 # A full IRI or a compact IRI with our prefix in a key or a @type value means the
 # context has no term for that class or property, or its coercion did not fit the value.
@@ -75,9 +79,7 @@ def _term_iris(context: dict) -> set[str]:
 
 
 def _declared() -> set[str]:
-    schema = Graph()
-    for name in SCHEMA_FILES:
-        schema.parse(ROOT / name)
+    schema = Graph().parse(MODEL_FILE)
     return {
         str(s)
         for kind in (RDFS.Class, RDF.Property)

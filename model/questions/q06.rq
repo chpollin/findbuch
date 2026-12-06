@@ -1,4 +1,5 @@
 # Question 6. Which records are linked as one thing or as one text, with which status?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

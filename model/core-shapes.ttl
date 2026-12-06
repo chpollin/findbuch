@@ -144,9 +144,16 @@ fbs:ClaimShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:assertedBy ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( findbuch:asserter-source findbuch:asserter-survey ) ] ;
     sh:property [ sh:path findbuch:assertingParty ; sh:node fbs:AssertingPartyValueShape ] ;
+    sh:node fbs:SourceEvidenceShape, fbs:AssertingPartyShape .
+
+# Each alternative of a claim, a link and a gap is a named shape, so that a violation names the rule it breaks.
+
+fbs:SourceEvidenceShape a sh:NodeShape ;
     sh:or ( [ sh:not [ sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ] ]
             [ sh:property [ sh:path findbuch:evidence ; sh:minCount 1 ] ]
-            [ sh:property [ sh:path findbuch:ofRecord ; sh:minCount 1 ] ] ) ;
+            [ sh:property [ sh:path findbuch:ofRecord ; sh:minCount 1 ] ] ) .
+
+fbs:AssertingPartyShape a sh:NodeShape ;
     sh:or ( [ sh:property [ sh:path findbuch:assertingParty ; sh:maxCount 0 ] ]
             [ sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ] ) .
 
@@ -435,15 +442,7 @@ fbs:LinkShape a sh:NodeShape ;
                   sh:in ( findbuch:linkKind-sameThing findbuch:linkKind-sameText findbuch:linkKind-copy findbuch:linkKind-partOf ) ] ;
     sh:property [ sh:path findbuch:original ; sh:maxCount 1 ; sh:class findbuch:Record ] ;
     sh:property [ sh:path findbuch:whole ; sh:maxCount 1 ; sh:class findbuch:Record ] ;
-    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-copy ] ] ;
-              sh:property [ sh:path findbuch:original ; sh:maxCount 0 ] ]
-            [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-copy ] ;
-              sh:property [ sh:path findbuch:links ; sh:maxCount 2 ] ;
-              sh:property [ sh:path findbuch:original ; sh:minCount 1 ] ] ) ;
-    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-partOf ] ] ;
-              sh:property [ sh:path findbuch:whole ; sh:maxCount 0 ] ]
-            [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-partOf ] ;
-              sh:property [ sh:path findbuch:whole ; sh:minCount 1 ] ] ) ;
+    sh:node fbs:CopyShape, fbs:PartOfShape ;
     sh:sparql [
         sh:message "The original of a copy or the whole of a part is not one of the linked records." ;
         sh:prefixes fbs:prefixes ;
@@ -486,6 +485,19 @@ fbs:LinkShape a sh:NodeShape ;
               FILTER NOT EXISTS { $this findbuch:links ?record . FILTER NOT EXISTS { ?value findbuch:links ?record } }
             }""" ] .
 
+fbs:CopyShape a sh:NodeShape ;
+    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-copy ] ] ;
+              sh:property [ sh:path findbuch:original ; sh:maxCount 0 ] ]
+            [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-copy ] ;
+              sh:property [ sh:path findbuch:links ; sh:maxCount 2 ] ;
+              sh:property [ sh:path findbuch:original ; sh:minCount 1 ] ] ) .
+
+fbs:PartOfShape a sh:NodeShape ;
+    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-partOf ] ] ;
+              sh:property [ sh:path findbuch:whole ; sh:maxCount 0 ] ]
+            [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-partOf ] ;
+              sh:property [ sh:path findbuch:whole ; sh:minCount 1 ] ] ) .
+
 fbs:RepresentationShape a sh:NodeShape ;
     sh:targetClass findbuch:Representation ;
     sh:property [ sh:path findbuch:ofRecord ; sh:minCount 1 ; sh:class findbuch:Record ] ;
@@ -513,18 +525,7 @@ fbs:GapShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:refersTo ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] ;
     sh:property [ sh:path findbuch:gapKind ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( findbuch:gapKind-notChecked findbuch:gapKind-noResult findbuch:gapKind-absenceStated ) ] ;
-    sh:or ( [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-notChecked ] ]
-            [ sh:property [ sh:path findbuch:concerns ; sh:minCount 1 ] ]
-            [ sh:property [ sh:path findbuch:entity ; sh:minCount 1 ] ] ) ;
-    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-noResult ] ] ]
-            [ sh:property [ sh:path findbuch:query ; sh:minCount 1 ] ] ) ;
-    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-notChecked ] ] ]
-            [ sh:property [ sh:path findbuch:query ; sh:maxCount 0 ] ;
-              sh:property [ sh:path findbuch:evidence ; sh:maxCount 0 ] ] ) ;
-    sh:or ( [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-absenceStated ] ;
-              sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ]
-            [ sh:not [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-absenceStated ] ] ;
-              sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-survey ] ] ) ;
+    sh:node fbs:GapAboutShape, fbs:NoResultShape, fbs:NotCheckedShape, fbs:GapAsserterShape ;
     sh:sparql [
         sh:message "The record or the place of evidence of a gap lies in another source than the gap." ;
         sh:prefixes fbs:prefixes ;
@@ -534,6 +535,26 @@ fbs:GapShape a sh:NodeShape ;
               { $this findbuch:ofRecord ?value } UNION { $this findbuch:evidence ?value }
               ?value findbuch:inSource ?other . FILTER (?other != ?source)
             }""" ] .
+
+fbs:GapAboutShape a sh:NodeShape ;
+    sh:or ( [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-notChecked ] ]
+            [ sh:property [ sh:path findbuch:concerns ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path findbuch:entity ; sh:minCount 1 ] ] ) .
+
+fbs:NoResultShape a sh:NodeShape ;
+    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-noResult ] ] ]
+            [ sh:property [ sh:path findbuch:query ; sh:minCount 1 ] ] ) .
+
+fbs:NotCheckedShape a sh:NodeShape ;
+    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-notChecked ] ] ]
+            [ sh:property [ sh:path findbuch:query ; sh:maxCount 0 ] ;
+              sh:property [ sh:path findbuch:evidence ; sh:maxCount 0 ] ] ) .
+
+fbs:GapAsserterShape a sh:NodeShape ;
+    sh:or ( [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-absenceStated ] ;
+              sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ]
+            [ sh:not [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-absenceStated ] ] ;
+              sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-survey ] ] ) .
 
 # A reach names the rule by which the survey took from the source, which may be the rule to read it in full. Entries in
 # the source that were not measured are left out. Counts are not negative, and the entries taken do not exceed them.

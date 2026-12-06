@@ -1,4 +1,5 @@
 # Question 16. Which records does one source place as part of a record in another source, with which status?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

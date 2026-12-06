@@ -1,4 +1,5 @@
 # Question 15. Which local nodes are reconciled with which candidates, as the same entity or as a part of it, with which status and asserted by whom, leaving out rejected reconciliations?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

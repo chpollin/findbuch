@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rdflib", "pyshacl"]
+# dependencies = ["rdflib==7.6.0", "pyshacl==0.31.0"]
 # ///
 """Validate every Turtle and JSON-LD snippet of the model documents, case-files.md and README.md against the shapes.
 
@@ -29,7 +29,7 @@ from pathlib import Path
 import rdflib
 from pyshacl import validate
 from rdflib import RDF, Graph, Namespace, URIRef
-from rdflib.namespace import SKOS
+from rdflib.namespace import SH, SKOS
 from rdflib.term import Node
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,12 +42,11 @@ CONTEXT_REF = "../model/findbuch.context.jsonld"
 CONTEXT = json.loads(
     (ROOT / "model" / "findbuch.context.jsonld").read_text(encoding="utf-8")
 )["@context"]
-MODEL_FILES = ("model/core.ttl",)
-SHAPE_FILES = ("model/core-shapes.ttl",)
+MODEL_FILE = ROOT / "model/core.ttl"
+SHAPES_FILE = ROOT / "model/core-shapes.ttl"
 FIXTURE = ROOT / "tests" / "fixtures" / "example.ttl"
 FB = Namespace("https://example.org/findbuch/")
 CASE = "https://example.org/case/"
-SH = Namespace("http://www.w3.org/ns/shacl#")
 FENCE = re.compile(
     r"(?:<!-- fixture:(?P<nodes>[^>]*)-->\n)?```(?P<lang>turtle|json-ld)\n(?P<body>.*?)\n```",
     re.DOTALL,
@@ -121,10 +120,9 @@ def _violations(data: Graph, shapes: Graph) -> set[tuple[Node, str]]:
     }
 
 
-def _base(fixture: Graph, nodes: list[str]) -> Graph:
+def _base(model: Graph, fixture: Graph, nodes: list[str]) -> Graph:
     base = Graph()
-    for name in MODEL_FILES:
-        base.parse(ROOT / name)
+    base += model
     case_lists = {
         s
         for kind in (SKOS.Concept, SKOS.ConceptScheme)
@@ -145,18 +143,17 @@ def _base(fixture: Graph, nodes: list[str]) -> Graph:
 
 
 def main() -> int:
-    shapes = Graph()
-    for name in SHAPE_FILES:
-        shapes.parse(ROOT / name)
+    # Literals keep their written form from the first parse on, the shapes included.
     rdflib.NORMALIZE_LITERALS = False
-    fixture = Graph()
-    fixture.parse(FIXTURE)
+    shapes = Graph().parse(SHAPES_FILE)
+    model = Graph().parse(MODEL_FILE)
+    fixture = Graph().parse(FIXTURE)
     snippets = _snippets()
     failures = 0
     for place, nodes, lang, body in snippets:
         try:
             snippet = _parse(lang, body)
-            base = _base(fixture, nodes)
+            base = _base(model, fixture, nodes)
         except (ValueError, SyntaxError) as error:
             print(f"FAIL {place}: {error}")
             failures += 1

@@ -1,4 +1,5 @@
 # Question 19. Which claims have a reading that doubts or contradicts them, with which outcome, question and answer?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -6,10 +7,11 @@ PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 
-# The class pattern keeps readings of a record or a place of evidence out.
+# The class pattern keeps readings of a record or a place of evidence out. It follows rdfs:subClassOf, so the
+# queried graph must contain model/core.ttl.
 SELECT ?claim ?outcome ?question ?answer WHERE {
-  ?reading a findbuch:Reading ; findbuch:readingOf ?claim ; findbuch:outcome ?outcome ;
-           findbuch:question ?question ; findbuch:answer ?answer .
+  ?reading a findbuch:Reading ; findbuch:readingOf ?claim ; findbuch:outcome ?outcome ; findbuch:answer ?answer .
+  OPTIONAL { ?reading findbuch:question ?question }
   FILTER (?outcome IN (findbuch:outcome-doubts, findbuch:outcome-contradicts))
   ?claim a ?class . ?class rdfs:subClassOf findbuch:Claim .
 }

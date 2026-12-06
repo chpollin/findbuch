@@ -1,4 +1,5 @@
 # Question 17. Which records pass on the entry of a record in another source, and are therefore no independent witnesses?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

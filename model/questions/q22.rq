@@ -1,4 +1,5 @@
 # Question 22. Which sources has the survey listed without checking them at all, and of which kind are they?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

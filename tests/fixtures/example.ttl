@@ -107,6 +107,7 @@ ex:p13 a findbuch:PlaceOfEvidence ; findbuch:inSource ex:catalogue ; findbuch:lo
 ex:p14 a findbuch:PlaceOfEvidence ; findbuch:inSource ex:catalogue ; findbuch:locator "S. 7, Nr. 2/4" ; findbuch:readOn "2026-01-08"^^xsd:date .
 ex:p15 a findbuch:PlaceOfEvidence ; findbuch:inSource ex:edition ; findbuch:locator "S. 9, Einleitung" ; findbuch:readOn "2026-01-09"^^xsd:date .
 ex:p16 a findbuch:PlaceOfEvidence ; findbuch:inSource ex:portal ; findbuch:locator "Objekt 0400" ; findbuch:readOn "2026-01-10"^^xsd:date .
+ex:p17 a findbuch:PlaceOfEvidence ; findbuch:inSource ex:edition ; findbuch:locator "S. 40, Abschnitt II" ; findbuch:readOn "2026-01-09"^^xsd:date .
 
 # Case 1. A catalogue describes an estate down to the single piece. The record keeps the entry as worded.
 # Its summary states 53 writings without a qualifier, so that quantity has no precision. The survey counts 55 entries
@@ -374,7 +375,8 @@ ex:rec-anna a findbuch:Reconciliation ; findbuch:entity ex:anna ; findbuch:candi
 # holder, and belongs under the holding record of the catalogue, since the portal names the shelfmark of the estate. That
 # placement crosses sources, so it is a link of the kind part of.
 # The register of the edition gives an authority identifier for Carl Muster, so the source asserts that reconciliation.
-# The edition also dates the postmark, a day after the letter. Neither representation states rights for the transcription.
+# The edition also dates the postmark, a day after the letter, and prints the letter in its section of letters from the
+# estate. Neither representation states rights for the transcription.
 
 ex:r-letter-cat a findbuch:Record ; findbuch:inSource ex:catalogue ; findbuch:within ex:r-estate ; findbuch:level findbuch:level-piece ;
     findbuch:selectionState findbuch:selectionState-selected ;
@@ -384,13 +386,16 @@ ex:r-letter-cat a findbuch:Record ; findbuch:inSource ex:catalogue ; findbuch:wi
 ex:r-letter-ed a findbuch:Record ; findbuch:inSource ex:edition ; findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "Nr. 17" ; dcterms:date "3. Mai 1921" ; findbuch:objectKind ex:objectKind-letter ;
     findbuch:quote "17. Anna Beispiel an Carl Muster, Musterstadt, 3. Mai 1921. Poststempel 4. Mai 1921" ;
-    rdfs:seeAlso <https://example.org/edition/online/17> ;
+    rdfs:seeAlso <https://example.org/edition/online/17> ; findbuch:within ex:r-ed-section ;
     findbuch:evidence ex:p5 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 ex:r-letter-portal a findbuch:Record ; findbuch:inSource ex:portal ; findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "0410" ; dcterms:title "Brief, Anna Beispiel an Carl Muster" ; dcterms:date "1921" ;
     ex:holderShelfmark "NL 12, 2/17" ;
     findbuch:holderText "Stadtarchiv Musterstadt, NL 12" ; findbuch:landingPage <https://example.org/portal/object/0410> ;
     findbuch:evidence ex:p9 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:r-ed-section a findbuch:Record ; findbuch:inSource ex:edition ; findbuch:level findbuch:level-part ;
+    dcterms:title "II. Briefe aus dem Nachlass" ; findbuch:quote "II. Briefe aus dem Nachlass Anna Beispiel" ;
+    findbuch:evidence ex:p17 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 ex:r-register-carl a findbuch:Record ; findbuch:inSource ex:edition ;
     findbuch:quote "Muster, Carl (Normdatei p-300)" ;
     findbuch:evidence ex:p10 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
@@ -435,7 +440,7 @@ ex:rep-text a findbuch:Representation ; findbuch:ofRecord ex:r-letter-ed ; findb
     findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:reach-edition a findbuch:Reach ; findbuch:inSource ex:edition ; findbuch:byRule ex:readAll ;
-    findbuch:unit findbuch:unit-records ; findbuch:entriesTaken 3 ; findbuch:deepestLevel findbuch:level-piece ;
+    findbuch:unit findbuch:unit-records ; findbuch:entriesTaken 4 ; findbuch:deepestLevel findbuch:level-piece ;
     findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 ex:reach-portal a findbuch:Reach ; findbuch:inSource ex:portal ; findbuch:byRule ex:nameRule ;
     findbuch:unit findbuch:unit-records ; findbuch:entriesTaken 2 ;

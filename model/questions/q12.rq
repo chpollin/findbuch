@@ -1,4 +1,5 @@
 # Question 12. Which records and claims name with findbuch:byRule a rule that is not confirmed, and what does the rule say?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

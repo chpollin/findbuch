@@ -1,4 +1,5 @@
 # Question 18. For a record or claim, which readings does it rest on, by which producer, with which question, answer and raw answer?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

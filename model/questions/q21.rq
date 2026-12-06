@@ -1,4 +1,5 @@
 # Question 21. Which fields that the case adds to the model do records carry, with which words?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

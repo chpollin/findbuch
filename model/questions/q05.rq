@@ -1,4 +1,5 @@
 # Question 5. Which sources, records or parts of a source were not checked, searched without result with which query, or state an absence, and for which person, kind or list?
+# Parameters: none.
 
 PREFIX findbuch: <https://example.org/findbuch/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
