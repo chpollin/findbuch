@@ -4,7 +4,7 @@
 # No reasoner is assumed. Domains and ranges document intended use, and no shape infers a type from them. One shape
 # rejects a property of the model on a node of another class of the model than its declared domain.
 # The namespace findbuch: is https://chpollin.github.io/findbuch#, and the ontology is the address without the hash.
-# The version address is the file at the release tag of the repository. The naming rule writes a class UpperCamel and a property lowerCamel,
+# A draft has no version address; the first release gets one at its release tag. The naming rule writes a class UpperCamel and a property lowerCamel,
 # a concept scheme as its stem followed by List, and a value as its stem, a hyphen and its name, as in findbuch:statusList
 # and findbuch:status-proposal. No class or property has a hyphen or ends in List, so the four kinds cannot share a name.
 # The subclass and sub-property axioms to PROV-O and Dublin Core hold as stated, and those to prov:SoftwareAgent are a close
@@ -35,7 +35,6 @@
     dcterms:created "2026-12-05"^^xsd:date ;
     dcterms:modified "2026-12-06"^^xsd:date ;
     owl:versionInfo "0.9.1" ;
-    owl:versionIRI <https://raw.githubusercontent.com/chpollin/findbuch/v0.9.1/model/core.ttl> ;
     owl:priorVersion <https://raw.githubusercontent.com/chpollin/findbuch/ea488d7b971cecd3a9ee0f37895ef2703f6f0f94/model/core.ttl> ;
     vann:preferredNamespacePrefix "findbuch" ;
     vann:preferredNamespaceUri "https://chpollin.github.io/findbuch#" .

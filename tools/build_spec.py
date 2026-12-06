@@ -503,7 +503,7 @@ def _header(page: Page, questions: list[str]) -> str:
         _field("Version", [html.escape(value(OWL.versionInfo))]),
         _field("Date", [html.escape(value(DCTERMS.modified))]),
         _field("Ontology", [f"<code>{html.escape(str(ONTOLOGY))}</code>"]),
-        _field("This version", [address(OWL.versionIRI)]),
+        _field("This version", [a for a in [address(OWL.versionIRI)] if a]),
         _field("Prior version", [address(OWL.priorVersion)]),
         _field(
             "Namespace",

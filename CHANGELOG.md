@@ -12,7 +12,7 @@ Namespace. Every address that was a placeholder under example.org moves to the m
 - The ontology is now `https://chpollin.github.io/findbuch`, which every term names with `rdfs:isDefinedBy`.
 - `fbs:` is now `https://chpollin.github.io/findbuch/shapes#`, and the shapes graph is `https://chpollin.github.io/findbuch/shapes`.
 
-The version address is `core.ttl` at the release tag `v0.9.1` on GitHub, and the prior version is `core.ttl` at the last commit of draft 0.9. The namespace of the invented case, `ex:` and `auth:` under example.org, stays a placeholder.
+A draft has no version address. The header names the prior version as `core.ttl` at the last commit of draft 0.9, and the first release, 1.0, gets a version address at its release tag. The namespace of the invented case, `ex:` and `auth:` under example.org, stays a placeholder.
 
 Specification page. `tools/build_spec.py` builds a static page from the model files with one section per class, property, value list and value, whose anchor is the local name of the term, so that every term IRI resolves to its section. It shows labels in English and German, definition, scope note and comment, the class hierarchy, domain and range, the kind of each list and the simple rules and violation messages of the shapes, and it copies the model files, the context and the query files beside the page. `.github/workflows/pages.yml` builds and publishes it from main, and `tests/check_spec.py` checks the targets, links and copies.
 
