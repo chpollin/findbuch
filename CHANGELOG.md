@@ -2,6 +2,18 @@
 
 No draft in this log has been tagged or released, and earlier drafts were applied to the two reference cases. No person with archival or library subject knowledge has validated any of these states.
 
+## Model draft 0.9.5, in work
+
+The model itself is unchanged so far. No class, property, value list, value or rule differs from draft 0.9.1.
+
+Reference code. `tools/` holds three single-file scripts that every case needs, with the standard library, `rdflib` and `pyshacl` only, which a case runs, imports or copies into its `scripts/`.
+
+- `tools/freeze_snapshot.py` copies the register into a snapshot named by the UTC time, writes `manifest.json` with path, byte count and SHA-256 of every file in a stable order, verifies a snapshot against its recorded checksum and refuses a changed byte, a missing or extra file, a duplicate entry and a path outside the folder, and writes the snapshot node.
+- `tools/compute_status.py` writes the status of every record, claim and rule from the decisions and rules and refuses a status in the input, an unsettled tie, a decision after the snapshot and decisions without a snapshot.
+- `tools/validate_graph.py` validates against the shapes without inference, whole or in parallel parts that carry what each shape reads across nodes, and writes the results grouped by shape, path, constraint and message.
+
+`tests/check_status.py`, `tests/check_snapshot.py` and `tests/check_validate.py` check them on the fixture and on invented data.
+
 ## Model draft 0.9.1, 2026-12-06
 
 Draft 0.9.1 gives the model its permanent address and a specification page. No class, property, value list or value changed, and no rule changed.

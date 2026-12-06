@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.1.0"
+version: "0.1.1"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, case-files, graph]
 ---
@@ -25,6 +25,8 @@ The agent of the build role fixes a state of the register as a snapshot, so that
 3. Write the manifest with path, byte count and SHA-256 of every file. Hash text files with line feed as line ending, which `.gitattributes` fixes, so that a fresh clone gives the same checksums.
 4. Record the SHA-256 of the manifest with the snapshot id, the date and the reason for freezing in the list of snapshots in `knowledge/case/data.md`. The checksum travels apart from the snapshot, because whoever can alter the snapshot can alter a checksum stored beside it. The register is written without a snapshot node, and the build adds one to the graph with this checksum and the time of freezing, as [Graph](graph.md#build-and-validate) describes.
 
+`python -X utf8 tools/freeze_snapshot.py freeze register snapshots` carries out steps 1 and 3, names the folder by the UTC time, writes the manifest as `manifest.json` in the snapshot folder and prints its checksum for step 4. A case runs it, imports it or copies it into its `scripts/`.
+
 A person- or subject-bound case usually selects by queries and freezes the responses, so that a selection can be run again on the same input. A regional case usually reads finding aids page by page online, and the place of evidence with its day of reading stands in for an acquisition, unless the finding aid is a file whose rights allow keeping a copy.
 
 ## Verify the snapshot at the start of every step
@@ -35,7 +37,7 @@ Every step that reads a snapshot takes the manifest checksum from `knowledge/cas
 2. Verify every listed file against its byte count and checksum and stop on a difference.
 3. Reject a path that resolves outside the snapshot folder and a file listed twice, and report a file in the folder that the manifest does not list.
 
-A test alters one byte of a listed file, adds a duplicate entry and adds a path outside the snapshot, and each must make the step stop.
+A test alters one byte of a listed file, adds a duplicate entry and adds a path outside the snapshot, and each must make the step stop. `tools/freeze_snapshot.py verify` refuses each of these and also a missing file, and `node` verifies the snapshot before it writes the snapshot node. `tests/check_snapshot.py` holds the tests on an invented register.
 
 ## Write derived files safely
 

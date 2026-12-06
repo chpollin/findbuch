@@ -10,7 +10,7 @@ status: active
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.2.2"
+version: "0.2.3"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Journal template
@@ -29,7 +29,7 @@ This journal records what is open in the template and how it reached its state. 
 - Candidate scenario for a later draft, reach. A reach holds several things at once, the coverage of the survey, the depth to which the source describes, entry counts the source states and in one reference case the state of evaluation as a note, and both reference cases stretched it, with frequencies of chants in an index and with counts of a holding's entries without a total. A later draft could separate what the survey took from what the source states about itself.
 - Candidate scenario for a later draft, times. The shapes test the written form of a time, UTC with Z, and compare times as strings, which forces every consumer to switch off literal normalisation in rdflib. A comparison by value would remove that.
 - Candidate scenario for a later draft, properties whose meaning depends on the class. `findbuch:refersTo`, `findbuch:ofRecord`, `findbuch:checksum` and `findbuch:byRule` mean different things on different classes, and most corrections of the last drafts lay there.
-- Candidate scenario for a later draft, reference code. The template ships no reference code for status computation, the manifest check and partitioned validation, so every case writes them anew. A small reference building block taken from a case would close that.
+- Candidate scenario for a later draft, reference code for view and search. The template ships reference code for snapshot, status and validation in `tools/`, and none for a projection, a view or a search, which every case still writes anew. Neither reference case has yet run the code in `tools/` on its own data.
 - Candidate scenario for a later draft, completeness. Completeness as users ask for it in US-08 is not modelled. The model records how deep a source describes a holding as the deepest level of a reach, and how completely it describes the holding goes into `skos:note` and cannot be filtered.
 - To weigh by the researcher: a core field for the shelfmark as the source gives it, which the fixture keeps as a field of the case; a core role author beside the roles of letters, which the fixture keeps as a case role; the order of records under one parent, which the model does not record.
 - To decide by the maintainer, listed in [model-method.md](model-method.md#versions-and-publication): the creator as an address and German definitions.
@@ -39,6 +39,14 @@ This journal records what is open in the template and how it reached its state. 
 - The alignment beyond PROV-O and the SKOS documentation properties rests on ISAD(G) and EDM 5.2.8 read in full, on summaries of the other standards fetched at their sources and on older partial readings, and no person with knowledge of these vocabularies has checked it. No export into them exists.
 
 ## Entries
+
+### 2026-12-06 Reference code for snapshot, status and validation
+
+- Trigger: an evaluation found that each reference case wrote its build and check code anew at length, that the status computation existed three times, and that a stranger could not get from the documents to a first result.
+- Decided: three single-file scripts in `tools/`, which a case runs, imports or copies into its `scripts/`, with the standard library, `rdflib` and `pyshacl` only. The status function follows `fbs:StatusShape` and refuses a status in the input, an unsettled tie, a decision after the snapshot and decisions without a snapshot. The manifest is `manifest.json` in the snapshot folder, sorted by path. The partitioned validation carries, for every own node, its outgoing triples, the full triples of the nodes it points to, its chain of `findbuch:within`, the decisions that point at it with their producers, the reaches and gaps of a source, the connections that name a local node and the links that share a record, beside a skeleton of the model, the case lists and the snapshot, so that no shape needs a separate pass on the whole graph. The results are grouped and not classified, since whether a result is a gap in the data or a fault of the mapping is a judgement of the case. The checks keep the form of the existing ones and need no test runner.
+- Rejected: classifying results by cause in the tool, since the regional case's table of causes held its own data and mapping. A separate whole-graph pass for the cross-node shapes, since each could be carried cheaply in the parts.
+- Changed: `tools/compute_status.py`, `tools/freeze_snapshot.py`, `tools/validate_graph.py`, `tests/check_status.py`, `tests/check_snapshot.py`, `tests/check_validate.py`; README, SETUP, AGENTS, tests/README, INDEX, the procedure documents freeze, graph, checks and case-files, CHANGELOG. No term, rule or fixture changed.
+- Evidence: the status check gives back every status of the fixture from its decisions and rules. Whole and partitioned validation give equal grouped results on the fixture and on two variants with planted cross-node errors in parts of one node each, and a part of one decided link built from outgoing triples alone reports it as undecided where the whole graph reports the later decision.
 
 ### 2026-12-06 Correction pass after an independent evaluation
 

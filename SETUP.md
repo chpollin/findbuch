@@ -2,7 +2,7 @@
 
 Clone the repository, open it in an AI harness that can read and write files and run commands, such as Claude Code, and give it the start prompt below. The agent reads the procedure, clarifies your case with you and sets it up. You decide, the agent prepares.
 
-This prompt is a draft. A fresh agent has tried the procedure twice on an invented case, and it has not yet carried a real case to the end. The first pass ends with a validated graph of one source. The steps Release and Explore, which build a projection and a view, are instructions without shipped code, and neither has yet been run in a reference case on a graph in the model.
+This prompt is a draft. A fresh agent has tried the procedure twice on an invented case, and it has not yet carried a real case to the end. The first pass ends with a validated graph of one source. For the snapshot, the statuses and the validation the template ships reference code in `tools/`, which the case runs, imports or copies into its `scripts/`, and the mapping of the register to the model is code the case writes. The steps Release and Explore, which build a projection and a view, are instructions without shipped code, and neither has yet been run in a reference case on a graph in the model.
 
 ## What the agent creates
 
@@ -47,9 +47,10 @@ report them.
 4. Survey that one source as knowledge/procedure/survey.md describes. Show me
    five records beside their places of evidence.
 5. Freeze a snapshot, build the graph and run the checks, following
-   knowledge/procedure/freeze.md, graph.md and checks.md. Report every check
-   that failed and every value you could not place. Never drop a value
-   silently.
+   knowledge/procedure/freeze.md, graph.md and checks.md, with the reference
+   code in tools/ for the snapshot, the statuses and the validation. Report
+   every check that failed and every value you could not place. Never drop a
+   value silently.
 6. Tell me what a subject expert has to check before anything is published,
    and prepare that check as knowledge/procedure/human-decisions.md describes.
    This ends the first pass.

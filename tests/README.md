@@ -1,6 +1,6 @@
 # tests
 
-The checks of the template run from a fresh checkout. They need `rdflib` and, for two of them, `pyshacl`, which each script declares as inline metadata. Each exits with 0 only if all its checks pass and prints its counts. Run them one at a time. The example check validates every variation on its own and spreads them over the processor cores, so it takes a few minutes on a machine with several cores.
+The checks of the template run from a fresh checkout. They need `rdflib` and, for three of them, `pyshacl`, which each script declares as inline metadata. Each exits with 0 only if all its checks pass and prints its counts. Run them one at a time. The example check validates every variation on its own and spreads them over the processor cores, so it takes a few minutes on a machine with several cores.
 
     python -X utf8 tests/check_example.py
     python -X utf8 tests/check_questions.py
@@ -9,6 +9,11 @@ The checks of the template run from a fresh checkout. They need `rdflib` and, fo
     python -X utf8 tests/check_definitions.py
     python -X utf8 tests/check_links.py
     python -X utf8 tests/check_spec.py
+    python -X utf8 tests/check_status.py
+    python -X utf8 tests/check_snapshot.py
+    python -X utf8 tests/check_validate.py
+
+The last three check the reference code in `tools/`. They keep the form of the other checks, plain scripts with an exit code, so that one way of running checks serves the whole repository and no test runner is needed beside `rdflib` and `pyshacl`.
 
 ## What each check does
 
@@ -18,6 +23,9 @@ The checks of the template run from a fresh checkout. They need `rdflib` and, fo
 - `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, as the next section describes.
 - `check_links.py` resolves every relative link and anchor in the Markdown files of the repository.
 - `check_spec.py` builds the specification page with `tools/build_spec.py` into a temporary folder. It requires exactly one element whose id is the local name of each class, property, value list and value of the model, so that each term IRI leads to its section, no repeated id, a target for every link within the page and a file for every relative link. The copies of the model files and query files must equal the files in `model/` byte for byte, and the site may hold nothing else beside `index.html`, so that nothing from `knowledge/` is published. The scope note of each value list must start with Open where the shapes let a case extend the list and with Closed elsewhere, since the page states the kind of list from the shapes beside the scope note. The page may have no middle dot and load no stylesheet, script or font from another address.
+- `check_status.py` removes the statuses of the fixture and requires `tools/compute_status.py` to give every one back, confirmed by rule included. Variations of the fixture cover a dating under a doubted rule and one of an LLM agent, which stay proposals, a rule nobody decided, a later decision of a person, a decision of an LLM agent that counts for nothing, a tie of two decisions at the same time that is refused and a later decision that settles it, and the refusals of a status in the input, a decision after the snapshot, decisions without a snapshot, two snapshots and a decision time not written in UTC with Z. It runs the command once on the fixture written as JSON-LD.
+- `check_snapshot.py` freezes an invented register in a temporary folder with `tools/freeze_snapshot.py`, requires a manifest in a stable order, and changes one thing at a time, a byte, a missing file, an extra file, a path listed twice, a path outside the folder, an absolute path and the manifest itself, each of which must be refused. It also checks the snapshot node and that a manifest is never rewritten.
+- `check_validate.py` validates the fixture and two variants with planted errors taken from `check_example.py` with `tools/validate_graph.py`, once whole and once in parts, and requires equal grouped results. The planted errors are of the kinds whose constraint reads beyond its focus node, among them a decision on a node in another part. It also shows that a part built from outgoing triples alone gives another result at a decided node. It runs the parts in parallel processes and takes a few minutes.
 
 The model is not checked with a reasoner, since it is an application profile for exchanging and mapping data and states no axioms beyond domain, range, subclass and sub-property statements. The checks show that the shapes behave as intended on invented data. They do not show that the model fits real sources, which no person with subject knowledge has yet judged.
 

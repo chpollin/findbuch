@@ -80,7 +80,16 @@ Several agents work on a case in separate roles. One surveys the sources, one de
 
 Clone the repository, open it in the harness and give the agent the start prompt in [SETUP.md](SETUP.md). The agent reads the knowledge base, clarifies the case with you and carries one source through the steps up to a validated graph. A view and a search are built by the case in the steps Release and Explore, for which the template gives instructions and no code.
 
-The checks of the model and the documents run from a fresh checkout.
+Three parts every case needs come as reference code in `tools/`, standard library, `rdflib` and `pyshacl` only. A case runs them, imports their functions or copies them into its `scripts/` and adapts them there.
+
+    python -X utf8 tools/freeze_snapshot.py freeze register snapshots
+    python -X utf8 tools/freeze_snapshot.py node snapshots/<snapshot_id> <manifest checksum> --node <IRI of the snapshot> --out build/snapshot.ttl
+    python -X utf8 tools/compute_status.py snapshots/<snapshot_id>/*.ttl build/snapshot.ttl --out build/graph.ttl
+    python -X utf8 tools/validate_graph.py build/graph.ttl --out build/validation.json
+
+`freeze_snapshot.py` copies the register into a snapshot with a manifest of SHA-256 checksums, verifies a snapshot against the checksum the case recorded and writes the snapshot node. `compute_status.py` writes the status of every record, claim and rule from the decisions and rules and refuses a graph that breaks the status rule. `validate_graph.py` validates against the shapes, whole or with `--partition-size` in parallel parts for a large graph, and groups the results without judging their cause.
+
+The checks of the model, the documents and the reference code run from a fresh checkout.
 
     python -X utf8 tests/check_example.py
     python -X utf8 tests/check_questions.py
@@ -89,6 +98,9 @@ The checks of the model and the documents run from a fresh checkout.
     python -X utf8 tests/check_definitions.py
     python -X utf8 tests/check_links.py
     python -X utf8 tests/check_spec.py
+    python -X utf8 tests/check_status.py
+    python -X utf8 tests/check_snapshot.py
+    python -X utf8 tests/check_validate.py
 
 ## Repository structure
 
@@ -99,10 +111,10 @@ The checks of the model and the documents run from a fresh checkout.
 | [knowledge/](knowledge/INDEX.md) | the knowledge base with the model documents, the specification, the alignment with established vocabularies, the method and the journal |
 | [knowledge/procedure/](knowledge/procedure/overview.md) | the steps of the procedure, each an instruction to the agent |
 | [model/](model/README.md) | the model files in Turtle and the JSON-LD context |
-| [tests/](tests/README.md) | the checks of the model and the documents, with invented test data |
-| `tools/` | the build of the specification page, `tools/build_spec.py` |
+| [tests/](tests/README.md) | the checks of the model, the documents and the reference code, with invented test data |
+| `tools/` | the reference code for snapshot, status and validation, and the build of the specification page, `tools/build_spec.py` |
 
-`model/`, `tests/`, `tools/` and the template's own documents in `knowledge/` stay unchanged in a case. A case writes its own knowledge to `knowledge/case/` and its data in a format the agent proposes and the researcher accepts.
+`model/`, `tests/`, `tools/` and the template's own documents in `knowledge/` stay unchanged in a case, which copies a file of `tools/` into its `scripts/` before it adapts it. A case writes its own knowledge to `knowledge/case/` and its data in a format the agent proposes and the researcher accepts.
 
 ## Procedure
 
@@ -151,7 +163,7 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 
 - The model is a draft, version 0.9.1. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
 - LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. No person with archival or library subject knowledge has reviewed them, and no such review is planned.
-- The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end. Release and Explore are instructions without shipped code, and neither has yet been run in a reference case on a graph in the model.
+- The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end. The reference code for snapshot, status and validation is distilled from the two reference cases and tested on invented data, and neither case has run it yet. Release and Explore are instructions without shipped code, and neither has yet been run in a reference case on a graph in the model.
 - Validating the graphs of the two reference cases against the shapes shows that they do not yet conform. The remaining violations are missing producer details, locators, days of reading and reach figures in the data. The validation does not show how often a record was captured wrongly, since no rate of capture errors against the sources has been measured, and every entry in both cases is a proposal.
 - The rules catch typical errors of agents. Whether a quoted wording really stands in the source, whether a place of evidence is exact, whether an agent's answer is correct and whether the questions are the right ones remain judgements for people. [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.
 - The alignment with established vocabularies rests in part on the PROV-O and SKOS definitions, on ISAD(G) and EDM read in full and on summaries of other specifications fetched at their sources, and for the rest on a partial reading. No person with knowledge of these vocabularies has checked it.

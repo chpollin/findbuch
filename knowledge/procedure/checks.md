@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.1.0"
+version: "0.1.1"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, case-files, human-decisions, graph, freeze]
 ---
@@ -39,10 +39,10 @@ A passed test says that the build meets a requirement someone wrote down. A revi
 ## Make the build refuse what breaks the model
 
 1. Run the build in a check mode that rebuilds the graph from the snapshot and compares it with `build/`.
-2. For each failure condition of [Graph](graph.md#build-and-validate) and each rule of [Freeze](freeze.md), keep a test that breaks exactly that condition on a copy and expects the refusal. A check that has never failed may be unable to fail.
+2. For each failure condition of [Graph](graph.md#build-and-validate) and each rule of [Freeze](freeze.md), keep a test that breaks exactly that condition on a copy and expects the refusal. A check that has never failed may be unable to fail. `tests/check_status.py` and `tests/check_snapshot.py` are such tests for the reference code in `tools/`, and a case that adapts a copy of that code keeps their tests beside it in `scripts/`, on its own invented entries.
 3. Build twice from fresh copies of the same snapshot and compare the outputs byte by byte, the graph in sorted form as [Graph](graph.md#build-and-validate) describes.
 4. Read the model files from the state of the model the case has vendored or pinned, never from a working tree of the template, so that a check tests the case against the model it was built for and a change in the template cannot pass or break it unnoticed.
-5. Switch off literal normalisation in rdflib, `rdflib.NORMALIZE_LITERALS = False`, before every parse and validation. rdflib otherwise writes the zone Z of an `xsd:dateTime` as +00:00, which the shapes reject, and pyshacl switches normalisation back on after each validation it runs, so a check that validates more than once sets it again each time.
+5. Switch off literal normalisation in rdflib, `rdflib.NORMALIZE_LITERALS = False`, before every parse and validation. rdflib otherwise writes the zone Z of an `xsd:dateTime` as +00:00, which the shapes reject, and pyshacl switches normalisation back on after each validation it runs, so a check that validates more than once sets it again each time. `tools/validate_graph.py` does so, and the report it writes groups the results for the case to classify, in its own words, as a gap in the data, a fault of the mapping or a fault of the model.
 
 ## Write the case catalogue and run it
 

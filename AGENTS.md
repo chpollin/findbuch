@@ -30,7 +30,7 @@ At every session start read `knowledge/INDEX.md`, then `## Open` and the latest 
 
 ## Scope
 
-In a case, do not change `model/`, `tests/`, `tools/` or the template's own documents in `knowledge/`, and do not read `tests/fixtures/` or `tests/check_questions.py`, which hold test data and its expected answers and no example to copy. The competency questions of the model are in `model/questions/`, without expected answers, and a case may run them on its own graph. Publish nothing and send no data to outside services without the researcher's explicit consent.
+In a case, do not change `model/`, `tests/`, `tools/` or the template's own documents in `knowledge/`, and do not read `tests/fixtures/` or `tests/check_questions.py`, which hold test data and its expected answers and no example to copy. The competency questions of the model are in `model/questions/`, without expected answers, and a case may run them on its own graph. A case runs or imports the reference code in `tools/`, `freeze_snapshot.py`, `compute_status.py` and `validate_graph.py`, and copies a file into its `scripts/` before it adapts it. Publish nothing and send no data to outside services without the researcher's explicit consent.
 
 ## Known limits
 
@@ -40,6 +40,6 @@ No person with subject knowledge has validated the model or the procedure, and t
 
 Before dependent steps, check the available tools, runtimes and connections, and name the checks that were not run.
 
-- Tests of the template, one at a time: `python -X utf8 tests/check_example.py`, `check_questions.py`, `check_context.py`, `check_snippets.py`, `check_definitions.py`, `check_links.py`, `check_spec.py`, as `tests/README.md` describes. They run before every commit that changes `model/`, `knowledge/`, `tests/` or `tools/`.
+- Tests of the template, one at a time: `python -X utf8 tests/check_example.py`, `check_questions.py`, `check_context.py`, `check_snippets.py`, `check_definitions.py`, `check_links.py`, `check_spec.py`, `check_status.py`, `check_snapshot.py`, `check_validate.py`, as `tests/README.md` describes. They run before every commit that changes `model/`, `knowledge/`, `tests/` or `tools/`.
 - The specification page is built with `python -X utf8 tools/build_spec.py` into `_site/`, which git ignores, and published by `.github/workflows/pages.yml`, which runs only in the template repository. Nothing from `knowledge/` enters it.
 - Text files use UTF-8 and line feed as line ending, fixed in `.gitattributes`.

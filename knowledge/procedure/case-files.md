@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.3.1"
+version: "0.3.2"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, ../model]
 ---
@@ -34,7 +34,7 @@ scripts/                     the code of the case for selection, derivation, bui
 build/                       the graph and the views, regenerated from a snapshot and never edited
 ```
 
-A case whose register holds restricted material or personal data of living persons keeps the repository private, or keeps `register/` and `snapshots/` outside it and records their path in `knowledge/case/data.md`. `build/` is not committed. The agent never reads `tests/fixtures/`, which holds the template's test data and no example to copy.
+A case whose register holds restricted material or personal data of living persons keeps the repository private, or keeps `register/` and `snapshots/` outside it and records their path in `knowledge/case/data.md`. `build/` is not committed. The case runs or imports the reference code in the template's `tools/` for snapshot, status and validation, and a file it adapts is copied into `scripts/` first. The agent never reads `tests/fixtures/`, which holds the template's test data and no example to copy.
 
 ## Knowledge documents of the case
 
@@ -130,7 +130,7 @@ The entries of the model carry the fields of their class. The procedure adds the
 - Probe finding. The reach, whether it is a miss or a false hit, the entry as the source identifies and labels it, the kind of reason from the case's list, the evidence, producer and status. It stays in the register and the profile of the source.
 - Known item. The source, the entry as the source identifies and labels it, the result expected under the current selection rule, why it is known, producer and status. It stays in the register and in the profile of the source, and the graph carries nothing of it.
 - Data note. The entry it concerns, the observation, its evidence, who raised it and when, and the resolution with its date. It stays in the register.
-- Manifest. Path, byte count and SHA-256 of every file of a snapshot. It stays in the snapshot folder, and the graph carries its checksum as `findbuch:checksum` of the snapshot node.
+- Manifest. Path, byte count and SHA-256 of every file of a snapshot. It stays in the snapshot folder as `manifest.json`, written by `tools/freeze_snapshot.py`, and the graph carries its checksum as `findbuch:checksum` of the snapshot node.
 - Grant. What it admits (a record, a field or a kind of claim), the purposes it may serve (display, search, facets, statistics), the decision that granted it and a note on what it leaves out. It stays in `release/`.
 - Case catalogue entry. The user story, the competency question with its concrete parameter, the expected record or claim ids, the expected answer in words, the places of evidence that support it, who set the expectation, and status. It stays in `checks/`.
 - Check run. Its time and kind (verification, agentic review, scholarly validation, stranger use), the case catalogue entry it checks, the snapshot and build checksums it ran on, its result (pass, fail, blocked, not run), the ids missing, additional and duplicate against the expected set, producer and note. It stays in `checks/`.
