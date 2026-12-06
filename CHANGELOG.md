@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased, model draft 0.8, 2026-12-06
+
+Draft 0.8 settles the decisions of a terminology and evidence pass over draft 0.7, so that the two reference cases migrate once. The status of an entry is now a function of the decisions, the verdict of the latest decision of a person, otherwise confirmed for an entry of a rule program whose rules are all confirmed, except a connection resting on a name match and an open connection or reconciliation, and otherwise proposal, and the shapes check all four conditions. A graph describes one snapshot, which carries its checksum and the time of freezing as `dcterms:created`, and no entry names it. Producers are an LLM agent per LLM and prompt, a rule program per version and a person recorded by function. `findbuch:producedBy` is again a sub-property of `prov:wasAttributedTo`, a reading is a `prov:Entity` and a place of evidence a `prov:Location`. The definitions of record, claim, reading, dating and `findbuch:assertedBy` say what each is and is not. `findbuch:within` stays inside one source, and a record that belongs under a holding of another source is related by a link of the kind part of, which names the whole. A case keeps further fields of its sources as sub-properties of `findbuch:field`, and a record is closed to the fields the model names and those a case declares. The list of levels is closed and holds levels only. The core names the roles holder, creator, sender, addressee and subject, and a record within a holding takes its holder from there unless it states another. A source known only by name is of the kind placeholder and has a gap not checked in place of a reach. A reach names the record of the section it covers and the deepest level the source describes, and reading a source in full is a rule like any other. A dating may be inferred, as a finding aid marks with square brackets. Shelf metres are a unit of the core. The alignment separates correspondences checked against PROV-O and SKOS from unchecked ones, and moves the status, the object kind and the levels of holding into the unchecked list. `knowledge/procedure/graph.md` and the pitfalls add validation in partitions for a large case graph, and the pitfalls say that a register surveyed before the model existed keeps lasting gaps in the LLM name and the day of reading. No person has validated this state.
+
+Renamed, old name to new name.
+
+- `findbuch:RuleRun` to `findbuch:RuleProgram`
+- `findbuch:Statement` to `findbuch:Connection`
+- `findbuch:EmptyResult` to `findbuch:Gap`
+- `findbuch:emptyCase`, `findbuch:emptyCaseList` and `findbuch:emptyCase-notChecked`, `-noResult`, `-absenceStated` to `findbuch:gapKind`, `findbuch:gapKindList` and `findbuch:gapKind-notChecked`, `-noResult`, `-absenceStated`
+- `findbuch:linkControl`, `findbuch:linkControlList` and `findbuch:linkControl-authority`, `-sourceTerm`, `-nameMatch` to `findbuch:identityControl`, `findbuch:identityControlList` and `findbuch:identityControl-authority`, `-sourceTerm`, `-nameMatch`
+- `findbuch:meaning` and `findbuch:meaningList` to `findbuch:role` and `findbuch:roleList`, with the new core values `findbuch:role-holder`, `-creator`, `-sender`, `-addressee`, `-subject`
+- `findbuch:role` on a person to `findbuch:function`
+- `findbuch:countingUnit`, `findbuch:countingUnitList` and `findbuch:countingUnit-records`, `-pieces`, `-sheets`, `-boxes` to `findbuch:unit`, `findbuch:unitList` and `findbuch:unit-records`, `-pieces`, `-sheets`, `-boxes`
+- `findbuch:evidenceType`, `findbuch:evidenceTypeList` and `findbuch:evidenceType-field`, `-index`, `-text` to `findbuch:basis`, `findbuch:basisList` and `findbuch:basis-field`, `-index`, `-text`
+- `findbuch:population` to `findbuch:entriesInSource`
+- `findbuch:selected` to `findbuch:entriesTaken`
+- `findbuch:selectionState-candidate` to `findbuch:selectionState-considered`
+- `findbuch:level-unit` to `findbuch:level-file`
+- `findbuch:linkKind-sameObject` and `findbuch:linkKind-sameUnit` to `findbuch:linkKind-sameThing`
+- `findbuch:model` to `findbuch:llmName`
+- `findbuch:promptChecksum` and `findbuch:manifestChecksum` to `findbuch:checksum`
+- `skos:note` to `skos:editorialNote` for working notes
+
+Removed: `findbuch:inSnapshot`, `findbuch:transmission` with `findbuch:transmissionList` and its values, `findbuch:access` with `findbuch:accessList` and its values, replaced by `dcterms:accessRights` in the words of the source, and `findbuch:rightsList` with `findbuch:rights-notStated`, so that `findbuch:rights` on a representation is a literal or an address. `findbuch:query` is no longer used on a reach.
+
+Added: `findbuch:field`, `findbuch:whole`, `findbuch:deepestLevel`, `findbuch:level-holdingGroup`, `findbuch:linkKind-partOf`, `findbuch:sourceKind-placeholder`, `findbuch:unit-shelfMetres` and `findbuch:precision-inferred`.
+
 ## Unreleased, model draft 0.7, 2026-12-06
 
 Draft 0.7 revises the model from the evidence of two real cases. Terms no real case used are removed, among them the item, the known items, the provider, the purpose of a decision, the intermediate node of a statement, the state of the population and the state of description, which the journal keeps as an open scenario. The four claims between records are one class `findbuch:Link` with a closed list of kinds. Holdings and relations are folded into one vocabulary file and one shapes file, and `knowledge/model.md` explains a core every case needs and the building blocks a case adds, with three levels, an overview and a drawing per main pattern. `findbuch:wording` is renamed `findbuch:quote` and is optional on a record. A record is no claim and does not say who asserts it. Records and claims take working notes in `skos:note`, records further addresses in `rdfs:seeAlso`, and hierarchy and evidence may cross sources. `findbuch:refersTo` says what a number or a dating refers to, precision is optional and gains the value at most, an empty result may name a value of a list and a single record, the kind of a source is optional and the selection state open. `findbuch:within` and `findbuch:decidedOn` are sub-properties of Dublin Core terms. The ontology header carries its metadata, every term its label, definition and defining ontology, and the checks fail on a term without them, without use in the test data or without a competency question or user story. The alignment adds sections on RiC-O 1.1 and EDM. No person has validated this state.
