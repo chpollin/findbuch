@@ -10,7 +10,8 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.4.0"
+version: "0.5.0"
+model-version: "0.8.5"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Specification template
@@ -20,7 +21,7 @@ related: [project, model, model-alignment, model-method]
 ---
 # Specification of the Findbuch model
 
-This document states what draft 0.8 of the model is for and which questions it must answer. LLM agents wrote it from the work on the reference cases, and no person with subject knowledge has validated it. The specification of a single case lies in `knowledge/case/specification.md` and adds to this one.
+This document states what draft 0.8.5 of the model is for and which questions it must answer. The field `version` above counts revisions of this document, and `model-version` names the model draft it describes. LLM agents wrote it from the work on the reference cases, and no person with subject knowledge has validated it. The specification of a single case lies in `knowledge/case/specification.md` and adds to this one.
 
 ## Range of functions
 
@@ -36,56 +37,57 @@ The requirements state what the model must allow. Every class and property is al
 
 ### Records and derived claims
 
-- FR-01. A record keeps what the source says as plain text, its running entry text as `findbuch:quote` where the source has one and its fields as the source gives them. Its values from lists are the survey's coding of the entry, covered by its status. A record does not say who asserts it. Everything read out of it is a derived claim that points to the record and may name the captured field it was read from, and then repeats the words it read.
+- FR-01. A record keeps what the source says as plain text, its running entry text as `findbuch:quote` where the source has one and its fields as the source gives them. Its values from lists are the survey's mapping of what the source gives, covered by its status, and are left out where the source gives none. A record does not say who asserts it. Everything read out of it is a derived claim that points to the record and may name the captured field it was read from, and then repeats the words it read unchanged. A value the survey composed from several fields is never a quote.
 - FR-02. A record that passes on the entry of a record in another source must be recognisable as a copy, by a link of the kind copy that names the original, so that copy and original are not counted as two independent witnesses.
 - FR-03. A case may add text fields the model does not name, each declared as a sub-property of `findbuch:field`, so that a column of a source is captured in the words of the source without being bent onto a field that means something else.
 - FR-04. A researcher planning a visit needs to know whether a source restricts access to an entry, which the record keeps in the words of the source with `dcterms:accessRights`.
-- FR-05. A record and a source may give a `findbuch:landingPage`, so that a person can open the entry in its source.
+- FR-05. A record and a source may give a `findbuch:landingPage`, the address at which the source itself shows them, so that a person can open the entry in its source. A record and a claim may name any further address where they are documented with `rdfs:seeAlso`.
 
 ### Sources and evidence
 
-- FR-06. Every claim says whether the source asserts it or the survey concluded it. What the source asserts has a place of evidence in that source, and where a source has several voices, `findbuch:assertingParty` says which of them asserts.
+- FR-06. Every claim says whether the source asserts it or the survey concluded it. What the source asserts has a place of evidence in that source, its own or that of its record, and where a source has several voices, `findbuch:assertingParty` says which of them asserts.
 - FR-07. A place of evidence names the place in its source with `findbuch:locator` and the day it was read with `findbuch:readOn`, and it may give the `findbuch:checksum` of the retrieved file, so that a person can find the place again and see whether the file has changed.
-- FR-08. A source may name its kinds with `findbuch:sourceKind`, so that a person can weigh an aggregator differently from a finding aid. The kind is recommended and left out where naming one would be an inference. An institution known only by name is a source of the kind placeholder.
-- FR-09. Every source states how much of it the survey took, by a reach or, where the survey did not check it at all, by a gap not checked for the whole source. A gap names what it concerns, a concept, a whole concept scheme or a local node, and may concern a single record with `findbuch:ofRecord` or a part of the source named in words with `findbuch:refersTo`. A source the survey never listed is unknown to the graph.
+- FR-08. A source may name its kinds with `findbuch:sourceKind`, so that a person can weigh an aggregator differently from a finding aid. The kind is recommended and left out where naming one would be an inference. Finding aids of an institution that are not yet identified stand as a source of the kind placeholder, titled with the name of the institution. A printed source may give its publisher and year in the words of its title page.
+- FR-09. Every source states how much of it the survey took, by a reach or, where the survey did not check it at all, by a gap not checked that names nothing. Any other gap names what it concerns, a concept or a whole concept scheme with `findbuch:concerns` or a local node with `findbuch:entity`, and says nothing about the rest of the source. A gap may concern a single record with `findbuch:ofRecord` or a part of the source named in words with `findbuch:refersTo`. A source the survey never listed is unknown to the graph.
 
 ### Representations
 
-- FR-10. A representation gives its `findbuch:address` and the rights stated for it, if any, and its place of evidence may lie in the source that serves it, which is often not the holder of the original.
+- FR-10. A representation gives its `findbuch:address`, the portion it shows where that is determined and the rights stated for it, if any, and its place of evidence may lie in the source that serves it, which is often not the holder of the original.
 
 ### Producers, rules and decisions
 
-- FR-11. The status of a record, claim or rule is a function of the decisions. It is the verdict of the latest decision of a person on it, otherwise confirmed if a rule program produced it and all the rules it names with `findbuch:byRule` are confirmed, and otherwise proposal. A connection resting on a name match is never confirmed by a rule program alone, and neither is an open connection with several roles or an open reconciliation with several candidates. Only persons decide, and a verdict is confirmed, doubted or rejected.
+- FR-11. The status of a record, claim or rule is a function of the decisions. It is the verdict of the latest decision of a person on it. Without such a decision a quantity or dating that a rule program derived under rules that all carry a person's confirmation, named with `findbuch:byRule`, is confirmed by rule, and everything else is a proposal. Confirmed by rule is a status of its own, which only the build sets, so that a query can always tell it from a person's confirmation. No record, connection, reconciliation, link, gap, reach, representation or rule is confirmed by rule. Only persons decide, and a verdict is confirmed, doubted or rejected. The register carries no status, and the build computes every status.
 - FR-12. A person is recorded by `findbuch:function` and institution and without a name. An LLM agent is recorded by the `findbuch:llmName` of its LLM and the `findbuch:checksum` of its prompt, and a rule program by the checksum of its version, so that every output can be traced to the configuration that produced it.
 - FR-13. A rule states in `findbuch:ruleText` what it selects or produces, so that a person can review it before its results. Reading a source in full is a selection rule too.
-- FR-14. A person who decides on a proposal can see the question an agent was asked and what it answered. A claim names the readings it rests on with `findbuch:basedOn`. A reading names what was read with `findbuch:readingOf`, the question with `findbuch:question` and the answer, and it may keep the unparsed output with `findbuch:rawAnswer`. A reading is a trace, never a claim or a decision, and carries no status. A decision may state the question it settles with `findbuch:question`.
-- FR-24. An agent may check an existing claim by reading it, and the reading may say with `findbuch:outcome` whether its answer agrees with the claim, doubts it or contradicts it, so that a person sees first which proposals another session questioned. The outcome is a hint for the person and never a status, and no status rule looks at it. A record may name the readings its capture rests on.
-- FR-15. A decision is dated with `findbuch:decidedOn`, by a day or by a time in UTC, and `findbuch:status` is the current status. An earlier status follows from the decisions dated before it.
+- FR-14. A person who decides on a proposal can see the question an agent was asked and what it answered. A claim names the readings it rests on with `findbuch:fromReading`. A reading names what was read with `findbuch:readingOf`, the question with `findbuch:question`, which a reading by an LLM agent needs and a reading by a rule program may leave out, and the answer, and it may keep the unparsed output with `findbuch:rawAnswer`. A reading is a trace, never a claim or a decision, and carries no status. A decision may state the question it settles with `findbuch:question`.
+- FR-24. An agent may check an existing claim by reading it, and the reading may say with `findbuch:outcome` whether its answer agrees with the claim, doubts it or contradicts it, so that a person sees first which proposals another session questioned. The outcome is a hint for the person and never a status, and no status rule looks at it. A record may name the readings its capture rests on, and one reading may cover a whole section of a source, as when a parser splits printed entries into fields.
+- FR-15. A decision is dated with `findbuch:decidedOn`, always a time in UTC written with Z, and may decide several nodes with one verdict. `findbuch:status` is the current status, and an earlier status follows from the decisions dated before it. No decision is dated after the snapshot was frozen.
 - FR-16. A graph describes one snapshot, identified by the `findbuch:checksum` of its manifest and dated by `dcterms:created`, the time it was frozen. The status an entry had in an earlier snapshot follows from the decisions dated before that snapshot.
 
 ### Quantities and reach
 
-- FR-17. A quantity may say with `findbuch:precision` whether it is exact, approximate, a minimum or an upper bound, so that a curator can judge a difference between a stated and a counted number. Without precision the source gives the number without a qualifier. A dating may be exact, approximate or inferred by the source. Two differing statements of an extent are two quantities.
-- FR-18. A quantity may say in words with `findbuch:refersTo` which part of the holding its number counts, and a dating what it dates, such as a postmark or a print. A quantity may count or measure, in pieces, records or shelf metres.
-- FR-26. A reach may concern one holding with `findbuch:ofRecord` and may say with `findbuch:deepestLevel` down to which level the source describes it, so that a person can tell a source that lists single pieces from one that stops at the holding.
+- FR-17. A quantity may say with `findbuch:precision` whether it is exact, approximate, a minimum or an upper bound, so that a curator can judge a difference between two stated numbers or between a stated number and the count of a reach. Without precision the source gives the number without a qualifier. A dating may be exact, approximate or questioned by the source, and says separately with `findbuch:inferredBySource` whether the source marks it as inferred. Two differing statements of an extent are two quantities.
+- FR-18. A quantity may say in words with `findbuch:refersTo` which part of the holding its number counts, and a dating what it dates where that is something other than what the record describes, such as a postmark or a print. A quantity is always asserted by the source and may count or measure, in pieces, sheets, boxes or shelf metres. A count of entries, by the survey or by the source itself, stands on a reach.
+- FR-26. A reach may concern the entries within one holding with `findbuch:ofRecord`, without the entry of the holding itself, or a part of the source named in words with `findbuch:refersTo`, and may say with `findbuch:deepestLevel` down to which level the source describes it, so that a person can tell a source that lists single pieces from one that stops at the holding. Its numbers count entries.
 
 ### Relations and holdings
 
-- FR-19. A connection says with `findbuch:basis` on which kind of passage the source bases it, independently of its role and of the control of identity of its local node. An authority identifier given by the source is a control only of a connection the source asserts.
-- FR-20. A record stands within a record of the same source with `findbuch:within`. A source that places its record within a record of another source gives a link of the kind part of, which names the whole with `findbuch:whole`. A derived claim may have its place of evidence in another source than its record. The own place of evidence of a record stays in its own source.
-- FR-21. A record and every claim may carry working notes and open questions of the survey in `skos:editorialNote`, which are never released without a grant, and a record may name a further place where the entry is documented with `rdfs:seeAlso`.
-- FR-27. The holder of a holding is connected once, at the topmost record of the holding in a source, and holds for the records within it.
+- FR-19. A connection says with `findbuch:basis` on which kind of passage the source bases it, independently of its role and of the control of identity of its local node. An authority identifier given by the source is a control only of a connection the source asserts. A connection has exactly one role, and where the source leaves the role open, several connections of the same record and node stand side by side.
+- FR-28. A reconciliation names exactly one candidate and says with `findbuch:matchKind` whether the local node is the entity the candidate names or a part of it, as an archive is known to an authority file only through the body it belongs to. There is one reconciliation per local node and candidate, and it may name several records as the entries it rests on.
+- FR-20. A record stands within a record of the same source with `findbuch:within`. A source that places its record within a record of another source gives a link of the kind part of, which names the whole with `findbuch:whole`. A derived claim may have its place of evidence in another source than its record. The own place of evidence of a record stays in its own source. A portal entry may stand within a group of the portal and belong through a link of the kind part of under a holding another source describes.
+- FR-21. A record and every claim may carry working notes and open questions of the survey in `skos:note`, which are never released without a grant.
+- FR-27. A holder is connected only at a record that stands within no other record of its source. A record takes as its holders those of the nearest record on its path of `findbuch:within`, itself included, whose holder connection is not rejected, and through a link of the kind part of that is not rejected, those of the whole. Links of the kind same thing or copy pass no holder on.
 
 ### Value lists and validation
 
 - FR-22. Records belong together only through a `findbuch:Link`, whose `findbuch:linkKind` says whether they describe one thing or one text, whether one is a copy of the other, or whether one is part of the other across sources. Contradicting links stay side by side, but records that a confirmed link puts on one carrier are not also confirmed as one text on different carriers.
-- FR-23. A case can add its own values for kinds of source, selection states, units, object kinds, roles, asserting parties and bases without changing the model, in a scheme that names the core scheme it extends with `findbuch:extends`. Values of one list cannot stand in for values of another, and a case value does not enter a core scheme. The level list is closed.
+- FR-23. A case can add its own values for kinds of source, selection states, units, object kinds, roles, asserting parties and bases without changing the model, in a scheme that names with `findbuch:extends` the one open core scheme it extends. Values of one list cannot stand in for values of another, and a case value does not enter a core scheme. The level list is closed. A case file states nothing about a term of the `findbuch:` namespace and declares no subclass of a class of the model, and a field of the case lies in the case namespace.
 - FR-25. A local person, family, body, place or subject node is typed with a class outside the model, of schema.org, RiC-O or SKOS, and has a label, so that a connection, reconciliation or gap always points to something a person can recognise. The model declares no class of its own for such nodes.
 - NFR-01. The model reuses Dublin Core terms for the text fields of a record and SKOS and RDFS terms for notes and further addresses. All classes, properties and value lists share one namespace in one vocabulary file, and the model states its correspondences with established vocabularies as alignment, by subclass and sub-property axioms to PROV-O and Dublin Core where they hold and otherwise by `rdfs:seeAlso`, as [model-alignment.md](model-alignment.md) lists them, so that an export can be built from them. It adds no further logical axioms and is validated without inference. Every class, property, scheme and value carries an English and a German label, and every class and property a definition and `rdfs:isDefinedBy`.
 
 ## Epics and user stories
 
-Each story is followed by its competency question. A story is met when question N of `tests/check_questions.py`, run on the test fixture for one concrete person, holding, period or institution, returns exactly its expected rows. Every story is met on invented data, and none has been judged by a person with subject knowledge. A question the model cannot answer is a defect of the model. The patterns behind the questions are told in [model.md](model.md).
+Each story is followed by its competency question. Question N is the SPARQL query in `model/questions/qNN.rq`, which a case can run on its own graph, and its header names the parameters it takes. A story is met when `tests/check_questions.py` runs the query on the test fixture for one concrete person, holding, period or institution and it returns exactly the expected rows, which the check keeps apart from the queries. Every story is met on invented data, and none has been judged by a person with subject knowledge. A question the model cannot answer is a defect of the model. The patterns behind the questions are told in [model.md](model.md).
 
 ### US-01 Records connected with a person
 
@@ -101,11 +103,11 @@ As an archivist checking an entry, I want to find the place in the source where 
 
 ### US-04 Quantities of a record
 
-As a curator, I want to see the quantities given for a record next to each other, so that I can judge a difference between a stated and a counted number. Which quantities are derived from a record, in which unit, from which field and words, how precise, for which part of the holding, and does the source state each or did the survey count it?
+As a curator, I want to see the quantities given for a record next to each other, so that I can judge a difference between two stated numbers. Which quantities are read from a record, in which unit, from which field and words, how precise, and for which part of the holding?
 
 ### US-05 Gaps of the survey
 
-As a researcher, I want to know where nothing was found and why, so that I do not mistake an unchecked source for an empty one. For a given person, object kind, kind of content or list of forms, which sources, records or parts of a source were not checked, which were searched without result, and which state an absence?
+As a researcher, I want to know where nothing was found and why, so that I do not mistake an unchecked source for an empty one. For a given person, object kind, kind of content or list of forms, which sources, records or parts of a source were not checked, which were searched without result and with which query, and which state an absence?
 
 ### US-06 One thing or one text
 
@@ -121,7 +123,7 @@ As a person who judges the survey, I want to know how much of each source was ta
 
 ### US-09 Open roles
 
-As an editor, I want to see the connections whose role is open, so that I can decide them. Which connections have several possible roles, and what are they?
+As an editor, I want to see the connections whose role is open, so that I can decide them. Which records connect with the same local node in several roles that no person has yet rejected, and with which status?
 
 ### US-10 Name matches
 
@@ -137,15 +139,15 @@ As a person who checks the survey, I want to find entries produced under a rule 
 
 ### US-13 Material of an institution
 
-As an archivist, I want to find the records that describe material of my institution, so that I can check them against my holdings. Which records describe material a given institution holds, through the connection of role holder at the topmost record of a holding, the records within it and the records another source places as part of it, and what `findbuch:holderText` do they give?
+As an archivist, I want to find the records that describe material of my institution, so that I can check them against my holdings. Which records describe material a given holder keeps, through a holder connection at the record itself or at the nearest record above it whose holder connection is not rejected, and through a link of the kind part of that is not rejected, and what `findbuch:holderText` do they give? Records that a link of the kind same thing or copy relates to them are not included, since another source may name another holder.
 
 ### US-14 Records of a period
 
-As a researcher, I want to find the records of a period, so that I can work through the material of those years. Which records are dated within a given span according to the derived datings, as far as the datings show it, and which datings are exact, approximate or inferred by the source? A single piece lies in the span if its dating lies within it. A record above the level of a piece describes a group, whose dating is the span of its material, so it counts if that span overlaps the period. A bound of the span is met only by a known bound of a dating, so a piece dated only by a latest date lies within a span that is open at its start and never within a closed one.
+As a researcher, I want to find the records of a period, so that I can work through the material of those years. Which records are dated within a given span according to the derived datings, as far as the datings show it, and which datings are exact, approximate or questioned by the source, and which does the source mark as inferred? A single piece lies in the span if its dating lies within it. A record above the level of a piece describes a group, whose dating is the span of its material, so it counts if that span overlaps the period. A bound of the span is met only by a known bound of a dating, so a piece dated only by a latest date lies within a span that is open at its start and never within a closed one.
 
 ### US-15 Authority matches
 
-As a person who links the case to authority files, I want to see which local persons are matched with which authority entries, so that I can decide the open matches. Which local persons are reconciled with which authority entries, who asserts each, and which reconciliations are open because they have several candidates?
+As a person who links the case to authority files, I want to see which local persons are matched with which authority entries, so that I can decide the open matches. Which local nodes are reconciled with which candidates, as the same entity or as a part of it, with which status and asserted by whom, leaving out the rejected reconciliations? A node with several reconciliations that are not rejected is still open.
 
 ### US-16 Placement across sources
 
@@ -165,7 +167,7 @@ As a person who decides on proposals, I want to see which claims another agent s
 
 ### US-20 Producers of a snapshot
 
-As a person responsible for a release, I want to see which snapshot a graph describes and who produced its entries, so that I can trace each entry to the LLM agent, program or person behind it. Which snapshot does the graph describe, when was it frozen, and who produced its entries, of which kind, with which LLM name and checksum or which function?
+As a person responsible for a release, I want to see which snapshot a graph describes and who produced its entries, so that I can trace each entry to the LLM agent, program or person behind it. Which snapshot does the graph describe, when was it frozen, and who produced its entries, of which kind, with which LLM name and checksum or which function? The session role in which a producer worked has no term in the graph and is not part of the answer.
 
 ### US-21 Fields of the case
 
@@ -174,3 +176,7 @@ As a person who builds a view on a case, I want to see the fields a case adds to
 ### US-22 Sources not checked
 
 As a person who judges the survey, I want to see which sources the survey only listed, so that I know where nobody has looked yet. Which sources has the survey listed without checking them at all, and of which kind are they?
+
+### US-23 Confirmed by rule or by a person
+
+As a person responsible for a release, I want to tell what a person confirmed from what holds because a confirmed rule derived it, so that I state in a release how far each value was checked. Which quantities and datings are confirmed by rule, under which rule, and which has a person confirmed?

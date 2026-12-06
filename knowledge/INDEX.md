@@ -43,8 +43,8 @@ The steps between scope and derive are [sources](procedure/sources.md), [survey]
 ## Storage zones
 
 - `knowledge/` holds the durable knowledge documents of the template, and `knowledge/case/` those of the case built from it.
-- `model/` holds the model files, which are canonical for every definition, and the JSON-LD context. Its [README](../model/README.md) says what each file is.
-- `tests/` holds the checks of the template and `tests/fixtures/` their invented test data. Case agents do not read the fixtures.
+- `model/` holds the model files, which are canonical for every definition, the JSON-LD context and the competency questions as query files. Its [README](../model/README.md) says what each file is.
+- `tests/` holds the checks of the template and `tests/fixtures/` their invented test data. Case agents do not read the fixtures or the expected answers in `tests/check_questions.py`.
 - `register/`, `snapshots/`, `checks/`, `release/`, `scripts/` and `build/` exist only in a case, as [Case files](procedure/case-files.md#where-the-case-lives) describes. `register/` is working data, `snapshots/` frozen states that never change, and `build/` generated output that is never edited.
 
 ## Reading paths

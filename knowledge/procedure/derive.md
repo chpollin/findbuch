@@ -28,8 +28,8 @@ The agent of the derive role reads the frozen captured layer and writes the deri
 
 A claim that cannot be traced to the words it was read from cannot be checked or decided.
 
-1. Give each claim its record, the captured field it was read from and the exact span of that field as its quote, unchanged. A claim that names its field with `findbuch:fromField` needs the quote. Its place of evidence may lie in another source than its record, as when a portal serves images of a letter a catalogue describes.
-2. Mark a claim as asserted by the source when the source itself states it, for instance a count in its extent field or an authority identifier in its register, and as asserted by the survey when the case concluded, counted or matched it.
+1. Give each claim its record, the captured field it was read from and the exact span of that field as its quote, unchanged. A value you composed from several fields, such as an identifier joined with a label, is never a quote. A claim that names its field with `findbuch:fromField` needs the quote. Its place of evidence may lie in another source than its record, as when a portal serves images of a letter a catalogue describes.
+2. Mark a claim as asserted by the source when the source itself states it, for instance an extent in its extent field or an authority identifier in its register, and as asserted by the survey when the case concluded or matched it. A claim the source asserts that has no place of evidence of its own takes that of its record.
 3. Never paraphrase the source in the quote, and never fill a missing part. A claim that lacks a part stays without it and gets a data note.
 
 ## Derive by rule where a rule suffices
@@ -38,29 +38,29 @@ Where a rule or a mapping can read a field, write it as a derivation rule, imple
 
 1. Register the rule program as a producer, one node per version with the checksum of that version, and give each claim the rules that produced it.
 2. When the researcher doubts a rule, keep applying it, implement the proposed alternative beside it, and print the counts of both readings without writing the register. Put the decision as a question that a yes answers for the alternative, with one worked record and the counts. In the person case two independent readers disagreed with several rules of the build, both readings of each doubted rule were built with their counts, and the researcher decided on the counts.
-3. An entry of a rule program is confirmed once every rule it names is confirmed, except a connection whose identity rests on a name match and an open connection or reconciliation, which only a person settles. The build computes this, and nobody writes the status by hand.
+3. A quantity or dating a rule program derived is confirmed by rule once a person has confirmed every rule it names. Every other entry of a rule program, a record, connection, reconciliation, link or reach among them, stays a proposal until a person decides on it, since a selection rule says nothing about how faithfully an entry was captured. The build computes every status, and nobody writes one by hand.
 
-Where an LLM must read a record, record each reading with its producer, an LLM agent that names its LLM and the checksum of its prompt, the question put and the answer given, as [model.md](../model.md#readings) shows, and let the claim name the readings it rests on. Keep the unparsed output as the raw answer of the reading or under `register/raw/<producer_id>/<claim_id>.txt`. When repeated readings of the same record differ, write a data note for the person. In the person case image readings of museum objects differed between runs, and an earlier reading saved without model and prompt could not be used as evidence.
+Where an LLM must read a record, record each reading with its producer, an LLM agent that names its LLM and the checksum of its prompt, the question put and the answer given, as [model.md](../model.md#readings) shows, and let the claim name the readings it rests on with `findbuch:fromReading`. A reading by a rule program needs no question. Keep the unparsed output as the raw answer of the reading or under `register/raw/<producer_id>/<claim_id>.txt`. When repeated readings of the same record differ, write a data note for the person. In the person case image readings of museum objects differed between runs, and an earlier reading saved without model and prompt could not be used as evidence.
 
 ## Quantities and datings
 
 1. Read a quantity from the field that states it, usually the extent. Keep the source's form in the quote, the number as value and the unit as the source names it. Give a precision only where the source qualifies the number, as with ca., at least or at most, and leave it out where the source gives the number without a qualifier. Where the number refers to a part of the holding, such as the letters of one writer, say so in words with `findbuch:refersTo`.
-2. Record a count of your own as a quantity of its own asserted by the survey. A stated and a counted quantity that differ both stay, and two differing extent statements are two quantities. In the regional case a finding aid gave a number of documents that belonged to a separate group within a holding, and recording it as the number of letters would have been wrong.
+2. A quantity is always asserted by the source. A count of entries, your own or one the source states for itself, stands on the reach of the survey and never in a quantity, and a quantity never uses the unit records. Two differing extent statements are two quantities. In the regional case a finding aid gave a number of documents that belonged to a separate group within a holding, and recording it as the number of letters would have been wrong.
 3. Add quantities only when unit and record are the same, and never convert letters into sheets.
-4. Read a dating from the date field with its earliest and latest bound. A bound stays as precise as the source, so a year stays a year, and an undated entry gets no dating. A dating may carry a precision, as approximate for a source that writes ca. and inferred for a date the source sets in square brackets, and says with `findbuch:refersTo` what it dates, such as a postmark or a print, where that differs from what the record describes.
+4. Read a dating from the date field with its earliest and latest bound. A bound stays as precise as the source, so a year stays a year, and an undated entry gets no dating. A date the source gives as approximate, such as um 1870, has that year as both bounds and the precision approximate. A dating may carry the precision exact, approximate for a source that writes ca. or um, or questioned by the source for a date with a question mark, and says with `findbuch:inferredBySource` true where the source sets the date in square brackets, also beside a precision, as in "[ca. 1895]". It says with `findbuch:refersTo` what it dates only such as a postmark or a print, where that differs from what the record describes.
 
 ## States of description
 
-How deep a source describes a holding is the deepest level of its reach. How completely it describes the holding is an open scenario in the template's [journal](../journal.md). A case that needs it sends it as a data note to the survey role, which writes it in words as a `skos:editorialNote` of the holding record. A percentage needs a total in the same unit stated by a source.
+How deep a source describes a holding is the deepest level of its reach. How completely it describes the holding is an open scenario in the template's [journal](../journal.md). A case that needs it sends it as a data note to the survey role, which writes it in words as a `skos:note` of the holding record. A percentage needs a total in the same unit stated by a source.
 
 ## Connections and reconciliations
 
 1. Write one connection per relation of a record with a person, family, body, place or subject. A record connected through two fields gets two connections.
-2. Take the role from the core or the case list. Where the source does not say in what role it connects the entity, give all roles in question, which leaves the connection open. A holder the source states is a connection of the role holder, and the records within a holding take it from there unless they state another.
+2. Take the role from the core or the case list, one role per connection. Where the source does not say in what role it connects the entity, write one connection per role in question, side by side, and the person confirms one and rejects the others. A holder the source states is a connection of the role holder, written only at a record that stands within no other record of its source. The records within take it from the nearest record above them whose holder connection is not rejected, and a record a link of the kind part of places under a holding of another source takes the holder of that holding while the link is not rejected. A holder named on the title page for the whole source is read as running text, with the title page as place of evidence, and a finding aid that names its own holding institution names it with a controlled term.
 3. Give the basis and the control of identity. A connection by name match is a lead.
 4. Give a place or person in a title only the role the source states. A place in the title of a letter may be the place of dating or the destination, and the wrong role puts the letter in the wrong town. A role inferred from how a catalogue arranges its entries stays a proposal asserted by the survey.
 5. Keep identifiers apart from terms. A feast, a narrative cycle, a name string, or a street or institution named after a person concerns the person and is never the person. Connect such a term to the entity by a connection with a role, never by a reconciliation.
-6. Write a reconciliation of a local entity with an authority file with every candidate entry. It is asserted by the source when the source gives the identifier, and it stays open while more than one candidate remains.
+6. Write one reconciliation per local entity and candidate entry of an authority file, with the kind of match, same entity or part of the candidate, as for an archive the authority file knows only through the abbey or city it belongs to. It is asserted by the source when the source gives the identifier, and it names as records the entries it rests on, several where several records connect with the entity. Several reconciliations of the same entity stand side by side until the person confirms one and rejects the others.
 
 ## Links between records
 
@@ -78,8 +78,8 @@ A regional or material-bound case derives mainly quantities and datings, and rel
 
 - the case lists of roles and asserting parties, each with a worked record
 - every doubted rule, with the counts of each reading and a worked record
-- the open connections and the reconciliations with several candidates
+- the connections of the same record and entity with different roles, and the reconciliations of the same entity with different candidates
 - the proposed links of the kinds same thing, same text, part of and copy, with the records side by side
-- the quantities whose reference is ambiguous, and every count of the case's own that is to be published, because it is a new claim
+- the quantities whose reference is ambiguous, and every count of a reach that is to be published, because it is a new claim
 
 The person decides each, and the agent records the decision as [Human decisions](human-decisions.md) describes.

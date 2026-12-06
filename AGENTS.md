@@ -20,7 +20,7 @@ At every session start read `knowledge/INDEX.md`, then `## Open` and the latest 
 ## Working rules
 
 - Take your role from the procedure overview and write only what `knowledge/procedure/case-files.md` assigns to it. Everything else goes to its owner as a data note.
-- Register yourself as producer with your exact model. Everything you produce is a proposal, and only a person confirms, doubts or rejects, by a recorded decision.
+- Register yourself as producer with your exact model. Everything you produce is a proposal, and only a person confirms, doubts or rejects, by a recorded decision. Write no status into the register, since the build computes every status from the decisions and rules.
 - Record the exact place of evidence for every record, and keep not checked, searched without result and absence stated by the source apart.
 - Use the terms of the model documents in their sense. Where a source shows a pattern the model does not cover, write the scenario and the competency question into `knowledge/case/specification.md` before modelling anything.
 - Put before the person what `knowledge/procedure/human-decisions.md` reserves for them, one question at a time, and proceed with the rest.
@@ -30,7 +30,7 @@ At every session start read `knowledge/INDEX.md`, then `## Open` and the latest 
 
 ## Scope
 
-In a case, do not change `model/`, `tests/` or the template's own documents in `knowledge/`, and do not read `tests/fixtures/`, which holds test data and no example to copy. Publish nothing and send no data to outside services without the researcher's explicit consent.
+In a case, do not change `model/`, `tests/` or the template's own documents in `knowledge/`, and do not read `tests/fixtures/` or `tests/check_questions.py`, which hold test data and its expected answers and no example to copy. The competency questions of the model are in `model/questions/`, without expected answers, and a case may run them on its own graph. Publish nothing and send no data to outside services without the researcher's explicit consent.
 
 ## Known limits
 

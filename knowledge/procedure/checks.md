@@ -41,12 +41,14 @@ A passed test says that the build meets a requirement someone wrote down. A revi
 1. Run the build in a check mode that rebuilds the graph from the snapshot and compares it with `build/`.
 2. For each failure condition of [Graph](graph.md#build-and-validate) and each rule of [Freeze](freeze.md), keep a test that breaks exactly that condition on a copy and expects the refusal. A check that has never failed may be unable to fail.
 3. Build twice from fresh copies of the same snapshot and compare the outputs byte by byte, the graph in sorted form as [Graph](graph.md#build-and-validate) describes.
+4. Read the model files from the state of the model the case has vendored or pinned, never from a working tree of the template, so that a check tests the case against the model it was built for and a change in the template cannot pass or break it unnoticed.
+5. Switch off literal normalisation in rdflib, `rdflib.NORMALIZE_LITERALS = False`, before every parse and validation. rdflib otherwise writes the zone Z of an `xsd:dateTime` as +00:00, which the shapes reject, and pyshacl switches normalisation back on after each validation it runs, so a check that validates more than once sets it again each time.
 
 ## Write the case catalogue and run it
 
 The case catalogue turns the competency questions of the case specification into expected answers.
 
-1. For each competency question, write one or more entries with a concrete parameter, such as one person, holding, period or institution, the expected record or claim ids, the answer in words and the places of evidence that support it.
+1. For each competency question, write one or more entries with a concrete parameter, binding it in the query file of `model/questions/` where the question is one of the model's, such as one person, holding, period or institution, the expected record or claim ids, the answer in words and the places of evidence that support it.
 2. Take the expected answer from outside the rule under test, from the source itself, an independently written query or the researcher, never from the output of the same rule. In the regional case a check of access restrictions passed while the labels were wrong, because it counted the labels the faulty rule had assigned, including wording that stated there was no restriction.
 3. Include negative cases whose wording resembles the pattern under test.
 4. Mark every expected answer an agent set as a proposal. As long as agents set the expectations, a passed case measures agreement between agents.

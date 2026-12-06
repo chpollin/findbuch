@@ -37,7 +37,7 @@ Hiding from a complete set leaves traces. In an early local build of the regiona
 4. Let a restriction hold for the records within the restricted one and for claims that point to it.
 5. Compute counts, facets and charts only after the selection, and test totals with and without a hidden child.
 
-The agent prepares the grant as proposals and marks the fields that carry wording of the source, personal data, rights or working notes. A working note in `skos:editorialNote` is never released without a grant. The researcher decides each.
+The agent prepares the grant as proposals and marks the fields that carry wording of the source, personal data, rights or working notes. A working note in `skos:note` is never released without a grant. The researcher decides each.
 
 ## Rights to the captured wording
 

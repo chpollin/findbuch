@@ -20,7 +20,7 @@ Before any record is captured, the agent of the survey role finds the sources of
 
 ## Find the sources
 
-- In a regional or material-bound case, start from a public register of the institutions of the region and list every institution that may hold the material. Each institution's finding aids become sources, and a portal across institutions is a way in whose entries point to the local finding aid. An institution not yet looked at, or known only by its name with no finding aid found, becomes a source of the kind placeholder, titled with its name, until its finding aids are profiled, and gets a gap not checked in place of a reach.
+- In a regional or material-bound case, start from a public register of the institutions of the region and list every institution that may hold the material. Each institution's finding aids become sources, and a portal across institutions is a way in whose entries point to the local finding aid. The finding aids of an institution not yet looked at, or known only by its name with no finding aid found, are entered as one source of the kind placeholder, titled with the name of the institution, until they are profiled, and that source gets a gap not checked that names nothing in place of a reach.
 - In a person- or subject-bound case, start from the known-item list and the sources the researcher names, then follow authority files, aggregators, editions, bibliographies and the routes of custody settled in [Scope](scope.md). Every source known to exist and not yet profiled is noted in the case journal.
 
 The researcher decides whether a source with unclear rights is used and whether a large download or one that needs an account is made.
@@ -68,7 +68,7 @@ Every selection, one selection rule applied to one source, gets a rule and a rea
 
 1. Write the selection rule as one sentence and as the query or code that implements it.
 2. Name the unit as the source defines it.
-3. Count the entries in the source where they can be obtained, with date and input checksum. Otherwise the reach gives no number, and the profile records the reason.
+3. Count the entries in the source where they can be obtained, with date and input checksum. Otherwise the reach gives no number, and the profile records the reason. A total the source states for itself, such as the number of hits it reports, belongs on the reach as well and never in a quantity, and the number of hits of a query stays in the reach entry of the register beside the query.
 4. Give the deepest level the source describes, which says how far down the reach can see.
 5. Name the control of identity the rule relies on, an authority identifier, a controlled term of the source or a name match, and keep selections by name match apart from the others in every comparison.
 
@@ -91,8 +91,8 @@ The researcher decides whether a rule is widened, narrowed or kept with its docu
 
 A route that yields nothing is a result of that route. In the regional case a holding without any recorded piece stays open as to whether material exists, and in the person case a query for coins issued in the person's name returned nothing on the day it was run.
 
-1. Record every gap with source, route, date and its kind of gap.
+1. Record every gap with source, route, date and its kind of gap. A gap about one person, kind or part says nothing about the rest of the source, and only a gap not checked that names nothing stands for the whole source.
 2. Record a route that refused or failed, such as a bot check, with its outcome in words.
-3. Record an absence stated by the source only where the source states it, with its place of evidence. An absence stated for a part, such as the letters of one year within an estate, names that part as a local node typed `skos:Concept` and labelled in the words of the source, by `findbuch:entity`.
+3. Record an absence stated by the source only where the source states it, with its place of evidence. A kind of thing the source says it does not hold, such as letters, is named by `findbuch:concerns` with the value of the case list. An absence stated for a part, such as the letters of one year within an estate, names that part as a local node typed `skos:Concept` and labelled in the words of the source, by `findbuch:entity`.
 
 The agent puts before the researcher every gap for a source the researcher expected to hold material, since it often points to a wrong rule or route. At the end of the step the list of profiles with the open questions on rights, downloads and kinds of link is before the researcher.

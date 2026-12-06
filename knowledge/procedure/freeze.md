@@ -20,7 +20,7 @@ The agent of the build role fixes a state of the register as a snapshot, so that
 
 ## Freeze a snapshot with a manifest
 
-1. Copy `register/` into a new folder `snapshots/<snapshot_id>/`, named by the UTC time of freezing such as `2026-12-05T1030Z`, and never change it afterwards.
+1. Copy `register/` into a new folder `snapshots/<snapshot_id>/`, named by the UTC time of freezing to the second such as `2026-12-05T103015Z`, so that two snapshots frozen in the same minute get different names, and never change it afterwards. The time in the name is the time the build writes as `dcterms:created` of the snapshot, as an `xsd:dateTime` with Z, and no decision in the register may be dated later.
 2. Check that the source acquisitions the register was read from, such as exports, query responses or files of finding aids, are in the copy. From the moment of download they lie in `register/acquisitions/<source_id>/`, so the copy of the register includes them.
 3. Write the manifest with path, byte count and SHA-256 of every file. Hash text files with line feed as line ending, which `.gitattributes` fixes, so that a fresh clone gives the same checksums.
 4. Record the SHA-256 of the manifest with the snapshot id, the date and the reason for freezing in the list of snapshots in `knowledge/case/data.md`. The checksum travels apart from the snapshot, because whoever can alter the snapshot can alter a checksum stored beside it. The register is written without a snapshot node, and the build adds one to the graph with this checksum and the time of freezing, as [Graph](graph.md#build-and-validate) describes.

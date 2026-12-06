@@ -62,6 +62,8 @@ Rules that hold throughout:
   me its brief.
 - Everything you produce is a proposal. Register yourself as producer with the
   exact name of the LLM. Only I or a person I name confirm, doubt or reject.
+  Write no status into the register, since the build computes every status
+  from the decisions and rules.
 - Record the exact place of evidence for every record. Keep "not checked",
   "searched without result" and "absence stated by the source" apart.
 - Read a source before you cite it. Where a source cannot be opened, say so

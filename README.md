@@ -66,7 +66,7 @@ Two prefixes appear in the snippets. `findbuch:` marks the terms of the model. `
 
 ### Working principles
 
-- Everything an agent produces is a proposal. Only a person confirms, doubts or rejects, by a dated decision.
+- Everything an agent produces is a proposal. Only a person confirms, doubts or rejects, by a dated decision. The one exception is a quantity or dating a rule program derived under rules a person confirmed, which holds as confirmed by rule, a status of its own, until a person decides on it.
 - Every claim says whether the source asserts it or the survey concluded it.
 - An agent leaves a trace of what it read. A reading records the question, the answer, the agent and the date. A reading may check an existing claim and say that it agrees, doubts or contradicts. This is a hint for the person and never changes a status.
 - The survey records its own gaps. A source that was not checked, a search without result and an absence the source states are three different cases, and for each source the Findbuch says how much of it was taken.
@@ -129,11 +129,13 @@ The Findbuch model is an application profile with a small vocabulary of its own.
 - A place of evidence is the exact spot in a source, with the date it was read.
 - A claim is anything derived or concluded, with its producer, its status and its place of evidence.
 - A producer is the LLM agent, rule program or person that produced an entry.
-- A decision is the dated record of a person's verdict, from which every status follows.
+- A decision is the dated record of a person's verdict. The status of every entry follows from the decisions, and without one a quantity or dating derived under confirmed rules is confirmed by rule.
+- A rule is a procedure stated in words by which the survey selects records or derives claims.
 - A reach says how much of a source the survey took, by which rule and down to which level the source describes it.
+- A gap says that a source yields nothing for something, and why, so that an unchecked source is not read as an empty one.
 - A snapshot is the frozen state a graph describes.
 
-These terms form the core every case needs. Building blocks add what only some cases need, such as quantities, datings and rules, connections of a record with a person, family, body, place or subject, reconciliations with authority files, gaps of the survey, readings of agents, links between records, and representations, which are digital forms of what a record describes, such as an image, an IIIF manifest, a METS container or a text. All terms stand in one vocabulary file.
+These terms form the core every case needs. Building blocks add what only some cases need, such as quantities and datings, connections of a record with a person, family, body, place or subject, reconciliations with authority files, readings of agents, links between records, and representations, which are digital forms of what a record describes, such as an image, an IIIF manifest, a METS container or a text. All terms stand in one vocabulary file.
 
 All terms of the model share one namespace with the prefix `findbuch:`. A case keeps its data and its own value lists in a namespace of its own. Most terms have a similar term in an established vocabulary and differ from it in a way that can be named, mostly because they describe a claim about a thing where the standard term describes the thing. [knowledge/model-alignment.md](knowledge/model-alignment.md) lists these correspondences. An export into standard forms does not exist yet.
 
@@ -145,11 +147,11 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 
 ## Status and limitations
 
-- The model is a draft, version 0.8. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
+- The model is a draft, version 0.8.5. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
 - LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. A review by people with archival or library subject knowledge is open.
 - The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end.
 - The rules catch typical errors of agents. Whether a quoted wording really stands in the source, whether a place of evidence is exact, whether an agent's answer is correct and whether the questions are the right ones remain judgements for people. [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.
-- The alignment with established vocabularies rests on a partial reading of their specifications and is unchecked.
+- The alignment with established vocabularies rests in part on the PROV-O and SKOS definitions, on ISAD(G) and EDM read in full and on summaries of other specifications fetched at their sources, and for the rest on a partial reading. No person with knowledge of these vocabularies has checked it.
 - The address of the namespace is a placeholder.
 
 ## License and citation
