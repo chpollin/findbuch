@@ -36,7 +36,7 @@ Write `knowledge/case/sources/<source_id>.md` with the sections below. A section
 source_id, title, provider, kind of source, address, and one paragraph without evaluation on what the source holds.
 
 ## What one entry describes
-What one entry describes, the levels above and below it, and the fields that matter for the case with the names the source gives them.
+What one entry describes, the levels above and below it, whether the entry has running text or only fields, and the fields that matter for the case with the names the source gives them.
 
 ## Access route
 Format, paging, limits, update rhythm, whether a release or checksum can be recorded, and the exact request or file that yields the entries in the source and the one that yields the selection.
@@ -68,7 +68,7 @@ Every selection, one selection rule applied to one source, gets a rule and a rea
 
 1. Write the selection rule as one sentence and as the query or code that implements it.
 2. Name the unit as the source defines it.
-3. Count the entries in the source where they can be obtained, with date and input checksum. Otherwise the reach gives no number, and the profile records the reason. A total the source states for itself, such as the number of hits it reports, belongs on the reach as well and never in a quantity, and the number of hits of a query stays in the reach entry of the register beside the query.
+3. Count the entries in the source where they can be obtained, with date and input checksum. Otherwise the reach gives no number, and the profile records the reason. For a selection by query the entries in the source are the number of hits the source reports for the query. A total the source states for itself belongs on the reach and never in a quantity.
 4. Give the deepest level the source describes, which says how far down the reach can see.
 5. Name the control of identity the rule relies on, an authority identifier, a controlled term of the source or a name match, and keep selections by name match apart from the others in every comparison.
 
@@ -93,6 +93,6 @@ A route that yields nothing is a result of that route. In the regional case a ho
 
 1. Record every gap with source, route, date and its kind of gap. A gap about one person, kind or part says nothing about the rest of the source, and only a gap not checked that names nothing stands for the whole source.
 2. Record a route that refused or failed, such as a bot check, with its outcome in words.
-3. Record an absence stated by the source only where the source states it, with its place of evidence. A kind of thing the source says it does not hold, such as letters, is named by `findbuch:concerns` with the value of the case list. An absence stated for a part, such as the letters of one year within an estate, names that part as a local node typed `skos:Concept` and labelled in the words of the source, by `findbuch:entity`.
+3. Record an absence stated by the source only where the source states it, with its place of evidence. A kind of thing the source says it does not hold, such as letters, is named by `findbuch:concerns` with the value of the case list. An absence stated for a part, such as the letters of one year within an estate, names the kind by `findbuch:concerns` and the part in the words of the source by `findbuch:refersTo`. A local person, family, body, place or subject is named by `findbuch:entity`, and one node is never named both ways.
 
 The agent puts before the researcher every gap for a source the researcher expected to hold material, since it often points to a wrong rule or route. At the end of the step the list of profiles with the open questions on rights, downloads and kinds of link is before the researcher.

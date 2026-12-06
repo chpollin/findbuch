@@ -15,5 +15,7 @@ keywords:
   - finding-aids
   - knowledge-graph
   - promptotyping
-license: MIT
-version: 0.1.0
+license:
+  - CC-BY-4.0
+  - MIT
+version: 0.9.0

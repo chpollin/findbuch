@@ -4,7 +4,7 @@
 
 A Findbuch in the sense of this repository aggregates metadata records from many sources, such as catalogues, inventories, databases, editions, bibliographies and aggregators. A person searches it to learn what is documented where, how deeply it is described and how far each entry is supported by evidence. In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many sources.
 
-This repository is a template. It holds the knowledge by which LLM agents in an AI harness build such a Findbuch together with a researcher, and the Findbuch model, the data model the result is written in. The repository is itself a Promptotyping project. Its knowledge base in `knowledge/` instructs the agent, and a case continues that knowledge base with its own documents.
+This repository is a template. It holds the knowledge by which LLM agents in an AI harness, a program that lets an LLM read and write files and run commands, build such a Findbuch together with a researcher, and the Findbuch model, the data model the result is written in. The repository is itself a Promptotyping project, a way of working in which LLM agents build research artefacts from research data and a curated project knowledge base. Its knowledge base in `knowledge/` instructs the agent, and a case continues that knowledge base with its own documents.
 
 ## Audience and requirements
 
@@ -18,7 +18,7 @@ The template addresses researchers, archivists and librarians who want to survey
 
 ### Captured and derived layer
 
-The captured layer takes each record from its source unchanged. The record keeps its text fields as the source words them, names its source and points to the exact place where it stands. This layer alone gives a searchable Findbuch.
+The captured layer takes each record in the words of its source and adds the survey's mapping of level, object kind and selection state. The record keeps its text fields as the source words them, names its source and points to the exact place where it stands. This layer alone gives a searchable Findbuch.
 
 <!-- fixture: ex:catalogue ex:agent -->
 ```turtle
@@ -44,7 +44,7 @@ ex:r-estate a findbuch:Record ;
 
 The extent, the date and the holder stay text. `findbuch:quote` keeps the whole entry as the source gives it, and `findbuch:evidence` names the page.
 
-The derived layer holds what agents read out of the records afterwards, such as quantities, datings, connections with persons and subjects, and matches with authority files. Each derived claim points back to the record and the field it came from and repeats the words it read.
+The derived layer holds what agents read out of the records afterwards, such as quantities, datings, connections with persons and subjects, and matches with authority files. Each derived claim points back to its record, and a claim read from a field names that field and repeats the words it read.
 
 <!-- fixture: ex:r-estate ex:p1 ex:catalogue ex:agent -->
 ```turtle
@@ -68,7 +68,7 @@ Two prefixes appear in the snippets. `findbuch:` marks the terms of the model. `
 
 - Everything an agent produces is a proposal. Only a person confirms, doubts or rejects, by a dated decision. The one exception is a quantity or dating a rule program derived under rules a person confirmed, which holds as confirmed by rule, a status of its own, until a person decides on it.
 - Every claim says whether the source asserts it or the survey concluded it.
-- An agent leaves a trace of what it read. A reading records the question, the answer, the agent and the date. A reading may check an existing claim and say that it agrees, doubts or contradicts. This is a hint for the person and never changes a status.
+- An agent leaves a trace of what it read. A reading records the answer, the producer and what was read, and the question and the day where they are given. A reading may check an existing claim and say that it agrees, doubts or contradicts. This is a hint for the person and never changes a status.
 - The survey records its own gaps. A source that was not checked, a search without result and an absence the source states are three different cases, and for each source the Findbuch says how much of it was taken.
 - Records of different sources are connected only by claims, for instance that two records describe the same thing or the same text, that one is an aggregator's copy of the other, or that one belongs under a holding another source describes.
 
@@ -122,20 +122,20 @@ A case is bound either to a region or a kind of material, and then asks what ins
 
 ## Data model
 
-The Findbuch model is an application profile with a small vocabulary of its own. It declares classes and properties in RDFS, value lists in SKOS and rules in SHACL, and it takes the text fields of a record from Dublin Core. It uses no reasoner and adds no logical axioms beyond its subclass and sub-property relations to PROV-O and Dublin Core.
+The Findbuch model is an application profile with a small vocabulary of its own. It declares classes and properties in RDFS, value lists in SKOS and rules in SHACL, and it takes the text fields of a record from Dublin Core. It uses no reasoner and states no axioms beyond domain, range, subclass and sub-property statements.
 
 - A source is a catalogue, database, edition or other place where metadata stand.
 - A record is the captured entry of one source, a metadata record in the library sense, kept in the words of the source.
 - A place of evidence is the exact spot in a source, with the date it was read.
-- A claim is anything derived or concluded, with its producer, its status and its place of evidence.
+- A claim is anything derived or concluded, with its producer, who asserts it and its status, and with its place of evidence where the source asserts it.
 - A producer is the LLM agent, rule program or person that produced an entry.
 - A decision is the dated record of a person's verdict. The status of every entry follows from the decisions, and without one a quantity or dating derived under confirmed rules is confirmed by rule.
 - A rule is a procedure stated in words by which the survey selects records or derives claims.
 - A reach says how much of a source the survey took, by which rule and down to which level the source describes it.
-- A gap says that a source yields nothing for something, and why, so that an unchecked source is not read as an empty one.
+- A gap says that the survey has nothing from a source for something, and why, so that an unchecked source is not read as an empty one.
 - A snapshot is the frozen state a graph describes.
 
-These terms form the core every case needs. Building blocks add what only some cases need, such as quantities and datings, connections of a record with a person, family, body, place or subject, reconciliations with authority files, readings of agents, links between records, and representations, which are digital forms of what a record describes, such as an image, an IIIF manifest, a METS container or a text. All terms stand in one vocabulary file.
+These terms form the core every case needs. Building blocks add what only some cases need, such as quantities and datings, connections of a record with a person, family, body, place or subject, reconciliations with authority files, readings of agents, links between records, and representations, which are digital forms of what a record describes, such as an image, an IIIF manifest, a METS file or a text. All terms stand in one vocabulary file.
 
 All terms of the model share one namespace with the prefix `findbuch:`. A case keeps its data and its own value lists in a namespace of its own. Most terms have a similar term in an established vocabulary and differ from it in a way that can be named, mostly because they describe a claim about a thing where the standard term describes the thing. [knowledge/model-alignment.md](knowledge/model-alignment.md) lists these correspondences. An export into standard forms does not exist yet.
 
@@ -147,7 +147,7 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 
 ## Status and limitations
 
-- The model is a draft, version 0.8.5. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
+- The model is a draft, version 0.9. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
 - LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. A review by people with archival or library subject knowledge is open.
 - The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end.
 - The rules catch typical errors of agents. Whether a quoted wording really stands in the source, whether a place of evidence is exact, whether an agent's answer is correct and whether the questions are the right ones remain judgements for people. [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.

@@ -11,7 +11,7 @@ created: 2026-12-05
 updated: 2026-12-06
 language: en
 version: "0.3.0"
-model-version: "0.8.5"
+model-version: "0.9"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Domain knowledge template
@@ -36,14 +36,14 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 Each test is a script that exits with 0 only if all its checks pass, and [tests/README.md](../tests/README.md) gives the commands.
 
 - The model test is the first step of `check_example.py`. The model file must parse, and the fixture must conform to the shapes with inference none and the model files loaded into the data graph.
-- The data test is the rest of `check_example.py`. Each planted error is applied to a fresh copy of the fixture and counts as caught only if the shape named for it reports a violation whose focus node is the node the entry names. Each correct variation must conform. The node an entry names shows the pattern it tests. Last, every class and property must be used by the fixture or by a planted error or accepted variation, and an abstract class counts as used through its subclasses.
-- The query test is `check_questions.py`. Each competency question runs as its query file over the fixture, with the parameters the check binds, and must return exactly its expected rows, and every class and property must be named in a query or a user story.
+- The data test is the rest of `check_example.py`. Each planted error is applied to a fresh copy of the fixture and counts as caught only if the shape named for it reports a violation whose focus node is the node the entry names and whose message contains the fragment the entry names, so that an error caught for another reason counts as missed. Each correct variation must conform. The node an entry names shows the pattern it tests. Last, every class and property must be used by the fixture or by an accepted variation, since the data of a planted error are wrong, and an abstract class counts as used through its subclasses.
+- The query test is `check_questions.py`. Each competency question runs as its query file over the fixture, once without parameters and once for each set of parameters the check binds, and each run must return exactly its expected rows, with repeated rows counted. A parameter the check binds must be declared in the header of the query and occur in its body, and a bound run must return other rows than the unbound one, so that a misnamed parameter, which SPARQL ignores, cannot pass. Every class and property must be named in a query or a user story.
 
-`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, and `check_definitions.py` also tests the naming rule and that every class and property has an English and a German label, a definition and `rdfs:isDefinedBy` and is named in the model documents. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
+`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, and `check_definitions.py` also tests the naming rule that every class and property has an English and a German label and a definition and is named in the model documents, and that every class, property, list and value has `rdfs:isDefinedBy`. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
 
 ## Deviations from SAMOD
 
-- The model test runs without a reasoner. The model is an application profile with no logical axioms beyond its subclass and sub-property relations, so a reasoner would have little to test, and validation uses SHACL without inference.
+- The model test runs without a reasoner. The model is an application profile with no axioms beyond domain, range, subclass and sub-property statements, so a reasoner would have little to test, and validation uses SHACL without inference.
 - The data test goes beyond conformance of the exemplar data. Planted wrong data must be rejected by the shape meant to catch them, at the node they change, and correct variations must be accepted. Several planted errors and variations come from an independent review of draft 0.4, which probed the shapes with wrong datasets that passed and correct ones that were rejected.
 - LLM agents fill the role of the ontology engineer. A researcher corrected the drafts at the points that determined the shape of the model.
 - The review by people with archival or library subject knowledge is open. No such person has validated the scenarios, the questions or the model.
@@ -68,7 +68,13 @@ The shapes catch typical errors of agents, such as a missing place of evidence, 
 - That a status is computed and not written. The shapes check that the status in the graph is the one the decisions and rules give, and the build must take every status from that computation and none from the register.
 - That the questions are the right ones, which is the open review by people with subject knowledge.
 
-Some apparent errors are no errors under the definitions of draft 0.8.5 and are therefore not checked. A graph describes one snapshot, and its statuses follow from the decisions it holds, so a claim that stood as proposal in an earlier graph and stands confirmed in a later one is consistent.
+Some apparent errors are no errors under the definitions of draft 0.9 and are therefore not checked. A graph describes one snapshot, and its statuses follow from the decisions it holds, so a claim that stood as proposal in an earlier graph and stands confirmed in a later one is consistent.
+
+## Versions and publication
+
+The ontology header of `model/core.ttl` states the version, its version address and the prior version, and the shapes graph states its version too. While the model is a draft at a placeholder address, a renamed term is renamed in place and [CHANGELOG.md](../CHANGELOG.md) lists it. After the model is published at a permanent address, a renamed term stays in the vocabulary, marked with `owl:deprecated`, and its definition names the term that replaces it, so that data written against an earlier version still resolve.
+
+Four decisions of the maintainer are open and stay with the draft. They are the permanent address of the namespace, the creator as an address instead of words, German definitions beside the English ones, and whether the namespace ends in a hash or a slash.
 
 ## Adding a scenario
 

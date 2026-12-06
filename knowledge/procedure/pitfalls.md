@@ -28,7 +28,7 @@ These failures occurred in the two reference cases described in [project.md](../
 - An agent wrote a wrong expected value, and a test failed while the application was right, prevented in [Checks](checks.md#write-the-case-catalogue-and-run-it). Regional case, working records.
 - A group name was taken as a parent and gave an orderly tree, prevented in [Survey](survey.md#copy-the-entry-as-the-source-gives-it). Regional case, working records and rules.
 - Checksums differed between working tree and commit because git converted line endings, prevented in [Freeze](freeze.md#freeze-a-snapshot-with-a-manifest). Person case, documented as a known limit.
-- An LLM reading recorded neither LLM nor prompt and could not be used as evidence, prevented in [Derive](derive.md#derive-by-rule-where-a-rule-suffices). Person case, documented.
+- An LLM reading recorded neither LLM nor brief and could not be used as evidence, prevented in [Derive](derive.md#derive-by-rule-where-a-rule-suffices). Person case, documented.
 - The interface recomputed roles from the evidence text and merged three kinds of source statement into one relation, prevented in [Explore](explore.md#show-what-the-graph-states). Person case, documented.
 - Early charts mixed subsets and units, prevented in [Explore](explore.md#one-unit-per-view). Regional case, design notes.
 - The header of the application named another data state than the one embedded, prevented in [Checks](checks.md#write-the-case-catalogue-and-run-it). Regional case, working records, not verified at its files.

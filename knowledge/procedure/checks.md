@@ -48,11 +48,11 @@ A passed test says that the build meets a requirement someone wrote down. A revi
 
 The case catalogue turns the competency questions of the case specification into expected answers.
 
-1. For each competency question, write one or more entries with a concrete parameter, binding it in the query file of `model/questions/` where the question is one of the model's, such as one person, holding, period or institution, the expected record or claim ids, the answer in words and the places of evidence that support it.
+1. For each competency question, write one or more entries with a concrete parameter, such as one person, holding, period or institution, the expected record or claim ids, the answer in words and the places of evidence that support it. Where the question is one of the model's, bind the parameters its header declares without editing `model/`, as [model/README.md](../../model/README.md#binding-the-parameters-of-a-question) describes.
 2. Take the expected answer from outside the rule under test, from the source itself, an independently written query or the researcher, never from the output of the same rule. In the regional case a check of access restrictions passed while the labels were wrong, because it counted the labels the faulty rule had assigned, including wording that stated there was no restriction.
 3. Include negative cases whose wording resembles the pattern under test.
 4. Mark every expected answer an agent set as a proposal. As long as agents set the expectations, a passed case measures agreement between agents.
-5. Run each entry on a named snapshot and build. Compare found and expected ids as sets and record missing, additional and duplicate ids apart, because equal counts can hide exchanged hits.
+5. Run each entry on a named snapshot and build. Compare found and expected ids with repeated ids counted and record missing, additional and duplicate ids apart, because equal counts can hide exchanged hits.
 6. Block every entry whose snapshot or build checksum differs from the one named, and leave an entry without its own run at not run. The label of the data state in any view is derived from the same manifest.
 7. When an entry fails, establish first whether the build or the expectation is wrong, record which, and keep the earlier run.
 

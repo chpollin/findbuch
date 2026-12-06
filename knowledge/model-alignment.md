@@ -11,7 +11,7 @@ created: 2026-12-05
 updated: 2026-12-06
 language: en
 version: "0.4.0"
-model-version: "0.8.5"
+model-version: "0.9"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Domain knowledge template
@@ -46,7 +46,7 @@ These axioms and correspondences were checked against the PROV-O definitions. A 
 | `findbuch:Source`, `findbuch:Record`, `findbuch:Claim`, `findbuch:Decision`, `findbuch:Snapshot`, `findbuch:Reading` | subclass of `prov:Entity` | An entity is a physical, digital, conceptual or other kind of thing with some fixed aspects. A reading is the trace of what was read and answered, and so an entity with fixed aspects. Draft 0.7 made it a `prov:Activity`. |
 | `findbuch:PlaceOfEvidence` | subclass of `prov:Location` | PROV-O allows a location to be a non-geographic place such as a directory, row or column, expressed by an address or a similar description. The place is named by `findbuch:evidence` and not by `prov:atLocation`, since `prov:atLocation` gives the location of the entity itself. |
 | `findbuch:Producer` | subclass of `prov:Agent` | An agent bears some form of responsibility for an entity. |
-| `findbuch:LLMAgent`, `findbuch:RuleProgram` | subclass of `prov:SoftwareAgent` | PROV-O defines a software agent as running software. Both are now identified by a configuration, the prompt or the version, and not by one run, so the fit is close and not exact. |
+| `findbuch:LLMAgent`, `findbuch:RuleProgram` | subclass of `prov:SoftwareAgent` | PROV-O defines a software agent as running software. Both are now identified by a configuration, the brief or the version, and not by one run, so the fit is close and not exact. |
 | `findbuch:PersonProducer` | subclass of `prov:Person` | Person agents are people. |
 | `findbuch:Rule` | subclass of `prov:Plan` | A plan is an entity that represents a set of actions or steps intended by one or more agents. |
 | `findbuch:producedBy` | sub-property of `prov:wasAttributedTo` | Attribution ascribes an entity to an agent, with domain `prov:Entity` and range `prov:Agent`. Everything `findbuch:producedBy` serves, records, claims, rules, decisions and readings, is now an entity. |
