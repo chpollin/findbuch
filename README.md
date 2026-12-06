@@ -20,15 +20,15 @@ The template addresses researchers, archivists and librarians who want to survey
 
 The captured layer takes each record from its source unchanged. The record keeps its text fields as the source words them, names its source and points to the exact place where it stands. This layer alone gives a searchable Findbuch.
 
-<!-- fixture: musterland:catalogue musterland:agent musterland:snap -->
+<!-- fixture: ex:catalogue ex:agent ex:snap -->
 ```turtle
-musterland:p1 a findbuch:PlaceOfEvidence ;
-    findbuch:inSource musterland:catalogue ;
+ex:p1 a findbuch:PlaceOfEvidence ;
+    findbuch:inSource ex:catalogue ;
     findbuch:locator "S. 3, Zusammenfassung" ;
     findbuch:readOn "2026-01-08"^^xsd:date .
 
-musterland:r-estate a findbuch:Record ;
-    findbuch:inSource musterland:catalogue ;
+ex:r-estate a findbuch:Record ;
+    findbuch:inSource ex:catalogue ;
     findbuch:level findbuch:level-holding ;
     findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "NL 12" ;
@@ -37,36 +37,36 @@ musterland:r-estate a findbuch:Record ;
     dcterms:extent "53 Schreiben" ;
     findbuch:holderText "Stadtarchiv Musterstadt" ;
     findbuch:wording "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt" ;
-    findbuch:evidence musterland:p1 ;
+    findbuch:evidence ex:p1 ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The extent, the date and the holder stay text. `findbuch:wording` keeps the whole entry as the source gives it, and `findbuch:evidence` names the page.
 
 The derived layer holds what agents read out of the records afterwards, such as quantities, datings, connections with persons and subjects, and matches with authority files. Each derived claim points back to the record and the field it came from and repeats the words it read.
 
-<!-- fixture: musterland:r-estate musterland:p1 musterland:catalogue musterland:agent musterland:snap -->
+<!-- fixture: ex:r-estate ex:p1 ex:catalogue ex:agent ex:snap -->
 ```turtle
-musterland:q-estate-stated a findbuch:Quantity ;
-    findbuch:ofRecord musterland:r-estate ;
+ex:q-estate-stated a findbuch:Quantity ;
+    findbuch:ofRecord ex:r-estate ;
     findbuch:fromField dcterms:extent ;
     findbuch:wording "53 Schreiben" ;
     findbuch:value 53 ;
     findbuch:countingUnit findbuch:countingUnit-pieces ;
     findbuch:precision findbuch:precision-exact ;
-    findbuch:evidence musterland:p1 ;
+    findbuch:evidence ex:p1 ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The number 53 can now be summed and compared, and anyone can see that it was read from the extent field of record NL 12 and that no person has confirmed it yet.
 
-Both snippets use the prefix `findbuch:` for the terms of the model and `musterland:` for the data of an invented case. They rest on the source, agent and snapshot nodes of the test data, and `tests/check_snippets.py` validates them against the model.
+Two prefixes appear in the snippets. `findbuch:` marks the terms of the model. `ex:` marks the data of an invented example case and is a placeholder. A real case uses a prefix of its own in its place, named after the case. Both snippets rest on the source, agent and snapshot nodes of the test data, and `tests/check_snippets.py` validates them against the model.
 
 ### Working principles
 

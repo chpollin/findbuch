@@ -61,18 +61,18 @@ A state whose coverage is a selection says in words what the selecting source re
 
 ### In Turtle
 
-<!-- fixture: musterland:r-estate musterland:catalogue musterland:agent musterland:snap -->
+<!-- fixture: ex:r-estate ex:catalogue ex:agent ex:snap -->
 ```turtle
-musterland:state-estate-letters a findbuch:DescriptionState ;
-    findbuch:inSource musterland:catalogue ;
-    findbuch:ofRecord musterland:r-estate ;
+ex:state-estate-letters a findbuch:DescriptionState ;
+    findbuch:inSource ex:catalogue ;
+    findbuch:ofRecord ex:r-estate ;
     findbuch:depth findbuch:level-piece ;
     findbuch:coverage findbuch:coverage-selection ;
     findbuch:selection "Only the letters of Carl Muster are described piece by piece." ;
     findbuch:assertedBy findbuch:asserter-survey ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The questions US-02 and US-03 of the [specification](specification.md#epics-and-user-stories) ask how a source orders the records of a holding and how deeply each source describes it.

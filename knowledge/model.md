@@ -28,7 +28,7 @@ Findbuch Core is an application profile with a small vocabulary of its own. It d
 
 The vocabulary has one namespace, `findbuch:`, for the core, both extensions and all value lists, and its address `https://example.org/findbuch/` is a placeholder. The holdings and relations extensions stay separate files in the same namespace. The naming rule keeps the four kinds of term apart. A class is written UpperCamel and a property lowerCamel, and neither has a hyphen or ends in List. A value list is its stem followed by List, and a value is the stem of its list, a hyphen and its name, so the property `findbuch:status`, the list `findbuch:statusList` and the value `findbuch:status-proposal` cannot share a name. The stem is the name of the property the list serves wherever the list serves one. The shapes have a prefix of their own, `fbs:`, with an address outside the vocabulary namespace.
 
-The data of a case and the value lists of the case live in one case namespace with a short prefix. The invented case of the tests and snippets is Musterland, with the prefix `musterland:`, and its lists follow the same naming rule, as in `musterland:objectKindList` and `musterland:objectKind-letter`. How a real case declares its prefix is described in [Case files](procedure/case-files.md#how-a-case-declares-its-namespace).
+The data of a case and the value lists of the case live in one case namespace with a short prefix. In the snippets and the test data the prefix `ex:` stands for this case namespace. It belongs to an invented case and has the address `https://example.org/case/`, and it is a placeholder in every snippet. A real case replaces it with a prefix named after the case, such as `styria:`, and never writes `ex:` into its own data. The lists of the invented case follow the same naming rule as the model, as in `ex:objectKindList` and `ex:objectKind-letter`. How a real case declares its prefix is described in [Case files](procedure/case-files.md#how-a-case-declares-its-namespace).
 
 The model keeps its own terms and names the closest established term for each of them as an alignment. Where a class is a subclass of a PROV-O class, as a claim is a `prov:Entity` and a reading a `prov:Activity`, the axiom is stated. Every other correspondence is given with `rdfs:seeAlso`, which entails nothing, and a comment names the difference. An export into established vocabularies can be built from these alignments later.
 
@@ -41,7 +41,7 @@ Every claim says whether the source asserts it or the survey concluded it, who p
 
 Four terms collide with an established use of the same word. A source is always the source of metadata, while in German historical usage a Quelle often means the original. A record is always the metadata entry, while in archival usage and in RiC-O a record is the original document. An item is the physical object, while in OAI-PMH an item is the container of the metadata records about one resource. A copy claim concerns the metadata entry one source passes on from another, while a handwritten or photographic copy of a document is a form of transmission.
 
-The snippets are Turtle, because Turtle shows a pattern more readably than JSON-LD. They use the prefixes `findbuch:`, `musterland:`, `auth:` (`https://example.org/authority/`), `schema:`, `skos:`, `dcterms:`, `rdfs:` and `xsd:` without declaring them. A snippet that rests on nodes of the test data names them in a comment above it, and `tests/check_snippets.py` validates every snippet against the shapes, as [tests/README.md](../tests/README.md#snippets-and-definitions) describes. How a case delivers the same data as JSON-LD is shown once, in [Case files](procedure/case-files.md#how-a-case-declares-its-namespace).
+The snippets are Turtle, because Turtle shows a pattern more readably than JSON-LD. They use the prefixes `findbuch:`, `ex:`, `auth:` (`https://example.org/authority/`), `schema:`, `skos:`, `dcterms:`, `rdfs:` and `xsd:` without declaring them. A snippet that rests on nodes of the test data names them in a comment above it, and `tests/check_snippets.py` validates every snippet against the shapes, as [tests/README.md](../tests/README.md#snippets-and-definitions) describes. How a case delivers the same data as JSON-LD is shown once, in [Case files](procedure/case-files.md#how-a-case-declares-its-namespace).
 
 ## A record as the source gives it
 
@@ -166,26 +166,26 @@ It concerns the document. A record that passes on the metadata entry of another 
 A source needs at least one kind and a title, and may give its licence and landing page. The LLM agent that captured the record and the snapshot it stands in are explained in the next section and under [Snapshot](#snapshot), and the other snippets name these three nodes in their fixture comment.
 
 ```turtle
-musterland:catalogue a findbuch:Source ;
+ex:catalogue a findbuch:Source ;
     findbuch:sourceKind findbuch:sourceKind-findingAid ;
     dcterms:title "Katalog Nachlass Anna Beispiel" ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     findbuch:landingPage <https://example.org/catalogue/nl12> .
 
-musterland:agent a findbuch:LLMAgent ;
+ex:agent a findbuch:LLMAgent ;
     findbuch:model "example-model-1" ;
     findbuch:promptChecksum "sha256:5555 (invented)" .
 
-musterland:snap a findbuch:Snapshot ;
+ex:snap a findbuch:Snapshot ;
     findbuch:manifestChecksum "sha256:0000 (invented)" .
 
-musterland:p1 a findbuch:PlaceOfEvidence ;
-    findbuch:inSource musterland:catalogue ;
+ex:p1 a findbuch:PlaceOfEvidence ;
+    findbuch:inSource ex:catalogue ;
     findbuch:locator "S. 3, Zusammenfassung" ;
     findbuch:readOn "2026-01-08"^^xsd:date .
 
-musterland:r-estate a findbuch:Record ;
-    findbuch:inSource musterland:catalogue ;
+ex:r-estate a findbuch:Record ;
+    findbuch:inSource ex:catalogue ;
     findbuch:level findbuch:level-holding ;
     findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "NL 12" ;
@@ -194,11 +194,11 @@ musterland:r-estate a findbuch:Record ;
     dcterms:extent "53 Schreiben" ;
     findbuch:holderText "Stadtarchiv Musterstadt" ;
     findbuch:wording "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt" ;
-    findbuch:evidence musterland:p1 ;
+    findbuch:evidence ex:p1 ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The questions US-02 and US-13 of the [specification](specification.md#epics-and-user-stories) ask for records by holding and by holder text.
@@ -268,39 +268,39 @@ The status is the current one, and an earlier status follows from the dated deci
 
 An LLM agent needs exactly one model identifier, and a person at least one role and no model or prompt checksum. A rule needs its text and a status. A rule run needs nothing of its own, and every claim it produces names the rules it applied, so here the rule run that applied the confirmed rule produces a confirmed dating.
 
-<!-- fixture: musterland:r-estate musterland:p1 musterland:catalogue musterland:agent musterland:snap -->
+<!-- fixture: ex:r-estate ex:p1 ex:catalogue ex:agent ex:snap -->
 ```turtle
-musterland:expert a findbuch:PersonProducer ;
+ex:expert a findbuch:PersonProducer ;
     findbuch:role "Archivist, Stadtarchiv Musterstadt" .
 
-musterland:run-dates a findbuch:RuleRun .
+ex:run-dates a findbuch:RuleRun .
 
-musterland:d-estate a findbuch:Dating ;
-    findbuch:ofRecord musterland:r-estate ;
+ex:d-estate a findbuch:Dating ;
+    findbuch:ofRecord ex:r-estate ;
     findbuch:fromField dcterms:date ;
     findbuch:wording "1880–1925" ;
     findbuch:earliest "1880"^^xsd:gYear ;
     findbuch:latest "1925"^^xsd:gYear ;
-    findbuch:evidence musterland:p1 ;
+    findbuch:evidence ex:p1 ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:run-dates ;
-    findbuch:byRule musterland:rule-years ;
+    findbuch:producedBy ex:run-dates ;
+    findbuch:byRule ex:rule-years ;
     findbuch:status findbuch:status-confirmed ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 
-musterland:rule-years a findbuch:Rule ;
+ex:rule-years a findbuch:Rule ;
     findbuch:ruleText "Read a date written as two years joined by a dash as the earliest and the latest year." ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-confirmed .
 
-musterland:dec-years a findbuch:Decision ;
-    findbuch:decides musterland:rule-years ;
+ex:dec-years a findbuch:Decision ;
+    findbuch:decides ex:rule-years ;
     findbuch:verdict findbuch:status-confirmed ;
     findbuch:question "Does the rule read every date of the form 1880–1925 correctly?" ;
     findbuch:answer "Yes, checked on the entries of the estate." ;
-    findbuch:producedBy musterland:expert ;
+    findbuch:producedBy ex:expert ;
     findbuch:decidedOn "2026-01-21T09:15:00"^^xsd:dateTime ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The questions US-11 and US-12 ask what persons decided and which claims rest on a rule nobody confirmed.
@@ -331,38 +331,38 @@ The list is closed. The outcome is a hint for the person who decides. It is neve
 
 ### In Turtle
 
-<!-- fixture: musterland:r-draft musterland:p2 musterland:agent musterland:snap -->
+<!-- fixture: ex:r-draft ex:p2 ex:agent ex:snap -->
 ```turtle
-musterland:reading-draft-date a findbuch:Reading ;
-    findbuch:readingOf musterland:r-draft ;
+ex:reading-draft-date a findbuch:Reading ;
+    findbuch:readingOf ex:r-draft ;
     findbuch:question "Which day does the date of this entry name?" ;
     findbuch:answer "31 May 1892." ;
     findbuch:rawAnswer "{\"day\": \"1892-05-31\"}" ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:readOn "2026-01-12"^^xsd:date ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 
-musterland:d-draft-read a findbuch:Dating ;
-    findbuch:ofRecord musterland:r-draft ;
+ex:d-draft-read a findbuch:Dating ;
+    findbuch:ofRecord ex:r-draft ;
     findbuch:fromField dcterms:date ;
     findbuch:wording "31. Mai 1892" ;
     findbuch:earliest "1892-05-31"^^xsd:date ;
     findbuch:latest "1892-05-31"^^xsd:date ;
-    findbuch:evidence musterland:p2 ;
-    findbuch:basedOn musterland:reading-draft-date ;
+    findbuch:evidence ex:p2 ;
+    findbuch:basedOn ex:reading-draft-date ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 
-musterland:reading-draft-check a findbuch:Reading ;
-    findbuch:readingOf musterland:d-draft-read ;
+ex:reading-draft-check a findbuch:Reading ;
+    findbuch:readingOf ex:d-draft-read ;
     findbuch:question "Does the dating agree with the place of the entry in the catalogue?" ;
     findbuch:answer "The catalogue lists the draft between letters of April 1892, so the month may be misread." ;
     findbuch:outcome findbuch:outcome-doubts ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:readOn "2026-01-15"^^xsd:date ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The question US-18 asks for the readings behind a claim, and US-19 for the claims a reading doubts or contradicts.
@@ -412,30 +412,30 @@ The list is open, and a case adds units of its own in a scheme that extends it.
 
 ### In Turtle
 
-<!-- fixture: musterland:r-estate musterland:p1 musterland:catalogue musterland:agent musterland:snap -->
+<!-- fixture: ex:r-estate ex:p1 ex:catalogue ex:agent ex:snap -->
 ```turtle
-musterland:q-estate-stated a findbuch:Quantity ;
-    findbuch:ofRecord musterland:r-estate ;
+ex:q-estate-stated a findbuch:Quantity ;
+    findbuch:ofRecord ex:r-estate ;
     findbuch:fromField dcterms:extent ;
     findbuch:wording "53 Schreiben" ;
     findbuch:value 53 ;
     findbuch:countingUnit findbuch:countingUnit-pieces ;
     findbuch:precision findbuch:precision-exact ;
-    findbuch:evidence musterland:p1 ;
+    findbuch:evidence ex:p1 ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 
-musterland:q-estate-boxes a findbuch:Quantity ;
-    findbuch:ofRecord musterland:r-estate ;
+ex:q-estate-boxes a findbuch:Quantity ;
+    findbuch:ofRecord ex:r-estate ;
     findbuch:value 4 ;
     findbuch:countingUnit findbuch:countingUnit-boxes ;
     findbuch:precision findbuch:precision-exact ;
     findbuch:assertedBy findbuch:asserter-survey ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The questions US-04 and US-14 ask for the quantities of a record and for the records of a period.
@@ -481,29 +481,29 @@ Where the survey read the whole source instead of applying a rule, the reach nam
 
 ### In Turtle
 
-<!-- fixture: musterland:portal musterland:catalogue musterland:carl musterland:agent musterland:snap -->
+<!-- fixture: ex:portal ex:catalogue ex:carl ex:agent ex:snap -->
 ```turtle
-musterland:empty-portal-carl a findbuch:EmptyResult ;
-    findbuch:inSource musterland:portal ;
-    findbuch:searchedFor musterland:carl ;
+ex:empty-portal-carl a findbuch:EmptyResult ;
+    findbuch:inSource ex:portal ;
+    findbuch:searchedFor ex:carl ;
     findbuch:query "Muster, Carl" ;
     findbuch:emptyCase findbuch:emptyCase-noResult ;
     findbuch:assertedBy findbuch:asserter-survey ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 
-musterland:reach-catalogue a findbuch:Reach ;
-    findbuch:inSource musterland:catalogue ;
+ex:reach-catalogue a findbuch:Reach ;
+    findbuch:inSource ex:catalogue ;
     findbuch:query "Read the whole catalogue page by page." ;
     findbuch:countingUnit findbuch:countingUnit-records ;
     findbuch:populationState findbuch:populationState-measured ;
     findbuch:population 55 ;
     findbuch:selected 54 ;
     findbuch:assertedBy findbuch:asserter-survey ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The questions US-05 and US-08 ask where nothing was found and how much of each source was taken.
@@ -554,53 +554,53 @@ A copy is no independent witness, and counting the copy and its original as two 
 
 ### In Turtle
 
-<!-- fixture: musterland:catalogue musterland:portal musterland:agent musterland:expert musterland:snap -->
+<!-- fixture: ex:catalogue ex:portal ex:agent ex:expert ex:snap -->
 ```turtle
-musterland:p-card-cat a findbuch:PlaceOfEvidence ;
-    findbuch:inSource musterland:catalogue ;
+ex:p-card-cat a findbuch:PlaceOfEvidence ;
+    findbuch:inSource ex:catalogue ;
     findbuch:locator "S. 8, Nr. 2/9" ;
     findbuch:readOn "2026-01-08"^^xsd:date .
 
-musterland:p-card-portal a findbuch:PlaceOfEvidence ;
-    findbuch:inSource musterland:portal ;
+ex:p-card-portal a findbuch:PlaceOfEvidence ;
+    findbuch:inSource ex:portal ;
     findbuch:locator "Objekt 0420" ;
     findbuch:readOn "2026-01-10"^^xsd:date .
 
-musterland:r-card-cat a findbuch:Record ;
-    findbuch:inSource musterland:catalogue ;
+ex:r-card-cat a findbuch:Record ;
+    findbuch:inSource ex:catalogue ;
     findbuch:wording "2/9. Anna Beispiel an Carl Muster, Postkarte, 12. Juli 1910" ;
-    findbuch:evidence musterland:p-card-cat ;
+    findbuch:evidence ex:p-card-cat ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 
-musterland:r-card-portal a findbuch:Record ;
-    findbuch:inSource musterland:portal ;
+ex:r-card-portal a findbuch:Record ;
+    findbuch:inSource ex:portal ;
     findbuch:wording "Postkarte, Anna Beispiel an Carl Muster, 1910. Stadtarchiv Musterstadt" ;
-    findbuch:evidence musterland:p-card-portal ;
+    findbuch:evidence ex:p-card-portal ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 
-musterland:item-card a findbuch:Item .
+ex:item-card a findbuch:Item .
 
-musterland:same-card a findbuch:SameItem ;
-    findbuch:links musterland:r-card-cat, musterland:r-card-portal ;
-    findbuch:item musterland:item-card ;
+ex:same-card a findbuch:SameItem ;
+    findbuch:links ex:r-card-cat, ex:r-card-portal ;
+    findbuch:item ex:item-card ;
     findbuch:assertedBy findbuch:asserter-survey ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-confirmed ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 
-musterland:dec-card a findbuch:Decision ;
-    findbuch:decides musterland:same-card ;
+ex:dec-card a findbuch:Decision ;
+    findbuch:decides ex:same-card ;
     findbuch:verdict findbuch:status-confirmed ;
     findbuch:answer "Both entries describe the one postcard." ;
-    findbuch:producedBy musterland:expert ;
+    findbuch:producedBy ex:expert ;
     findbuch:decidedOn "2026-01-22"^^xsd:date ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The questions US-06, US-16 and US-17 ask which records are one object, one text or one unit of description, and which only pass on another entry.
@@ -623,18 +623,18 @@ A local node stands for a person, body, place or subject within one case, and re
 
 ### In Turtle
 
-<!-- fixture: musterland:agent musterland:snap -->
+<!-- fixture: ex:agent ex:snap -->
 ```turtle
-musterland:musterstadt a schema:Place ;
+ex:musterstadt a schema:Place ;
     schema:name "Musterstadt" .
 
-musterland:rec-musterstadt a findbuch:Reconciliation ;
-    findbuch:entity musterland:musterstadt ;
+ex:rec-musterstadt a findbuch:Reconciliation ;
+    findbuch:entity ex:musterstadt ;
     findbuch:candidate auth:g-310, auth:g-311 ;
     findbuch:assertedBy findbuch:asserter-survey ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The question US-15 asks which local persons are matched with which authority entries and which matches are open.
@@ -700,21 +700,21 @@ The list holds only the value for a missing licence. A licence itself is given a
 
 ### In Turtle
 
-<!-- fixture: musterland:r-letter-cat musterland:p9 musterland:portal musterland:catalogue musterland:agent musterland:snap -->
+<!-- fixture: ex:r-letter-cat ex:p9 ex:portal ex:catalogue ex:agent ex:snap -->
 ```turtle
-musterland:rep-letter-images a findbuch:Representation ;
-    findbuch:ofRecord musterland:r-letter-cat ;
+ex:rep-letter-images a findbuch:Representation ;
+    findbuch:ofRecord ex:r-letter-cat ;
     findbuch:form findbuch:form-imageSet ;
     findbuch:contentKind findbuch:contentKind-facsimile ;
     findbuch:portion findbuch:portion-whole ;
     findbuch:address <https://example.org/portal/object/0410/images> ;
     findbuch:provider "Kulturportal Musterland" ;
     findbuch:rights findbuch:rights-notStated ;
-    findbuch:evidence musterland:p9 ;
+    findbuch:evidence ex:p9 ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The question US-07 asks which records lead to a digital representation and under which rights.
@@ -723,26 +723,26 @@ The question US-07 asks which records lead to a digital representation and under
 
 A closed list is checked with `sh:in`, and a case cannot extend it. An open list has a core scheme, which may hold values or none. A case adds values in a scheme of its own that names the core scheme with `findbuch:extends`, and a value is accepted on an open-list property only if its scheme is the core scheme of that property or extends it, so a value of one list can never stand in for a value of another. Three open lists have no values in the model, and every case that uses them fills them, the object kinds of a record, the meanings of a statement and the asserting parties within a source. Where a case needs them, it also extends the kinds of source, counting units, evidence types and levels. A case list lives in the case namespace and follows the naming rule of the model, and, as in the model, every list it adds carries a definition and every value whose label alone does not say what it means carries one too.
 
-<!-- fixture: musterland:catalogue musterland:r-estate musterland:agent musterland:snap -->
+<!-- fixture: ex:catalogue ex:r-estate ex:agent ex:snap -->
 ```turtle
-musterland:objectKind-postcard a skos:Concept ;
-    skos:inScheme musterland:objectKindList ;
+ex:objectKind-postcard a skos:Concept ;
+    skos:inScheme ex:objectKindList ;
     skos:prefLabel "postcard"@en ;
     skos:definition "A card sent by post without an envelope."@en .
 
-musterland:p-card a findbuch:PlaceOfEvidence ;
-    findbuch:inSource musterland:catalogue ;
+ex:p-card a findbuch:PlaceOfEvidence ;
+    findbuch:inSource ex:catalogue ;
     findbuch:locator "S. 8, Nr. 2/10" ;
     findbuch:readOn "2026-01-08"^^xsd:date .
 
-musterland:r-card a findbuch:Record ;
-    findbuch:inSource musterland:catalogue ;
-    findbuch:within musterland:r-estate ;
-    findbuch:objectKind musterland:objectKind-postcard ;
+ex:r-card a findbuch:Record ;
+    findbuch:inSource ex:catalogue ;
+    findbuch:within ex:r-estate ;
+    findbuch:objectKind ex:objectKind-postcard ;
     findbuch:wording "2/10. Postkarte an Anna Beispiel, ohne Datum" ;
-    findbuch:evidence musterland:p-card ;
+    findbuch:evidence ex:p-card ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```

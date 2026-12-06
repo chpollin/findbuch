@@ -27,7 +27,7 @@ FILES = (
 EXAMPLE_IRI = "https://example.org/"
 PREFIXES = """
 PREFIX findbuch: <https://example.org/findbuch/>
-PREFIX musterland: <https://example.org/musterland/>
+PREFIX ex: <https://example.org/case/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 """
 CC_BY_NC_SA = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
@@ -40,7 +40,7 @@ QUESTIONS = [
         1,
         "Which records concern Duke Mustermund, in which meaning, in which source, at which place of evidence?",
         """SELECT ?record ?meaning ?source ?place WHERE {
-             ?s a findbuch:Statement ; findbuch:entity musterland:mustermund ; findbuch:ofRecord ?record ; findbuch:meaning ?meaning .
+             ?s a findbuch:Statement ; findbuch:entity ex:mustermund ; findbuch:ofRecord ?record ; findbuch:meaning ?meaning .
              ?record findbuch:inSource ?source .
              OPTIONAL { ?s findbuch:evidence ?place } }""",
         {
@@ -55,7 +55,7 @@ QUESTIONS = [
         2,
         "Which records does the catalogue place under the estate, at which level, of which kind, selected or candidate?",
         """SELECT ?record ?level ?kind ?state WHERE {
-             ?record findbuch:within musterland:r-estate ; findbuch:level ?level ; findbuch:objectKind ?kind ; findbuch:selectionState ?state }""",
+             ?record findbuch:within ex:r-estate ; findbuch:level ?level ; findbuch:objectKind ?kind ; findbuch:selectionState ?state }""",
         {
             ("r-draft", "level-piece", "objectKind-letter", "selectionState-selected"),
             ("r-cv", "level-piece", "objectKind-cv", "selectionState-selected"),
@@ -78,7 +78,7 @@ QUESTIONS = [
         3,
         "Down to which level and with what coverage does each source describe the estate?",
         """SELECT ?source ?depth ?coverage WHERE {
-             ?state a findbuch:DescriptionState ; findbuch:ofRecord musterland:r-estate ; findbuch:inSource ?source ;
+             ?state a findbuch:DescriptionState ; findbuch:ofRecord ex:r-estate ; findbuch:inSource ?source ;
                     findbuch:depth ?depth ; findbuch:coverage ?coverage }""",
         {("catalogue", "level-piece", "coverage-complete")},
     ),
@@ -86,7 +86,7 @@ QUESTIONS = [
         4,
         "Which quantities are derived from the estate record, in which unit, from which field, asserted by whom?",
         """SELECT ?value ?unit ?field ?asserter WHERE {
-             ?q a findbuch:Quantity ; findbuch:ofRecord musterland:r-estate ; findbuch:value ?value ; findbuch:countingUnit ?unit ; findbuch:assertedBy ?asserter .
+             ?q a findbuch:Quantity ; findbuch:ofRecord ex:r-estate ; findbuch:value ?value ; findbuch:countingUnit ?unit ; findbuch:assertedBy ?asserter .
              OPTIONAL { ?q findbuch:fromField ?field } }""",
         {
             ("53", "countingUnit-pieces", DCT_EXTENT, "asserter-source"),
@@ -99,7 +99,7 @@ QUESTIONS = [
         "For Anna Beispiel and for letters, which sources were not checked, searched without result, or state an absence?",
         """SELECT ?source ?case WHERE {
              ?e a findbuch:EmptyResult ; findbuch:inSource ?source ; findbuch:emptyCase ?case ; findbuch:searchedFor ?what .
-             FILTER (?what IN (musterland:anna, musterland:objectKind-letter)) }""",
+             FILTER (?what IN (ex:anna, ex:objectKind-letter)) }""",
         {
             ("portal", "emptyCase-noResult"),
             ("imageDb", "emptyCase-notChecked"),

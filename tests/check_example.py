@@ -30,7 +30,7 @@ from rdflib.term import Node
 
 ROOT = Path(__file__).resolve().parent.parent
 FB = Namespace("https://example.org/findbuch/")
-EX = Namespace("https://example.org/musterland/")
+EX = Namespace("https://example.org/case/")
 AUTH = Namespace("https://example.org/authority/")
 DCT = Namespace("http://purl.org/dc/terms/")
 SH = Namespace("http://www.w3.org/ns/shacl#")
@@ -48,7 +48,7 @@ CONFIRMED = FB["status-confirmed"]
 
 PREFIXES = {
     "findbuch": FB,
-    "musterland": EX,
+    "ex": EX,
     "auth": AUTH,
     "skos": SKOS,
     "schema": SCHEMA,
@@ -61,8 +61,8 @@ TURTLE_HEAD = "".join(f"@prefix {p}: <{ns}> .\n" for p, ns in PREFIXES.items())
 SPARQL_HEAD = "".join(f"PREFIX {p}: <{ns}>\n" for p, ns in PREFIXES.items())
 
 # Claim tails for patches: the survey or the source asserts, the agent produced, status proposal.
-SURVEY = "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot musterland:snap"
-SOURCE = "findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy musterland:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot musterland:snap"
+SURVEY = "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap"
+SOURCE = "findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap"
 
 Mutation = Callable[[Graph], object]
 
@@ -233,8 +233,8 @@ def _person_produces_confirmed_claim(g: Graph) -> None:
 
 # When the confirmation of same2 is withdrawn, it no longer names the item, and the item node goes.
 _DROP_ITEM = (
-    "DELETE WHERE { musterland:same2 findbuch:status ?s } ; DELETE WHERE { musterland:same2 findbuch:item ?i } ; "
-    "DELETE WHERE { musterland:item-letter17 ?p ?o } ; "
+    "DELETE WHERE { ex:same2 findbuch:status ?s } ; DELETE WHERE { ex:same2 findbuch:item ?i } ; "
+    "DELETE WHERE { ex:item-letter17 ?p ?o } ; "
 )
 
 
@@ -259,20 +259,18 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "RecordShape",
         EX["r-draft"],
         _patch(
-            update='DELETE WHERE { musterland:r-draft dcterms:date ?d } ; INSERT DATA { musterland:r-draft dcterms:date "1892-05-31"^^xsd:date }'
+            update='DELETE WHERE { ex:r-draft dcterms:date ?d } ; INSERT DATA { ex:r-draft dcterms:date "1892-05-31"^^xsd:date }'
         ),
     ),
     "record carries an interpreted link to a person": (
         "RecordShape",
         EX["r-draft"],
-        _patch(
-            update="INSERT DATA { musterland:r-draft dcterms:creator musterland:carl }"
-        ),
+        _patch(update="INSERT DATA { ex:r-draft dcterms:creator ex:carl }"),
     ),
     "record carries a property of a representation": (
         "RecordShape",
         EX["r-report"],
-        _patch(update='INSERT DATA { musterland:r-report findbuch:extent "2 Blatt" }'),
+        _patch(update='INSERT DATA { ex:r-report findbuch:extent "2 Blatt" }'),
     ),
     "selection state value outside its list": (
         "RecordShape",
@@ -303,8 +301,8 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "RecordShape",
         EX["r-letter-cat"],
         _patch(
-            add="musterland:item-b a findbuch:Item . musterland:samex a findbuch:SameItem ; findbuch:links musterland:r-letter-cat, musterland:r-cv ; findbuch:item musterland:item-b ; "
-            "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:expert ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
+            add="ex:item-b a findbuch:Item . ex:samex a findbuch:SameItem ; findbuch:links ex:r-letter-cat, ex:r-cv ; findbuch:item ex:item-b ; "
+            "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:expert ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot ex:snap ."
         ),
     ),
     "claim without asserter": (
@@ -363,7 +361,7 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "DerivedClaimShape",
         EX.qx,
         _patch(
-            add="musterland:qx a findbuch:Quantity ; findbuch:ofRecord musterland:r-report ; findbuch:fromField dcterms:extent ; findbuch:value 3 ; "
+            add="ex:qx a findbuch:Quantity ; findbuch:ofRecord ex:r-report ; findbuch:fromField dcterms:extent ; findbuch:value 3 ; "
             f"findbuch:countingUnit findbuch:countingUnit-sheets ; findbuch:precision findbuch:precision-exact ; {SURVEY} ."
         ),
     ),
@@ -397,10 +395,10 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "StatusShape",
         EX.qx,
         _patch(
-            add="musterland:run2 a findbuch:RuleRun ; findbuch:appliedRule musterland:unitRule . "
-            "musterland:qx a findbuch:Quantity ; findbuch:ofRecord musterland:r-miniature ; findbuch:value 1 ; findbuch:countingUnit musterland:countingUnit-decorations ; "
-            "findbuch:precision findbuch:precision-exact ; findbuch:byRule musterland:nameRule ; findbuch:assertedBy findbuch:asserter-survey ; "
-            "findbuch:producedBy musterland:run2 ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
+            add="ex:run2 a findbuch:RuleRun ; findbuch:appliedRule ex:unitRule . "
+            "ex:qx a findbuch:Quantity ; findbuch:ofRecord ex:r-miniature ; findbuch:value 1 ; findbuch:countingUnit ex:countingUnit-decorations ; "
+            "findbuch:precision findbuch:precision-exact ; findbuch:byRule ex:nameRule ; findbuch:assertedBy findbuch:asserter-survey ; "
+            "findbuch:producedBy ex:run2 ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot ex:snap ."
         ),
     ),
     "same-text claim confirmed without a person": (
@@ -439,17 +437,17 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "PersonShape",
         EX.agent2,
         _patch(
-            add='musterland:agent2 a findbuch:PersonProducer ; findbuch:model "example-model-1" ; findbuch:role "archivist" . '
-            "musterland:qx a findbuch:Quantity ; findbuch:ofRecord musterland:r-estate ; findbuch:value 1 ; findbuch:countingUnit findbuch:countingUnit-boxes ; "
-            "findbuch:precision findbuch:precision-exact ; findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:agent2 ; "
-            "findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
+            add='ex:agent2 a findbuch:PersonProducer ; findbuch:model "example-model-1" ; findbuch:role "archivist" . '
+            "ex:qx a findbuch:Quantity ; findbuch:ofRecord ex:r-estate ; findbuch:value 1 ; findbuch:countingUnit findbuch:countingUnit-boxes ; "
+            "findbuch:precision findbuch:precision-exact ; findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent2 ; "
+            "findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot ex:snap ."
         ),
     ),
     "rule run typed also as LLM agent": (
         "LLMAgentShape",
         EX.parser,
         _patch(
-            update='INSERT DATA { musterland:parser a findbuch:LLMAgent ; findbuch:model "m" }'
+            update='INSERT DATA { ex:parser a findbuch:LLMAgent ; findbuch:model "m" }'
         ),
     ),
     "llm agent without model": (
@@ -517,7 +515,7 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "item that no confirmed same-item claim names": (
         "ItemShape",
         EX["item-orphan"],
-        _patch(add="musterland:item-orphan a findbuch:Item ."),
+        _patch(add="ex:item-orphan a findbuch:Item ."),
     ),
     "state of description in another source than its record": (
         "DescriptionStateShape",
@@ -557,10 +555,10 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX.rx,
         _patch(
             add=_record(
-                "musterland:rx",
-                "musterland:catalogue",
-                "musterland:p2",
-                "findbuch:within musterland:r-cv ; findbuch:level findbuch:level-holding ;",
+                "ex:rx",
+                "ex:catalogue",
+                "ex:p2",
+                "findbuch:within ex:r-cv ; findbuch:level findbuch:level-holding ;",
             )
         ),
     ),
@@ -631,7 +629,7 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "DatingShape",
         EX.dx,
         _patch(
-            add='musterland:dx a findbuch:Dating ; findbuch:ofRecord musterland:r-report ; findbuch:earliest "1925"^^xsd:gYear ; '
+            add='ex:dx a findbuch:Dating ; findbuch:ofRecord ex:r-report ; findbuch:earliest "1925"^^xsd:gYear ; '
             f'findbuch:latest "1880"^^xsd:gYear ; {SURVEY} .'
         ),
     ),
@@ -654,7 +652,7 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "EmptyResultShape",
         EX["empty-open"],
         _patch(
-            update='INSERT DATA { musterland:empty-open findbuch:query "Beispiel" ; findbuch:evidence musterland:p6 }'
+            update='INSERT DATA { ex:empty-open findbuch:query "Beispiel" ; findbuch:evidence ex:p6 }'
         ),
     ),
     "measured reach without population": (
@@ -724,9 +722,9 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "SameTextShape",
         EX.textx,
         _patch(
-            add="musterland:textx a findbuch:SameText ; findbuch:links musterland:r-letter-cat, musterland:r-letter-ed ; "
-            "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:expert ; "
-            "findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
+            add="ex:textx a findbuch:SameText ; findbuch:links ex:r-letter-cat, ex:r-letter-ed ; "
+            "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:expert ; "
+            "findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot ex:snap ."
         ),
     ),
     "reading produced by a person": (
@@ -818,14 +816,14 @@ ACCEPTED: dict[str, Mutation] = {
         (EX["rep-iiif"], FB.contentKind, FB["contentKind-transcription"])
     ),
     "one digitised volume as representation of three records": _patch(
-        add="musterland:repv a findbuch:Representation ; findbuch:ofRecord musterland:r-draft, musterland:r-cv, musterland:r-letter-cat ; findbuch:form findbuch:form-iiif ; "
+        add="ex:repv a findbuch:Representation ; findbuch:ofRecord ex:r-draft, ex:r-cv, ex:r-letter-cat ; findbuch:form findbuch:form-iiif ; "
         "findbuch:contentKind findbuch:contentKind-facsimile ; findbuch:portion findbuch:portion-containing ; "
         f"findbuch:address <https://example.org/iiif/vol2> ; findbuch:rights findbuch:rights-notStated ; {SURVEY} ."
     ),
     "claim in two snapshots": _second_snapshot,
     "reach whose population the source states": _reach_population_stated_by_source,
     "reach of a source read in full without rule": _patch(
-        add='musterland:reachx a findbuch:Reach ; findbuch:inSource musterland:catalogue ; findbuch:query "Read the whole catalogue by hand." ; '
+        add='ex:reachx a findbuch:Reach ; findbuch:inSource ex:catalogue ; findbuch:query "Read the whole catalogue by hand." ; '
         "findbuch:countingUnit findbuch:countingUnit-records ; findbuch:populationState findbuch:populationState-measured ; "
         f"findbuch:population 55 ; findbuch:selected 55 ; {SURVEY} ."
     ),
@@ -835,107 +833,107 @@ ACCEPTED: dict[str, Mutation] = {
     "level from a case scheme": _level_from_case_scheme,
     "evidence type from a case scheme": _evidence_type_from_case_scheme,
     "source kind from a case scheme": _patch(
-        add="musterland:sourceKindList a skos:ConceptScheme ; findbuch:extends findbuch:sourceKindList . "
-        "musterland:sourceKind-dealer a skos:Concept ; skos:inScheme musterland:sourceKindList . "
-        'musterland:dealer a findbuch:Source ; findbuch:sourceKind musterland:sourceKind-dealer ; dcterms:title "Auktionskatalog 12" .'
+        add="ex:sourceKindList a skos:ConceptScheme ; findbuch:extends findbuch:sourceKindList . "
+        "ex:sourceKind-dealer a skos:Concept ; skos:inScheme ex:sourceKindList . "
+        'ex:dealer a findbuch:Source ; findbuch:sourceKind ex:sourceKind-dealer ; dcterms:title "Auktionskatalog 12" .'
     ),
     "source with two kinds": _patch(
-        add="musterland:calendar a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-edition, findbuch:sourceKind-findingAid ; "
+        add="ex:calendar a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-edition, findbuch:sourceKind-findingAid ; "
         'dcterms:title "Urkundenregesten" .'
     ),
     "rule run whose rules are all confirmed confirms a claim": _confirmed_rules_confirm_reach,
     "later decision of a person changes the status": _later_person_decision_doubts,
     "person corrects a decision on the same day, with times": _patch(
         update=_DROP_ITEM
-        + 'DELETE WHERE { musterland:dec1 findbuch:decidedOn ?t } ; INSERT DATA { musterland:dec1 findbuch:decidedOn "2026-01-20T10:00:00"^^xsd:dateTime . '
-        "musterland:same2 findbuch:status findbuch:status-doubted }",
-        add="musterland:decfix a findbuch:Decision ; findbuch:decides musterland:same2 ; findbuch:verdict findbuch:status-doubted ; findbuch:producedBy musterland:expert ; "
+        + 'DELETE WHERE { ex:dec1 findbuch:decidedOn ?t } ; INSERT DATA { ex:dec1 findbuch:decidedOn "2026-01-20T10:00:00"^^xsd:dateTime . '
+        "ex:same2 findbuch:status findbuch:status-doubted }",
+        add="ex:decfix a findbuch:Decision ; findbuch:decides ex:same2 ; findbuch:verdict findbuch:status-doubted ; findbuch:producedBy ex:expert ; "
         'findbuch:decidedOn "2026-01-20T15:00:00"^^xsd:dateTime .',
     ),
     "later decision of a person returns a claim to proposal": _patch(
         update=_DROP_ITEM
-        + "INSERT DATA { musterland:same2 findbuch:status findbuch:status-proposal }",
-        add="musterland:decback a findbuch:Decision ; findbuch:decides musterland:same2 ; findbuch:verdict findbuch:status-proposal ; findbuch:producedBy musterland:expert ; "
+        + "INSERT DATA { ex:same2 findbuch:status findbuch:status-proposal }",
+        add="ex:decback a findbuch:Decision ; findbuch:decides ex:same2 ; findbuch:verdict findbuch:status-proposal ; findbuch:producedBy ex:expert ; "
         'findbuch:decidedOn "2026-03-01"^^xsd:date .',
     ),
     "claim produced and confirmed by a person": _person_produces_confirmed_claim,
     "two authority files for one person as two reconciliations": _patch(
-        add=f"musterland:recx a findbuch:Reconciliation ; findbuch:ofRecord musterland:r-letter-ed ; findbuch:entity musterland:anna ; findbuch:candidate auth:gnd-1 ; {SURVEY} . "
-        f"musterland:recy a findbuch:Reconciliation ; findbuch:ofRecord musterland:r-letter-ed ; findbuch:entity musterland:anna ; findbuch:candidate auth:viaf-1 ; {SURVEY} ."
+        add=f"ex:recx a findbuch:Reconciliation ; findbuch:ofRecord ex:r-letter-ed ; findbuch:entity ex:anna ; findbuch:candidate auth:gnd-1 ; {SURVEY} . "
+        f"ex:recy a findbuch:Reconciliation ; findbuch:ofRecord ex:r-letter-ed ; findbuch:entity ex:anna ; findbuch:candidate auth:viaf-1 ; {SURVEY} ."
     ),
     "reconciliation with one candidate proposed by an agent": _patch(
-        add=f"musterland:recx a findbuch:Reconciliation ; findbuch:ofRecord musterland:r-work ; findbuch:entity musterland:mustermund ; findbuch:candidate auth:p-100 ; {SURVEY} ."
+        add=f"ex:recx a findbuch:Reconciliation ; findbuch:ofRecord ex:r-work ; findbuch:entity ex:mustermund ; findbuch:candidate auth:p-100 ; {SURVEY} ."
     ),
     "record with only its entry text": _patch(
-        add=_record("musterland:rx", "musterland:catalogue", "musterland:p11")
+        add=_record("ex:rx", "ex:catalogue", "ex:p11")
     ),
     "entry listed under two sections of a bibliography": _patch(
-        add=_record("musterland:sec1", "musterland:workIndex", "musterland:p7")
+        add=_record("ex:sec1", "ex:workIndex", "ex:p7")
         + " "
-        + _record("musterland:sec2", "musterland:workIndex", "musterland:p7")
+        + _record("ex:sec2", "ex:workIndex", "ex:p7")
         + " "
         + _record(
-            "musterland:rx",
-            "musterland:workIndex",
-            "musterland:p7",
-            "findbuch:within musterland:sec1, musterland:sec2 ;",
+            "ex:rx",
+            "ex:workIndex",
+            "ex:p7",
+            "findbuch:within ex:sec1, ex:sec2 ;",
         )
     ),
     "record with two landing pages": _patch(
-        update="INSERT DATA { musterland:r-letter-portal findbuch:landingPage <https://example.org/portal/permalink/0410> }"
+        update="INSERT DATA { ex:r-letter-portal findbuch:landingPage <https://example.org/portal/permalink/0410> }"
     ),
     "record with two holder texts": _patch(
-        update='INSERT DATA { musterland:r-report findbuch:holderText "Stadtarchiv Musterstadt" }'
+        update='INSERT DATA { ex:r-report findbuch:holderText "Stadtarchiv Musterstadt" }'
     ),
     "dating with only a latest date": _patch(
-        add=f'musterland:dx a findbuch:Dating ; findbuch:ofRecord musterland:r-cv ; findbuch:latest "1899"^^xsd:gYear ; {SURVEY} .'
+        add=f'ex:dx a findbuch:Dating ; findbuch:ofRecord ex:r-cv ; findbuch:latest "1899"^^xsd:gYear ; {SURVEY} .'
     ),
     "dating of a circa date as a span": _patch(
-        add='musterland:dx a findbuch:Dating ; findbuch:ofRecord musterland:r-cv ; findbuch:earliest "1885"^^xsd:gYear ; '
+        add='ex:dx a findbuch:Dating ; findbuch:ofRecord ex:r-cv ; findbuch:earliest "1885"^^xsd:gYear ; '
         f'findbuch:latest "1895"^^xsd:gYear ; {SURVEY} .'
     ),
     "later handwritten copy": _patch(
         add=_record(
-            "musterland:rx",
-            "musterland:catalogue",
-            "musterland:p11",
+            "ex:rx",
+            "ex:catalogue",
+            "ex:p11",
             "findbuch:transmission findbuch:transmission-laterCopy ;",
         )
     ),
     "holding described in two sources with different hierarchies": _patch(
         add=_record(
-            "musterland:h2",
-            "musterland:portal",
-            "musterland:p9",
+            "ex:h2",
+            "ex:portal",
+            "ex:p9",
             "findbuch:level findbuch:level-part ;",
         )
         + " "
         + _record(
-            "musterland:h2c",
-            "musterland:portal",
-            "musterland:p9",
-            "findbuch:within musterland:h2 ; findbuch:level findbuch:level-unit ;",
+            "ex:h2c",
+            "ex:portal",
+            "ex:p9",
+            "findbuch:within ex:h2 ; findbuch:level findbuch:level-unit ;",
         )
-        + " musterland:sameH a findbuch:SameUnit ; findbuch:links musterland:r-estate, musterland:h2 ; "
-        "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy musterland:expert ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot musterland:snap ."
+        + " ex:sameH a findbuch:SameUnit ; findbuch:links ex:r-estate, ex:h2 ; "
+        "findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:expert ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot ex:snap ."
     ),
     "aggregator record as copy of a catalogue record": _patch(
-        add=f"musterland:copyx a findbuch:CopyOf ; findbuch:copy musterland:r-letter-portal ; findbuch:original musterland:r-letter-cat ; {SURVEY} ."
+        add=f"ex:copyx a findbuch:CopyOf ; findbuch:copy ex:r-letter-portal ; findbuch:original ex:r-letter-cat ; {SURVEY} ."
     ),
     "same letter listed twice in one catalogue": _patch(
         add=_record(
-            "musterland:dup",
-            "musterland:catalogue",
-            "musterland:p11",
-            "findbuch:within musterland:r-estate ;",
+            "ex:dup",
+            "ex:catalogue",
+            "ex:p11",
+            "findbuch:within ex:r-estate ;",
         )
-        + f" musterland:samed a findbuch:SameItem ; findbuch:links musterland:dup, musterland:r-letter-cat ; {SURVEY} ."
+        + f" ex:samed a findbuch:SameItem ; findbuch:links ex:dup, ex:r-letter-cat ; {SURVEY} ."
     ),
     "claim resting on two readings": _patch(
-        add="musterland:readingx a findbuch:Reading ; findbuch:producedBy musterland:agent ; findbuch:readingOf musterland:p8 ; "
+        add="ex:readingx a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:p8 ; "
         'findbuch:question "Under which heading does the dataset list this record?" ; '
         'findbuch:answer "Under the heading of the work, not under a person." . '
-        "musterland:st-match findbuch:basedOn musterland:readingx ."
+        "ex:st-match findbuch:basedOn ex:readingx ."
     ),
     "reading with a raw answer": lambda g: g.add(
         (
@@ -945,37 +943,37 @@ ACCEPTED: dict[str, Mutation] = {
         )
     ),
     "reading that contradicts a dating": _patch(
-        add="musterland:readingc a findbuch:Reading ; findbuch:producedBy musterland:agent ; findbuch:readingOf musterland:d-clipping ; "
+        add="ex:readingc a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:d-clipping ; "
         'findbuch:question "Does the dating agree with what the clipping reports?" ; '
         'findbuch:answer "The clipping reports a lecture of 1902, which lies after the latest year of the dating." ; '
         "findbuch:outcome findbuch:outcome-contradicts ."
     ),
     "reading of a claim without outcome": _patch(
-        add="musterland:readingn a findbuch:Reading ; findbuch:producedBy musterland:agent ; findbuch:readingOf musterland:st-register ; "
+        add="ex:readingn a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:st-register ; "
         'findbuch:question "Which meanings does the register heading allow?" ; '
         'findbuch:answer "Author, subject or mentioned. The register does not say which." .'
     ),
     "contradicting reading leaves a confirmed claim confirmed": _patch(
-        add="musterland:readingk a findbuch:Reading ; findbuch:producedBy musterland:agent ; findbuch:readingOf musterland:same2 ; "
+        add="ex:readingk a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:same2 ; "
         'findbuch:question "Do the three records describe the same letter?" ; '
         'findbuch:answer "The portal record gives only the year, so it may describe another letter of 1921." ; '
         "findbuch:outcome findbuch:outcome-contradicts ."
     ),
     "record resting on the reading of its capture": _patch(
-        add="musterland:readingr a findbuch:Reading ; findbuch:producedBy musterland:parser ; findbuch:readingOf musterland:p12 ; "
+        add="ex:readingr a findbuch:Reading ; findbuch:producedBy ex:parser ; findbuch:readingOf ex:p12 ; "
         'findbuch:question "Split the entry at its first full stop into identifier and text." ; '
         'findbuch:answer "Identifier 2/2, text Lebenslauf, selbstverfasst, Fotokopie." . '
-        "musterland:r-cv findbuch:basedOn musterland:readingr ."
+        "ex:r-cv findbuch:basedOn ex:readingr ."
     ),
     "subject node as a SKOS concept with a label": _patch(
-        add='musterland:subject-music a skos:Concept ; skos:prefLabel "Musik"@de . '
-        "musterland:st-subject a findbuch:Statement ; findbuch:ofRecord musterland:r-clipping ; findbuch:entity musterland:subject-music ; "
-        "findbuch:meaning musterland:meaning-subject ; findbuch:evidenceType findbuch:evidenceType-text ; "
+        add='ex:subject-music a skos:Concept ; skos:prefLabel "Musik"@de . '
+        "ex:st-subject a findbuch:Statement ; findbuch:ofRecord ex:r-clipping ; findbuch:entity ex:subject-music ; "
+        "findbuch:meaning ex:meaning-subject ; findbuch:evidenceType findbuch:evidenceType-text ; "
         f"findbuch:linkControl findbuch:linkControl-nameMatch ; {SURVEY} ."
     ),
     "place node with an RDFS label": _patch(
-        add='musterland:musterstadt a schema:Place ; rdfs:label "Musterstadt" . '
-        f"musterland:recp a findbuch:Reconciliation ; findbuch:entity musterland:musterstadt ; findbuch:candidate auth:g-1 ; {SURVEY} ."
+        add='ex:musterstadt a schema:Place ; rdfs:label "Musterstadt" . '
+        f"ex:recp a findbuch:Reconciliation ; findbuch:entity ex:musterstadt ; findbuch:candidate auth:g-1 ; {SURVEY} ."
     ),
 }
 

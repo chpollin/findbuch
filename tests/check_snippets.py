@@ -10,7 +10,7 @@ marked json-ld is parsed as JSON-LD, with the context reference "../model/findbu
 replaced by the content of that file, so no network is used. The snippet graph is added to a base graph
 made of the model files, the case value lists of tests/fixtures/example.ttl (every concept and concept
 scheme in the case namespace) and the triples of the fixture nodes the snippet names in a marker line
-directly above its fence, such as <!-- fixture: musterland:catalogue musterland:agent musterland:snap -->. The base graph is validated with and without the
+directly above its fence, such as <!-- fixture: ex:catalogue ex:agent ex:snap -->. The base graph is validated with and without the
 snippet, with inference "none" and the model files in the data graph, and a violation counts only if
 it appears with the snippet and not without, so that the incomplete fixture nodes do not count.
 
@@ -45,7 +45,7 @@ MODEL_FILES = ("model/core.ttl", "model/holdings.ttl", "model/relations.ttl")
 SHAPE_FILES = ("model/core-shapes.ttl", "model/holdings.ttl", "model/relations.ttl")
 FIXTURE = ROOT / "tests" / "fixtures" / "example.ttl"
 FB = Namespace("https://example.org/findbuch/")
-CASE = "https://example.org/musterland/"
+CASE = "https://example.org/case/"
 SH = Namespace("http://www.w3.org/ns/shacl#")
 FENCE = re.compile(
     r"(?:<!-- fixture:(?P<nodes>[^>]*)-->\n)?```(?P<lang>turtle|json-ld)\n(?P<body>.*?)\n```",
@@ -54,7 +54,7 @@ FENCE = re.compile(
 # The prefixes every Turtle snippet may use without declaring them, as knowledge/model.md states.
 TURTLE_HEAD = """\
 @prefix findbuch:   <https://example.org/findbuch/> .
-@prefix musterland: <https://example.org/musterland/> .
+@prefix ex: <https://example.org/case/> .
 @prefix auth:       <https://example.org/authority/> .
 @prefix schema:     <https://schema.org/> .
 @prefix skos:       <http://www.w3.org/2004/02/skos/core#> .

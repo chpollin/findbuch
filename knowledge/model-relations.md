@@ -70,22 +70,22 @@ A printed name heading is a controlled term of the source where the source files
 
 ### In Turtle
 
-<!-- fixture: musterland:r-dataset musterland:p8 musterland:dataRepo musterland:mustermund musterland:vita musterland:agent musterland:snap -->
+<!-- fixture: ex:r-dataset ex:p8 ex:dataRepo ex:mustermund ex:vita ex:agent ex:snap -->
 ```turtle
-musterland:st-dataset-subject a findbuch:Statement ;
-    findbuch:ofRecord musterland:r-dataset ;
+ex:st-dataset-subject a findbuch:Statement ;
+    findbuch:ofRecord ex:r-dataset ;
     findbuch:fromField dcterms:description ;
     findbuch:wording "Vita Mustermundi" ;
-    findbuch:entity musterland:mustermund ;
-    findbuch:via musterland:vita ;
-    findbuch:meaning musterland:meaning-subject, musterland:meaning-mentioned ;
+    findbuch:entity ex:mustermund ;
+    findbuch:via ex:vita ;
+    findbuch:meaning ex:meaning-subject, ex:meaning-mentioned ;
     findbuch:evidenceType findbuch:evidenceType-text ;
     findbuch:linkControl findbuch:linkControl-nameMatch ;
-    findbuch:evidence musterland:p8 ;
+    findbuch:evidence ex:p8 ;
     findbuch:assertedBy findbuch:asserter-survey ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 The questions US-01, US-09 and US-10 of the [specification](specification.md#epics-and-user-stories) ask for the records connected with a person, the connections whose meaning is open and those that rest on a name match alone.

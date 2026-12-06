@@ -52,62 +52,62 @@ The case chooses how the register is written and records the choice in `knowledg
 
 ## How a case declares its namespace
 
-A case keeps its data and its own value lists in one namespace with a short prefix, and records prefix and address in `knowledge/case/data.md` under Base address. The Styrian case uses `styria:` and the Charlemagne case `charlemagne:`, each with an address of its own, and the template's tests use the invented `musterland:`. The vocabulary of the model keeps its prefix `findbuch:`, and a case never declares terms in it. A case list follows the naming rule of the model, a list is its stem followed by List and a value is the stem, a hyphen and its name, as in `musterland:objectKindList` and `musterland:objectKind-letter`.
+A case keeps its data and its own value lists in one namespace with a short prefix, and records prefix and address in `knowledge/case/data.md` under Base address. The Styrian case uses `styria:` and the Charlemagne case `charlemagne:`, each with an address of its own, and the snippets and tests of the template use `ex:` with the address `https://example.org/case/` as a placeholder for an invented case. Never write `ex:` into the data of a real case. The vocabulary of the model keeps its prefix `findbuch:`, and a case never declares terms in it. A case list follows the naming rule of the model, a list is its stem followed by List and a value is the stem, a hyphen and its name, as in `ex:objectKindList` and `ex:objectKind-letter`.
 
 The case lists are written once, as SKOS in `register/case-lists.ttl`, so that they are frozen with the register and the build reads them as they are. Each list and value has a label, every list a definition, every value whose label alone does not say what it means a definition too, and each value names one worked record with `skos:example`. `knowledge/case/data.md` describes the lists and links the file, and no other document repeats the values.
 
 In Turtle the case declares its prefix at the head of every file, beside the prefix of the model. The snippet below adds an object kind as `register/case-lists.ttl` would, and a record that uses it as the built graph holds it. The register is written without `findbuch:inSnapshot`, and the build creates the snapshot node from the manifest checksum recorded in `knowledge/case/data.md` and adds `findbuch:inSnapshot` to every claim, reading and decision.
 
-<!-- fixture: musterland:catalogue musterland:agent musterland:snap -->
+<!-- fixture: ex:catalogue ex:agent ex:snap -->
 ```turtle
 @prefix findbuch:   <https://example.org/findbuch/> .
-@prefix musterland: <https://example.org/musterland/> .
+@prefix ex: <https://example.org/case/> .
 
-musterland:objectKindList a skos:ConceptScheme ;
+ex:objectKindList a skos:ConceptScheme ;
     findbuch:extends findbuch:objectKindList ;
     skos:prefLabel "Object kinds of the Musterland case"@en ;
     skos:definition "What kind of object a record of a Musterland source describes, as the source classifies it."@en .
 
-musterland:objectKind-telegram a skos:Concept ;
-    skos:inScheme musterland:objectKindList ;
+ex:objectKind-telegram a skos:Concept ;
+    skos:inScheme ex:objectKindList ;
     skos:prefLabel "telegram"@en ;
     skos:definition "A message sent by telegraph and delivered on a printed form."@en ;
-    skos:example musterland:r-telegram .
+    skos:example ex:r-telegram .
 
-musterland:p-telegram a findbuch:PlaceOfEvidence ;
-    findbuch:inSource musterland:catalogue ;
+ex:p-telegram a findbuch:PlaceOfEvidence ;
+    findbuch:inSource ex:catalogue ;
     findbuch:locator "S. 11, Nr. 2/30" ;
     findbuch:readOn "2026-01-08"^^xsd:date .
 
-musterland:r-telegram a findbuch:Record ;
-    findbuch:inSource musterland:catalogue ;
-    findbuch:objectKind musterland:objectKind-telegram ;
+ex:r-telegram a findbuch:Record ;
+    findbuch:inSource ex:catalogue ;
+    findbuch:objectKind ex:objectKind-telegram ;
     findbuch:wording "2/30. Telegramm an Anna Beispiel, 1915" ;
-    findbuch:evidence musterland:p-telegram ;
+    findbuch:evidence ex:p-telegram ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy musterland:agent ;
+    findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot musterland:snap .
+    findbuch:inSnapshot ex:snap .
 ```
 
 In JSON-LD the case gives the shared context of the model and, after it, a context of its own that declares the case prefix. The path of the shared context is resolved against the address of the file that names it, so a file in `register/` names `../model/findbuch.context.jsonld` as below, and a build may write the content of the context in place of the reference so that its output stands alone. The shared context declares the prefixes `findbuch:`, `dcterms:`, `schema:`, `rdfs:`, `skos:` and `xsd:`, which local nodes and dates need, and it names every class and property of the model as a short term. It writes values of `readOn` as `xsd:date` and the values of list properties and of `searchedFor` as IRIs. The bounds of a dating and the date of a decision allow two datatypes each, so the context leaves them as they are written, and a case writes them as typed values with `@value` and `@type`. A plain string there fails the shapes, which is intended, since a plain string could be a year or a day. This is how a case delivers the same entry with its identifier and date as fields and a dating derived from the date.
 
-<!-- fixture: musterland:catalogue musterland:agent musterland:snap -->
+<!-- fixture: ex:catalogue ex:agent ex:snap -->
 ```json-ld
 {
-  "@context": ["../model/findbuch.context.jsonld", {"musterland": "https://example.org/musterland/"}],
+  "@context": ["../model/findbuch.context.jsonld", {"ex": "https://example.org/case/"}],
   "@graph": [
-    {"@id": "musterland:p-telegram", "@type": "PlaceOfEvidence", "inSource": "musterland:catalogue",
+    {"@id": "ex:p-telegram", "@type": "PlaceOfEvidence", "inSource": "ex:catalogue",
      "locator": "S. 11, Nr. 2/30", "readOn": "2026-01-08"},
-    {"@id": "musterland:r-telegram", "@type": "Record", "inSource": "musterland:catalogue",
+    {"@id": "ex:r-telegram", "@type": "Record", "inSource": "ex:catalogue",
      "identifier": "2/30", "date": "1915", "wording": "2/30. Telegramm an Anna Beispiel, 1915",
-     "evidence": "musterland:p-telegram", "assertedBy": "findbuch:asserter-source",
-     "producedBy": "musterland:agent", "status": "findbuch:status-proposal", "inSnapshot": "musterland:snap"},
-    {"@id": "musterland:d-telegram", "@type": "Dating", "ofRecord": "musterland:r-telegram",
+     "evidence": "ex:p-telegram", "assertedBy": "findbuch:asserter-source",
+     "producedBy": "ex:agent", "status": "findbuch:status-proposal", "inSnapshot": "ex:snap"},
+    {"@id": "ex:d-telegram", "@type": "Dating", "ofRecord": "ex:r-telegram",
      "fromField": "dcterms:date", "wording": "1915",
      "earliest": {"@value": "1915", "@type": "xsd:gYear"}, "latest": {"@value": "1915", "@type": "xsd:gYear"},
-     "evidence": "musterland:p-telegram", "assertedBy": "findbuch:asserter-source",
-     "producedBy": "musterland:agent", "status": "findbuch:status-proposal", "inSnapshot": "musterland:snap"}
+     "evidence": "ex:p-telegram", "assertedBy": "findbuch:asserter-source",
+     "producedBy": "ex:agent", "status": "findbuch:status-proposal", "inSnapshot": "ex:snap"}
   ]
 }
 ```
