@@ -214,7 +214,7 @@ EXPECTED: dict[int, list[list[tuple[str, ...]]]] = {
                 "findbuch:gapKind-noResult",
                 "ex:r-cv",
                 "None",
-                "Looked for an image link on the catalogue page of 2/2.",
+                "None",
             ),
             (
                 "ex:imageDb",
@@ -525,23 +525,23 @@ EXPECTED: dict[int, list[list[tuple[str, ...]]]] = {
             ),
             (
                 "ex:st-depicted",
-                "ex:nameRule",
-                "Select every record whose subject heading is the controlled term for Duke Mustermund.",
+                "ex:headingRule",
+                "Connect a record with the person its index term or register heading names, in the role the source gives, and where it gives none, once in each role the case allows.",
             ),
             (
                 "ex:st-register-author",
-                "ex:nameRule",
-                "Select every record whose subject heading is the controlled term for Duke Mustermund.",
+                "ex:headingRule",
+                "Connect a record with the person its index term or register heading names, in the role the source gives, and where it gives none, once in each role the case allows.",
             ),
             (
                 "ex:st-register-mentioned",
-                "ex:nameRule",
-                "Select every record whose subject heading is the controlled term for Duke Mustermund.",
+                "ex:headingRule",
+                "Connect a record with the person its index term or register heading names, in the role the source gives, and where it gives none, once in each role the case allows.",
             ),
             (
                 "ex:st-register-subject",
-                "ex:nameRule",
-                "Select every record whose subject heading is the controlled term for Duke Mustermund.",
+                "ex:headingRule",
+                "Connect a record with the person its index term or register heading names, in the role the source gives, and where it gives none, once in each role the case allows.",
             ),
         ],
     ],
@@ -746,7 +746,13 @@ EXPECTED: dict[int, list[list[tuple[str, ...]]]] = {
     ],
     23: [
         [
-            ("ex:d-work", "findbuch:status-confirmedByRule", "ex:dateRule"),
+            (
+                "ex:d-work",
+                "findbuch:status-confirmedByRule",
+                "ex:dateRule",
+                "ex:r-work",
+                "findbuch:status-proposal",
+            ),
         ],
     ],
 }

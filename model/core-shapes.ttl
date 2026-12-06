@@ -1,4 +1,4 @@
-# SHACL shapes of the Findbuch model. Draft 0.8.5. They state what must be complete and consistent.
+# SHACL shapes of the Findbuch model. Draft 0.9. They state what must be complete and consistent.
 # Validate with inference "none" and with core.ttl loaded into the data graph. Class targets and sh:class then follow
 # rdfs:subClassOf in the data graph, and no rdfs:range can make a node an instance of a class.
 # The shapes catch typical errors of agents. They do not make data trustworthy, and knowledge/model-method.md names what they leave
@@ -13,6 +13,12 @@
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+
+<https://example.org/findbuch-shapes> a owl:Ontology ;
+    dcterms:title "SHACL shapes of the Findbuch model"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "0.9" .
 
 # The prefixes of every SPARQL constraint.
 
@@ -22,7 +28,11 @@ fbs:prefixes
                [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
                [ sh:prefix "dcterms" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] ,
                [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] ,
-               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] .
+               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+               [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] ,
+               [ sh:prefix "schema" ; sh:namespace "https://schema.org/"^^xsd:anyURI ] ,
+               [ sh:prefix "rico" ; sh:namespace "https://www.ica.org/standards/RiC/ontology#"^^xsd:anyURI ] ,
+               [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] .
 
 # Open lists. A value is a concept whose scheme is the core scheme of the property or a case scheme that extends it
 # with findbuch:extends. So a value of one list cannot stand in for a value of another.
@@ -49,11 +59,12 @@ fbs:SelectionStateValueShape a sh:NodeShape ;
     sh:class skos:Concept ;
     sh:property [ sh:path ( skos:inScheme [ sh:zeroOrOnePath findbuch:extends ] ) ; sh:hasValue findbuch:selectionStateList ] .
 
-# A value counts as a core value only if it lies in the findbuch: namespace, so a case value cannot enter a core list
-# by naming the core scheme with skos:inScheme.
+# A value lies in one scheme. It counts as a core value only if it lies in the findbuch: namespace, so a case value
+# cannot enter a core list by naming the core scheme with skos:inScheme.
 
 fbs:CoreValueShape a sh:NodeShape ;
     sh:targetSubjectsOf skos:inScheme ;
+    sh:property [ sh:path skos:inScheme ; sh:maxCount 1 ] ;
     sh:sparql [
         sh:message "A value outside the findbuch: namespace names a core scheme." ;
         sh:prefixes fbs:prefixes ;
@@ -76,8 +87,9 @@ fbs:ExtendsShape a sh:NodeShape ;
         sh:select """
             SELECT $this WHERE { $this findbuch:extends ?core . FILTER (STRSTARTS(STR($this), STR(findbuch:))) }""" ] .
 
-# A field of the case lies in the case namespace. The model declares its own fields with rdfs:isDefinedBy, and the build
-# rejects a case file that writes a triple about a term of the findbuch: namespace.
+# A field of the case lies in the case namespace, outside every namespace the model uses. Within the model only
+# findbuch:holderText is a field, and the build rejects a case file that writes a triple about a term of the findbuch:
+# namespace.
 
 fbs:CaseFieldShape a sh:NodeShape ;
     sh:targetSubjectsOf rdfs:subPropertyOf ;
@@ -87,13 +99,16 @@ fbs:CaseFieldShape a sh:NodeShape ;
         sh:select """
             SELECT $this WHERE {
               $this rdfs:subPropertyOf findbuch:field .
-              FILTER NOT EXISTS { $this rdfs:isDefinedBy findbuch: }
+              FILTER ($this != findbuch:holderText)
               FILTER (STRSTARTS(STR($this), STR(findbuch:)) || STRSTARTS(STR($this), STR(dcterms:))
-                      || STRSTARTS(STR($this), STR(rdfs:)) || STRSTARTS(STR($this), STR(skos:)))
+                      || STRSTARTS(STR($this), STR(rdfs:)) || STRSTARTS(STR($this), STR(skos:))
+                      || STRSTARTS(STR($this), STR(prov:)) || STRSTARTS(STR($this), STR(schema:))
+                      || STRSTARTS(STR($this), STR(rico:)) || STRSTARTS(STR($this), STR(owl:))
+                      || STRSTARTS(STR($this), STR(xsd:)))
             }""" ] .
 
-# A case declares no subclass of a class of the model, since the shapes run without inference and would not see its
-# instances.
+# A case declares no subclass of a class of the model, since the questions and the build find the nodes of a class of
+# the model by their type without inference and would miss the instances of a subclass of the case.
 
 fbs:CaseClassShape a sh:NodeShape ;
     sh:targetSubjectsOf rdfs:subClassOf ;
@@ -102,8 +117,37 @@ fbs:CaseClassShape a sh:NodeShape ;
         sh:prefixes fbs:prefixes ;
         sh:select """
             SELECT $this ?value WHERE {
-              $this rdfs:subClassOf ?value . FILTER (STRSTARTS(STR(?value), STR(findbuch:)))
-              FILTER NOT EXISTS { $this rdfs:isDefinedBy findbuch: }
+              $this rdfs:subClassOf ?value .
+              FILTER (STRSTARTS(STR(?value), STR(findbuch:)) && !STRSTARTS(STR($this), STR(findbuch:)))
+            }""" ] .
+
+# A claim and a producer are abstract. A node typed with one of them is typed with one of its subclasses as well.
+
+fbs:AbstractClassShape a sh:NodeShape ;
+    sh:targetClass findbuch:Claim, findbuch:Producer ;
+    sh:sparql [
+        sh:message "A node is typed with an abstract class of the model and with none of its subclasses." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this a ?value . FILTER (?value IN (findbuch:Claim, findbuch:Producer))
+              FILTER NOT EXISTS { $this a ?subclass . ?subclass rdfs:subClassOf ?value }
+            }""" ] .
+
+# A property of the model whose declared domain is a class of the model stands only on a node of that class or of a
+# subclass of it. No shape infers a type from a domain.
+
+fbs:DomainShape a sh:NodeShape ;
+    sh:targetClass findbuch:Source, findbuch:Record, findbuch:PlaceOfEvidence, findbuch:Claim, findbuch:Producer,
+                   findbuch:Decision, findbuch:Snapshot, findbuch:Rule, findbuch:Reading ;
+    sh:sparql [
+        sh:message "A property of the model stands on a node outside its declared domain." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this ?path WHERE {
+              $this ?path ?value . ?path rdfs:domain ?domain .
+              FILTER (STRSTARTS(STR(?path), STR(findbuch:)) && STRSTARTS(STR(?domain), STR(findbuch:)))
+              FILTER NOT EXISTS { $this a/rdfs:subClassOf* ?domain }
             }""" ] .
 
 # A captured text field is a plain string, with or without a language tag.
@@ -190,6 +234,10 @@ fbs:StatusShape a sh:NodeShape ;
               ?d1 findbuch:decides $this ; findbuch:verdict ?v1 ; findbuch:decidedOn ?t1 ; findbuch:producedBy ?p1 . ?p1 a findbuch:PersonProducer .
               ?d2 findbuch:decides $this ; findbuch:verdict ?v2 ; findbuch:decidedOn ?t2 ; findbuch:producedBy ?p2 . ?p2 a findbuch:PersonProducer .
               FILTER (STR(?t1) = STR(?t2) && ?v1 != ?v2)
+              FILTER NOT EXISTS {
+                ?later findbuch:decides $this ; findbuch:decidedOn ?laterTime ; findbuch:producedBy ?lp . ?lp a findbuch:PersonProducer .
+                FILTER (STR(?laterTime) > STR(?t1))
+              }
             }""" ] ;
     sh:sparql [
         sh:message "Without a decision of a person the status is neither proposal nor confirmed by rule for a quantity or dating a rule program derived under rules that are all confirmed." ;
@@ -218,8 +266,9 @@ fbs:StatusShape a sh:NodeShape ;
             }""" ] .
 
 # Every source states how much of it the survey took, by a reach or by a gap not checked that names nothing, no record
-# and no part, and so says that the source was not checked at all. A gap about one kind, node or part says nothing
-# about the rest of the source.
+# and no part, and so says that the source was not checked at all, never by both. A gap about one kind, node or part
+# says nothing about the rest of the source. A placeholder source stands for finding aids not yet identified, so the
+# survey took nothing from it. A licence is an address, and a statement of rights in words is dcterms:rights.
 
 fbs:SourceShape a sh:NodeShape ;
     sh:targetClass findbuch:Source ;
@@ -228,6 +277,27 @@ fbs:SourceShape a sh:NodeShape ;
     sh:property [ sh:path dcterms:publisher ; sh:node fbs:PlainTextShape ] ;
     sh:property [ sh:path dcterms:issued ; sh:nodeKind sh:Literal ] ;
     sh:property [ sh:path findbuch:landingPage ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path dcterms:license ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path dcterms:rights ; sh:nodeKind sh:Literal ] ;
+    sh:sparql [
+        sh:message "The source has a reach and a gap not checked for the whole source." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              ?reach a findbuch:Reach ; findbuch:inSource $this .
+              ?gap a findbuch:Gap ; findbuch:inSource $this ; findbuch:gapKind findbuch:gapKind-notChecked .
+              FILTER NOT EXISTS { ?gap findbuch:ofRecord ?record }
+              FILTER NOT EXISTS { ?gap findbuch:refersTo ?part }
+              FILTER NOT EXISTS { ?gap findbuch:concerns ?kind }
+              FILTER NOT EXISTS { ?gap findbuch:entity ?node }
+            }""" ] ;
+    sh:sparql [
+        sh:message "A placeholder source has a reach." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this findbuch:sourceKind findbuch:sourceKind-placeholder . ?reach a findbuch:Reach ; findbuch:inSource $this .
+            }""" ] ;
     sh:sparql [
         sh:message "The source has no reach and no gap not checked for the whole source." ;
         sh:prefixes fbs:prefixes ;
@@ -362,17 +432,20 @@ fbs:QuantityShape a sh:NodeShape ;
                   sh:in ( findbuch:precision-exact findbuch:precision-approximate findbuch:precision-lowerBound findbuch:precision-upperBound ) ] ;
     sh:property [ sh:path findbuch:refersTo ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] .
 
-# The earliest date is not after the latest. A year counts from its first day as earliest and to its last day as latest.
-# A dating is exact, approximate or questioned by the source, and whether the source inferred the date is said apart.
+# The earliest date is not after the latest. A year counts from its first day as earliest and to its last day as latest,
+# and every date is written with a four-digit year. A dating is exact, approximate or questioned by the source, and
+# that the source marks the date as inferred is said apart, with true or not at all.
 
 fbs:DatingShape a sh:NodeShape ;
     sh:targetClass findbuch:Dating ;
     sh:property [ sh:path findbuch:ofRecord ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:Record ] ;
-    sh:property [ sh:path findbuch:earliest ; sh:maxCount 1 ; sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:date ] ) ] ;
-    sh:property [ sh:path findbuch:latest ; sh:maxCount 1 ; sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:date ] ) ] ;
+    sh:property [ sh:path findbuch:earliest ; sh:maxCount 1 ; sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:date ] ) ;
+                  sh:pattern "^[0-9]{4}(-|$)" ] ;
+    sh:property [ sh:path findbuch:latest ; sh:maxCount 1 ; sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:date ] ) ;
+                  sh:pattern "^[0-9]{4}(-|$)" ] ;
     sh:property [ sh:path findbuch:precision ; sh:maxCount 1 ;
                   sh:in ( findbuch:precision-exact findbuch:precision-approximate findbuch:precision-uncertain ) ] ;
-    sh:property [ sh:path findbuch:inferredBySource ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path findbuch:inferredBySource ; sh:maxCount 1 ; sh:datatype xsd:boolean ; sh:in ( true ) ] ;
     sh:property [ sh:path findbuch:refersTo ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] ;
     sh:or ( [ sh:property [ sh:path findbuch:earliest ; sh:minCount 1 ] ]
             [ sh:property [ sh:path findbuch:latest ; sh:minCount 1 ] ] ) ;
@@ -400,14 +473,7 @@ fbs:ConnectionShape a sh:NodeShape ;
                   sh:in ( findbuch:identityControl-authority findbuch:identityControl-sourceTerm findbuch:identityControl-nameMatch ) ] ;
     # An authority identifier given by the source is something the source says.
     sh:or ( [ sh:not [ sh:property [ sh:path findbuch:identityControl ; sh:hasValue findbuch:identityControl-authority ] ] ]
-            [ sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ] ) ;
-    sh:sparql [
-        sh:message "A holder is connected with a record that stands within another record of its source. The holder passes down from the top record." ;
-        sh:prefixes fbs:prefixes ;
-        sh:select """
-            SELECT $this ?value WHERE {
-              $this findbuch:role findbuch:role-holder ; findbuch:ofRecord ?value . ?value findbuch:within ?outer .
-            }""" ] .
+            [ sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ] ) .
 
 # A reconciliation names one candidate and says whether the local node is the candidate or a part of it. The survey may
 # reconcile a node without a record, and a candidate may be another local node, which is then typed and labelled like
@@ -513,19 +579,21 @@ fbs:RepresentationShape a sh:NodeShape ;
                   sh:or ( [ sh:nodeKind sh:Literal ] [ sh:nodeKind sh:IRI ; sh:not [ sh:class skos:Concept ] ] ) ] .
 
 # Not checked and searched without result are findings of the survey. A stated absence is said by the source. A gap
-# names what it concerns, a concept or a whole concept scheme, a local node, or both, and only a gap not checked may
-# name nothing. It concerns a whole source, a single record of that source, or a part of the source named in words.
+# names a kind of thing with findbuch:concerns, a concept or a whole concept scheme, a local node with findbuch:entity,
+# or both, and never the same node in both ways. Only a gap not checked may name neither. A part of the source is named
+# in words with findbuch:refersTo and a single entry with findbuch:ofRecord, and a gap that names nothing concerns the
+# whole source.
 
 fbs:GapShape a sh:NodeShape ;
     sh:targetClass findbuch:Gap ;
     sh:property [ sh:path findbuch:inSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:Source ] ;
     sh:property [ sh:path findbuch:concerns ; sh:or ( [ sh:class skos:Concept ] [ sh:class skos:ConceptScheme ] ) ] ;
-    sh:property [ sh:path findbuch:entity ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path findbuch:entity ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:disjoint findbuch:concerns ] ;
     sh:property [ sh:path findbuch:ofRecord ; sh:maxCount 1 ] ;
     sh:property [ sh:path findbuch:refersTo ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] ;
     sh:property [ sh:path findbuch:gapKind ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( findbuch:gapKind-notChecked findbuch:gapKind-noResult findbuch:gapKind-absenceStated ) ] ;
-    sh:node fbs:GapAboutShape, fbs:NoResultShape, fbs:NotCheckedShape, fbs:GapAsserterShape ;
+    sh:node fbs:GapAboutShape, fbs:NotCheckedShape, fbs:GapAsserterShape ;
     sh:sparql [
         sh:message "The record or the place of evidence of a gap lies in another source than the gap." ;
         sh:prefixes fbs:prefixes ;
@@ -540,10 +608,6 @@ fbs:GapAboutShape a sh:NodeShape ;
     sh:or ( [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-notChecked ] ]
             [ sh:property [ sh:path findbuch:concerns ; sh:minCount 1 ] ]
             [ sh:property [ sh:path findbuch:entity ; sh:minCount 1 ] ] ) .
-
-fbs:NoResultShape a sh:NodeShape ;
-    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-noResult ] ] ]
-            [ sh:property [ sh:path findbuch:query ; sh:minCount 1 ] ] ) .
 
 fbs:NotCheckedShape a sh:NodeShape ;
     sh:or ( [ sh:not [ sh:property [ sh:path findbuch:gapKind ; sh:hasValue findbuch:gapKind-notChecked ] ] ]
@@ -613,11 +677,13 @@ fbs:RuleShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:status ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( findbuch:status-proposal findbuch:status-confirmed findbuch:status-doubted findbuch:status-rejected ) ] .
 
-# Only persons decide, and a verdict is never proposal or confirmed by rule. A decision lies before the time its snapshot
-# was frozen.
+# Only persons decide, and a verdict is never proposal or confirmed by rule. A node that decides is typed as a decision.
+# A decision lies before the time its snapshot was frozen, so a graph with a decision names its snapshot.
 
 fbs:DecisionShape a sh:NodeShape ;
     sh:targetClass findbuch:Decision ;
+    sh:targetSubjectsOf findbuch:decides ;
+    sh:class findbuch:Decision ;
     sh:property [ sh:path findbuch:decides ; sh:minCount 1 ;
                   sh:or ( [ sh:class findbuch:Record ] [ sh:class findbuch:Claim ] [ sh:class findbuch:Rule ] ) ] ;
     sh:property [ sh:path findbuch:verdict ; sh:minCount 1 ; sh:maxCount 1 ;
@@ -633,7 +699,12 @@ fbs:DecisionShape a sh:NodeShape ;
             SELECT $this ?value WHERE {
               $this findbuch:decidedOn ?value . ?snapshot a findbuch:Snapshot ; dcterms:created ?frozen .
               FILTER (STR(?value) > STR(?frozen))
-            }""" ] .
+            }""" ] ;
+    sh:sparql [
+        sh:message "The graph names no snapshot." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this WHERE { FILTER NOT EXISTS { ?snapshot a findbuch:Snapshot } }""" ] .
 
 # A reading is the trace of an LLM agent or a rule program behind a proposal or a check. It is no claim and carries no status.
 # Its outcome is a hint for the person, and no status rule looks at it. A reading of an LLM agent states its question.

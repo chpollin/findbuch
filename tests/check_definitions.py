@@ -10,8 +10,8 @@ blockquote directly below it, if any, is its quoted definition. A value is a lis
 its compact IRI in backticks.
 
 Nine conditions must hold.
-- Every class and property of the findbuch: namespace has an English rdfs:label, a skos:definition and
-  rdfs:isDefinedBy naming the ontology.
+- Every class and property of the findbuch: namespace has an English rdfs:label and a skos:definition, and
+  every class, property, scheme and value of the namespace has rdfs:isDefinedBy naming the ontology.
 - Every class and property has a German rdfs:label, and every scheme and value a German skos:prefLabel.
 - Every class of the findbuch: namespace has a term entry whose blockquote equals its skos:definition, and
   the documents contain its English scope notes word for word.
@@ -207,6 +207,9 @@ def main() -> int:
         ):
             if expected not in entry:
                 errors.append(f"{place} the entry of {name} lacks {expected!r}")
+    for name, node in sorted({**schemes, **concepts}.items()):
+        if (node, RDFS.isDefinedBy, ONTOLOGY) not in graph:
+            errors.append(f"{name} has no rdfs:isDefinedBy naming the ontology")
     for name, node in sorted({**classes, **properties}.items()):
         if not _german(graph, node, RDFS.label):
             errors.append(f"{name} has no German rdfs:label")

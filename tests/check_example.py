@@ -154,7 +154,7 @@ def _decide(g: Graph, name: str, target: Node, verdict: Node) -> None:
 
 
 def _confirm_name_rule_by_person(g: Graph) -> None:
-    """The archivist confirms the selection rule. Records, connections and reaches stay proposals."""
+    """The archivist confirms the selection rule. Records and reaches stay proposals."""
     _decide(g, "dec-rule", EX.nameRule, CONFIRMED)
 
 
@@ -636,7 +636,7 @@ PLANTED: dict[str, tuple[str, Node, str, Mutation]] = {
         EX["st-depicted"],
         "neither proposal nor confirmed by rule",
         lambda g: [
-            _confirm_name_rule_by_person(g),
+            _decide(g, "dec-heading", EX.headingRule, CONFIRMED),
             g.set((EX["st-depicted"], FB.status, BY_RULE)),
         ],
     ),
@@ -724,7 +724,7 @@ PLANTED: dict[str, tuple[str, Node, str, Mutation]] = {
         "Less than 1 values on ex:agent->findbuch:llmName",
         lambda g: g.remove((EX.agent, FB.llmName, None)),
     ),
-    "LLM agent without checksum of its prompt": (
+    "LLM agent without checksum of its brief": (
         "LLMAgentShape",
         EX.agent,
         "Less than 1 values on ex:agent->findbuch:checksum",
@@ -1150,12 +1150,6 @@ PLANTED: dict[str, tuple[str, Node, str, Mutation]] = {
         "findbuch:linkKind-partOf not in list",
         lambda g: g.set((EX["rec-archive"], FB.matchKind, FB["linkKind-partOf"])),
     ),
-    "search without result lacks its query": (
-        "GapShape",
-        EX["empty-search"],
-        "fbs:NoResultShape",
-        lambda g: g.remove((EX["empty-search"], FB.query, None)),
-    ),
     "stated absence asserted by the survey": (
         "GapShape",
         EX["empty-stated"],
@@ -1280,15 +1274,6 @@ PLANTED: dict[str, tuple[str, Node, str, Mutation]] = {
         EX["st-sender"],
         "Less than 1 values on ex:st-sender->findbuch:role",
         lambda g: g.remove((EX["st-sender"], FB.role, None)),
-    ),
-    "holder connected with a record within another record": (
-        "ConnectionShape",
-        EX["st-holder-draft"],
-        "A holder is connected with a record that stands within",
-        _patch(
-            add="ex:st-holder-draft a findbuch:Connection ; findbuch:ofRecord ex:r-draft ; findbuch:entity ex:archive ; "
-            f"findbuch:role findbuch:role-holder ; findbuch:identityControl findbuch:identityControl-sourceTerm ; {SURVEY} ."
-        ),
     ),
     "connection with a name instead of a node": (
         "ConnectionShape",
@@ -1416,6 +1401,128 @@ PLANTED: dict[str, tuple[str, Node, str, Mutation]] = {
         "names another snapshot as well",
         _second_snapshot,
     ),
+    "untyped node that decides": (
+        "DecisionShape",
+        EX["dec-untyped"],
+        "Value does not have class findbuch:Decision",
+        _patch(
+            add="ex:dec-untyped findbuch:decides ex:same1 ; findbuch:verdict findbuch:status-doubted ; findbuch:producedBy ex:expert ; "
+            f'findbuch:decidedOn "{LATER}"^^xsd:dateTime .'
+        ),
+    ),
+    "decision in a graph without a snapshot": (
+        "DecisionShape",
+        EX.dec2,
+        "The graph names no snapshot",
+        lambda g: g.remove((EX.snap, None, None)),
+    ),
+    "case class that claims to be defined by the model": (
+        "CaseClassShape",
+        EX.LetterRecord,
+        "declared a subclass of a class of the model",
+        _patch(
+            add="ex:LetterRecord rdfs:subClassOf findbuch:Record ; rdfs:isDefinedBy findbuch: ."
+        ),
+    ),
+    "field in the model namespace that claims to be defined by the model": (
+        "CaseFieldShape",
+        FB.shelfmarkText,
+        "A field of the case lies in a namespace",
+        _patch(
+            add="findbuch:shelfmarkText rdfs:subPropertyOf findbuch:field ; rdfs:isDefinedBy findbuch: ."
+        ),
+    ),
+    "field of the case in the PROV namespace": (
+        "CaseFieldShape",
+        URIRef(f"{PROV}shelfmark"),  # outside the closed PROV namespace
+        "A field of the case lies in a namespace",
+        _patch(add="prov:shelfmark rdfs:subPropertyOf findbuch:field ."),
+    ),
+    "field of the case in the schema.org namespace": (
+        "CaseFieldShape",
+        URIRef(f"{SDO}shelfmark"),  # outside the closed schema.org namespace
+        "A field of the case lies in a namespace",
+        _patch(add="schema:shelfmark rdfs:subPropertyOf findbuch:field ."),
+    ),
+    "value in two schemes": (
+        "CoreValueShape",
+        EX["objectKind-clipping"],
+        "More than 1 values on ex:objectKind-clipping->skos:inScheme",
+        lambda g: g.add((EX["objectKind-clipping"], SKOS.inScheme, EX.unitList)),
+    ),
+    "node typed only as a claim": (
+        "AbstractClassShape",
+        EX.cx,
+        "typed with an abstract class of the model",
+        _patch(add=f"ex:cx a findbuch:Claim ; {SURVEY} ."),
+    ),
+    "node typed only as a producer": (
+        "AbstractClassShape",
+        EX.px,
+        "typed with an abstract class of the model",
+        _patch(add="ex:px a findbuch:Producer ."),
+    ),
+    "holder text on a quantity": (
+        "DomainShape",
+        EX["q-stated"],
+        "outside its declared domain",
+        lambda g: g.add(
+            (EX["q-stated"], FB.holderText, Literal("Stadtarchiv Musterstadt"))
+        ),
+    ),
+    "gap that names one node as local node and as kind": (
+        "GapShape",
+        EX["empty-forms"],
+        "->findbuch:concerns == findbuch:formList",
+        lambda g: g.add((EX["empty-forms"], FB.entity, FB.formList)),
+    ),
+    "inferred by the source given as false": (
+        "DatingShape",
+        EX["d-copy"],
+        'Literal("false" = False, datatype=xsd:boolean) not in list',
+        lambda g: g.set((EX["d-copy"], FB.inferredBySource, Literal(False))),
+    ),
+    "dating with a year of three digits": (
+        "DatingShape",
+        EX["d-work"],
+        "does not match pattern '^[0-9]{4}(-|$)'",
+        lambda g: g.set(
+            (
+                EX["d-work"],
+                FB.earliest,
+                Literal("800", datatype=XSD.gYear, normalize=False),
+            )
+        ),
+    ),
+    "source with a reach and a gap not checked for the whole source": (
+        "SourceShape",
+        EX.portal,
+        "has a reach and a gap not checked",
+        _patch(
+            add=f"ex:gp a findbuch:Gap ; findbuch:inSource ex:portal ; {UNCHECKED} ; {SURVEY} ."
+        ),
+    ),
+    "placeholder source with a reach": (
+        "SourceShape",
+        EX.parish,
+        "A placeholder source has a reach",
+        _patch(
+            add="ex:rp a findbuch:Reach ; findbuch:inSource ex:parish ; findbuch:byRule ex:readAll ; findbuch:unit findbuch:unit-records ; "
+            f"findbuch:entriesTaken 0 ; {SURVEY} ."
+        ),
+    ),
+    "licence of a source in words": (
+        "SourceShape",
+        EX.catalogue,
+        "Value is not of Node Kind sh:IRI",
+        lambda g: g.set((EX.catalogue, DCT.license, Literal("CC0 laut Impressum"))),
+    ),
+    "rights of a source as an address": (
+        "SourceShape",
+        EX.imageDb,
+        "Value is not of Node Kind sh:Literal",
+        lambda g: g.set((EX.imageDb, DCT.rights, URIRef("https://example.org/terms"))),
+    ),
 }
 
 # Correct data that the shapes must accept.
@@ -1448,9 +1555,6 @@ ACCEPTED: dict[str, Mutation] = {
     ),
     "dating approximate and inferred by the source": lambda g: g.add(
         (EX["d-copy"], FB.precision, FB["precision-approximate"])
-    ),
-    "dating the source does not mark as inferred": lambda g: g.set(
-        (EX["d-copy"], FB.inferredBySource, Literal(False))
     ),
     "dating stated as exact": lambda g: g.add(
         (EX["d-draft"], FB.precision, FB["precision-exact"])
@@ -1505,7 +1609,7 @@ ACCEPTED: dict[str, Mutation] = {
     "case class outside the model": _patch(
         add="ex:Letter rdfs:subClassOf schema:CreativeWork ."
     ),
-    "selection rule confirmed by a person leaves records, connections and reaches proposals": _confirm_name_rule_by_person,
+    "selection rule confirmed by a person leaves records and reaches proposals": _confirm_name_rule_by_person,
     "rule program under a confirmed rule leaves a reconciliation a proposal": lambda g: [
         g.set((EX["rec-anna"], FB.producedBy, EX.parser)),
         g.add((EX["rec-anna"], FB.byRule, EX.unitRule)),
@@ -1590,9 +1694,7 @@ ACCEPTED: dict[str, Mutation] = {
             "findbuch:within ex:r-estate ; findbuch:level findbuch:level-file ;",
         )
     ),
-    # The holder moves up to the group of holdings, the top record of the catalogue.
     "holding within a group of holdings of the same source": _patch(
-        update="DELETE DATA { ex:st-holder findbuch:ofRecord ex:r-estate } ; INSERT DATA { ex:st-holder findbuch:ofRecord ex:rg }",
         add=_record(
             "ex:rg",
             "ex:catalogue",
@@ -1613,10 +1715,7 @@ ACCEPTED: dict[str, Mutation] = {
             "findbuch:within ex:sec1, ex:sec2 ;",
         )
     ),
-    # The holder moves up to the portal group, the top record of the portal.
     "portal entry within a portal group and part of a holding of a finding aid": _patch(
-        update="DELETE DATA { ex:st-holder-portal findbuch:ofRecord ex:r-letter-portal } ; "
-        "INSERT DATA { ex:st-holder-portal findbuch:ofRecord ex:pg }",
         add=_record(
             "ex:pg",
             "ex:portal",
@@ -1689,7 +1788,7 @@ ACCEPTED: dict[str, Mutation] = {
     ),
     "every entry taken looked through without a digital form": _patch(
         add="ex:gapw a findbuch:Gap ; findbuch:inSource ex:report ; findbuch:concerns findbuch:formList ; "
-        f'findbuch:gapKind findbuch:gapKind-noResult ; findbuch:query "Looked for an image link in every entry taken." ; {SURVEY} .'
+        f'findbuch:gapKind findbuch:gapKind-noResult ; skos:note "Looked for an image link in every entry taken." ; {SURVEY} .'
     ),
     "gap that names a node and a concept": _patch(
         add="ex:gapz a findbuch:Gap ; findbuch:inSource ex:report ; findbuch:entity ex:carl ; findbuch:concerns ex:objectKind-letter ; "
@@ -1741,6 +1840,22 @@ ACCEPTED: dict[str, Mutation] = {
         add='ex:musterstadt a schema:Place ; rdfs:label "Musterstadt" . '
         "ex:recp a findbuch:Reconciliation ; findbuch:entity ex:musterstadt ; findbuch:candidate auth:g-1 ; "
         f"findbuch:matchKind findbuch:matchKind-same ; {SURVEY} ."
+    ),
+    "edition letter with a holder of its own within a section of the edition": _patch(
+        add="ex:st-holder-ed a findbuch:Connection ; findbuch:ofRecord ex:r-letter-ed ; findbuch:entity ex:library ; "
+        "findbuch:role findbuch:role-holder ; findbuch:basis findbuch:basis-text ; "
+        f"findbuch:identityControl findbuch:identityControl-nameMatch ; {SURVEY} ."
+    ),
+    "tie of two decisions settled by a later decision": lambda g: [
+        _decision(g, "dec-tie", EX.same2, FB["status-doubted"], "2026-01-20T14:00:00Z"),
+        _decide(g, "dec-settle", EX.same2, CONFIRMED),
+    ],
+    "dating of a year before 1000 written with four digits": _patch(
+        add='ex:dy a findbuch:Dating ; findbuch:ofRecord ex:r-work ; findbuch:earliest "0800"^^xsd:gYear ; '
+        f'findbuch:latest "0850"^^xsd:gYear ; {SURVEY} .'
+    ),
+    "search without result that records no query": lambda g: g.remove(
+        (EX["empty-search"], FB.query, None)
     ),
 }
 

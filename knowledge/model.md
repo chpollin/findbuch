@@ -11,7 +11,7 @@ created: 2026-12-05
 updated: 2026-12-06
 language: en
 version: "0.5.0"
-model-version: "0.8.5"
+model-version: "0.9"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Domain knowledge template
@@ -21,7 +21,7 @@ related: [model-alignment, model-method, specification]
 ---
 # Findbuch model
 
-This document explains draft 0.8.5 of the Findbuch model one pattern at a time. The field `version` above counts revisions of this document, and `model-version` names the model draft it describes. Each pattern says in plain language what situation it records, gives the classes and value lists it uses with their definitions and scope notes, and shows a Turtle snippet. The definitions and scope notes are quoted from [model/core.ttl](../model/README.md), which is canonical, and `tests/check_definitions.py` fails when a quotation here differs from it. The correspondences with established vocabularies are in [model-alignment.md](model-alignment.md), and how the model is developed and tested is in [model-method.md](model-method.md).
+This document explains draft 0.9 of the Findbuch model one pattern at a time. The field `version` above counts revisions of this document, and `model-version` names the model draft it describes. Each pattern says in plain language what situation it records, gives the classes and value lists it uses with their definitions and scope notes, and shows a Turtle snippet. The definitions and scope notes are quoted from [model/core.ttl](../model/README.md), which is canonical, and `tests/check_definitions.py` fails when a quotation here differs from it. The correspondences with established vocabularies are in [model-alignment.md](model-alignment.md), and how the model is developed and tested is in [model-method.md](model-method.md).
 
 ## Overview
 
@@ -59,11 +59,11 @@ All terms stand in one vocabulary file and are checked by one shapes file. A bui
 
 ## How the model is built
 
-The Findbuch model is an application profile with a small vocabulary of its own. It declares RDFS classes and properties, SKOS value lists and SHACL shapes, and takes the text fields of a record from Dublin Core terms. It adds no logical axioms beyond its subclass and sub-property relations to PROV-O and Dublin Core and assumes no reasoner. Validation runs with inference none and with the model file loaded into the data graph, so that SHACL class targets follow `rdfs:subClassOf` and no declared range makes a node an instance of a class.
+The Findbuch model is an application profile with a small vocabulary of its own. It declares RDFS classes and properties, SKOS value lists and SHACL shapes, and takes the text fields of a record from Dublin Core terms. It states no axioms beyond domain, range, subclass and sub-property statements and assumes no reasoner. Validation runs with inference none and with the model file loaded into the data graph, so that SHACL class targets follow `rdfs:subClassOf` and no declared domain or range makes a node an instance of a class. One shape reads the declared domains the other way round and rejects a property of the model on a node of another class of the model, such as a holder text on a quantity.
 
-The vocabulary has one namespace, `findbuch:`, for all classes, properties and value lists, and its address `https://example.org/findbuch/` is a placeholder. The ontology header gives title, description, licence, version and dates, and every class and property names the ontology with `rdfs:isDefinedBy`. Every class and property has an English and a German label, and every list and value an English and a German preferred label. The naming rule keeps the four kinds of term apart. A class is written UpperCamel and a property lowerCamel, and neither has a hyphen or ends in List. A value list is its stem followed by List, and a value is the stem of its list, a hyphen and its name, so the property `findbuch:status`, the list `findbuch:statusList` and the value `findbuch:status-proposal` cannot share a name. The stem is the name of the property the list serves wherever the list serves one, and `findbuch:asserterList`, which serves `findbuch:assertedBy`, is the one list whose stem names the value and not the property. The shapes have a prefix of their own, `fbs:`, with an address outside the vocabulary namespace.
+The vocabulary has one namespace, `findbuch:`, for all classes, properties and value lists, and its address `https://example.org/findbuch/` is a placeholder. The ontology header gives title, description, licence, version, version address, prior version, preferred prefix and dates, and every class, property, list and value names the ontology with `rdfs:isDefinedBy`. Every value without a broader value is a top concept of its list. The shapes graph has a header of its own with title, version and licence. Every class and property has an English and a German label, and every list and value an English and a German preferred label. The naming rule keeps the four kinds of term apart. A class is written UpperCamel and a property lowerCamel, and neither has a hyphen or ends in List. A value list is its stem followed by List, and a value is the stem of its list, a hyphen and its name, so the property `findbuch:status`, the list `findbuch:statusList` and the value `findbuch:status-proposal` cannot share a name. The stem is the name of the property the list serves wherever the list serves one, and `findbuch:asserterList`, which serves `findbuch:assertedBy`, is the one list whose stem names the value and not the property. The shapes have a prefix of their own, `fbs:`, with an address outside the vocabulary namespace.
 
-The data of a case and the value lists of the case live in one case namespace with a short prefix. In the snippets and the test data the prefix `ex:` stands for this case namespace. It belongs to an invented case and has the address `https://example.org/case/`, and it is a placeholder in every snippet. A real case replaces it with a prefix named after the case, such as `styria:`, and never writes `ex:` into its own data. The lists of the invented case follow the same naming rule as the model, as in `ex:objectKindList` and `ex:objectKind-letter`. A value of a case list lies in the case namespace and never in a core list. A case file states nothing about a term of the `findbuch:` namespace and declares no subclass of a class of the model, and the shapes reject a case field or a case subclass that tries. How a real case declares its prefix is described in [Case files](procedure/case-files.md#how-a-case-declares-its-namespace).
+The data of a case and the value lists of the case live in one case namespace with a short prefix. In the snippets and the test data the prefix `ex:` stands for this case namespace. It belongs to an invented case and has the address `https://example.org/case/`, and it is a placeholder in every snippet. A real case replaces it with a prefix named after the case, such as `styria:`, and never writes `ex:` into its own data. The lists of the invented case follow the same naming rule as the model, as in `ex:objectKindList` and `ex:objectKind-letter`. A value of a case list lies in the case namespace and never in a core list. A case file states nothing about a term of the `findbuch:` namespace and declares no subclass of a class of the model, since the questions and the build find the nodes of a class by their type without inference and would miss the instances of such a subclass. The shapes reject a case field or a case subclass that tries. A case adds fields to records only, and a claim carries the properties the model names for it, `skos:note` and `rdfs:seeAlso`. How a real case declares its prefix is described in [Case files](procedure/case-files.md#how-a-case-declares-its-namespace).
 
 The model keeps its own terms and names the closest established term for each of them as an alignment. Where a class is a subclass of a PROV-O class, as a claim and a reading are each a `prov:Entity` and a place of evidence a `prov:Location`, the axiom is stated, and so are the sub-properties `findbuch:producedBy` of `prov:wasAttributedTo`, `findbuch:within` of `dcterms:isPartOf` and `findbuch:decidedOn` of `dcterms:created`. Every other correspondence is given with `rdfs:seeAlso`, which entails nothing, and a comment names the difference.
 
@@ -93,11 +93,11 @@ The catalogue of the estate of Anna Beispiel opens with an entry for the estate 
 
 `findbuch:Source`, German label Quelle.
 
-> A catalogue, inventory, database, edition, bibliography or portal in which entries stand.
+> A finding aid, an aggregator, an edition, a bibliography, a report or study, or a dataset in which entries stand.
 
 A source is the container of entries and never the institution that publishes it. Where the finding aids of an institution are not yet identified, a source of the kind findbuch:sourceKind-placeholder stands for them, titled with the name of the institution, until they are known.
 
-A source needs a title, read from the document, and may give its licence and its `findbuch:landingPage`. A printed source may give its publisher with `dcterms:publisher` and its year with `dcterms:issued`, both in the words of its title page. It may name its kinds with `findbuch:sourceKind`, which is recommended and left out where nothing states the kind and naming one would be an inference. Every source has at least one reach, or a gap not checked that names nothing, where the survey has only listed the source.
+A source needs a title, read from the document, and may give its `findbuch:landingPage`, its licence as an address with `dcterms:license` and a statement of rights in words with `dcterms:rights`. A printed source may give its publisher with `dcterms:publisher` and its year with `dcterms:issued`, both in the words of its title page. It may name its kinds with `findbuch:sourceKind`, which is recommended and left out where nothing states the kind and naming one would be an inference. Every source has at least one reach, or a gap not checked that names nothing, where the survey has only listed the source, and never both. A placeholder source has no reach.
 
 #### Record
 
@@ -115,7 +115,7 @@ A record may sit within another record of the same source with `findbuch:within`
 
 #### Fields of the case
 
-The property `findbuch:field` is a text field of an entry in the words of the source, and `findbuch:holderText` is one. A case that captures a column of its sources the model does not name, such as the shelfmark of the holder or the word the source uses for its level, declares it in its case namespace as a sub-property of `findbuch:field`, with a label and a definition, and writes it as a plain literal on the record. The shapes accept such a field only where it is declared as a direct sub-property, since no inference runs, and reject a field declared in the namespace of the model, of Dublin Core, of RDFS or of SKOS. A derived claim may name a field of the case as the field it was read from. A field of the case never carries an address, a value of a list or an interpretation, which belong to claims.
+The property `findbuch:field` is a text field of an entry in the words of the source, and `findbuch:holderText` is one. A case that captures a column of its sources the model does not name, such as the shelfmark of the holder or the word the source uses for its level, declares it in its case namespace as a sub-property of `findbuch:field`, with a label and a definition, and writes it as a plain literal on the record. The shapes accept such a field only where it is declared as a direct sub-property, since no inference runs, and reject a field declared in a namespace the model uses, which are those of the model, Dublin Core, RDFS, SKOS, PROV-O, schema.org, RiC-O, OWL and XML Schema. Within the model only `findbuch:holderText` is a field. A derived claim may name a field of the case as the field it was read from. A field of the case never carries an address, a value of a list or an interpretation, which belong to claims.
 
 #### Place of evidence
 
@@ -145,7 +145,7 @@ Open. A case that keeps finer states, such as a holding known only from a direct
 > What kind of source a source is.
 
 - `findbuch:sourceKind-findingAid`, finding aid. A catalogue, inventory or database by which a holder describes what it keeps.
-- `findbuch:sourceKind-aggregator`, aggregator.
+- `findbuch:sourceKind-aggregator`, aggregator. A portal or union catalogue that gathers entries from other sources.
 - `findbuch:sourceKind-edition`, edition.
 - `findbuch:sourceKind-bibliography`, bibliography.
 - `findbuch:sourceKind-report`, report or study.
@@ -310,7 +310,7 @@ The image database of the Musterbibliothek is read by a deterministic program un
 
 > A statement of the survey with a producer, an asserter and a status of its own, about a record, a source, a local node or several records.
 
-Every claim says who produced it, whether the source asserts it or the survey concluded it, and its current status. A claim the source asserts has a place of evidence, its own or that of its record. A claim made by an agent is a proposal until a person decides.
+Every claim says who produced it, whether the source asserts it or the survey concluded it, and its current status. A claim the source asserts has a place of evidence, its own or that of its record. A claim made by an agent is a proposal until a person decides. A claim carries the properties the model names for it, skos:note and rdfs:seeAlso, and no field of a case. The class is abstract, so every claim is typed with one of its subclasses, and the shapes reject a node typed only as a claim.
 
 Every claim says with `findbuch:assertedBy` whether the source asserts it or the survey concluded it. The value is a kind and names no agent. Where a source has several voices, `findbuch:assertingParty` says which of them asserts. A derived claim names its record with `findbuch:ofRecord` and may name the captured field it was read from with `findbuch:fromField`, and then it repeats the words it read in its `findbuch:quote`. A quote repeats the words of the source unchanged. A value the survey composed from several fields, such as an identifier joined with a label, is never a quote, and no shape can tell the difference. A claim never overwrites another claim, contradicting claims stand side by side, and every claim may carry working notes in `skos:note` and further addresses in `rdfs:seeAlso`. A node that names a record with `findbuch:ofRecord`, records with `findbuch:links` or a local node with `findbuch:entity` must be typed as a claim of the model.
 
@@ -320,7 +320,7 @@ Every claim says with `findbuch:assertedBy` whether the source asserts it or the
 
 > Who produced a record, claim, rule, reading or decision in the survey, an LLM agent, a rule program or a person recorded by function.
 
-A producer is someone working on the Findbuch and never a person the records are about.
+A producer is someone working on the Findbuch. It is never a person the records are about, and never the person, family or body that formed the material, which a connection names in the role findbuch:role-creator. The class is abstract, so every producer is an LLM agent, a rule program or a person working on the survey, and the shapes reject a node typed only as a producer.
 
 A node is never both a person and an LLM agent or rule program, and never both an LLM agent and a rule program. The property `findbuch:producedBy` serves records, claims, rules, decisions and readings alike, all of which are entities in the sense of PROV-O, and it is a sub-property of `prov:wasAttributedTo`. The session role in which a producer worked, such as surveyor or checker, has no term in the graph.
 
@@ -328,11 +328,11 @@ A node is never both a person and an LLM agent or rule program, and never both a
 
 `findbuch:LLMAgent`, German label LLM-Agent.
 
-> An LLM working under one prompt for the survey, identified by the name of the LLM and the checksum of the prompt.
+> An LLM working under one brief for the survey, identified by the name of the LLM and the checksum of the brief.
 
-Several sessions on the same LLM with the same prompt are one LLM agent.
+Several sessions on the same LLM with the same brief are one LLM agent.
 
-It names its LLM with `findbuch:llmName` and its prompt with `findbuch:checksum`, and both are required. A changed prompt is a new LLM agent.
+It names its LLM with `findbuch:llmName` and its brief with `findbuch:checksum`, and both are required. A changed brief is a new LLM agent.
 
 #### Rule program
 
@@ -358,7 +358,7 @@ A person is recorded with `findbuch:function` and institution and without a name
 
 Only a person decides. Decisions accumulate, and the status of each node they decide follows from the latest.
 
-A decision names what it `findbuch:decides`, one node or several that share the verdict, its `findbuch:verdict`, which is confirmed, doubted or rejected, and when it was `findbuch:decidedOn`, and it may state the `findbuch:question` it settles and its `findbuch:answer` in words. The time is an `xsd:dateTime` in UTC written with Z and without fractions of a second, which the shapes check by a pattern, so that decisions on the same day are ordered and a written value sorts as its time. No decision is dated after the time the snapshot was frozen, and the shapes reject one that is. A check by another agent session does not decide.
+A decision names what it `findbuch:decides`, one node or several that share the verdict, its `findbuch:verdict`, which is confirmed, doubted or rejected, and when it was `findbuch:decidedOn`, and it may state the `findbuch:question` it settles and its `findbuch:answer` in words. The time is an `xsd:dateTime` in UTC written with Z and without fractions of a second, which the shapes check by a pattern, so that decisions on the same day are ordered and a written value sorts as its time. No decision is dated after the time the snapshot was frozen, and the shapes reject one that is, so a graph with a decision names its snapshot. A node that decides is typed as a decision. Two decisions of persons on one node at the same time must agree, unless a later decision of a person on that node settles it. A check by another agent session does not decide.
 
 The status of a record, claim or rule is a function of the decisions. It is the verdict of the latest decision of a person on it. Without such a decision a quantity or dating that a rule program derived under rules a person has all confirmed is confirmed by rule, and everything else is a proposal. The route by rule is open only to quantities and datings, since a derivation rule can be checked against the words it reads, while a selection rule says nothing about how faithfully an entry was captured, and a rule never confirms a rule. The build sets every status, and the shapes check that the status in the graph is the one the decisions and rules give.
 
@@ -378,8 +378,10 @@ A snapshot gives the `findbuch:checksum` of its manifest and `dcterms:created`, 
 
 > Who asserts a claim, the source or the survey.
 
-- `findbuch:asserter-source`, the source. The source says it. The claim has a place of evidence, its own or that of its record.
+- `findbuch:asserter-source`, the source. The source in which the record or the place of evidence of the claim stands says it. The claim has a place of evidence, its own or that of its record.
 - `findbuch:asserter-survey`, the survey. The survey concluded, counted or measured it. The source does not say it.
+
+Closed.
 
 #### Asserting party within a source
 
@@ -397,17 +399,17 @@ Open and without values in the core. A case adds parties in a scheme that extend
 
 - `findbuch:status-proposal`, proposal. No person has decided on it, and it is not confirmed by rule. Never the verdict of a decision.
 - `findbuch:status-confirmed`, confirmed. A person decided that it holds, for a record that it was captured correctly from the source, for a claim the source asserts that it was read correctly from the source, for a claim the survey concluded that the conclusion is accepted, and for a rule that it may be applied.
-- `findbuch:status-confirmedByRule`, confirmed by rule. A rule program derived the quantity or dating under rules a person has all confirmed, and no person has decided on it. Set only by the build. Never the verdict of a decision and never the status of a record, connection, reconciliation, link, gap, reach, representation or rule.
+- `findbuch:status-confirmedByRule`, confirmed by rule. A rule program derived the quantity or dating under rules a person has all confirmed, and no person has decided on it. It says nothing about the record the claim is read from. Set only by the build. Never the verdict of a decision and never the status of a record, connection, reconciliation, link, gap, reach, representation or rule.
 - `findbuch:status-doubted`, doubted. A person decided that there is reason to question it without settling the question, for a record its capture, for a claim the source asserts its reading, for a claim the survey concluded the conclusion, and for a rule its application.
 - `findbuch:status-rejected`, rejected. A person decided that it does not hold, for a record that it was captured wrongly, for a claim the source asserts that it was read wrongly, for a claim the survey concluded that the conclusion is wrong, and for a rule that it must not be applied.
 
-Only confirmed, doubted and rejected are verdicts of a person. Proposal and confirmed by rule follow where no person has decided. No value says whether the source itself is right.
+Closed. Only confirmed, doubted and rejected are verdicts of a person. Proposal and confirmed by rule follow where no person has decided. No value says whether the source itself is right.
 
 #### In Turtle
 
-An LLM agent needs exactly one LLM name and one checksum of its prompt, a rule program one checksum of its version, and a person at least one function and neither. A rule needs its `findbuch:ruleText` and a status. Every claim a rule program produces names the rules it applied. Here the archivist confirmed the rule, so the dating the rule program derived under it is confirmed by rule.
+An LLM agent needs exactly one LLM name and one checksum of its brief, a rule program one checksum of its version, and a person at least one function and neither. A rule needs its `findbuch:ruleText` and a status. Every claim a rule program produces names the rules it applied. Here the archivist confirmed the rule, so the dating the rule program derived under it is confirmed by rule.
 
-<!-- fixture: ex:r-estate ex:p1 ex:catalogue ex:agent -->
+<!-- fixture: ex:r-estate ex:p1 ex:catalogue ex:agent ex:snap -->
 ```turtle
 ex:expert a findbuch:PersonProducer ;
     findbuch:function "Archivist, Stadtarchiv Musterstadt" .
@@ -457,7 +459,7 @@ What the survey did not find is a gap. The catalogue states at its handover note
 
 A record or claim a rule program produced names its rules, so that the entries of a faulty rule can be found. Reading a source in full is a selection rule too. Only a person decides on a rule.
 
-A rule gives its `findbuch:ruleText`. Where the survey selects by a query, the rule text gives the query, and the number of hits the source returned stays in the register of the survey, since the reach counts entries and not hits.
+A rule gives its `findbuch:ruleText`. Where the survey selects by a query, the rule text gives the query. A rule a derived claim names is a derivation rule, which says how words of the source become the claim, and the selection rule by which its record was taken stays with the record and its reach.
 
 #### Reach
 
@@ -467,27 +469,29 @@ A rule gives its `findbuch:ruleText`. Where the survey selects by a query, the r
 
 It describes the survey and the source and not the holding. With findbuch:ofRecord it concerns the entries within one holding of the source, without the entry of the holding itself, and with findbuch:refersTo a part of the source named in words. A count of the survey stands on a reach and never in a quantity.
 
-A reach names its rules with `findbuch:byRule`, which may be the rule to read the source in full. It gives `findbuch:entriesInSource` where the survey counted it and leaves it out otherwise, so whether the total is known shows on the reach itself. It gives `findbuch:entriesTaken` in its unit, may give `findbuch:deepestLevel`, the depth of description down to which the source describes what the reach covers, and may name the part of the source it covers with `findbuch:refersTo`. Both numbers count entries, as whole numbers. A measure of the holding in another unit, such as shelf metres, is a quantity the source states. A number of entries the source states for itself, as a database gives its total of hits, also stands on a reach. Its record and place of evidence lie in its own source.
+A reach names its rules with `findbuch:byRule`, which may be the rule to read the source in full. It gives `findbuch:entriesInSource`, the number of entries the source has, or for a selection by query the number of hits the source reports for the query, where the survey knows it, and leaves it out otherwise, so whether the total is known shows on the reach itself. It gives `findbuch:entriesTaken` in its unit, may give `findbuch:deepestLevel`, the depth of description down to which the source describes what the reach covers, and may name the part of the source it covers with `findbuch:refersTo`. Both numbers count entries, as whole numbers. A measure of the holding in another unit, such as shelf metres, is a quantity the source states. Its record and place of evidence lie in its own source.
 
 #### Gap
 
-`findbuch:Gap`, German label Lücke.
+`findbuch:Gap`, German label Erhebungslücke.
 
-> The claim that a source yields nothing for something, with the reason.
+> The claim that the survey has nothing from a source for something, with the reason.
 
 Only the stated absence is a statement about the material. Not checked and searched without result describe the survey. A gap not checked that names nothing, no record and no part says that the source was not checked at all, and a gap about one person, kind or part says nothing about the rest of the source.
 
-A gap names its source with `findbuch:inSource`, what it concerns with `findbuch:concerns`, `findbuch:entity` or both, its `findbuch:gapKind` and, for a search, its `findbuch:query`. It concerns the whole source, a single record of that source with `findbuch:ofRecord`, or a part of the source named in words with `findbuch:refersTo`, and its record and place of evidence lie in its own source. Only a gap not checked may name nothing. A stated absence names the kind of thing with `findbuch:concerns` and a named body or person with `findbuch:entity`. A search without result that names the list of forms on the whole source says that every entry taken was looked through for it. A gap is never the claim that something does not exist. A source counts as not checked only where a gap says so, and a source the survey never listed is unknown to the graph.
+A gap names its source with `findbuch:inSource` and its `findbuch:gapKind`, and a search may give its `findbuch:query`. What it is about is named in one way for each kind of thing. A part of the source is named in words with `findbuch:refersTo`, a kind of thing with `findbuch:concerns`, as a concept or a whole concept scheme, and a local person, family, body, place or subject node with `findbuch:entity`, and the shapes reject one node named both ways. A single entry of the source is named with `findbuch:ofRecord`. A gap that names none of them concerns the whole source, and its record and place of evidence lie in its own source. Only a gap not checked may name neither a kind nor a local node. A stated absence names the kind of thing with `findbuch:concerns` and a named body or person with `findbuch:entity`. A search without result that names the list of forms on the whole source says that every entry taken was looked through for it. A gap is never the claim that something does not exist. A source counts as not checked only where a gap says so, and a source the survey never listed is unknown to the graph.
 
 #### Kind of gap
 
-`findbuch:gapKindList`, German label Art der Lücke.
+`findbuch:gapKindList`, German label Art der Erhebungslücke.
 
-> Why a source yields nothing for what a gap concerns.
+> Why the survey has nothing from a source for what a gap is about.
 
 - `findbuch:gapKind-notChecked`, not checked. The survey did not look at the source, or at the part findbuch:refersTo names, for it. Carries no query and no place of evidence, since nothing was looked at.
 - `findbuch:gapKind-noResult`, searched without result. The survey searched the source for it and found nothing.
 - `findbuch:gapKind-absenceStated`, absence stated by the source. The source itself states that it does not hold it.
+
+Closed.
 
 #### In Turtle
 
@@ -545,11 +549,11 @@ A quantity gives its `findbuch:value` and its `findbuch:unit`, which counts, as 
 
 `findbuch:Dating`, German label Datierung.
 
-> The earliest and latest date a source gives for what a record describes, read from its date text, for a single piece the bounds of an uncertain date and for a group the span of its material.
+> The earliest and latest date a source gives for what a record describes or for the thing findbuch:refersTo names, read from its date text. For a single piece the two dates enclose its one date and are the same where the source gives that date exactly, and for a group they span the dates of its material.
 
 It does not describe a period of activity of a person or body. A date the source gives as approximate, such as um 1870, has that year as both bounds and the precision approximate, so a query shows the precision beside the bounds.
 
-A dating gives `findbuch:earliest`, `findbuch:latest` or both. A dating with one bound says nothing about the other, and it lies within a span only as far as its known bound shows it. Each bound is an `xsd:gYear` or an `xsd:date` and is always written with its datatype, since a plain string could be either. A dating may carry a precision, exact, approximate for a source that writes ca. or um, or questioned by the source for a date the source marks with a question mark. Whether the source marks the date as inferred, as square brackets do, is said separately with `findbuch:inferredBySource`, since a source may mark a date as both inferred and approximate, as in "[ca. 1895]". A dating names with `findbuch:refersTo` what it dates only where that is something other than what the record describes, such as a postmark, a print or a run. A minimum or maximum is no precision of a dating, since its bounds already say it.
+A dating gives `findbuch:earliest`, `findbuch:latest` or both. A dating with one bound says nothing about the other, and it lies within a span only as far as its known bound shows it. Each bound is an `xsd:gYear` or an `xsd:date` and is always written with its datatype, since a plain string could be either, and with a four-digit year, as in 0800. A dating may carry a precision, exact, approximate for a source that writes ca. or um, or questioned by the source for a date the source marks with a question mark. Whether the source marks the date as inferred, as square brackets do, is said separately with `findbuch:inferredBySource`, which is only ever true and left out otherwise, since a source may mark a date as both inferred and approximate, as in "[ca. 1895]". A dating names with `findbuch:refersTo` what it dates only where that is something other than what the record describes, such as a postmark, a print or a run. A minimum or maximum is no precision of a dating, since its bounds already say it.
 
 #### Unit
 
@@ -571,13 +575,13 @@ Open. A case adds units of its own in a scheme that extends this one, such as a 
 
 > How exactly the number of a quantity or the bounds of a dating are meant.
 
-- `findbuch:precision-exact`, exact.
+- `findbuch:precision-exact`, exact. The source states the number or date as exact.
 - `findbuch:precision-approximate`, approximate. For a source that writes ca. or um.
 - `findbuch:precision-lowerBound`, at least. Only on a quantity.
 - `findbuch:precision-upperBound`, at most. Only on a quantity.
 - `findbuch:precision-uncertain`, questioned by the source. A date the source itself questions, as a question mark does. Only on a dating.
 
-Two differing statements of an extent are two quantities, each with its place of evidence, and never one quantity with a precision.
+Closed. Two differing statements of an extent are two quantities, each with its place of evidence, and never one quantity with a precision.
 
 #### In Turtle
 
@@ -643,7 +647,7 @@ The role of a connection, the basis on which the source makes it and how well th
 
 It identifies the entity locally and not against an authority file, which is the task of a reconciliation. findbuch:assertedBy concerns the connection the source makes, findbuch:identityControl the identity of the local node. Where the source leaves the role open, several connections of the same record and node stand side by side, each with one role, and a person confirms one and rejects the others.
 
-A connection names its local node with `findbuch:entity`, exactly one role with `findbuch:role`, the kind of passage it rests on with `findbuch:basis`, which is optional, and how well the identity of the node is controlled with `findbuch:identityControl`. The holder is connected only at a record that stands within no other record of its source, and the shapes reject a holder connection at a record within another. A holder the source states for the whole source, as a title page names the archive whose finding aid it is, is read from running text. Facts about the person or subject itself, such as dates of life, are excluded.
+A connection names its local node with `findbuch:entity`, exactly one role with `findbuch:role`, the kind of passage it rests on with `findbuch:basis`, which is optional, and how well the identity of the node is controlled with `findbuch:identityControl`. A record within another record may have a holder connection of its own, and it then takes that holder and not the holder of the record it stands within. A holder the source states for the whole source, as a title page names the archive whose finding aid it is, is read from running text. Facts about the person or subject itself, such as dates of life, are excluded.
 
 #### Reconciliation
 
@@ -661,7 +665,7 @@ It names the local node with `findbuch:entity`, exactly one authority entry or o
 
 > The role in which a person, family, body, place or subject stands to what a record describes.
 
-- `findbuch:role-holder`, holder. The person, family or body that keeps the material according to the source. Written only at a record that stands within no other record of its source. A record takes as its holders those of the nearest record on its path of findbuch:within, itself included, whose holder connection is not rejected, and through a link of the kind part of, while the link is not rejected, those of the whole.
+- `findbuch:role-holder`, holder. The person, family or body that keeps the material according to the source. A record takes as its holders those of the nearest record on its path of findbuch:within, itself included, whose holder connection is not rejected, and through a link of the kind part of, while the link is not rejected, those of the whole.
 - `findbuch:role-creator`, creator of the holding. The person, family or body that formed a holding.
 - `findbuch:role-sender`, sender.
 - `findbuch:role-addressee`, addressee.
@@ -781,7 +785,7 @@ The regional portal serves a IIIF manifest of a letter that the catalogue descri
 
 It is the survey's statement about the resource. The resource itself is not part of the Findbuch.
 
-It gives its `findbuch:address`, its `findbuch:form`, its `findbuch:contentKind`, and where known the `findbuch:portion` it shows and, where a licence is stated, the `findbuch:rights`, as an address or in the words of whoever serves it. Where the portion is not determined or no licence is stated, the property is left out. The internal structure of a manifest or file is excluded. Its place of evidence may lie in another source than its record, and like every claim the survey asserts it may have none.
+It gives its `findbuch:address`, its `findbuch:form`, its `findbuch:contentKind`, and where known the `findbuch:portion` it shows and, where rights are stated, the `findbuch:rights`, as the address of a licence or in the words of whoever serves it. Where the portion is not determined or no licence is stated, the property is left out. The internal structure of a manifest or file is excluded. Its place of evidence may lie in another source than its record, and like every claim the survey asserts it may have none.
 
 #### Form of a representation
 
@@ -793,8 +797,10 @@ It gives its `findbuch:address`, its `findbuch:form`, its `findbuch:contentKind`
 - `findbuch:form-imageSet`, set of images.
 - `findbuch:form-iiif`, IIIF manifest.
 - `findbuch:form-mets`, METS file.
-- `findbuch:form-repository`, repository object.
+- `findbuch:form-repository`, repository object. An object page of a repository that serves the files of a digitised item together, without a manifest.
 - `findbuch:form-text`, text. A text file or text page, for example TEI or plain text. The form says how the resource is served. Whether the text transcribes the material is its kind of content.
+
+Closed.
 
 #### Kind of content
 
@@ -805,7 +811,7 @@ It gives its `findbuch:address`, its `findbuch:form`, its `findbuch:contentKind`
 - `findbuch:contentKind-facsimile`, facsimile.
 - `findbuch:contentKind-transcription`, transcription.
 
-A representation may have several kinds of content.
+Closed. A representation may have several kinds of content.
 
 #### Portion shown by a representation
 
@@ -859,7 +865,7 @@ The catalogue dates a draft "31. Mai 1892". An LLM agent is asked which day the 
 
 A reading of an existing claim may agree, doubt or contradict. It is a hint for the person, has no status and never changes one. One reading may cover a section of a source, as when a parser splits printed entries into fields.
 
-A reading names what was read with `findbuch:readingOf`, which is a record, a claim or a place of evidence, the question with `findbuch:question`, the answer with `findbuch:answer` and the day with `findbuch:readOn`, and it may keep the unparsed output with `findbuch:rawAnswer`. A reading by an LLM agent needs its question, and a reading by a rule program may go without one. A record or claim names the readings it rests on with `findbuch:fromReading`. A reading is never a decision, and no status rule looks at it or at its `findbuch:outcome`. A person does not read in this sense, since what a person judges is a decision. The shapes check that a reading has its producer and answer, and not that the answer is right or that the claim follows from it. The outcome is read from the answer of this one reading, so a disagreement between repeated runs of the same reading is not an outcome.
+A reading names what was read with `findbuch:readingOf`, which is a record, a claim or a place of evidence, the question with `findbuch:question`, and the answer with `findbuch:answer`, and it may name the day with `findbuch:readOn` and keep the unparsed output with `findbuch:rawAnswer`. A reading by an LLM agent needs its question, and a reading by a rule program may go without one. A record or claim names the readings it rests on with `findbuch:fromReading`. A reading is never a decision, and no status rule looks at it or at its `findbuch:outcome`. A person does not read in this sense, since what a person judges is a decision. The shapes check that a reading has its producer and answer, and not that the answer is right or that the claim follows from it. The outcome is read from the answer of this one reading, so a disagreement between repeated runs of the same reading is not an outcome. Repeated runs are several readings with the same `findbuch:readingOf`, producer and question, and a grouping query gives their number and their distinct answers.
 
 #### Outcome of a reading
 
@@ -920,7 +926,7 @@ Records of different sources belong together only through links. A museum report
 
 It is the only way records of different sources are connected. Nothing is merged.
 
-A link names the records with `findbuch:links` and its kind with `findbuch:linkKind`. A link of the kind same thing or same text may name more than two records, as a letter described in three sources needs one link and not three. A link of the kind copy names exactly two records of different sources and names with `findbuch:original` the record whose entry it passes on. A link of the kind part of names its whole with `findbuch:whole`, which lies in another source than the other records of the link. Two records that a link not rejected puts on one carrier are not also confirmed as one text on different carriers.
+A link names the records with `findbuch:links` and its kind with `findbuch:linkKind`. A link of the kind same thing or same text may name more than two records, as a letter described in three sources needs one link and not three. A link of the kind copy names exactly two records of different sources and names with `findbuch:original` the record whose entry it passes on. A link of the kind part of names its whole with `findbuch:whole`, which lies in another source than the other records of the link. Two records confirmed as the same thing are not also confirmed as the same text on different carriers.
 
 #### Kind of link
 
@@ -937,7 +943,7 @@ Closed. Contradicting links stand side by side, but two records confirmed as one
 
 #### In Turtle
 
-<!-- fixture: ex:catalogue ex:portal ex:agent ex:expert -->
+<!-- fixture: ex:catalogue ex:portal ex:agent ex:expert ex:snap -->
 ```turtle
 ex:p-card-cat a findbuch:PlaceOfEvidence ;
     findbuch:inSource ex:catalogue ;
@@ -993,7 +999,7 @@ The questions US-06, US-16 and US-17 ask which records are one thing or one text
 
 ## Value lists and case schemes
 
-A closed list is checked with `sh:in`, and a case cannot extend it. The closed lists are the levels, the control of identity, the kinds of match, the forms, kinds of content and portions of a representation, the kinds of gap, the outcomes of a reading and the kinds of link, besides who asserts, the status and the precision. An open list has a core scheme, which may hold values or none. A case adds values in a scheme of its own that names exactly one core scheme with `findbuch:extends`, and only an open core scheme, and a value is accepted on an open-list property only if its scheme is the core scheme of that property or extends it, so a value of one list can never stand in for a value of another. A value counts as a core value only if it lies in the `findbuch:` namespace, so a case value cannot enter a core list by naming the core scheme, and a case scheme never lies in the `findbuch:` namespace. Two open lists have no values in the model, and every case that uses them fills them, the object kinds of a record and the asserting parties within a source. Where a case needs them, it also extends the kinds of source, the selection states, units, roles and bases. A case list lives in the case namespace and follows the naming rule of the model, and, as in the model, every list it adds carries a definition and every value whose label alone does not say what it means carries one too.
+A closed list is checked with `sh:in`, a case cannot extend it, and its scope note says Closed. A value lies in exactly one list. The closed lists are the levels, the control of identity, the kinds of match, the forms, kinds of content and portions of a representation, the kinds of gap, the outcomes of a reading and the kinds of link, besides who asserts, the status and the precision. An open list has a core scheme, which may hold values or none. A case adds values in a scheme of its own that names exactly one core scheme with `findbuch:extends`, and only an open core scheme, and a value is accepted on an open-list property only if its scheme is the core scheme of that property or extends it, so a value of one list can never stand in for a value of another. A value counts as a core value only if it lies in the `findbuch:` namespace, so a case value cannot enter a core list by naming the core scheme, and a case scheme never lies in the `findbuch:` namespace. Two open lists have no values in the model, and every case that uses them fills them, the object kinds of a record and the asserting parties within a source. Where a case needs them, it also extends the kinds of source, the selection states, units, roles and bases. A case list lives in the case namespace and follows the naming rule of the model, and, as in the model, every list it adds carries a definition and every value whose label alone does not say what it means carries one too.
 
 <!-- fixture: ex:catalogue ex:r-estate ex:agent -->
 ```turtle

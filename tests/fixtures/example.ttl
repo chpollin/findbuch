@@ -1,4 +1,4 @@
-# Test fixture of the Findbuch model, draft 0.8.5. Every institution, person, record, identifier and number is invented.
+# Test fixture of the Findbuch model, draft 0.9. Every institution, person, record, identifier and number is invented.
 # The nine cases follow patterns met in the reference cases and use each class and property of the model.
 # Records are the captured layer and keep the text of the source. Quantities, datings, connections and
 # reconciliations are the derived layer and point to their record.
@@ -60,14 +60,14 @@ ex:report    a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-report 
 ex:edition   a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-edition ; dcterms:title "Briefwechsel Beispiel und Muster. Edition" ;
     dcterms:publisher "Musterverlag" ; dcterms:issued "1998" .
 ex:imageDb   a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-findingAid ; dcterms:title "Bilddatenbank der Musterbibliothek" ;
-    dcterms:license "Metadaten frei nachnutzbar laut Impressum" .
+    dcterms:rights "Metadaten frei nachnutzbar laut Impressum" .
 ex:workIndex a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-bibliography ; dcterms:title "Verzeichnis erzählender Quellen" .
 ex:dataRepo  a findbuch:Source ; dcterms:title "Forschungsdatenrepositorium" .
 ex:portal    a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-aggregator ; dcterms:title "Kulturportal Musterland" .
 ex:parish    a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-placeholder ; dcterms:title "Pfarrarchiv Musterdorf" .
 
 # Snapshot, producers, rules. The selection rule is doubted, the counting rule and the dating rule are confirmed, and
-# reading in full is still a proposal.
+# reading in full and the heading rule are still proposals.
 
 ex:snap a findbuch:Snapshot ; findbuch:checksum "sha256:0000 (invented)" ; dcterms:created "2026-01-25T12:00:00Z"^^xsd:dateTime .
 ex:agent  a findbuch:LLMAgent ; findbuch:llmName "example-model-1" ; findbuch:checksum "sha256:5555 (invented)" .
@@ -81,6 +81,8 @@ ex:dateRule a findbuch:Rule ; findbuch:status findbuch:status-confirmed ;
     findbuch:ruleText "Read a date field of the form um and a year as that year for both bounds, with the precision approximate." .
 ex:readAll a findbuch:Rule ; findbuch:status findbuch:status-proposal ; findbuch:producedBy ex:agent ;
     findbuch:ruleText "Take every entry of the source, read page by page." .
+ex:headingRule a findbuch:Rule ; findbuch:status findbuch:status-proposal ;
+    findbuch:ruleText "Connect a record with the person its index term or register heading names, in the role the source gives, and where it gives none, once in each role the case allows." .
 
 ex:dec2 a findbuch:Decision ; findbuch:decides ex:nameRule ; findbuch:verdict findbuch:status-doubted ;
     findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-20T09:00:00Z"^^xsd:dateTime ; findbuch:answer "The rule misses records that use another name form." .
@@ -252,7 +254,7 @@ ex:empty-forms a findbuch:Gap ; findbuch:inSource ex:workIndex ; findbuch:concer
     findbuch:gapKind findbuch:gapKind-notChecked ;
     findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 ex:empty-cv a findbuch:Gap ; findbuch:inSource ex:catalogue ; findbuch:ofRecord ex:r-cv ; findbuch:concerns findbuch:contentKind-facsimile ;
-    findbuch:gapKind findbuch:gapKind-noResult ; findbuch:query "Looked for an image link on the catalogue page of 2/2." ;
+    findbuch:gapKind findbuch:gapKind-noResult ; skos:note "Looked for an image link on the catalogue page of 2/2." ;
     findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 ex:empty-parish a findbuch:Gap ; findbuch:inSource ex:parish ;
     findbuch:gapKind findbuch:gapKind-notChecked ;
@@ -262,10 +264,10 @@ ex:empty-parish a findbuch:Gap ; findbuch:inSource ex:parish ;
 # fields and no running entry text, so the record has no quote. A rule program split the exported entries into fields
 # in one reading of a section of the database and of the index of works.
 # The survey measured the total of the database, in a unit the database itself uses. The rule program produced
-# the record, the connection and the reaches under the selection rule, and the first reach also under the counting rule.
-# An archivist doubts the selection rule. Only a quantity or a dating can be confirmed by rule, so everything here stays a
-# proposal until a person decides. The reach in the index of works covers only its register of persons. The image
-# database could not be read beyond one record, which a gap not checked for that part says.
+# the record and the reaches under the selection rule, the first reach also under the counting rule, and the connection
+# under the heading rule. An archivist doubts the selection rule. Only a quantity or a dating can be confirmed by rule,
+# so everything here stays a proposal until a person decides. The reach in the index of works covers only its register
+# of persons. The image database could not be read beyond one record, which a gap not checked for that part says.
 
 ex:reading-parse a findbuch:Reading ; findbuch:producedBy ex:parser ; findbuch:readingOf ex:p6, ex:p7 ; findbuch:readOn "2026-01-10"^^xsd:date ;
     findbuch:answer "Split the exported entries md0001 and /werk/0001 at their field labels into identifier, description and date." .
@@ -284,7 +286,7 @@ ex:st-depicted a findbuch:Connection ; findbuch:ofRecord ex:r-miniature ; findbu
     findbuch:entity ex:mustermund ; findbuch:role ex:role-depicted ;
     findbuch:basis findbuch:basis-index ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p6 ;
     findbuch:assertedBy findbuch:asserter-source ; findbuch:assertingParty ex:assertingParty-cataloguer ;
-    findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ; findbuch:status findbuch:status-proposal .
+    findbuch:producedBy ex:parser ; findbuch:byRule ex:headingRule ; findbuch:status findbuch:status-proposal .
 
 ex:reach1 a findbuch:Reach ; findbuch:inSource ex:imageDb ; findbuch:byRule ex:nameRule, ex:unitRule ; findbuch:unit ex:unit-decorations ;
     findbuch:entriesInSource 211000 ; findbuch:entriesTaken 242 ;
@@ -318,17 +320,17 @@ ex:st-register-author a findbuch:Connection ; findbuch:ofRecord ex:r-work ; find
     findbuch:entity ex:mustermund ; findbuch:role ex:role-author ;
     findbuch:basis findbuch:basis-index ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p7 ;
     findbuch:assertedBy findbuch:asserter-source ; findbuch:assertingParty ex:assertingParty-editor ;
-    findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ; findbuch:status findbuch:status-rejected .
+    findbuch:producedBy ex:parser ; findbuch:byRule ex:headingRule ; findbuch:status findbuch:status-rejected .
 ex:st-register-subject a findbuch:Connection ; findbuch:ofRecord ex:r-work ; findbuch:fromField findbuch:quote ; findbuch:quote "Mustermund, Herzog" ;
     findbuch:entity ex:mustermund ; findbuch:role findbuch:role-subject ;
     findbuch:basis findbuch:basis-index ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p7 ;
     findbuch:assertedBy findbuch:asserter-source ; findbuch:assertingParty ex:assertingParty-editor ;
-    findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ; findbuch:status findbuch:status-proposal .
+    findbuch:producedBy ex:parser ; findbuch:byRule ex:headingRule ; findbuch:status findbuch:status-proposal .
 ex:st-register-mentioned a findbuch:Connection ; findbuch:ofRecord ex:r-work ; findbuch:fromField findbuch:quote ; findbuch:quote "Mustermund, Herzog" ;
     findbuch:entity ex:mustermund ; findbuch:role ex:role-mentioned ;
     findbuch:basis findbuch:basis-index ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p7 ;
     findbuch:assertedBy findbuch:asserter-source ; findbuch:assertingParty ex:assertingParty-editor ;
-    findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ; findbuch:status findbuch:status-proposal .
+    findbuch:producedBy ex:parser ; findbuch:byRule ex:headingRule ; findbuch:status findbuch:status-proposal .
 ex:dec6 a findbuch:Decision ; findbuch:decides ex:st-register-author ; findbuch:verdict findbuch:status-rejected ;
     findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-22T08:00:00Z"^^xsd:dateTime ;
     findbuch:answer "The admonition is addressed to the duke and was not written by him." .
