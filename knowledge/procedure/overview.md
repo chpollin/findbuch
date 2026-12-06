@@ -43,9 +43,9 @@ The persons are the researcher, who owns the case and decides what [Human decisi
 
 ## Order of the steps
 
-1. [Scope](scope.md). Kind of case, subject, scope rule, levels, kinds and counting units.
+1. [Scope](scope.md). Kind of case, subject, scope rule, levels, kinds, units and fields.
 2. [Sources](sources.md). A profile for each source with its selection rule and reach.
-3. [Survey](survey.md). The captured layer, record by record, with places of evidence and empty results.
+3. [Survey](survey.md). The captured layer, record by record, with places of evidence, gaps and reaches.
 4. [Freeze](freeze.md). A snapshot with manifest and checksums.
 5. [Graph](graph.md). The graph in the terms of the model, validated against its shapes.
 6. [Checks](checks.md). Verification, agentic review, stranger use and the preparation of scholarly validation.
@@ -61,5 +61,5 @@ The model is developed by SAMOD, as [model-method.md](../model-method.md) descri
 
 1. Write the scenario in plain language into `knowledge/case/specification.md`, with one record of the source as example.
 2. Write the user story and the competency question it raises, with the expected answer for that record.
-3. Check whether the case's own value lists answer the question, for instance with a new counting unit, object kind, meaning or level. If they do, add the values to `register/case-lists.ttl` and continue.
+3. Check whether the case's own value lists answer the question, for instance with a new unit, object kind, role, basis, kind of source or field. If they do, add the values to `register/case-lists.ttl` and continue.
 4. If they do not, the model needs a change. Put the scenario and the question before the researcher as a proposal for the template, and keep the records concerned as data notes until it is decided. The case changes nothing in `model/` and in the template's own knowledge documents.

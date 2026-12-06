@@ -36,7 +36,7 @@ report them.
    first pass, and what it cannot do.
 2. Clarify my case as knowledge/procedure/scope.md describes: subject, kind
    of case, building blocks, scope rule, the institutions and sources I already
-   know, levels, object kinds, counting units, rights. Write the charter to
+   know, levels, object kinds, units, fields, rights. Write the charter to
    knowledge/case/project.md and the first user stories to
    knowledge/case/specification.md, propose a working format for the
    register, and wait for my acceptance.
@@ -61,11 +61,11 @@ Rules that hold throughout:
   harness offers them, otherwise tell me when to open a new session and give
   me its brief.
 - Everything you produce is a proposal. Register yourself as producer with the
-  exact model name. Only I or a person I name confirm, doubt or reject.
+  exact name of the LLM. Only I or a person I name confirm, doubt or reject.
 - Record the exact place of evidence for every record. Keep "not checked",
   "searched without result" and "absence stated by the source" apart.
 - Read a source before you cite it. Where a source cannot be opened, say so
-  and record an empty result.
+  and record a gap.
 - Write what holds in my case to knowledge/case/ and keep
   knowledge/case/journal.md current. Do not change model/, tests/ or the
   template's own documents in knowledge/. Where the procedure or the model
@@ -76,4 +76,4 @@ Rules that hold throughout:
 
 ## After the first pass
 
-The first pass ends with one source captured, a snapshot, a graph, a local view and a list of what a subject expert has to check. Further sources repeat steps 3 to 6. The derived layer, with quantities, datings, statements, reconciliations and links between records, follows in a later pass as `knowledge/procedure/derive.md` describes. A journal entry on where the procedure did not fit your case helps to improve this template.
+The first pass ends with one source captured, a snapshot, a graph, a local view and a list of what a subject expert has to check. Further sources repeat steps 3 to 6. The derived layer, with quantities, datings, connections, reconciliations and links between records, follows in a later pass as `knowledge/procedure/derive.md` describes. A journal entry on where the procedure did not fit your case helps to improve this template.

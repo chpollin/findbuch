@@ -20,7 +20,7 @@ Before any record is captured, the agent of the survey role finds the sources of
 
 ## Find the sources
 
-- In a regional or material-bound case, start from a public register of the institutions of the region and list every institution that may hold the material. Each institution's finding aids become sources, and a portal across institutions is a way in whose entries point to the local finding aid. An institution not yet looked at, or known only by its name with no finding aid found, becomes a source titled with its name until its finding aids are profiled, and gets an empty result not checked.
+- In a regional or material-bound case, start from a public register of the institutions of the region and list every institution that may hold the material. Each institution's finding aids become sources, and a portal across institutions is a way in whose entries point to the local finding aid. An institution not yet looked at, or known only by its name with no finding aid found, becomes a source of the kind placeholder, titled with its name, until its finding aids are profiled, and gets a gap not checked in place of a reach.
 - In a person- or subject-bound case, start from the known-item list and the sources the researcher names, then follow authority files, aggregators, editions, bibliographies and the routes of custody settled in [Scope](scope.md). Every source known to exist and not yet profiled is noted in the case journal.
 
 The researcher decides whether a source with unclear rights is used and whether a large download or one that needs an account is made.
@@ -39,10 +39,10 @@ source_id, title, provider, kind of source, address, and one paragraph without e
 What one entry describes, the levels above and below it, and the fields that matter for the case with the names the source gives them.
 
 ## Access route
-Format, paging, limits, update rhythm, whether a release or checksum can be recorded, and the exact request or file that yields the population and the one that yields the selection.
+Format, paging, limits, update rhythm, whether a release or checksum can be recorded, and the exact request or file that yields the entries in the source and the one that yields the selection.
 
-## Population and selection
-Per selection the rule in one sentence, counting unit, population with date and input checksum or the reason it is not measured, and the control of the link the rule relies on.
+## Entries and selection
+Per selection the rule in one sentence, unit, number of entries in the source with date and input checksum or the reason it is not measured, the deepest level the source describes, and the control of identity the rule relies on.
 
 ## Probe and known items
 The second route of each probe, its state, the kinds of reason found, and the known items of this source with their expected results.
@@ -56,7 +56,7 @@ Terms for metadata and terms for media separately, each with the page that state
 ## Evidence read
 What was read in full, in part and not at all, each with its date, the re-checked statements with whether each held, and the entries read in full.
 
-## Empty results and open questions
+## Gaps and open questions
 Routes that gave nothing or failed, and the questions on rights, downloads or kinds of link that wait for the researcher.
 ```
 
@@ -64,16 +64,17 @@ The number of re-checked statements and of entries read in full is set once for 
 
 ## Write the selection rule and measure the reach
 
-Every selection, one selection rule applied to one source, gets a rule and a reach. A number of selected records means something only beside the population it was drawn from, and a comparison of two sources needs the same counting unit on both sides. In the person case the counts of a manuscript catalogue, a register of works and a knowledge base stood side by side in one view although they counted decorative units, work articles and items.
+Every selection, one selection rule applied to one source, gets a rule and a reach. A number of entries taken means something only beside the entries in the source it was drawn from, and a comparison of two sources needs the same unit on both sides. In the person case the counts of a manuscript catalogue, a register of works and a knowledge base stood side by side in one view although they counted decorative units, work articles and items.
 
 1. Write the selection rule as one sentence and as the query or code that implements it.
-2. Name the counting unit as the source defines it.
-3. Measure the population where it can be obtained, with date and input checksum. Otherwise the reach gives no population, and the profile records the reason.
-4. Name the control of the link the rule relies on, an authority identifier, a controlled term of the source or a name match, and keep selections by name match apart from the others in every comparison.
+2. Name the unit as the source defines it.
+3. Count the entries in the source where they can be obtained, with date and input checksum. Otherwise the reach gives no number, and the profile records the reason.
+4. Give the deepest level the source describes, which says how far down the reach can see.
+5. Name the control of identity the rule relies on, an authority identifier, a controlled term of the source or a name match, and keep selections by name match apart from the others in every comparison.
 
-In a regional case a selection is often the whole finding aid of a holding, and its population is the number of positions in it, accounted for as [Survey](survey.md#account-for-every-position-of-a-section) describes.
+In a regional case a selection is often the whole finding aid of a holding, the reach names the holding record as `findbuch:ofRecord`, and its entries in the source are the positions in it, accounted for as [Survey](survey.md#account-for-every-position-of-a-section) describes.
 
-The check role confirms that every selection has a counting unit and a measured population or a reason, and that no view adds counts of different units. The researcher decides which kinds of link the case counts and whether selections by name match enter comparisons.
+The check role confirms that every selection has a unit and a counted number of entries or a reason, and that no view adds counts of different units. The researcher decides which kinds of link the case counts and whether selections by name match enter comparisons.
 
 ## Probe every selection rule
 
@@ -86,12 +87,12 @@ A rule finds what the source states in the way the rule asks. In the person case
 
 The researcher decides whether a rule is widened, narrowed or kept with its documented limits, and which items enter the known-item list. A probe sees only what its second route can see.
 
-## Record empty results with their route
+## Record gaps with their route
 
 A route that yields nothing is a result of that route. In the regional case a holding without any recorded piece stays open as to whether material exists, and in the person case a query for coins issued in the person's name returned nothing on the day it was run.
 
-1. Record every empty result with source, route, date and its empty case.
+1. Record every gap with source, route, date and its kind of gap.
 2. Record a route that refused or failed, such as a bot check, with its outcome in words.
-3. Record an absence stated by the source only where the source states it, with its place of evidence. An absence stated for a part, such as the letters of one year within an estate, needs a node for that part as what was searched for, a local node typed `skos:Concept` and labelled in the words of the source.
+3. Record an absence stated by the source only where the source states it, with its place of evidence. An absence stated for a part, such as the letters of one year within an estate, names that part as a local node typed `skos:Concept` and labelled in the words of the source, by `findbuch:entity`.
 
-The agent puts before the researcher every empty result for a source the researcher expected to hold material, since it often points to a wrong rule or route. At the end of the step the list of profiles with the open questions on rights, downloads and kinds of link is before the researcher.
+The agent puts before the researcher every gap for a source the researcher expected to hold material, since it often points to a wrong rule or route. At the end of the step the list of profiles with the open questions on rights, downloads and kinds of link is before the researcher.

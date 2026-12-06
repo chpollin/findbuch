@@ -90,10 +90,6 @@ The versioned list of entries known beforehand, with the result each selection r
 
 The list of every file of a snapshot with path, byte count and SHA-256.
 
-### Population
-
-Everything a source offers in one counting unit, from which a selection rule selects. Its size is part of the reach.
-
 ### Probe
 
 The comparison of a selection rule's result with a second route to the same entries, listing misses and false hits.

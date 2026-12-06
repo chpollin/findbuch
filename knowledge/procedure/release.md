@@ -37,7 +37,7 @@ Hiding from a complete set leaves traces. In an early local build of the regiona
 4. Let a restriction hold for the records within the restricted one and for claims that point to it.
 5. Compute counts, facets and charts only after the selection, and test totals with and without a hidden child.
 
-The agent prepares the grant as proposals and marks the fields that carry wording of the source, personal data, rights or working notes. A working note in `skos:note` is never released without a grant. The researcher decides each.
+The agent prepares the grant as proposals and marks the fields that carry wording of the source, personal data, rights or working notes. A working note in `skos:editorialNote` is never released without a grant. The researcher decides each.
 
 ## Rights to the captured wording
 
@@ -51,7 +51,7 @@ The researcher obtains or confirms licences and permissions and decides which bo
 
 ## Protect persons and restricted material
 
-- A regional case meets restricted holdings, closure periods and consent conditions. Record them per record as access, as the source states it. A search for restriction wording in free text only finds candidates for the survey to check, because it misses other phrasing and matches a sentence saying there is no restriction.
+- A regional case meets restricted holdings, closure periods and consent conditions. Record them per record in `dcterms:accessRights`, in the words of the source. A search for restriction wording in free text only finds candidates for the survey to check, because it misses other phrasing and matches a sentence saying there is no restriction.
 - A person- or subject-bound case meets private owners, heirs, consignors at auctions and living correspondents, whose names are personal data. Leave them out of every public projection unless the researcher has cleared them, and reduce the holder text of such records to a description such as "private ownership" in the public projection.
 
 For every case, drop values that contain an e-mail address, a telephone number, a local or network file path or a working note, and search the delivered package for these patterns and for known internal markers.

@@ -20,24 +20,24 @@ This document lists what a person decides or checks in a case, and how the agent
 
 ## The rule on status
 
-Everything an LLM agent produces is a proposal, and only a person confirms, doubts or rejects it, by a dated decision. A rule run produces confirmed claims only when every rule it applied is confirmed, and never a statement whose link rests on a name match. A check by another agent session decides nothing, because a reviewer on the same LLM can share the blind spots of the first. An agent that doubts a claim writes a data note, and the status stays proposal until a person decides.
+Everything an LLM agent produces is a proposal, and only a person confirms, doubts or rejects it, by a dated decision. The status of an entry follows from the decisions. It is the verdict of the latest decision of a person on the entry, otherwise confirmed for an entry of a rule program whose rules are all confirmed, except a connection resting on a name match and an open connection or reconciliation, and otherwise proposal. A check by another agent session decides nothing, because a reviewer on the same LLM can share the blind spots of the first. An agent that doubts a claim writes a data note, and the status stays proposal until a person decides.
 
 ## How a decision is put and recorded
 
 1. Put one question at a time, as a question a yes or no can answer, with the agent's recommendation, a concrete example from the case and what changes for the person with each answer. A question that can be answered only by knowing the tools is the agent's to decide.
 2. Put records and claims beside their places of evidence, opened in the source, and rules with the counts of each reading and one worked record.
 3. Record the answer as a decision with the person as producer, the verdict, the answer in the person's words, the question it settles, and the date or time. A decision overwrites nothing, and a later decision of a person supersedes an earlier one.
-4. Set the status of the target to the verdict of the latest decision.
+4. Rebuild, so that the build sets the status of the target from the latest decision. Two decisions on the same day that disagree stop the build, and the person settles them with a later one.
 5. Record a decision on scope, kind of case or rules also in the case specification, with its date.
 
 ## What the researcher decides
 
 - the kind of case, the subject, the building blocks and the scope rule, and every change to them
 - the routes of custody the case follows, and whether sources with unclear rights or large downloads are used
-- the case lists of object kinds, meanings, asserting parties, levels and counting units
+- the case lists of object kinds, roles, asserting parties and units, the mapping of the sources' levels, and the fields of the case
 - every selection rule after its probe, and the known-item list
 - every derivation rule, and every doubted rule on the counts of its readings
-- open statements, reconciliations with several candidates, and the proposed links between records
+- open connections, reconciliations with several candidates, and the proposed links between records
 - the base address of the case's identifiers
 - the snapshot behind each release and every change of a pinned checksum
 - the audience and grant of every projection, and every public release
