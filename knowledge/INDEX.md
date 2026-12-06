@@ -16,7 +16,7 @@ template:
   name: Index template
   version: "0.5"
   url: https://dhcraft.org/Promptotyping/templates/index.md
-related: [project, specification, model, model-holdings, model-relations, model-method, journal, procedure/overview, procedure/case-files, procedure/scope, procedure/sources, procedure/survey, procedure/freeze, procedure/graph, procedure/checks, procedure/release, procedure/explore, procedure/derive, procedure/human-decisions, procedure/pitfalls]
+related: [project, specification, model, model-holdings, model-relations, model-method, model-alignment, journal, procedure/overview, procedure/case-files, procedure/scope, procedure/sources, procedure/survey, procedure/freeze, procedure/graph, procedure/checks, procedure/release, procedure/explore, procedure/derive, procedure/human-decisions, procedure/pitfalls]
 ---
 # Index
 
