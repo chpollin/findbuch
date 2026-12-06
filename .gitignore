@@ -1,0 +1,3 @@
+# Local build of the specification site, written by tools/build_spec.py.
+_site/
+__pycache__/
