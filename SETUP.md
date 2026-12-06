@@ -2,7 +2,7 @@
 
 Clone the repository, open it in an AI harness that can read and write files and run commands, such as Claude Code, and give it the start prompt below. The agent reads the procedure, clarifies your case with you and sets it up. You decide, the agent prepares.
 
-This prompt is a draft. A fresh agent has tried the procedure once, and it has not yet carried a real case to the end.
+This prompt is a draft. A fresh agent has tried the procedure twice on an invented case, and it has not yet carried a real case to the end.
 
 ## What the agent creates
 
