@@ -10,8 +10,8 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.5.0"
-model-version: "0.9"
+version: "0.5.1"
+model-version: "0.9.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Specification template
@@ -21,7 +21,7 @@ related: [project, model, model-alignment, model-method]
 ---
 # Specification of the Findbuch model
 
-This document states what draft 0.9 of the model is for and which questions it must answer. The field `version` above counts revisions of this document, and `model-version` names the model draft it describes. LLM agents wrote it from the work on the reference cases, and no person with subject knowledge has validated it. The specification of a single case lies in `knowledge/case/specification.md` and adds to this one.
+This document states what draft 0.9.1 of the model is for and which questions it must answer. The field `version` above counts revisions of this document, and `model-version` names the model draft it describes. LLM agents wrote it from the work on the reference cases, and no person with subject knowledge has validated it. The specification of a single case lies in `knowledge/case/specification.md` and adds to this one.
 
 ## Range of functions
 

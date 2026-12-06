@@ -10,8 +10,8 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.4.0"
-model-version: "0.9"
+version: "0.4.1"
+model-version: "0.9.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Domain knowledge template

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased, model draft 0.9.1, 2026-12-06
+
+Draft 0.9.1 gives the model its permanent address and a specification page. No class, property, value list or value changed, and no rule changed.
+
+Namespace. Every address that was a placeholder under example.org moves to the maintainer's GitHub Pages address.
+
+- `findbuch:` is now `https://chpollin.github.io/findbuch#`.
+- The ontology is now `https://chpollin.github.io/findbuch`, which every term names with `rdfs:isDefinedBy`.
+- `fbs:` is now `https://chpollin.github.io/findbuch/shapes#`, and the shapes graph is `https://chpollin.github.io/findbuch/shapes`.
+
+The version address is `core.ttl` at the release tag `v0.9.1` on GitHub, and the prior version is `core.ttl` at the last commit of draft 0.9. The namespace of the invented case, `ex:` and `auth:` under example.org, stays a placeholder.
+
+Specification page. `tools/build_spec.py` builds a static page from the model files with one section per class, property, value list and value, whose anchor is the local name of the term, so that every term IRI resolves to its section. It shows labels in English and German, definition, scope note and comment, the class hierarchy, domain and range, the kind of each list and the simple rules and violation messages of the shapes, and it copies the model files, the context and the query files beside the page. `.github/workflows/pages.yml` builds and publishes it from main, and `tests/check_spec.py` checks the targets, links and copies.
+
 ## Unreleased, model draft 0.9, 2026-12-06
 
 Draft 0.9 is a curation release. It takes up a code review of the check scripts and a third review of the model, adds no class or property and prepares the vocabulary for publication. The checks now require the reason a shape gives for a planted error, and the competency questions take their parameters from declared headers.

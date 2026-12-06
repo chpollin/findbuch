@@ -88,6 +88,7 @@ The checks of the model and the documents run from a fresh checkout.
     python -X utf8 tests/check_snippets.py
     python -X utf8 tests/check_definitions.py
     python -X utf8 tests/check_links.py
+    python -X utf8 tests/check_spec.py
 
 ## Repository structure
 
@@ -99,8 +100,9 @@ The checks of the model and the documents run from a fresh checkout.
 | [knowledge/procedure/](knowledge/procedure/overview.md) | the steps of the procedure, each an instruction to the agent |
 | [model/](model/README.md) | the model files in Turtle and the JSON-LD context |
 | [tests/](tests/README.md) | the checks of the model and the documents, with invented test data |
+| `tools/` | the build of the specification page, `tools/build_spec.py` |
 
-`model/`, `tests/` and the template's own documents in `knowledge/` stay unchanged in a case. A case writes its own knowledge to `knowledge/case/` and its data in a format the agent proposes and the researcher accepts.
+`model/`, `tests/`, `tools/` and the template's own documents in `knowledge/` stay unchanged in a case. A case writes its own knowledge to `knowledge/case/` and its data in a format the agent proposes and the researcher accepts.
 
 ## Procedure
 
@@ -137,7 +139,7 @@ The Findbuch model is an application profile with a small vocabulary of its own.
 
 These terms form the core every case needs. Building blocks add what only some cases need, such as quantities and datings, connections of a record with a person, family, body, place or subject, reconciliations with authority files, readings of agents, links between records, and representations, which are digital forms of what a record describes, such as an image, an IIIF manifest, a METS file or a text. All terms stand in one vocabulary file.
 
-All terms of the model share one namespace with the prefix `findbuch:`. A case keeps its data and its own value lists in a namespace of its own. Most terms have a similar term in an established vocabulary and differ from it in a way that can be named, mostly because they describe a claim about a thing where the standard term describes the thing. [knowledge/model-alignment.md](knowledge/model-alignment.md) lists these correspondences. An export into standard forms does not exist yet.
+All terms of the model share one namespace, `https://chpollin.github.io/findbuch#`, with the prefix `findbuch:`. Every term resolves to its section of the specification page at https://chpollin.github.io/findbuch/, so `findbuch:Record` is `https://chpollin.github.io/findbuch#Record` and opens the section on Record. The page lists every class, property, value list and value with its labels, definition, scope note and rules, and the model files lie beside it, as https://chpollin.github.io/findbuch/core.ttl and so on. `tools/build_spec.py` builds the page from `model/`, and a GitHub Actions workflow publishes it from main. A case keeps its data and its own value lists in a namespace of its own. Most terms have a similar term in an established vocabulary and differ from it in a way that can be named, mostly because they describe a claim about a thing where the standard term describes the thing. [knowledge/model-alignment.md](knowledge/model-alignment.md) lists these correspondences. An export into standard forms does not exist yet.
 
 [knowledge/model.md](knowledge/model.md) explains every term with a tested snippet, [knowledge/specification.md](knowledge/specification.md) states the user stories and competency questions the model must answer, and [model/README.md](model/README.md) describes the files.
 
@@ -147,12 +149,11 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 
 ## Status and limitations
 
-- The model is a draft, version 0.9. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
+- The model is a draft, version 0.9.1. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
 - LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. No person with archival or library subject knowledge has reviewed them, and no such review is planned.
 - The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end.
 - The rules catch typical errors of agents. Whether a quoted wording really stands in the source, whether a place of evidence is exact, whether an agent's answer is correct and whether the questions are the right ones remain judgements for people. [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.
 - The alignment with established vocabularies rests in part on the PROV-O and SKOS definitions, on ISAD(G) and EDM read in full and on summaries of other specifications fetched at their sources, and for the rest on a partial reading. No person with knowledge of these vocabularies has checked it.
-- The address of the namespace is a placeholder.
 
 ## License and citation
 

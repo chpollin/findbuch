@@ -10,8 +10,8 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.3.0"
-model-version: "0.9"
+version: "0.3.1"
+model-version: "0.9.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Domain knowledge template
@@ -39,7 +39,7 @@ Each test is a script that exits with 0 only if all its checks pass, and [tests/
 - The data test is the rest of `check_example.py`. Each planted error is applied to a fresh copy of the fixture and counts as caught only if the shape named for it reports a violation whose focus node is the node the entry names and whose message contains the fragment the entry names, so that an error caught for another reason counts as missed. Each correct variation must conform. The node an entry names shows the pattern it tests. Last, every class and property must be used by the fixture or by an accepted variation, since the data of a planted error are wrong, and an abstract class counts as used through its subclasses.
 - The query test is `check_questions.py`. Each competency question runs as its query file over the fixture, once without parameters and once for each set of parameters the check binds, and each run must return exactly its expected rows, with repeated rows counted. A parameter the check binds must be declared in the header of the query and occur in its body, and a bound run must return other rows than the unbound one, so that a misnamed parameter, which SPARQL ignores, cannot pass. Every class and property must be named in a query or a user story.
 
-`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, and `check_definitions.py` also tests the naming rule that every class and property has an English and a German label and a definition and is named in the model documents, and that every class, property, list and value has `rdfs:isDefinedBy`. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
+`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, and `check_definitions.py` also tests the naming rule that every class and property has an English and a German label and a definition and is named in the model documents, and that every class, property, list and value has `rdfs:isDefinedBy`. `check_spec.py` checks that the specification page gives every term exactly one target and publishes nothing but the model files. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
 
 ## Deviations from SAMOD
 
@@ -68,13 +68,15 @@ The shapes catch typical errors of agents, such as a missing place of evidence, 
 - That a status is computed and not written. The shapes check that the status in the graph is the one the decisions and rules give, and the build must take every status from that computation and none from the register.
 - That the questions are the right ones, which only people with subject knowledge can judge.
 
-Some apparent errors are no errors under the definitions of draft 0.9 and are therefore not checked. A graph describes one snapshot, and its statuses follow from the decisions it holds, so a claim that stood as proposal in an earlier graph and stands confirmed in a later one is consistent.
+Some apparent errors are no errors under the definitions of draft 0.9.1 and are therefore not checked. A graph describes one snapshot, and its statuses follow from the decisions it holds, so a claim that stood as proposal in an earlier graph and stands confirmed in a later one is consistent.
 
 ## Versions and publication
 
-The ontology header of `model/core.ttl` states the version, its version address and the prior version, and the shapes graph states its version too. While the model is a draft at a placeholder address, a renamed term is renamed in place and [CHANGELOG.md](../CHANGELOG.md) lists it. After the model is published at a permanent address, a renamed term stays in the vocabulary, marked with `owl:deprecated`, and its definition names the term that replaces it, so that data written against an earlier version still resolve.
+The ontology header of `model/core.ttl` states the version, its version address and the prior version, and the shapes graph states its version too. The maintainer decided the permanent address with draft 0.9.1. The namespace is the hash namespace `https://chpollin.github.io/findbuch#`, bound to the maintainer's GitHub account, and the ontology is the same address without the hash. A redirect service such as w3id.org can be put in front of it later without changing a term. Each term resolves to its section of the specification page, which `tools/build_spec.py` builds from the model files and a GitHub Actions workflow publishes from main, with the model files beside it. The shapes have the namespace `https://chpollin.github.io/findbuch/shapes#`. The version address is `core.ttl` at the release tag of the repository, and the prior version of draft 0.9.1 is `core.ttl` at the last commit of draft 0.9, which has no tag.
 
-Four decisions of the maintainer are open and stay with the draft. They are the permanent address of the namespace, the creator as an address instead of words, German definitions beside the English ones, and whether the namespace ends in a hash or a slash.
+Up to draft 0.9.1 a renamed term was renamed in place, and [CHANGELOG.md](../CHANGELOG.md) lists every rename. Once the model is published at its permanent address, a renamed term stays in the vocabulary, marked with `owl:deprecated`, and its definition names the term that replaces it, so that data written against an earlier version still resolve.
+
+Two decisions of the maintainer are open and stay with the draft. They are the creator as an address instead of words and German definitions beside the English ones.
 
 ## Adding a scenario
 

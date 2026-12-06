@@ -8,6 +8,7 @@ The checks of the template run from a fresh checkout. They need `rdflib` and, fo
     python -X utf8 tests/check_snippets.py
     python -X utf8 tests/check_definitions.py
     python -X utf8 tests/check_links.py
+    python -X utf8 tests/check_spec.py
 
 ## What each check does
 
@@ -16,6 +17,7 @@ The checks of the template run from a fresh checkout. They need `rdflib` and, fo
 - `check_context.py` converts the fixture to JSON-LD compacted with `model/findbuch.context.jsonld`, parses it back and requires a graph isomorphic to the fixture. It also requires that no key or type of the output still names a class or property of the Findbuch namespace by IRI and that every class and property the model file declares has a term.
 - `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, as the next section describes.
 - `check_links.py` resolves every relative link and anchor in the Markdown files of the repository.
+- `check_spec.py` builds the specification page with `tools/build_spec.py` into a temporary folder. It requires exactly one element whose id is the local name of each class, property, value list and value of the model, so that each term IRI leads to its section, no repeated id, a target for every link within the page and a file for every relative link. The copies of the model files and query files must equal the files in `model/` byte for byte, and the site may hold nothing else beside `index.html`, so that nothing from `knowledge/` is published. The scope note of each value list must start with Open where the shapes let a case extend the list and with Closed elsewhere, since the page states the kind of list from the shapes beside the scope note. The page may have no middle dot and load no stylesheet, script or font from another address.
 
 The model is not checked with a reasoner, since it is an application profile for exchanging and mapping data and states no axioms beyond domain, range, subclass and sub-property statements. The checks show that the shapes behave as intended on invented data. They do not show that the model fits real sources, which no person with subject knowledge has yet judged.
 
@@ -31,7 +33,7 @@ The check builds a graph from the model file, the case value lists of the fixtur
 
 ## The fixture
 
-`fixtures/example.ttl` holds invented data for model version 0.9. No person, institution, identifier or number in it is real, and case agents do not read it. Its nine cases follow patterns met in the reference cases, and together they instantiate every class except the abstract claim and producer, use every value list, and use every property except `findbuch:rawAnswer`, which the correct variation "reading with a raw answer" exercises. Each place of evidence serves one entry. The data and the value lists of the invented case share the case namespace `ex:`, each case scheme names the core scheme it extends, and the case declares two fields of its own, the shelfmark of the holder and the word the source uses for its level. One snapshot node, one LLM agent, one rule program and one person stand for the producers, and every status follows from the decisions as the model defines it.
+`fixtures/example.ttl` holds invented data for model version 0.9.1. No person, institution, identifier or number in it is real, and case agents do not read it. Its nine cases follow patterns met in the reference cases, and together they instantiate every class except the abstract claim and producer, use every value list, and use every property except `findbuch:rawAnswer`, which the correct variation "reading with a raw answer" exercises. Each place of evidence serves one entry. The data and the value lists of the invented case share the case namespace `ex:`, each case scheme names the core scheme it extends, and the case declares two fields of its own, the shelfmark of the holder and the word the source uses for its level. One snapshot node, one LLM agent, one rule program and one person stand for the producers, and every status follows from the decisions as the model defines it.
 
 1. A catalogue describes an estate. The record keeps the entry text with title, date, extent and holder as worded, and the word the catalogue uses for its level. Beside it stand a stated quantity without precision, a dating, a connection of the role holder read from the holder field and a connection of the role creator read from the title. The survey read the whole catalogue by a rule that says so, and its reach counts the entries within the estate, which differ from the stated extent, and names the single piece as the depth of description. The archive is reconciled with an authority entry as a part of the city it belongs to.
 2. A museum report describes a sent letter, and the catalogue holds its draft. A person rejected the agent's proposal that both describe the same thing, stating the question and giving an answer, and a link of the kind same text, with a working note, records that they carry one text. A digitised volume that contains the draft stands beside it as a representation. The holder connection of the report takes the place of evidence of its record.
@@ -54,7 +56,7 @@ Some wrong data from the review stay uncaught on purpose, since [knowledge/model
 - A quote the survey composed from several fields, such as an identifier joined with a label, which looks like words of the source.
 - A status written into the register by hand that happens to equal the computed one. The build must compute every status, and only the build can refuse a status column.
 
-Others are no errors under the definitions of draft 0.9.
+Others are no errors under the definitions of draft 0.9.1.
 
 - A claim that stood as proposal in an earlier graph and stands confirmed in a later one. Each graph describes one snapshot, and its statuses follow from the decisions that snapshot holds.
 - An LLM agent that marks its own reconciliation as decided. The flag no longer exists, and every reconciliation names one candidate and is a proposed match until a person decides.

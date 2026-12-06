@@ -10,7 +10,7 @@ status: active
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.2.0"
+version: "0.2.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Journal template
@@ -27,14 +27,21 @@ This journal records what is open in the template and how it reached its state. 
 - A reconciliation records candidates for a local node of one case. How local nodes of different cases are brought together is not modelled.
 - Candidate scenario, not modelled: how completely one source describes a holding. The model records how deep it goes as the depth of description of a reach, and the completeness goes into `skos:note` and cannot be filtered. It returns when a case needs it.
 - To weigh by the researcher: a core field for the shelfmark as the source gives it, which the fixture keeps as a field of the case; a core role author beside the roles of letters, which the fixture keeps as a case role; the order of records under one parent, which the model does not record.
-- To decide by the maintainer before publication, listed in [model-method.md](model-method.md#versions-and-publication): the permanent address of the namespace, the creator as an address, German definitions, and a hash or slash namespace.
-- The two reference cases migrate to draft 0.9 in their own repositories, with the renames and rule changes of the CHANGELOG for drafts 0.8.5 and 0.9, among them the status confirmed by rule, one role per connection and one candidate per reconciliation, holder connections inherited from the nearest record, counts of entries and hits on reaches, decisions as UTC times with Z, licences as addresses and rights in words, and their tests reading the model from a pinned state.
+- To decide by the maintainer, listed in [model-method.md](model-method.md#versions-and-publication): the creator as an address and German definitions.
+- The specification page is built and checked locally and not yet published. The maintainer makes the repository public and switches GitHub Pages to GitHub Actions, and the version address of draft 0.9.1 resolves once the release tag `v0.9.1` exists.
+- The two reference cases migrate to draft 0.9.1 in their own repositories, with the namespace `https://chpollin.github.io/findbuch#` in place of the placeholder address under example.org and the renames and rule changes of the CHANGELOG for drafts 0.8.5 and 0.9, among them the status confirmed by rule, one role per connection and one candidate per reconciliation, holder connections inherited from the nearest record, counts of entries and hits on reaches, decisions as UTC times with Z, licences as addresses and rights in words, and their tests reading the model from a pinned state.
 - The definitions of record, claim, reading, dating, gap, the statuses per carrier, the role holder with its inheritance, the levels and the kinds of match are agent drafts and wait for the researcher. LLM agent and rule program stand as `prov:SoftwareAgent` although each names a configuration and not one run.
 - The alignment beyond PROV-O and the SKOS documentation properties rests on ISAD(G) and EDM 5.2.8 read in full, on summaries of the other standards fetched at their sources and on older partial readings, and no person with knowledge of these vocabularies has checked it. No export into them exists.
 
 ## Entries
 
-### 2026-12-06 Model draft 0.9
+### 2026-12-06 Model draft 0.9.1, permanent namespace and specification page
+
+- Trigger: the maintainer decided the permanent namespace and asked for a vocabulary specification page on GitHub Pages to which every term resolves.
+- Decided: the hash namespace `https://chpollin.github.io/findbuch#` with the ontology `https://chpollin.github.io/findbuch` and the shapes namespace `https://chpollin.github.io/findbuch/shapes#`. The version address is `core.ttl` at the release tag on GitHub, since a versioned path on the site would vanish with the next build, and the prior version is `core.ttl` at the last commit of draft 0.9. `tools/build_spec.py` builds the page from the model files with one section per term whose id is the local name, and the workflow runs only in the template repository, so that a case created from the template publishes nothing under its own account. The kind of a list is read from the shapes and checked against its scope note.
+- Rejected: rendering SPARQL constraints and the alternatives of `sh:or`, which the page gives as the message of a violation or leaves out.
+- Changed: namespace in `model/`, the fixture, the checks and the documents; `tools/build_spec.py`, `tests/check_spec.py`, `.github/workflows/pages.yml`, `.gitignore`; README, AGENTS, the model and tests READMEs, model-method, model, INDEX, CITATION.cff and CHANGELOG. No term changed.
+- Evidence: the seven checks and ruff pass. A probe that changed the scope note of a closed list made `check_spec.py` fail.
 
 - Trigger: a code review of the check scripts, with probes, and a third review of the model on draft 0.8.5, collected as one list of decided changes.
 - Found: a planted error counted as caught when any constraint of its shape fired at its node, and pyshacl merges the alternatives of one shape into one message. The question check compared rows as a set, merged the rows of all bindings and could not see a misnamed binding, which SPARQL ignores. The holder rule rejected a holder at a record within another, which the edition sections of the reference cases need. A case could slip a class or field past the namespace tests by naming the model with `rdfs:isDefinedBy`.

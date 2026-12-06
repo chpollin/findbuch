@@ -8,9 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
-version: "0.2.0"
+version: "0.2.1"
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 template:
@@ -38,7 +38,7 @@ The template covers two kinds of case, a regional or material-bound case that as
 - Everything an agent produces is a proposal, and only a person confirms, doubts or rejects, by a dated decision. The status of an entry is a function of the decisions, and only a quantity or dating that a rule program derived under rules a person confirmed holds without a decision on itself, as confirmed by rule, a status of its own.
 - The model is an application profile with RDFS classes and properties, SKOS value lists and SHACL shapes. It states no axioms beyond domain, range, subclass and sub-property statements, assumes no reasoner and is validated without inference.
 - The model is one vocabulary file and one shapes file. Its terms group into a core every case needs and building blocks a case adds, and a term stays only where a real case uses it.
-- The vocabulary has one namespace, `findbuch:`, for all classes, properties and value lists, with a naming rule that keeps classes, properties, lists and values apart. The shapes have the prefix `fbs:`. A case keeps its data and its own lists in one case namespace with a short prefix, such as `styria:` or `charlemagne:`.
+- The vocabulary has one namespace, `findbuch:`, for all classes, properties and value lists, with a naming rule that keeps classes, properties, lists and values apart. Its permanent address is the hash namespace `https://chpollin.github.io/findbuch#`, and each term resolves to its section of the specification page. The shapes have the prefix `fbs:`. A case keeps its data and its own lists in one case namespace with a short prefix, such as `styria:` or `charlemagne:`.
 - The model reuses established vocabularies by alignment. It keeps its own terms, states subclass axioms to PROV-O where they hold and names every other correspondence with `rdfs:seeAlso`, as [model-alignment.md](model-alignment.md) lists them. An export into established vocabularies is built from the alignment later.
 - A record is a metadata record in the library sense, the described thing as one source describes it, in the manner of a provider proxy of EDM, and makes no statement about which object that is. It is no claim and does not say who asserts it. A record lies within another only in the same source. Records of different sources belong together only through a link, whose kind says whether they describe the same thing or the same text, whether one belongs under a holding the other describes, or whether one is a copy of the other.
 - Reuse runs by definition where a definition truly fits, as `findbuch:within` is a sub-property of `dcterms:isPartOf`, `findbuch:decidedOn` of `dcterms:created` and `findbuch:producedBy` of `prov:wasAttributedTo`, and records and claims take working notes in `skos:note` and further addresses in `rdfs:seeAlso`. The vocabulary states no axiom to RiC-O, ORE or EDM.
