@@ -1,11 +1,11 @@
-# Test fixture of the Findbuch model, draft 0.9. Every institution, person, record, identifier and number is invented.
+# Test fixture of the Findbuch model, draft 0.9.1. Every institution, person, record, identifier and number is invented.
 # The nine cases follow patterns met in the reference cases and use each class and property of the model.
 # Records are the captured layer and keep the text of the source. Quantities, datings, connections and
 # reconciliations are the derived layer and point to their record.
 # The graph describes one snapshot and shows the built state. Every status is the function of the decisions the model
 # defines, which the build computes. The register itself carries no status.
 
-@prefix findbuch:   <https://example.org/findbuch/> .
+@prefix findbuch:   <https://chpollin.github.io/findbuch#> .
 @prefix ex: <https://example.org/case/> .
 @prefix auth:    <https://example.org/authority/> .
 @prefix schema:  <https://schema.org/> .

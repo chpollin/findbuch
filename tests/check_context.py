@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "model" / "findbuch.context.jsonld"
 EXAMPLE = ROOT / "tests" / "fixtures" / "example.ttl"
 MODEL_FILE = ROOT / "model/core.ttl"
-FULL_NAMESPACES = ("https://example.org/findbuch/",)
+FULL_NAMESPACES = ("https://chpollin.github.io/findbuch#",)
 # A full IRI or a compact IRI with our prefix in a key or a @type value means the
 # context has no term for that class or property, or its coercion did not fit the value.
 OUR_NAMESPACES = (*FULL_NAMESPACES, "findbuch:")

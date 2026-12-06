@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.3.0"
+version: "0.3.1"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, ../model]
 ---
@@ -60,7 +60,7 @@ In Turtle the case declares its prefix at the head of every file, beside the pre
 
 <!-- fixture: ex:catalogue ex:agent -->
 ```turtle
-@prefix findbuch:   <https://example.org/findbuch/> .
+@prefix findbuch:   <https://chpollin.github.io/findbuch#> .
 @prefix ex: <https://example.org/case/> .
 
 ex:objectKindList a skos:ConceptScheme ;

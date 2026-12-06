@@ -1,7 +1,7 @@
 # Question 22. Which sources has the survey listed without checking them at all, and of which kind are they?
 # Parameters: none.
 
-PREFIX findbuch: <https://example.org/findbuch/>
+PREFIX findbuch: <https://chpollin.github.io/findbuch#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>

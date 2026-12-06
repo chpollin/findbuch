@@ -1,7 +1,7 @@
 # Question 4. Which quantities are read from the record of a holding, in which unit, from which field and words, how precise, and for which part?
 # Parameter ?record: the record of the holding.
 
-PREFIX findbuch: <https://example.org/findbuch/>
+PREFIX findbuch: <https://chpollin.github.io/findbuch#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>

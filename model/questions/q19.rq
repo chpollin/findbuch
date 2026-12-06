@@ -1,7 +1,7 @@
 # Question 19. Which claims have a reading that doubts or contradicts them, with which outcome, question and answer?
 # Parameters: none.
 
-PREFIX findbuch: <https://example.org/findbuch/>
+PREFIX findbuch: <https://chpollin.github.io/findbuch#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>

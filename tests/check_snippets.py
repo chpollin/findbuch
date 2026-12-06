@@ -45,7 +45,7 @@ CONTEXT = json.loads(
 MODEL_FILE = ROOT / "model/core.ttl"
 SHAPES_FILE = ROOT / "model/core-shapes.ttl"
 FIXTURE = ROOT / "tests" / "fixtures" / "example.ttl"
-FB = Namespace("https://example.org/findbuch/")
+FB = Namespace("https://chpollin.github.io/findbuch#")
 CASE = "https://example.org/case/"
 FENCE = re.compile(
     r"(?:<!-- fixture:(?P<nodes>[^>]*)-->\n)?```(?P<lang>turtle|json-ld)\n(?P<body>.*?)\n```",
@@ -53,7 +53,7 @@ FENCE = re.compile(
 )
 # The prefixes every Turtle snippet may use without declaring them, as knowledge/model.md states.
 TURTLE_HEAD = """\
-@prefix findbuch:   <https://example.org/findbuch/> .
+@prefix findbuch:   <https://chpollin.github.io/findbuch#> .
 @prefix ex: <https://example.org/case/> .
 @prefix auth:       <https://example.org/authority/> .
 @prefix schema:     <https://schema.org/> .

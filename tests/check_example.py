@@ -48,7 +48,7 @@ from rdflib.term import Node
 rdflib.NORMALIZE_LITERALS = False
 
 ROOT = Path(__file__).resolve().parent.parent
-FB = Namespace("https://example.org/findbuch/")
+FB = Namespace("https://chpollin.github.io/findbuch#")
 EX = Namespace("https://example.org/case/")
 AUTH = Namespace("https://example.org/authority/")
 
@@ -1421,7 +1421,7 @@ PLANTED: dict[str, tuple[str, Node, str, Mutation]] = {
         EX.LetterRecord,
         "declared a subclass of a class of the model",
         _patch(
-            add="ex:LetterRecord rdfs:subClassOf findbuch:Record ; rdfs:isDefinedBy findbuch: ."
+            add="ex:LetterRecord rdfs:subClassOf findbuch:Record ; rdfs:isDefinedBy <https://chpollin.github.io/findbuch> ."
         ),
     ),
     "field in the model namespace that claims to be defined by the model": (
@@ -1429,7 +1429,7 @@ PLANTED: dict[str, tuple[str, Node, str, Mutation]] = {
         FB.shelfmarkText,
         "A field of the case lies in a namespace",
         _patch(
-            add="findbuch:shelfmarkText rdfs:subPropertyOf findbuch:field ; rdfs:isDefinedBy findbuch: ."
+            add="findbuch:shelfmarkText rdfs:subPropertyOf findbuch:field ; rdfs:isDefinedBy <https://chpollin.github.io/findbuch> ."
         ),
     ),
     "field of the case in the PROV namespace": (

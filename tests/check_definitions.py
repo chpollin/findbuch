@@ -40,7 +40,7 @@ from rdflib.namespace import SKOS
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = sorted((ROOT / "knowledge").glob("model*.md"))
 MODEL_FILE = ROOT / "model/core.ttl"
-ONTOLOGY = URIRef("https://example.org/findbuch/")
+ONTOLOGY = URIRef("https://chpollin.github.io/findbuch")
 OWN = "findbuch:"
 TERM = re.compile(r"^`(findbuch:[A-Za-z-]+)`")
 ITEM = re.compile(r"^- `(findbuch:[A-Za-z-]+)`(.*)$")

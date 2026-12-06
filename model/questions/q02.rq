@@ -1,7 +1,7 @@
 # Question 2. Which records does a source place under a holding, at which level, of which kind, selected or considered, and with which access rights in the words of the source?
 # Parameter ?holding: the record of the holding.
 
-PREFIX findbuch: <https://example.org/findbuch/>
+PREFIX findbuch: <https://chpollin.github.io/findbuch#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
