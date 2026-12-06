@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.2.1"
+version: "0.2.2"
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 template:
@@ -33,6 +33,8 @@ The template covers two kinds of case, a regional or material-bound case that as
 
 ## Decided
 
+The researcher decided the terms, their names and the shape of the model in the course of drafts 0.7 to 0.9.1, including the claim structure, the status logic and the namespace. The wording of the individual definitions and scope notes was written by agents and has not been accepted sentence by sentence. The points below are decided in this sense.
+
 - A Findbuch aggregates metadata records and never holds the originals.
 - The work runs in two layers. The captured layer keeps each entry as its source gives it, and the derived layer holds what agents, rules and persons read out of it, each claim pointing back to its record.
 - Everything an agent produces is a proposal, and only a person confirms, doubts or rejects, by a dated decision. The status of an entry is a function of the decisions, and only a quantity or dating that a rule program derived under rules a person confirmed holds without a decision on itself, as confirmed by rule, a status of its own.
@@ -51,4 +53,4 @@ The template covers two kinds of case, a regional or material-bound case that as
 
 The procedure is drawn from two reference cases of one author, a regional case on letters and personal documents in the holdings of one region and a person case on how collections in several countries describe one historical person. Every case named in the template appears only in invented form. LLM agents wrote the model and the procedure, a researcher corrected them at the points that shaped the model, and a fresh agent has tried the procedure twice. No person with archival or library subject knowledge has validated the model, the questions or the procedure.
 
-The working assumption is that the knowledge structure, meaning fixed terms, the rule that agents only propose, and gaps that are marked, is what lets one person stay in control of work done by several agents. The author has observed this in the reference cases, and it has not been tested against a comparison.
+The working assumption is that the knowledge structure, meaning fixed terms, the rule that agents only propose, and gaps that are marked, is what lets one person stay in control of work done by several agents. In the reference cases the structure records every entry as a proposal and marks what is undecided. No person has yet decided on single entries in either case, and the person case holds one decision about rules, so the assumption rests on what the structure records and has not been tested against a comparison.

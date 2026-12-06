@@ -10,7 +10,7 @@ status: active
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.2.1"
+version: "0.2.2"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Journal template
@@ -24,16 +24,28 @@ This journal records what is open in the template and how it reached its state. 
 
 ## Open
 
+- Recommendation of the independent evaluation of draft 0.9.1, for the researcher to decide: keep the model frozen at 0.9.1 until a case has a search view on the graph and a person has decided on a sample of its entries, which would give the first measured rate of capture errors.
 - A reconciliation records candidates for a local node of one case. How local nodes of different cases are brought together is not modelled.
-- Candidate scenario, not modelled: how completely one source describes a holding. The model records how deep it goes as the depth of description of a reach, and the completeness goes into `skos:note` and cannot be filtered. It returns when a case needs it.
+- Candidate scenario for a later draft, reach. A reach holds several things at once, the coverage of the survey, the depth to which the source describes, entry counts the source states and in one reference case the state of evaluation as a note, and both reference cases stretched it, with frequencies of chants in an index and with counts of a holding's entries without a total. A later draft could separate what the survey took from what the source states about itself.
+- Candidate scenario for a later draft, times. The shapes test the written form of a time, UTC with Z, and compare times as strings, which forces every consumer to switch off literal normalisation in rdflib. A comparison by value would remove that.
+- Candidate scenario for a later draft, properties whose meaning depends on the class. `findbuch:refersTo`, `findbuch:ofRecord`, `findbuch:checksum` and `findbuch:byRule` mean different things on different classes, and most corrections of the last drafts lay there.
+- Candidate scenario for a later draft, reference code. The template ships no reference code for status computation, the manifest check and partitioned validation, so every case writes them anew. A small reference building block taken from a case would close that.
+- Candidate scenario for a later draft, completeness. Completeness as users ask for it in US-08 is not modelled. The model records how deep a source describes a holding as the deepest level of a reach, and how completely it describes the holding goes into `skos:note` and cannot be filtered.
 - To weigh by the researcher: a core field for the shelfmark as the source gives it, which the fixture keeps as a field of the case; a core role author beside the roles of letters, which the fixture keeps as a case role; the order of records under one parent, which the model does not record.
 - To decide by the maintainer, listed in [model-method.md](model-method.md#versions-and-publication): the creator as an address and German definitions.
 - The specification page is built and checked locally and not yet published. The maintainer makes the repository public and switches GitHub Pages to GitHub Actions, and the version address of draft 0.9.1 resolves once the release tag `v0.9.1` exists.
 - The two reference cases migrate to draft 0.9.1 in their own repositories, with the namespace `https://chpollin.github.io/findbuch#` in place of the placeholder address under example.org and the renames and rule changes of the CHANGELOG for drafts 0.8.5 and 0.9, among them the status confirmed by rule, one role per connection and one candidate per reconciliation, holder connections inherited from the nearest record, counts of entries and hits on reaches, decisions as UTC times with Z, licences as addresses and rights in words, and their tests reading the model from a pinned state.
-- The definitions of record, claim, reading, dating, gap, the statuses per carrier, the role holder with its inheritance, the levels and the kinds of match are agent drafts and wait for the researcher. LLM agent and rule program stand as `prov:SoftwareAgent` although each names a configuration and not one run.
+- The researcher decided the terms, their names and the shape of the model in the course of drafts 0.7 to 0.9.1, including the claim structure, the status logic and the namespace. The wording of the individual definitions and scope notes, among them those of record, claim, reading, dating, gap, the statuses per carrier, the role holder with its inheritance, the levels and the kinds of match, was written by agents and has not been accepted sentence by sentence. LLM agent and rule program stand as `prov:SoftwareAgent` although each names a configuration and not one run.
 - The alignment beyond PROV-O and the SKOS documentation properties rests on ISAD(G) and EDM 5.2.8 read in full, on summaries of the other standards fetched at their sources and on older partial readings, and no person with knowledge of these vocabularies has checked it. No export into them exists.
 
 ## Entries
+
+### 2026-12-06 Correction pass after an independent evaluation
+
+- Trigger: an independent evaluation of draft 0.9.1 found statements that reached beyond the evidence of the reference cases, a stale holder rule in the survey step, draft history in explanatory documents, a changelog of sections headed Unreleased, and a conflict between project.md and this journal on what the researcher decided.
+- Corrected: README, SETUP and the procedure say that the first pass ends with a validated graph, that Release and Explore are instructions without shipped code and that neither reference case has yet run them on a graph in the model. The claim of observed control by one person became the working assumption with its evidence. The survey step and the build follow the holder rule and the rule on decisions at the same time that draft 0.9 set. History left the explanatory documents for CHANGELOG.md, which now has one section per draft. project.md and this journal say alike what the researcher decided and what agents wrote. model-method.md states the limits of the evidence behind the model.
+- Changed: README, SETUP, CHANGELOG, project, journal, model-alignment, model-method, the procedure documents overview, survey, graph, release, explore and human-decisions, and tests/README. No term, definition, rule, query or test changed.
+- Evidence: the six checks other than the example check and ruff pass.
 
 ### 2026-12-06 Model draft 0.9.1, permanent namespace and specification page
 
@@ -42,6 +54,8 @@ This journal records what is open in the template and how it reached its state. 
 - Rejected: rendering SPARQL constraints and the alternatives of `sh:or`, which the page gives as the message of a violation or leaves out.
 - Changed: namespace in `model/`, the fixture, the checks and the documents; `tools/build_spec.py`, `tests/check_spec.py`, `.github/workflows/pages.yml`, `.gitignore`; README, AGENTS, the model and tests READMEs, model-method, model, INDEX, CITATION.cff and CHANGELOG. No term changed.
 - Evidence: the seven checks and ruff pass. A probe that changed the scope note of a closed list made `check_spec.py` fail.
+
+### 2026-12-06 Model draft 0.9
 
 - Trigger: a code review of the check scripts, with probes, and a third review of the model on draft 0.8.5, collected as one list of decided changes.
 - Found: a planted error counted as caught when any constraint of its shape fired at its node, and pyshacl merges the alternatives of one shape into one message. The question check compared rows as a set, merged the rows of all bindings and could not see a misnamed binding, which SPARQL ignores. The holder rule rejected a holder at a record within another, which the edition sections of the reference cases need. A case could slip a class or field past the namespace tests by naming the model with `rdfs:isDefinedBy`.

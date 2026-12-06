@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.3.1"
+version: "0.3.2"
 model-version: "0.9.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
@@ -44,7 +44,7 @@ Each test is a script that exits with 0 only if all its checks pass, and [tests/
 ## Deviations from SAMOD
 
 - The model test runs without a reasoner. The model is an application profile with no axioms beyond domain, range, subclass and sub-property statements, so a reasoner would have little to test, and validation uses SHACL without inference.
-- The data test goes beyond conformance of the exemplar data. Planted wrong data must be rejected by the shape meant to catch them, at the node they change, and correct variations must be accepted. Several planted errors and variations come from an independent review of draft 0.4, which probed the shapes with wrong datasets that passed and correct ones that were rejected.
+- The data test goes beyond conformance of the exemplar data. Planted wrong data must be rejected by the shape meant to catch them, at the node they change, and correct variations must be accepted. Several planted errors and variations come from independent reviews, which probed the shapes with wrong datasets that passed and correct ones that were rejected.
 - LLM agents fill the role of the ontology engineer. A researcher corrected the drafts at the points that determined the shape of the model.
 - No person with archival or library subject knowledge has validated the scenarios, the questions or the model, and no such review is planned.
 
@@ -68,13 +68,20 @@ The shapes catch typical errors of agents, such as a missing place of evidence, 
 - That a status is computed and not written. The shapes check that the status in the graph is the one the decisions and rules give, and the build must take every status from that computation and none from the register.
 - That the questions are the right ones, which only people with subject knowledge can judge.
 
+The evidence behind the model has limits of its own.
+
+- The fixture, the expected answers, the shapes and the planted errors were written by the same agents.
+- The reviews and the trial runs in the stranger role used LLMs of the same family and share its blind spots.
+- Both reference cases belong to one researcher and were surveyed before the model existed, so model and cases were fitted to each other.
+- Drafts 0.5 to 0.9.1 were written within two days.
+
 Some apparent errors are no errors under the definitions of draft 0.9.1 and are therefore not checked. A graph describes one snapshot, and its statuses follow from the decisions it holds, so a claim that stood as proposal in an earlier graph and stands confirmed in a later one is consistent.
 
 ## Versions and publication
 
-The ontology header of `model/core.ttl` states the version, its version address and the prior version, and the shapes graph states its version too. The maintainer decided the permanent address with draft 0.9.1. The namespace is the hash namespace `https://chpollin.github.io/findbuch#`, bound to the maintainer's GitHub account, and the ontology is the same address without the hash. A redirect service such as w3id.org can be put in front of it later without changing a term. Each term resolves to its section of the specification page, which `tools/build_spec.py` builds from the model files and a GitHub Actions workflow publishes from main, with the model files beside it. The shapes have the namespace `https://chpollin.github.io/findbuch/shapes#`. The version address is `core.ttl` at the release tag of the repository, and the prior version of draft 0.9.1 is `core.ttl` at the last commit of draft 0.9, which has no tag.
+The ontology header of `model/core.ttl` states the version, its version address and the prior version, and the shapes graph states its version too. The maintainer decided the permanent address. The namespace is the hash namespace `https://chpollin.github.io/findbuch#`, bound to the maintainer's GitHub account, and the ontology is the same address without the hash. A redirect service such as w3id.org can be put in front of it later without changing a term. Each term resolves to its section of the specification page, which `tools/build_spec.py` builds from the model files and a GitHub Actions workflow publishes from main, with the model files beside it. The shapes have the namespace `https://chpollin.github.io/findbuch/shapes#`. The version address is `core.ttl` at the release tag of the repository, and the prior version of draft 0.9.1 is `core.ttl` at the last commit of draft 0.9, which has no tag.
 
-Up to draft 0.9.1 a renamed term was renamed in place, and [CHANGELOG.md](../CHANGELOG.md) lists every rename. Once the model is published at its permanent address, a renamed term stays in the vocabulary, marked with `owl:deprecated`, and its definition names the term that replaces it, so that data written against an earlier version still resolve.
+While the model is an unpublished draft, a renamed term is renamed in place, and [CHANGELOG.md](../CHANGELOG.md) lists every rename. Once the model is published at its permanent address, a renamed term stays in the vocabulary, marked with `owl:deprecated`, and its definition names the term that replaces it, so that data written against an earlier version still resolve.
 
 Two decisions of the maintainer are open and stay with the draft. They are the creator as an address instead of words and German definitions beside the English ones.
 
