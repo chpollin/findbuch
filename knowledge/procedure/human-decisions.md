@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -26,18 +26,18 @@ Everything an LLM agent produces is a proposal, and only a person confirms, doub
 
 1. Put one question at a time, as a question a yes or no can answer, with the agent's recommendation, a concrete example from the case and what changes for the person with each answer. A question that can be answered only by knowing the tools is the agent's to decide.
 2. Put records and claims beside their places of evidence, opened in the source, and rules with the counts of each reading and one worked record.
-3. Record the answer as a decision with the person as producer, the verdict, the answer in the person's words, the question it settles, the purpose where the person gave one, and the date or time. A decision overwrites nothing, and a later decision of a person supersedes an earlier one.
+3. Record the answer as a decision with the person as producer, the verdict, the answer in the person's words, the question it settles, and the date or time. A decision overwrites nothing, and a later decision of a person supersedes an earlier one.
 4. Set the status of the target to the verdict of the latest decision.
 5. Record a decision on scope, kind of case or rules also in the case specification, with its date.
 
 ## What the researcher decides
 
-- the kind of case, the subject, the extensions and the scope rule, and every change to them
+- the kind of case, the subject, the building blocks and the scope rule, and every change to them
 - the routes of custody the case follows, and whether sources with unclear rights or large downloads are used
 - the case lists of object kinds, meanings, asserting parties, levels and counting units
 - every selection rule after its probe, and the known-item list
 - every derivation rule, and every doubted rule on the counts of its readings
-- open statements, reconciliations with several candidates, and the proposed claims between records
+- open statements, reconciliations with several candidates, and the proposed links between records
 - the base address of the case's identifiers
 - the snapshot behind each release and every change of a pinned checksum
 - the audience and grant of every projection, and every public release

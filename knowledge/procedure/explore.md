@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -33,7 +33,7 @@ The check role confirms that the same query on the same build returns the same i
 
 A relation or class computed in the browser escapes the checks of graph and release. In the person case the interface decided the meaning of a link by testing the evidence text, and three kinds of source statement appeared as one relation.
 
-1. Read levels, statements, quantities, datings and claims between records from the projection, and compute none in the page.
+1. Read levels, statements, quantities, datings and links between records from the projection, and compute none in the page.
 2. Show the status of every derived value and who set it.
 3. Show the empty results and the reach of every source beside the hits, so that a source that was not checked never looks empty.
 4. When a view needs a relation the projection lacks, report it as a data note and leave the view without it.
@@ -55,8 +55,8 @@ A word search finds every record in which a word occurs, including a note that a
 
 ## Views by kind of case
 
-- A regional or material-bound case starts from an overview per institution and holding, counted in holdings, with the state of description of each holding and the depth to which each source describes it.
-- A person- or subject-bound case starts from an overview per source, counted in records, with the reach of each selection, and offers views by meaning, type of evidence and control of the link. Records related by a same-item claim are shown together with their dates, so that changing custody stays visible.
+- A regional or material-bound case starts from an overview per institution and holding, counted in holdings, with the levels down to which each source has records within the holding and the quantities the sources state. The model records no state of description, so the view shows only what the records and claims give.
+- A person- or subject-bound case starts from an overview per source, counted in records, with the reach of each selection, and offers views by meaning, type of evidence and control of the link. Records related by a link of the kind same object are shown together with their dates, so that changing custody stays visible.
 
 The researcher chooses the counting units and the research question each view serves.
 

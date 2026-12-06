@@ -12,11 +12,11 @@ updated: 2026-12-06
 language: en
 version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
-related: [overview, ../model, ../model-holdings, ../model-relations]
+related: [overview, ../model]
 ---
 # Case files
 
-This document says where a case writes, what each kind of entry holds and who writes it. The fields of every entry the model knows are those of its class in [model.md](../model.md), [model-holdings.md](../model-holdings.md) and [model-relations.md](../model-relations.md), and this document names only what the procedure adds.
+This document says where a case writes, what each kind of entry holds and who writes it. The fields of every entry the model knows are those of its class in [model.md](../model.md), and this document names only what the procedure adds.
 
 ## Where the case lives
 
@@ -40,7 +40,7 @@ A case whose register holds restricted material or personal data of living perso
 
 The agent creates these documents in the first session, with the sections listed, and fills them as the steps proceed. Each follows the convention summarised in [INDEX.md](../INDEX.md#convention), with `status: draft` until the researcher accepts it.
 
-- `project.md`, the charter from [Scope](scope.md), with the sections Subject and purpose, Kind of case and extensions, Scope rule (the rule, the five tested entries with their places of evidence and results, the entries it leaves open, what is out of scope on purpose), Routes of custody, Levels, object kinds and counting units, Rights and restrictions, Persons and roles (by role, and which session takes which role), Acceptance (date and words of the researcher).
+- `project.md`, the charter from [Scope](scope.md), with the sections Subject and purpose, Kind of case and building blocks, Scope rule (the rule, the five tested entries with their places of evidence and results, the entries it leaves open, what is out of scope on purpose), Routes of custody, Levels, object kinds and counting units, Rights and restrictions, Persons and roles (by role, and which session takes which role), Acceptance (date and words of the researcher).
 - `specification.md`, with the sections User stories and competency questions (each with a stable id such as US-01, and whether a question of the model's [specification](../specification.md) answers it), Decisions on scope and rules (dated, each with its decision), Patterns the model does not cover (as [Overview](overview.md#when-a-source-shows-a-pattern-the-model-does-not-cover) describes).
 - `data.md`, with the sections Working format and location, Fixed numbers of the survey (how many statements of each profile are re-checked and how many entries read in full), Case lists (which lists the case supplies or extends, a link to `register/case-lists.ttl`, and the dated decisions that adopted values), Mapping to the model (for a table format), Base address, Snapshots (id, manifest checksum, date, reason, and the projections built from it with audience, grant version and output checksum).
 - `sources/<source_id>.md`, one profile per source, with the sections [Sources](sources.md#profile-every-source) gives.
@@ -56,7 +56,7 @@ A case keeps its data and its own value lists in one namespace with a short pref
 
 The case lists are written once, as SKOS in `register/case-lists.ttl`, so that they are frozen with the register and the build reads them as they are. Each list and value has a label, every list a definition, every value whose label alone does not say what it means a definition too, and each value names one worked record with `skos:example`. `knowledge/case/data.md` describes the lists and links the file, and no other document repeats the values.
 
-In Turtle the case declares its prefix at the head of every file, beside the prefix of the model. The snippet below adds an object kind as `register/case-lists.ttl` would, and a record that uses it as the built graph holds it. The register is written without `findbuch:inSnapshot`, and the build creates the snapshot node from the manifest checksum recorded in `knowledge/case/data.md` and adds `findbuch:inSnapshot` to every claim, reading and decision.
+In Turtle the case declares its prefix at the head of every file, beside the prefix of the model. The snippet below adds an object kind as `register/case-lists.ttl` would, and a record that uses it as the built graph holds it. The register is written without `findbuch:inSnapshot`, and the build creates the snapshot node from the manifest checksum recorded in `knowledge/case/data.md` and adds `findbuch:inSnapshot` to every record, claim, reading and decision.
 
 <!-- fixture: ex:catalogue ex:agent ex:snap -->
 ```turtle
@@ -82,9 +82,8 @@ ex:p-telegram a findbuch:PlaceOfEvidence ;
 ex:r-telegram a findbuch:Record ;
     findbuch:inSource ex:catalogue ;
     findbuch:objectKind ex:objectKind-telegram ;
-    findbuch:wording "2/30. Telegramm an Anna Beispiel, 1915" ;
+    findbuch:quote "2/30. Telegramm an Anna Beispiel, 1915" ;
     findbuch:evidence ex:p-telegram ;
-    findbuch:assertedBy findbuch:asserter-source ;
     findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
     findbuch:inSnapshot ex:snap .
@@ -100,11 +99,11 @@ In JSON-LD the case gives the shared context of the model and, after it, a conte
     {"@id": "ex:p-telegram", "@type": "PlaceOfEvidence", "inSource": "ex:catalogue",
      "locator": "S. 11, Nr. 2/30", "readOn": "2026-01-08"},
     {"@id": "ex:r-telegram", "@type": "Record", "inSource": "ex:catalogue",
-     "identifier": "2/30", "date": "1915", "wording": "2/30. Telegramm an Anna Beispiel, 1915",
-     "evidence": "ex:p-telegram", "assertedBy": "findbuch:asserter-source",
+     "identifier": "2/30", "date": "1915", "quote": "2/30. Telegramm an Anna Beispiel, 1915",
+     "evidence": "ex:p-telegram",
      "producedBy": "ex:agent", "status": "findbuch:status-proposal", "inSnapshot": "ex:snap"},
     {"@id": "ex:d-telegram", "@type": "Dating", "ofRecord": "ex:r-telegram",
-     "fromField": "dcterms:date", "wording": "1915",
+     "fromField": "dcterms:date", "quote": "1915",
      "earliest": {"@value": "1915", "@type": "xsd:gYear"}, "latest": {"@value": "1915", "@type": "xsd:gYear"},
      "evidence": "ex:p-telegram", "assertedBy": "findbuch:asserter-source",
      "producedBy": "ex:agent", "status": "findbuch:status-proposal", "inSnapshot": "ex:snap"}
@@ -127,10 +126,10 @@ The entries of the model carry the fields of their class. The procedure adds the
 
 - Producer. The role of the session in the case (survey, derive, check, build or stranger), and for a rule run the rules it applied. Both stay in the producer entry of the register. In the graph each session is a producer node of its own, and the rules of a rule run appear on its claims as `findbuch:byRule`.
 - Rule. Whether it selects records or produces claims, and the path of the code or the exact query that implements it. Both stay in the rule entry of the register and in the profile of the source, and the graph carries the rule as `findbuch:ruleText`.
-- Record. An internal note of the survey, such as why a candidate was captured. It stays in the register, and since the shape of a record is closed no build can carry it into the graph or a release.
-- Reach. The section of the source it covers, the request or file that yields the population, the input checksum, the probe state (misses found, none found, not checked) and, for none found, the second route and its size. They stay in the reach entry of the register and in the profile of the source.
+- Record and claim. A working note or open question of the survey, such as why a candidate was captured, goes into the graph as `skos:note` and is never released without a grant.
+- Reach. The request or file that yields the population, the input checksum, the probe state (misses found, none found, not checked) and, for none found, the second route and its size. They stay in the reach entry of the register and in the profile of the source. The section of the source a reach covers goes into the graph as the locator of its place of evidence.
 - Probe finding. The reach, whether it is a miss or a false hit, the entry as the source identifies and labels it, the kind of reason from the case's list, the evidence, producer and status. It stays in the register and the profile of the source.
-- Known item. The source, the entry as the source identifies and labels it, the result expected under the current selection rule, why it is known, producer and status. It stays in the register, and the graph carries only the counts `findbuch:knownItemsExpected` and `findbuch:knownItemsFound` on the reach.
+- Known item. The source, the entry as the source identifies and labels it, the result expected under the current selection rule, why it is known, producer and status. It stays in the register and in the profile of the source, and the graph carries nothing of it.
 - Data note. The entry it concerns, the observation, its evidence, who raised it and when, and the resolution with its date. It stays in the register.
 - Manifest. Path, byte count and SHA-256 of every file of a snapshot. It stays in the snapshot folder, and the graph carries its checksum as `findbuch:manifestChecksum` of the snapshot node.
 - Grant. What it admits (a record, a field or a kind of claim), the purposes it may serve (display, search, facets, statistics), the decision that granted it and a note on what it leaves out. It stays in `release/`.

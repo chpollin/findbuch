@@ -20,12 +20,12 @@ This document tells the agent of a case which kind of case it works on, which ro
 
 ## Two kinds of case
 
-A case is either bound to a region or a kind of material, or bound to a person or subject. The kind decides the extension of the model, the shape of the survey and the main views, and [Scope](scope.md) settles it first.
+A case is either bound to a region or a kind of material, or bound to a person or subject. Every case uses the core of the model. The kind decides which building blocks the case adds, the shape of the survey and the main views, and [Scope](scope.md) settles it first.
 
-- A regional or material-bound case asks what institutions of a region hold of a kind of material and how deeply they describe it. Its unit of orientation is the holding, its list of institutions can often be closed against a public register, and it uses the holdings extension.
-- A person- or subject-bound case asks which records connect with a person, body, place or subject, wherever they are kept. Its unit is the single record, its list of sources stays open, material may have changed hands, and it uses the relations extension.
+- A regional or material-bound case asks what institutions of a region hold of a kind of material and how deeply they describe it. Its unit of orientation is the holding, its list of institutions can often be closed against a public register, and it relies on the building blocks derivation and gaps of the survey.
+- A person- or subject-bound case asks which records connect with a person, body, place or subject, wherever they are kept. Its unit is the single record, its list of sources stays open, material may have changed hands, and it relies on the building block relations.
 
-A case may use both extensions. Each step names where the two kinds differ.
+A case may add any building block it needs, and one it does not use costs it nothing. Each step names where the two kinds differ.
 
 ## Roles
 

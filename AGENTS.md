@@ -12,7 +12,7 @@ At every session start read `knowledge/INDEX.md`, then `## Open` and the latest 
 |---|---|
 | Starting a case, no `knowledge/case/` yet | `SETUP.md`, `knowledge/procedure/overview.md`, `knowledge/procedure/case-files.md` |
 | A step of the procedure | the step document in `knowledge/procedure/` and the case documents it names |
-| Writing or reading entries of the model | `knowledge/model.md` and the extension documents the case uses |
+| Writing or reading entries of the model | `knowledge/model.md`, its core and the building blocks the case uses |
 | A decision of a person | `knowledge/procedure/human-decisions.md` |
 | A pattern the model does not cover | `knowledge/procedure/overview.md`, then `knowledge/model-method.md` |
 | Changing the model | `knowledge/model-method.md`, `knowledge/specification.md` |

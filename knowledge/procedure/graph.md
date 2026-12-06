@@ -20,8 +20,8 @@ The agent of the build role converts a snapshot of the register into a graph in 
 
 ## Map the register to the model
 
-1. Read [model.md](../model.md) and the extension documents the case chose in [Scope](scope.md), and load `model/core.ttl` with the matching extension files.
-2. For a table format, write the mapping of every column to a class or property of the model into `knowledge/case/data.md`, one line per column. The captured fields map to the Dublin Core terms the model names for a record, and every status, selection state and empty case maps to its value in the model's lists. Columns kept outside the graph, such as the internal note, are listed there too.
+1. Read [model.md](../model.md), its core and the building blocks the case chose in [Scope](scope.md), and load the vocabulary `model/core.ttl` and the shapes `model/core-shapes.ttl`.
+2. For a table format, write the mapping of every column to a class or property of the model into `knowledge/case/data.md`, one line per column. The captured fields map to the Dublin Core terms the model names for a record, and every status, selection state and empty case maps to its value in the model's lists. A working note maps to `skos:note`. Columns kept outside the graph, such as the probe state of a reach, are listed there too.
 3. Load the case lists (object kinds, meanings, asserting parties, kinds of reason of the probe, and any counting units, levels or evidence types the model does not offer) from `register/case-lists.ttl` of the snapshot, where each is a SKOS scheme that names the core scheme it extends, as [model.md](../model.md#value-lists-and-case-schemes) and [Case files](case-files.md#how-a-case-declares-its-namespace) show.
 4. Use a base address under the reserved domain `.invalid` for the case's own identifiers until the researcher decides where they resolve.
 
@@ -29,9 +29,9 @@ The researcher decides the case lists and the base address. A field the model ca
 
 ## Build and validate
 
-1. Write the build script in `scripts/`. It reads the manifest checksum from `knowledge/case/data.md`, verifies the snapshot as [Freeze](freeze.md) describes, and writes the graph as Turtle and as JSON-LD with `model/findbuch.context.jsonld`. The register holds no `findbuch:inSnapshot`, so the build creates the snapshot node as a `findbuch:Snapshot` with that manifest checksum as `findbuch:manifestChecksum` and adds `findbuch:inSnapshot` to every claim, reading and decision.
+1. Write the build script in `scripts/`. It reads the manifest checksum from `knowledge/case/data.md`, verifies the snapshot as [Freeze](freeze.md) describes, and writes the graph as Turtle and as JSON-LD with `model/findbuch.context.jsonld`. The register holds no `findbuch:inSnapshot`, so the build creates the snapshot node as a `findbuch:Snapshot` with that manifest checksum as `findbuch:manifestChecksum` and adds `findbuch:inSnapshot` to every record, claim, reading and decision.
 2. Make the build fail on a value outside a list, a reference to a record or producer that does not exist, and a status that disagrees with the latest decision of a person. It prints every such value with the entry it came from and never drops one silently. In the regional case values outside fixed lists were emptied without a message, and a material filter then found almost nothing.
-3. Validate the graph against the shapes with SHACL, with inference none and the model files loaded into the data graph, as [model-method.md](../model-method.md#the-three-tests) describes.
+3. Validate the graph against the shapes with SHACL, with inference none and the model file loaded into the data graph, as [model-method.md](../model-method.md#the-three-tests) describes.
 4. For a table format, rebuild the register from the graph and compare every mapped cell with the snapshot as text. A conversion that drops a column, reorders rows or trims a leading zero from a shelfmark damages the evidence and stays invisible otherwise.
 5. Compare two builds by sorted output, such as sorted N-Triples, or by graph isomorphism, never byte by byte on JSON-LD, whose serialisation order is not stable between runs.
 
@@ -39,6 +39,6 @@ The check role confirms that the build fails on purpose, with a test per failure
 
 ## By kind of case
 
-A regional case builds the holdings extension first, with levels, records placed within records of one source and states of description. A person- or subject-bound case builds the relations extension, with statements towards the local entities and their reconciliations. In the first pass, before Derive has run, the graph holds the captured layer only, which is enough for search and for views by source, holder text and level.
+A regional case builds the levels and the records placed within other records first, then quantities, datings and reaches. A person- or subject-bound case builds the building block relations, with statements towards the local entities and their reconciliations. In the first pass, before Derive has run, the graph holds the captured layer only, which is enough for search and for views by source, holder text and level.
 
 Validation shows that the graph keeps the rules of the model. Whether the records say what the sources say is established by the check role at the places of evidence. At the end of the step the case lists and the base address are before the researcher.

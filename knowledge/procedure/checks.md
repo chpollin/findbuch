@@ -32,7 +32,7 @@ A passed test says that the build meets a requirement someone wrote down. A revi
 
 1. Draw a sample of records by a rule stated in advance, across sources, levels and producers, and write the rule into the case journal.
 2. Open each place of evidence and compare every captured field with the source, and the level with what the place shows.
-3. For derived claims in the sample, compare the wording with the record and the claim with the wording.
+3. For derived claims in the sample, compare the quote with the record and the claim with the quote.
 4. Report opening the address and reading the source as two separate results.
 5. Write each deviation as a data note to the role that owns the entry.
 

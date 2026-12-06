@@ -18,13 +18,13 @@ related: [overview, case-files, human-decisions]
 
 The agent delimits the case with the researcher so that for any entry it can test whether the entry belongs. The step writes `knowledge/case/project.md` and the first user stories in `knowledge/case/specification.md`, and ends when the researcher has accepted both.
 
-## Kind of case and extensions
+## Kind of case and building blocks
 
 1. Ask the researcher what the Findbuch is about and what a user is to find with it. Write the answers as two to five user stories, each in the form "As a …, I want …, so that …" followed by its competency question.
 2. Propose the kind of case, as [Overview](overview.md#two-kinds-of-case) describes. A regional or material-bound case selects by the evidenced place of keeping and the kind of material. A person- or subject-bound case selects by the evidenced relation to the person or subject, wherever the material is kept.
-3. Propose the extensions from the questions. A question about what an institution holds and how deeply it is described needs holdings, and a question about how records connect with a person, body, place or subject needs relations.
+3. Propose the building blocks of the model from the questions. A question about how much an institution holds needs derivation, a question about what was not found or how much of a source was taken needs the gaps of the survey, and a question about how records connect with a person, body, place or subject needs relations.
 
-The researcher decides the kind of case, the subject and the extensions.
+The researcher decides the kind of case, the subject and the building blocks.
 
 ## Scope rule
 
@@ -44,7 +44,7 @@ Material along a person often lies where a regional survey would not look. The r
 
 - Dealers' and auction catalogues, which describe material at the time of sale. The holder is the dealer or consignor as worded, at the date of the catalogue.
 - Heirs and private owners, known from estate inventories, correspondence or acknowledgements in editions. Their names are personal data and stay out of any public release unless the researcher clears them.
-- Changing custody. Each source states the holder at its own date, and the holder is copied as worded. Records from different dates about one object are related by a same-item claim and never merged into one current holder.
+- Changing custody. Each source states the holder at its own date, and the holder is copied as worded. Records from different dates about one object are related by a link of the kind same object and never merged into one current holder.
 - Material known only from secondary sources, such as a letter quoted in a biography or listed in an edition as lost. The biography or edition is the source, and the record describes what it says.
 
 Where no kind of source of the model fits a route, such as an auction catalogue, the case adds a kind to its own list, since the list of kinds of source is open.
@@ -53,7 +53,7 @@ Where no kind of source of the model fits a route, such as an auction catalogue,
 
 Numbers in different units were added in early views of both reference cases, and an entry at folder level was read as if it described single letters. The case therefore names its lists before the survey.
 
-1. List the levels of description the sources use (holdings extension), and keep each source's level as it gives it. A case without the holdings extension records no level, and a level the source states stays in the wording of the record.
+1. List the levels of description the sources use, and keep each source's level as it gives it.
 2. List the object kinds the case covers and the wording by which a source states each.
 3. List the counting units, such as holdings, records, pieces, sheets or boxes. Unlike units are never added.
 4. For a person- or subject-bound case, list the expected meanings of a statement and the asserting parties.

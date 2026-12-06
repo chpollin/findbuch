@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
 version: "0.1.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -20,7 +20,7 @@ The agent of the build role prepares which records, fields and claims reach whic
 
 ## Keep the audiences apart
 
-The register holds internal notes, entries with unclear rights and personal data. A local view for the researcher and a small circle may show more than a public one, and a public build that reuses the local selection makes public everything that was acceptable for the small circle.
+The register holds working notes, entries with unclear rights and personal data. A local view for the researcher and a small circle may show more than a public one, and a public build that reuses the local selection makes public everything that was acceptable for the small circle.
 
 1. Build a local projection and, when the researcher asks for one, a public projection, each by its own grant and its own code path.
 2. Record for each projection its snapshot checksum, audience, grant version and the checksum of the checked output in `knowledge/case/data.md`.
@@ -37,15 +37,15 @@ Hiding from a complete set leaves traces. In an early local build of the regiona
 4. Let a restriction hold for the records within the restricted one and for claims that point to it.
 5. Compute counts, facets and charts only after the selection, and test totals with and without a hidden child.
 
-The agent prepares the grant as proposals and marks the fields that carry wording of the source, personal data, rights or internal notes. The researcher decides each.
+The agent prepares the grant as proposals and marks the fields that carry wording of the source, personal data, rights or working notes. A working note in `skos:note` is never released without a grant. The researcher decides each.
 
 ## Rights to the captured wording
 
-The captured layer keeps each entry's wording, which is text written by others. A shelfmark, a count or a reference is a fact about a source, while a paragraph of catalogue text, a transcription or an image is the work of others.
+The captured layer keeps each entry's text in its quote and fields, which is text written by others. A shelfmark, a count or a reference is a fact about a source, while a paragraph of catalogue text, a transcription or an image is the work of others.
 
 1. Take the terms for metadata and for media of each source from its profile.
-2. Release wording and descriptions publicly only where the terms of the source cover it, and otherwise keep the reference with its address and leave the text out.
-3. Release representations only as links, with the rights the provider states.
+2. Release quotes and descriptions publicly only where the terms of the source cover it, and otherwise keep the reference with its address and leave the text out.
+3. Release representations only as links, with the rights stated for them.
 
 The researcher obtains or confirms licences and permissions and decides which borrowed text the public version needs at all.
 
@@ -54,7 +54,7 @@ The researcher obtains or confirms licences and permissions and decides which bo
 - A regional case meets restricted holdings, closure periods and consent conditions. Record them per record as access, as the source states it. A search for restriction wording in free text only finds candidates for the survey to check, because it misses other phrasing and matches a sentence saying there is no restriction.
 - A person- or subject-bound case meets private owners, heirs, consignors at auctions and living correspondents, whose names are personal data. Leave them out of every public projection unless the researcher has cleared them, and reduce the holder text of such records to a description such as "private ownership" in the public projection.
 
-For every case, drop values that contain an e-mail address, a telephone number, a local or network file path or an internal note, and search the delivered package for these patterns and for known internal markers.
+For every case, drop values that contain an e-mail address, a telephone number, a local or network file path or a working note, and search the delivered package for these patterns and for known internal markers.
 
 ## Prove protection for every output channel
 

@@ -26,12 +26,12 @@ Before the first record, write your producer entry as an LLM agent with the exac
 
 A record keeps the entry text unchanged, so that every later reading can be checked against it.
 
-1. Copy the full text of the entry into the wording, without correcting, abbreviating or translating.
-2. Copy the fields the entry has (title, description, identifier, extent, date, holder) each unchanged, and leave out a field the entry lacks. "ca. 120 Bl." stays as it stands, and its number is left to Derive. Where a printed entry has no field labels, splitting it into fields is already a reading. Keep the wording whole, and either leave the fields empty or let the record name with `findbuch:basedOn` the reading of the agent or rule run that split it. Where the holder stands only on the title page and holds for all entries, copy it into the holder text of every record and give the title page as a second place of evidence, since the graph keeps no holder on the source and a search by holder text would otherwise miss these records.
-3. Place a record within another only where the same source places the entry under that entry, and never because a group name looks like a heading.
+1. Copy the full text of the entry into the quote, without correcting, abbreviating or translating. A source that gives fields and no running entry text, as a database does, gives a record without a quote.
+2. Copy the fields the entry has (title, description, identifier, extent, date, holder) each unchanged, and leave out a field the entry lacks. "ca. 120 Bl." stays as it stands, and its number is left to Derive. Where a printed entry has no field labels, splitting it into fields is already a reading. Keep the quote whole, and either leave the fields empty or let the record name with `findbuch:basedOn` the reading of the agent or rule run that split it. Where the holder stands only on the title page and holds for all entries, copy it into the holder text of every record and give the title page as a second place of evidence, since the graph keeps no holder on the source and a search by holder text would otherwise miss these records.
+3. Place a record within another only where its source places the entry under that entry, and never because a group name looks like a heading. The other record may lie in another source, as a portal entry may belong under the holding a finding aid describes, and the record's own place of evidence stays in its own source.
 4. Give the level as the source gives it and never more depth than the source gives. A remark that a holding contains correspondence describes the holding, and only a description of a single letter describes a single letter.
 5. Give object kind, form of transmission and access only where the source classifies the entry itself. A note that a letter was sent by fax describes a letter, and the fax stays a word in the description.
-6. Mark an entry the selection rule selected as selected. Capture an entry the rule did not select, and which may belong, as a candidate with the reason in the internal note.
+6. Mark an entry the selection rule selected as selected. Capture an entry the rule did not select, and which may belong, as a candidate with the reason in its working note, `skos:note`.
 
 The check role compares a sample of records field by field with the place of evidence. A field that differs from the source, or a level beyond what the place shows, is an error.
 
@@ -52,7 +52,7 @@ A section that is partly captured looks complete to every later reader. In the r
 
 1. Before starting a section, write a reach with the section, its counting unit and the cut-off date.
 2. Go through the section position by position. Each position becomes a record, is matched to an existing record of the same source, is listed by its locator in the reach entry of the register as left out, with the scope or selection rule that excludes it, or gets a data note with the reason it stays open.
-3. Your own count of positions is the population of the reach, and the records the rule selected are its selected entries. A candidate is captured and never counted as selected, and the positions selected, captured as candidates, matched, left out and open add up to the population. The count the source states stays in the wording of its record and becomes a quantity in Derive.
+3. Your own count of positions is the population of the reach, and the records the rule selected are its selected entries. A candidate is captured and never counted as selected, and the positions selected, captured as candidates, matched, left out and open add up to the population. The count the source states stays in the extent or quote of its record and becomes a quantity in Derive.
 4. For a source closed to you after some position, record the last position reached and an empty result not checked for the rest.
 
 ## By kind of case

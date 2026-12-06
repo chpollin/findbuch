@@ -35,7 +35,7 @@ report them.
 1. Tell me in a few sentences what a Findbuch is, what I will have after the
    first pass, and what it cannot do.
 2. Clarify my case as knowledge/procedure/scope.md describes: subject, kind
-   of case, extensions, scope rule, the institutions and sources I already
+   of case, building blocks, scope rule, the institutions and sources I already
    know, levels, object kinds, counting units, rights. Write the charter to
    knowledge/case/project.md and the first user stories to
    knowledge/case/specification.md, propose a working format for the
@@ -76,4 +76,4 @@ Rules that hold throughout:
 
 ## After the first pass
 
-The first pass ends with one source captured, a snapshot, a graph, a local view and a list of what a subject expert has to check. Further sources repeat steps 3 to 6. The derived layer, with quantities, datings, statements, reconciliations and claims between records, follows in a later pass as `knowledge/procedure/derive.md` describes. A journal entry on where the procedure did not fit your case helps to improve this template.
+The first pass ends with one source captured, a snapshot, a graph, a local view and a list of what a subject expert has to check. Further sources repeat steps 3 to 6. The derived layer, with quantities, datings, statements, reconciliations and links between records, follows in a later pass as `knowledge/procedure/derive.md` describes. A journal entry on where the procedure did not fit your case helps to improve this template.

@@ -68,7 +68,7 @@ Every selection, one selection rule applied to one source, gets a rule and a rea
 
 1. Write the selection rule as one sentence and as the query or code that implements it.
 2. Name the counting unit as the source defines it.
-3. Measure the population where it can be obtained, with date and input checksum, and otherwise record it as not measured with the reason.
+3. Measure the population where it can be obtained, with date and input checksum. Otherwise the reach gives no population, and the profile records the reason.
 4. Name the control of the link the rule relies on, an authority identifier, a controlled term of the source or a name match, and keep selections by name match apart from the others in every comparison.
 
 In a regional case a selection is often the whole finding aid of a holding, and its population is the number of positions in it, accounted for as [Survey](survey.md#account-for-every-position-of-a-section) describes.
