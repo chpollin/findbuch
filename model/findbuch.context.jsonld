@@ -72,12 +72,14 @@
 
     "earliest": "findbuch:earliest",
     "latest": "findbuch:latest",
+    "inferredBySource": { "@id": "findbuch:inferredBySource", "@type": "xsd:boolean" },
 
     "entity": { "@id": "findbuch:entity", "@type": "@id" },
     "candidate": { "@id": "findbuch:candidate", "@type": "@id" },
+    "matchKind": { "@id": "findbuch:matchKind", "@type": "@id" },
 
     "gapKind": { "@id": "findbuch:gapKind", "@type": "@id" },
-    "searchedFor": { "@id": "findbuch:searchedFor", "@type": "@id" },
+    "concerns": { "@id": "findbuch:concerns", "@type": "@id" },
     "query": "findbuch:query",
 
     "entriesInSource": { "@id": "findbuch:entriesInSource", "@type": "xsd:integer" },
@@ -90,11 +92,11 @@
     "decides": { "@id": "findbuch:decides", "@type": "@id" },
     "verdict": { "@id": "findbuch:verdict", "@type": "@id" },
     "answer": "findbuch:answer",
-    "decidedOn": "findbuch:decidedOn",
+    "decidedOn": { "@id": "findbuch:decidedOn", "@type": "xsd:dateTime" },
     "created": { "@id": "dcterms:created", "@type": "xsd:dateTime" },
     "extends": { "@id": "findbuch:extends", "@type": "@id" },
 
-    "basedOn": { "@id": "findbuch:basedOn", "@type": "@id" },
+    "fromReading": { "@id": "findbuch:fromReading", "@type": "@id" },
     "readingOf": { "@id": "findbuch:readingOf", "@type": "@id" },
     "question": "findbuch:question",
     "rawAnswer": "findbuch:rawAnswer",
@@ -112,7 +114,9 @@
     "extent": "dcterms:extent",
     "date": "dcterms:date",
     "accessRights": "dcterms:accessRights",
-    "license": "dcterms:license",
+    "license": { "@id": "dcterms:license", "@type": "@id" },
+    "publisher": "dcterms:publisher",
+    "issued": "dcterms:issued",
 
     "Concept": "skos:Concept",
     "ConceptScheme": "skos:ConceptScheme",
@@ -121,7 +125,9 @@
     "prefLabel": "skos:prefLabel",
     "definition": "skos:definition",
     "scopeNote": "skos:scopeNote",
-    "editorialNote": "skos:editorialNote",
+    "note": "skos:note",
+    "label": "rdfs:label",
+    "subPropertyOf": { "@id": "rdfs:subPropertyOf", "@type": "@id" },
     "seeAlso": { "@id": "rdfs:seeAlso", "@type": "@id" }
   }
 }

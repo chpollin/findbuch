@@ -1,0 +1,14 @@
+# Question 11. Which records, claims and rules has a person decided, when, with which verdict, question and answer?
+
+PREFIX findbuch: <https://example.org/findbuch/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?target ?when ?verdict ?question ?answer WHERE {
+  ?d a findbuch:Decision ; findbuch:decides ?target ; findbuch:verdict ?verdict ; findbuch:decidedOn ?when ;
+     findbuch:producedBy ?p . ?p a findbuch:PersonProducer .
+  OPTIONAL { ?d findbuch:question ?question }
+  OPTIONAL { ?d findbuch:answer ?answer }
+}

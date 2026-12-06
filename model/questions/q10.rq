@@ -1,0 +1,13 @@
+# Question 10. Which connections did the survey conclude from a name match alone, on which basis?
+
+PREFIX findbuch: <https://example.org/findbuch/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?record ?entity ?basis WHERE {
+  ?c a findbuch:Connection ; findbuch:assertedBy findbuch:asserter-survey ;
+     findbuch:identityControl findbuch:identityControl-nameMatch ; findbuch:ofRecord ?record ; findbuch:entity ?entity .
+  OPTIONAL { ?c findbuch:basis ?basis }
+}

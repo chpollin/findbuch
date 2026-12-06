@@ -1,0 +1,16 @@
+# Question 20. Which snapshot does the graph describe, when was it frozen, and who produced its entries, of which kind, with which LLM name and checksum or which function?
+
+PREFIX findbuch: <https://example.org/findbuch/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT DISTINCT ?snapshot ?checksum ?created ?producer ?kind ?llm ?producerChecksum ?function WHERE {
+  ?snapshot a findbuch:Snapshot ; findbuch:checksum ?checksum ; dcterms:created ?created .
+  ?entry findbuch:producedBy ?producer . ?producer a ?kind . ?kind rdfs:subClassOf findbuch:Producer .
+  FILTER (?kind IN (findbuch:LLMAgent, findbuch:RuleProgram, findbuch:PersonProducer))
+  OPTIONAL { ?producer findbuch:llmName ?llm }
+  OPTIONAL { ?producer findbuch:checksum ?producerChecksum }
+  OPTIONAL { ?producer findbuch:function ?function }
+}

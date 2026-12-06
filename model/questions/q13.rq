@@ -1,0 +1,31 @@
+# Question 13. Which records describe material a holder keeps, and with which holder text?
+# Parameter ?holder: the local node of the person, family or body that keeps the material.
+
+PREFIX findbuch: <https://example.org/findbuch/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+# A record takes the holders of the nearest record on its path of findbuch:within, itself included, whose holder
+# connection is not rejected, and through a link of the kind part of that is not rejected, those of the whole.
+# Links of the kind same thing or copy pass no holder on, since they say that two entries describe the same thing
+# and not where it is kept, and the other source may name a holder of its own.
+SELECT DISTINCT ?record ?source ?text WHERE {
+  {
+    ?record a findbuch:Record . BIND (?record AS ?start)
+  } UNION {
+    ?link findbuch:linkKind findbuch:linkKind-partOf ; findbuch:whole ?start ; findbuch:links ?record ; findbuch:status ?linkStatus .
+    FILTER (?record != ?start && ?linkStatus != findbuch:status-rejected)
+  }
+  ?start findbuch:within* ?top .
+  ?c findbuch:role findbuch:role-holder ; findbuch:entity ?holder ; findbuch:ofRecord ?top ; findbuch:status ?status .
+  FILTER (?status != findbuch:status-rejected)
+  FILTER NOT EXISTS {
+    ?start findbuch:within* ?nearer . ?nearer findbuch:within+ ?top .
+    ?closer findbuch:role findbuch:role-holder ; findbuch:ofRecord ?nearer ; findbuch:status ?closerStatus .
+    FILTER (?closerStatus != findbuch:status-rejected)
+  }
+  ?record findbuch:inSource ?source .
+  OPTIONAL { ?record findbuch:holderText ?text }
+}

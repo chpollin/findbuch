@@ -19,17 +19,29 @@ Last, every class and property the model declares must be used by the example or
 so that no term stands in the model without data that shows it. An abstract class counts as used through its
 subclasses, and an abstract property such as findbuch:field through its sub-properties.
 
+Literals keep their written form (rdflib.NORMALIZE_LITERALS off, set again before each variation, since pyshacl
+switches it back on after a validation), because the shapes check that a time is written in UTC with Z and rdflib
+would otherwise rewrite Z as +00:00.
+
+Speed: the files are parsed once per worker process, each variation validates one copy of the example once,
+and the variations run in parallel across processes. Every variation is still validated on its own.
+
 Usage: python tests/check_example.py. The exit code is 0 only if the example conforms, every planted
 error is caught by its shape at its node, every accepted variation conforms and every term is used.
 """
 
+import os
 import sys
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import rdflib
 from pyshacl import validate
 from rdflib import RDF, RDFS, XSD, BNode, Graph, Literal, Namespace
 from rdflib.term import Node
+
+rdflib.NORMALIZE_LITERALS = False
 
 ROOT = Path(__file__).resolve().parent.parent
 FB = Namespace("https://example.org/findbuch/")
@@ -44,6 +56,8 @@ MODEL_FILE = "model/core.ttl"
 DATA_FILES = (MODEL_FILE, "tests/fixtures/example.ttl")
 SHAPE_FILES = ("model/core-shapes.ttl",)
 CONFIRMED = FB["status-confirmed"]
+BY_RULE = FB["status-confirmedByRule"]
+PROPOSAL = FB["status-proposal"]
 
 PREFIXES = {
     "findbuch": FB,
@@ -63,12 +77,11 @@ SPARQL_HEAD = "".join(f"PREFIX {p}: <{ns}>\n" for p, ns in PREFIXES.items())
 # Tails for patches. Every entry has a producer and a status, and a claim also its asserter.
 ENTRY = "findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal"
 SURVEY = f"findbuch:assertedBy findbuch:asserter-survey ; {ENTRY}"
-# A source added by a variation states that the survey did not check it.
-UNCHECKED = "findbuch:gapKind findbuch:gapKind-notChecked ; findbuch:searchedFor findbuch:objectKindList"
-
-# Everything the parser produced under the selection rule alone, which follows that rule's status.
-# The open connection st-register stays a proposal, since the rule route never settles an open entry.
-UNDER_NAME_RULE = ("r-miniature", "st-depicted", "r-work", "reach2")
+SOURCE = f"findbuch:assertedBy findbuch:asserter-source ; {ENTRY}"
+# A source added by a variation states that the survey did not check it at all.
+UNCHECKED = "findbuch:gapKind findbuch:gapKind-notChecked"
+# A decision added by a variation lies before the snapshot was frozen, after every decision of the example.
+LATER = "2026-01-24T09:00:00Z"
 
 Mutation = Callable[[Graph], object]
 
@@ -87,15 +100,6 @@ def _patch(add: str = "", update: str = "") -> Mutation:
 
 def _record(node: str, source: str, place: str, extra: str = "") -> str:
     return f'{node} a findbuch:Record ; findbuch:inSource {source} ; findbuch:quote "x" ; findbuch:evidence {place} ; {extra} {ENTRY} .'
-
-
-def _load() -> tuple[Graph, Graph]:
-    data, shapes = Graph(), Graph()
-    for name in DATA_FILES:
-        data.parse(ROOT / name)
-    for name in SHAPE_FILES:
-        shapes.parse(ROOT / name)
-    return data, shapes
 
 
 def _owner(shapes: Graph, shape: Node) -> Node:
@@ -128,31 +132,22 @@ def _validate(data: Graph, shapes: Graph) -> tuple[bool, set[tuple[str, Node]], 
 
 def _decision(g: Graph, name: str, target: Node, verdict: Node, when: str) -> None:
     node = EX[name]
-    kind = XSD.dateTime if "T" in when else XSD.date
     g.add((node, RDF.type, FB.Decision))
     g.add((node, FB.decides, target))
     g.add((node, FB.verdict, verdict))
     g.add((node, FB.producedBy, EX.expert))
-    g.add((node, FB.decidedOn, Literal(when, datatype=kind)))
+    g.add((node, FB.decidedOn, Literal(when, datatype=XSD.dateTime, normalize=False)))
 
 
 def _decide(g: Graph, name: str, target: Node, verdict: Node) -> None:
     """Record a later decision of the archivist and set the status it implies."""
-    _decision(g, name, target, verdict, "2026-02-01")
+    _decision(g, name, target, verdict, LATER)
     g.set((target, FB.status, verdict))
 
 
 def _confirm_name_rule_by_person(g: Graph) -> None:
-    """The archivist confirms the selection rule, so all the parser produced under it alone becomes confirmed."""
+    """The archivist confirms the selection rule. Records, connections and reaches stay proposals."""
     _decide(g, "dec-rule", EX.nameRule, CONFIRMED)
-    for name in (*UNDER_NAME_RULE, "reach1"):
-        g.set((EX[name], FB.status, CONFIRMED))
-
-
-def _parser_confirms_name_match(g: Graph) -> None:
-    g.set((EX["st-match"], FB.producedBy, EX.parser))
-    g.add((EX["st-match"], FB.byRule, EX.nameRule))
-    g.set((EX["st-match"], FB.status, CONFIRMED))
 
 
 def _rule_confirmed_without_person(g: Graph) -> None:
@@ -160,14 +155,9 @@ def _rule_confirmed_without_person(g: Graph) -> None:
     g.set((EX.nameRule, FB.status, CONFIRMED))
 
 
-def _rule_confirmed_by_person_confirms_name_match(g: Graph) -> None:
-    _confirm_name_rule_by_person(g)
-    _parser_confirms_name_match(g)
-
-
-def _rule_program_claim_left_proposal(g: Graph) -> None:
-    _confirm_name_rule_by_person(g)
-    g.set((EX["st-depicted"], FB.status, FB["status-proposal"]))
+def _rule_confirmed_by_rule(g: Graph) -> None:
+    g.remove((EX.dec2, None, None))
+    g.set((EX.nameRule, FB.status, BY_RULE))
 
 
 def _agent_typed_as_person_confirms_own_claim(g: Graph) -> None:
@@ -182,11 +172,11 @@ def _literal_decision(g: Graph) -> None:
     g.add((node, FB.decides, Literal("same2")))
     g.add((node, FB.verdict, Literal("confirmed")))
     g.add((node, FB.producedBy, EX.expert))
-    g.add((node, FB.decidedOn, Literal("2026-02-01", datatype=XSD.date)))
+    g.add((node, FB.decidedOn, Literal(LATER, datatype=XSD.dateTime, normalize=False)))
 
 
 def _agent_decides(g: Graph) -> None:
-    _decision(g, "dec-agent", EX.same1, FB["status-rejected"], "2026-02-01")
+    _decision(g, "dec-agent", EX.same1, FB["status-rejected"], LATER)
     g.set((EX["dec-agent"], FB.producedBy, EX.agent))
 
 
@@ -197,7 +187,7 @@ def _second_snapshot(g: Graph) -> None:
         (
             EX.snap2,
             DCT.created,
-            Literal("2026-02-01T12:00:00Z", datatype=XSD.dateTime),
+            Literal("2026-02-01T12:00:00Z", datatype=XSD.dateTime, normalize=False),
         )
     )
 
@@ -216,7 +206,7 @@ def _level_from_case_scheme(g: Graph) -> None:
 
 def _basis_from_case_scheme(g: Graph) -> None:
     _case_scheme_value(g, "basisList", FB.basisList, "basis-colophon")
-    g.set((EX["st-register"], FB.basis, EX["basis-colophon"]))
+    g.set((EX["st-register-subject"], FB.basis, EX["basis-colophon"]))
 
 
 def _selection_state_from_case_scheme(g: Graph) -> None:
@@ -231,18 +221,25 @@ def _reach_entries_stated_by_source(g: Graph) -> None:
     g.add((EX.reach1, FB.evidence, EX.p6))
 
 
-def _confirmed_connection_with_two_roles(g: Graph) -> None:
-    _decide(g, "dec-roles", EX["st-register"], CONFIRMED)
+def _person_settles_the_roles(g: Graph) -> None:
+    _decide(g, "dec-role", EX["st-register-subject"], CONFIRMED)
+    _decide(g, "dec-other", EX["st-register-mentioned"], FB["status-rejected"])
 
 
-def _confirmed_reconciliation_with_two_candidates(g: Graph) -> None:
-    _decide(g, "dec-cands", EX["rec-mustermund"], CONFIRMED)
+def _person_settles_the_candidates(g: Graph) -> None:
+    _decide(g, "dec-100", EX["rec-mustermund-100"], CONFIRMED)
+    _decide(g, "dec-200", EX["rec-mustermund-200"], FB["status-rejected"])
 
 
-def _confirmed_connection_with_one_role(g: Graph) -> None:
-    g.remove((EX["st-register"], FB.role, EX["role-author"]))
-    g.remove((EX["st-register"], FB.role, EX["role-mentioned"]))
-    _decide(g, "dec-role", EX["st-register"], CONFIRMED)
+def _quantity_confirmed_by_rule(g: Graph) -> None:
+    g.parse(
+        data=TURTLE_HEAD
+        + "ex:qr a findbuch:Quantity ; findbuch:ofRecord ex:r-estate ; findbuch:fromField dcterms:extent ; "
+        'findbuch:quote "53 Schreiben" ; findbuch:value 53 ; findbuch:unit findbuch:unit-pieces ; '
+        "findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:parser ; findbuch:byRule ex:unitRule ; "
+        "findbuch:status findbuch:status-confirmedByRule .",
+        format="turtle",
+    )
 
 
 # Each planted error breaks one rule and names the node shape and the focus node that must report it.
@@ -291,10 +288,17 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX["r-estate"],
         lambda g: g.add((EX["r-estate"], FB.assertedBy, FB["asserter-source"])),
     ),
+    "record carries a note for the maintainer of a vocabulary": (
+        "RecordShape",
+        EX["r-clipping"],
+        lambda g: g.add(
+            (EX["r-clipping"], SKOS.editorialNote, Literal("Check the date."))
+        ),
+    ),
     "field of the case with an address as value": (
         "RecordShape",
         EX["r-letter-portal"],
-        lambda g: g.set((EX["r-letter-portal"], EX.formerShelfmark, EX["r-estate"])),
+        lambda g: g.set((EX["r-letter-portal"], EX.holderShelfmark, EX["r-estate"])),
     ),
     "property of the case that is no field": (
         "RecordShape",
@@ -306,7 +310,7 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "selection state value outside its list": (
         "RecordShape",
         EX["r-clipping"],
-        lambda g: g.set((EX["r-clipping"], FB.selectionState, FB["status-proposal"])),
+        lambda g: g.set((EX["r-clipping"], FB.selectionState, PROPOSAL)),
     ),
     "object kind taken from the role scheme": (
         "RecordShape",
@@ -351,21 +355,26 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         ),
     ),
     "further address as text": (
-        "RecordShape",
+        "EntryShape",
         EX["r-letter-ed"],
         lambda g: g.set(
             (EX["r-letter-ed"], RDFS.seeAlso, Literal("edition online, Nr. 17"))
         ),
     ),
+    "further address of a claim as text": (
+        "EntryShape",
+        EX["rec-carl"],
+        lambda g: g.set((EX["rec-carl"], RDFS.seeAlso, Literal("Register, S. 312"))),
+    ),
     "working note of a record as an address": (
         "EntryShape",
         EX["r-clipping"],
-        lambda g: g.set((EX["r-clipping"], SKOS.editorialNote, EX.carl)),
+        lambda g: g.set((EX["r-clipping"], SKOS.note, EX.carl)),
     ),
     "working note of a claim as an address": (
         "EntryShape",
         EX.text1,
-        lambda g: g.set((EX.text1, SKOS.editorialNote, EX.carl)),
+        lambda g: g.set((EX.text1, SKOS.note, EX.carl)),
     ),
     "empty record quote": (
         "EntryShape",
@@ -374,8 +383,8 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     ),
     "unknown status": (
         "EntryShape",
-        EX["q-counted"],
-        lambda g: g.set((EX["q-counted"], FB.status, FB["status-checked"])),
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.status, FB["status-checked"])),
     ),
     "outcome value used as a status": (
         "EntryShape",
@@ -384,8 +393,8 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     ),
     "person who is the subject of a letter used as producer": (
         "EntryShape",
-        EX["q-counted"],
-        lambda g: g.set((EX["q-counted"], FB.producedBy, EX.anna)),
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.producedBy, EX.anna)),
     ),
     "claim of a rule program without rule": (
         "EntryShape",
@@ -397,20 +406,28 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX["r-miniature"],
         lambda g: g.remove((EX["r-miniature"], FB.byRule, None)),
     ),
+    "record resting on a place of evidence instead of a reading": (
+        "EntryShape",
+        EX["r-miniature"],
+        lambda g: g.set((EX["r-miniature"], FB.fromReading, EX.p6)),
+    ),
     "claim without asserter": (
         "ClaimShape",
-        EX["q-counted"],
-        lambda g: g.remove((EX["q-counted"], FB.assertedBy, None)),
+        EX["q-ed-letters"],
+        lambda g: g.remove((EX["q-ed-letters"], FB.assertedBy, None)),
     ),
-    "source-asserted quantity without evidence": (
+    "stated absence of the whole source without evidence": (
         "ClaimShape",
-        EX["q-stated"],
-        lambda g: g.remove((EX["q-stated"], FB.evidence, None)),
+        EX["empty-stated"],
+        lambda g: g.remove((EX["empty-stated"], FB.evidence, None)),
     ),
-    "source-asserted reconciliation without evidence": (
+    "source-asserted reconciliation without record and evidence": (
         "ClaimShape",
         EX["rec-carl"],
-        lambda g: g.remove((EX["rec-carl"], FB.evidence, None)),
+        _patch(
+            update="DELETE WHERE { ex:rec-carl findbuch:evidence ?e } ; DELETE WHERE { ex:rec-carl findbuch:ofRecord ?r } ; "
+            "DELETE WHERE { ex:rec-carl findbuch:fromField ?f }"
+        ),
     ),
     "survey-asserted claim with an asserting party": (
         "ClaimShape",
@@ -438,6 +455,40 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
             add="ex:objectKind-map a skos:Concept ; skos:inScheme findbuch:objectKindList ."
         ),
     ),
+    "case scheme that extends two core schemes": (
+        "ExtendsShape",
+        EX.unitList,
+        lambda g: g.add((EX.unitList, FB.extends, FB.roleList)),
+    ),
+    "case scheme that extends a closed list": (
+        "ExtendsShape",
+        EX.statusXList,
+        _patch(
+            add="ex:statusXList a skos:ConceptScheme ; findbuch:extends findbuch:statusList ."
+        ),
+    ),
+    "scheme in the model namespace that extends a core scheme": (
+        "ExtendsShape",
+        FB.fooList,
+        _patch(
+            add="findbuch:fooList a skos:ConceptScheme ; findbuch:extends findbuch:unitList ."
+        ),
+    ),
+    "field of the case in the Dublin Core namespace": (
+        "CaseFieldShape",
+        DCT.shelfmark,
+        _patch(add="dcterms:shelfmark rdfs:subPropertyOf findbuch:field ."),
+    ),
+    "field of the case in the model namespace": (
+        "CaseFieldShape",
+        FB.shelfmarkText,
+        _patch(add="findbuch:shelfmarkText rdfs:subPropertyOf findbuch:field ."),
+    ),
+    "case class declared a subclass of a model class": (
+        "CaseClassShape",
+        EX.LetterRecord,
+        _patch(add="ex:LetterRecord rdfs:subClassOf findbuch:Record ."),
+    ),
     "derived field given as text": (
         "DerivedClaimShape",
         EX["q-stated"],
@@ -453,7 +504,7 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX.qx,
         _patch(
             add='ex:qx a findbuch:Quantity ; findbuch:ofRecord ex:r-report ; findbuch:fromField dcterms:extent ; findbuch:quote "3 Blatt" ; '
-            f"findbuch:value 3 ; findbuch:unit findbuch:unit-sheets ; {SURVEY} ."
+            f"findbuch:value 3 ; findbuch:unit findbuch:unit-sheets ; {SOURCE} ."
         ),
     ),
     "derived claim names its field without quoting it": (
@@ -478,15 +529,15 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     ),
     "agent alone doubts a claim": (
         "StatusShape",
-        EX["q-counted"],
-        lambda g: g.set((EX["q-counted"], FB.status, FB["status-doubted"])),
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.status, FB["status-doubted"])),
     ),
     "person produces a confirmed claim without deciding it": (
         "StatusShape",
-        EX["q-counted"],
+        EX["q-stated"],
         lambda g: [
-            g.set((EX["q-counted"], FB.producedBy, EX.expert)),
-            g.set((EX["q-counted"], FB.status, CONFIRMED)),
+            g.set((EX["q-stated"], FB.producedBy, EX.expert)),
+            g.set((EX["q-stated"], FB.status, CONFIRMED)),
         ],
     ),
     "doubted rule confirms a claim": (
@@ -509,35 +560,66 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX.nameRule,
         lambda g: g.set((EX.nameRule, FB.status, CONFIRMED)),
     ),
-    "rule confirmed by a person confirms a name-match connection": (
-        "StatusShape",
-        EX["st-match"],
-        _rule_confirmed_by_person_confirms_name_match,
+    "rule confirmed by rule": (
+        "RuleShape",
+        EX.nameRule,
+        _rule_confirmed_by_rule,
     ),
-    "rule confirmed by a person confirms an open connection": (
-        "StatusShape",
-        EX["st-register"],
-        lambda g: [
-            _confirm_name_rule_by_person(g),
-            g.set((EX["st-register"], FB.status, CONFIRMED)),
-        ],
-    ),
-    "claim of a rule program stays proposal when all its rules are confirmed": (
+    "connection of a rule program confirmed by rule": (
         "StatusShape",
         EX["st-depicted"],
-        _rule_program_claim_left_proposal,
+        lambda g: [
+            _confirm_name_rule_by_person(g),
+            g.set((EX["st-depicted"], FB.status, BY_RULE)),
+        ],
+    ),
+    "record of a rule program confirmed by rule": (
+        "StatusShape",
+        EX["r-miniature"],
+        lambda g: [
+            _confirm_name_rule_by_person(g),
+            g.set((EX["r-miniature"], FB.status, BY_RULE)),
+        ],
+    ),
+    "reach of a rule program confirmed by rule": (
+        "StatusShape",
+        EX.reach2,
+        lambda g: [
+            _confirm_name_rule_by_person(g),
+            g.set((EX.reach2, FB.status, BY_RULE)),
+        ],
+    ),
+    "quantity of an LLM agent confirmed by rule": (
+        "StatusShape",
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.status, BY_RULE)),
+    ),
+    "dating under a doubted rule confirmed by rule": (
+        "StatusShape",
+        EX["d-work"],
+        lambda g: g.add((EX["d-work"], FB.byRule, EX.nameRule)),
+    ),
+    "dating under confirmed rules left a proposal": (
+        "StatusShape",
+        EX["d-work"],
+        lambda g: g.set((EX["d-work"], FB.status, PROPOSAL)),
+    ),
+    "dating under confirmed rules marked as confirmed by a person": (
+        "StatusShape",
+        EX["d-work"],
+        lambda g: g.set((EX["d-work"], FB.status, CONFIRMED)),
     ),
     "later rejection by a person leaves the status confirmed": (
         "StatusShape",
         EX.same2,
-        lambda g: _decision(
-            g, "dec-late", EX.same2, FB["status-rejected"], "2026-02-01"
-        ),
+        lambda g: _decision(g, "dec-late", EX.same2, FB["status-rejected"], LATER),
     ),
-    "two decisions of persons with the same date disagree": (
+    "two decisions of persons with the same time disagree": (
         "StatusShape",
         EX.same2,
-        lambda g: _decision(g, "dec-tie", EX.same2, FB["status-doubted"], "2026-01-20"),
+        lambda g: _decision(
+            g, "dec-tie", EX.same2, FB["status-doubted"], "2026-01-20T14:00:00Z"
+        ),
     ),
     "node typed both LLM agent and person confirms its own claim": (
         "PersonShape",
@@ -596,7 +678,32 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     "proposal as the verdict of a decision": (
         "DecisionShape",
         EX.dec4,
-        lambda g: g.set((EX.dec4, FB.verdict, FB["status-proposal"])),
+        lambda g: g.set((EX.dec4, FB.verdict, PROPOSAL)),
+    ),
+    "confirmed by rule as the verdict of a decision": (
+        "DecisionShape",
+        EX.dec4,
+        lambda g: g.set((EX.dec4, FB.verdict, BY_RULE)),
+    ),
+    "decision dated by a day without time": (
+        "DecisionShape",
+        EX.dec5,
+        lambda g: g.set(
+            (EX.dec5, FB.decidedOn, Literal("2026-01-21", datatype=XSD.date))
+        ),
+    ),
+    "decision time in UTC written with +00:00": (
+        "DecisionShape",
+        EX.dec5,
+        lambda g: g.set(
+            (
+                EX.dec5,
+                FB.decidedOn,
+                Literal(
+                    "2026-01-21T10:30:00+00:00", datatype=XSD.dateTime, normalize=False
+                ),
+            )
+        ),
     ),
     "decision time with an offset other than UTC": (
         "DecisionShape",
@@ -605,7 +712,9 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
             (
                 EX.dec5,
                 FB.decidedOn,
-                Literal("2026-01-21T11:30:00+01:00", datatype=XSD.dateTime),
+                Literal(
+                    "2026-01-21T11:30:00+01:00", datatype=XSD.dateTime, normalize=False
+                ),
             )
         ),
     ),
@@ -616,7 +725,20 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
             (
                 EX.dec5,
                 FB.decidedOn,
-                Literal("2026-01-21T10:30:00.5Z", datatype=XSD.dateTime),
+                Literal(
+                    "2026-01-21T10:30:00.5Z", datatype=XSD.dateTime, normalize=False
+                ),
+            )
+        ),
+    ),
+    "decision after the snapshot was frozen": (
+        "DecisionShape",
+        EX.dec5,
+        lambda g: g.set(
+            (
+                EX.dec5,
+                FB.decidedOn,
+                Literal("2026-01-26T10:30:00Z", datatype=XSD.dateTime, normalize=False),
             )
         ),
     ),
@@ -684,6 +806,11 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
             update="DELETE DATA { ex:part1 findbuch:links ex:r-letter-portal } ; INSERT DATA { ex:part1 findbuch:links ex:r-cv }"
         ),
     ),
+    "part of a broader level than its whole": (
+        "LinkShape",
+        EX.part1,
+        lambda g: g.add((EX["r-letter-portal"], FB.level, FB["level-holdingGroup"])),
+    ),
     "records confirmed both as one thing and as one text": (
         "LinkShape",
         EX.textx,
@@ -712,6 +839,11 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX.workIndex,
         lambda g: g.set((EX.workIndex, DCT.title, Literal(""))),
     ),
+    "publisher of a source as an address": (
+        "SourceShape",
+        EX.edition,
+        lambda g: g.set((EX.edition, DCT.publisher, EX.musterverlag)),
+    ),
     "source without reach": (
         "SourceShape",
         EX.report,
@@ -722,10 +854,20 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX.parish,
         lambda g: g.add((EX["empty-parish"], FB.refersTo, Literal("Taufbücher"))),
     ),
-    "representation without portion": (
+    "source known by name whose only gap concerns one object kind": (
+        "SourceShape",
+        EX.parish,
+        lambda g: g.add((EX["empty-parish"], FB.concerns, EX["objectKind-letter"])),
+    ),
+    "source known by name whose only gap concerns one person": (
+        "SourceShape",
+        EX.parish,
+        lambda g: g.add((EX["empty-parish"], FB.entity, EX.anna)),
+    ),
+    "representation of unknown portion": (
         "RepresentationShape",
         EX["rep-volume"],
-        lambda g: g.remove((EX["rep-volume"], FB.portion, None)),
+        lambda g: g.set((EX["rep-volume"], FB.portion, FB["portion-unknown"])),
     ),
     "status concept given as rights": (
         "RepresentationShape",
@@ -734,30 +876,45 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
     ),
     "quantity without unit": (
         "QuantityShape",
-        EX["q-counted"],
-        lambda g: g.remove((EX["q-counted"], FB.unit, None)),
+        EX["q-stated"],
+        lambda g: g.remove((EX["q-stated"], FB.unit, None)),
     ),
     "status value used as unit": (
         "QuantityShape",
-        EX["q-counted"],
-        lambda g: g.set((EX["q-counted"], FB.unit, CONFIRMED)),
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.unit, CONFIRMED)),
     ),
     "level used as unit": (
         "QuantityShape",
-        EX["q-counted"],
-        lambda g: g.set((EX["q-counted"], FB.unit, FB["level-piece"])),
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.unit, FB["level-piece"])),
     ),
     "negative quantity": (
         "QuantityShape",
-        EX["q-counted"],
-        lambda g: g.set((EX["q-counted"], FB.value, Literal(-5))),
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.value, Literal(-5))),
+    ),
+    "quantity counted by the survey": (
+        "QuantityShape",
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.assertedBy, FB["asserter-survey"])),
+    ),
+    "count of entries as a quantity asserted by the source": (
+        "QuantityShape",
+        EX["q-stated"],
+        lambda g: g.set((EX["q-stated"], FB.unit, FB["unit-records"])),
     ),
     "precision of a quantity from another list": (
         "QuantityShape",
         EX["q-ed-letters"],
-        lambda g: g.set((EX["q-ed-letters"], FB.precision, FB["status-proposal"])),
+        lambda g: g.set((EX["q-ed-letters"], FB.precision, PROPOSAL)),
     ),
-    "quantity marked as inferred": (
+    "quantity questioned by the source": (
+        "QuantityShape",
+        EX["q-ed-letters"],
+        lambda g: g.set((EX["q-ed-letters"], FB.precision, FB["precision-uncertain"])),
+    ),
+    "quantity marked with the removed precision inferred": (
         "QuantityShape",
         EX["q-ed-letters"],
         lambda g: g.set((EX["q-ed-letters"], FB.precision, FB["precision-inferred"])),
@@ -798,6 +955,16 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX["d-clipping"],
         lambda g: g.add((EX["d-clipping"], FB.precision, FB["precision-upperBound"])),
     ),
+    "dating marked with the removed precision inferred": (
+        "DatingShape",
+        EX["d-copy"],
+        lambda g: g.add((EX["d-copy"], FB.precision, FB["precision-inferred"])),
+    ),
+    "inferred by the source given as words": (
+        "DatingShape",
+        EX["d-copy"],
+        lambda g: g.set((EX["d-copy"], FB.inferredBySource, Literal("ja"))),
+    ),
     "empty words on what a dating refers to": (
         "DatingShape",
         EX["d-postmark"],
@@ -808,10 +975,39 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX["rec-anna"],
         lambda g: g.set((EX["rec-anna"], FB.entity, Literal("Anna Beispiel"))),
     ),
-    "confirmed reconciliation with two candidates": (
+    "reconciliation with two candidates": (
         "ReconciliationShape",
-        EX["rec-mustermund"],
-        _confirmed_reconciliation_with_two_candidates,
+        EX["rec-anna"],
+        lambda g: g.add((EX["rec-anna"], FB.candidate, AUTH["p-401"])),
+    ),
+    "reconciliation whose candidate is its own node": (
+        "ReconciliationShape",
+        EX["rec-anna"],
+        lambda g: g.set((EX["rec-anna"], FB.candidate, EX.anna)),
+    ),
+    "reconciliation whose candidate is a record": (
+        "ReconciliationShape",
+        EX["rec-anna"],
+        lambda g: g.set((EX["rec-anna"], FB.candidate, EX["r-cv"])),
+    ),
+    "local node as candidate without label": (
+        "ReconciliationShape",
+        EX.recl,
+        _patch(
+            add="ex:carl2 a schema:Person . "
+            "ex:recl a findbuch:Reconciliation ; findbuch:entity ex:carl ; findbuch:candidate ex:carl2 ; "
+            f"findbuch:matchKind findbuch:matchKind-same ; {SURVEY} ."
+        ),
+    ),
+    "reconciliation without kind of match": (
+        "ReconciliationShape",
+        EX["rec-anna"],
+        lambda g: g.remove((EX["rec-anna"], FB.matchKind, None)),
+    ),
+    "kind of match taken from the link list": (
+        "ReconciliationShape",
+        EX["rec-archive"],
+        lambda g: g.set((EX["rec-archive"], FB.matchKind, FB["linkKind-partOf"])),
     ),
     "search without result lacks its query": (
         "GapShape",
@@ -830,20 +1026,25 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
             update='INSERT DATA { ex:empty-open findbuch:query "Beispiel" ; findbuch:evidence ex:p6 }'
         ),
     ),
-    "searched for given as text": (
+    "what a gap concerns given as text": (
         "GapShape",
         EX["empty-forms"],
-        lambda g: g.set((EX["empty-forms"], FB.searchedFor, Literal("Digitalisate"))),
+        lambda g: g.set((EX["empty-forms"], FB.concerns, Literal("Digitalisate"))),
     ),
-    "searched for given as a local person": (
+    "what a gap concerns given as a local person": (
         "GapShape",
         EX["empty-forms"],
-        lambda g: g.set((EX["empty-forms"], FB.searchedFor, EX.anna)),
+        lambda g: g.set((EX["empty-forms"], FB.concerns, EX.anna)),
     ),
-    "gap that names neither a concept nor a node": (
+    "search without result that names neither a concept nor a node": (
         "GapShape",
         EX["empty-search"],
         lambda g: g.remove((EX["empty-search"], FB.entity, None)),
+    ),
+    "stated absence that names neither a concept nor a node": (
+        "GapShape",
+        EX["empty-stated"],
+        lambda g: g.remove((EX["empty-stated"], FB.concerns, None)),
     ),
     "gap about a record of another source": (
         "GapShape",
@@ -888,6 +1089,16 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         EX["reach-edition"],
         lambda g: g.set((EX["reach-edition"], FB.deepestLevel, FB["unit-pieces"])),
     ),
+    "reach measured in shelf metres": (
+        "ReachShape",
+        EX.reach3,
+        lambda g: g.set((EX.reach3, FB.unit, FB["unit-shelfMetres"])),
+    ),
+    "part a reach concerns given as an address": (
+        "ReachShape",
+        EX.reach2,
+        lambda g: g.set((EX.reach2, FB.refersTo, EX.p7)),
+    ),
     "asserter value used as role": (
         "ConnectionShape",
         EX["st-sender"],
@@ -897,6 +1108,24 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
         "ConnectionShape",
         EX["st-sender"],
         lambda g: g.set((EX["st-sender"], FB.role, FB["unit-pieces"])),
+    ),
+    "connection with two roles": (
+        "ConnectionShape",
+        EX["st-register-subject"],
+        lambda g: g.add((EX["st-register-subject"], FB.role, EX["role-mentioned"])),
+    ),
+    "connection without role": (
+        "ConnectionShape",
+        EX["st-sender"],
+        lambda g: g.remove((EX["st-sender"], FB.role, None)),
+    ),
+    "holder connected with a record within another record": (
+        "ConnectionShape",
+        EX["st-holder-draft"],
+        _patch(
+            add="ex:st-holder-draft a findbuch:Connection ; findbuch:ofRecord ex:r-draft ; findbuch:entity ex:archive ; "
+            f"findbuch:role findbuch:role-holder ; findbuch:identityControl findbuch:identityControl-sourceTerm ; {SURVEY} ."
+        ),
     ),
     "connection with a name instead of a node": (
         "ConnectionShape",
@@ -915,25 +1144,25 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
             (EX["st-match"], FB.identityControl, FB["identityControl-authority"])
         ),
     ),
-    "confirmed connection with two roles": (
-        "ConnectionShape",
-        EX["st-register"],
-        _confirmed_connection_with_two_roles,
-    ),
     "reading produced by a person": (
         "ReadingShape",
         EX["reading-dataset"],
         lambda g: g.set((EX["reading-dataset"], FB.producedBy, EX.expert)),
     ),
-    "reading without question": (
+    "reading of an LLM agent without question": (
         "ReadingShape",
         EX["reading-dataset"],
         lambda g: g.remove((EX["reading-dataset"], FB.question, None)),
     ),
+    "reading without answer": (
+        "ReadingShape",
+        EX["reading-parse"],
+        lambda g: g.remove((EX["reading-parse"], FB.answer, None)),
+    ),
     "reading carrying a status": (
         "ReadingShape",
         EX["reading-mustermund"],
-        lambda g: g.add((EX["reading-mustermund"], FB.status, FB["status-proposal"])),
+        lambda g: g.add((EX["reading-mustermund"], FB.status, PROPOSAL)),
     ),
     "reading of a source as a whole": (
         "ReadingShape",
@@ -987,6 +1216,19 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
             (EX.snap, DCT.created, Literal("2026-01-25", datatype=XSD.date))
         ),
     ),
+    "snapshot frozen at a time written with +00:00": (
+        "SnapshotShape",
+        EX.snap,
+        lambda g: g.set(
+            (
+                EX.snap,
+                DCT.created,
+                Literal(
+                    "2026-01-25T12:00:00+00:00", datatype=XSD.dateTime, normalize=False
+                ),
+            )
+        ),
+    ),
     "graph with two snapshots": (
         "SnapshotShape",
         EX.snap,
@@ -997,29 +1239,56 @@ PLANTED: dict[str, tuple[str, Node, Mutation]] = {
 # Correct data that the shapes must accept.
 ACCEPTED: dict[str, Mutation] = {
     "quantity value as xsd:decimal": lambda g: g.set(
-        (EX["q-counted"], FB.value, Literal("55.0", datatype=XSD.decimal))
+        (EX["q-stated"], FB.value, Literal("53.0", datatype=XSD.decimal))
     ),
     "quantity with an upper bound": lambda g: g.set(
         (EX["q-ed-letters"], FB.precision, FB["precision-upperBound"])
     ),
+    "quantity with a lower bound and one stated as exact": lambda g: [
+        g.set((EX["q-ed-letters"], FB.precision, FB["precision-lowerBound"])),
+        g.add((EX["q-stated"], FB.precision, FB["precision-exact"])),
+    ],
     "quantity in shelf metres": _patch(
         add='ex:qm a findbuch:Quantity ; findbuch:ofRecord ex:r-estate ; findbuch:value "1.5"^^xsd:decimal ; '
-        f"findbuch:unit findbuch:unit-shelfMetres ; findbuch:precision findbuch:precision-approximate ; {SURVEY} ."
+        f"findbuch:unit findbuch:unit-shelfMetres ; findbuch:precision findbuch:precision-approximate ; {SOURCE} ."
     ),
+    "quantity in a unit of the case": _patch(
+        add="ex:qd a findbuch:Quantity ; findbuch:ofRecord ex:r-miniature ; findbuch:value 4 ; "
+        f"findbuch:unit ex:unit-decorations ; {SOURCE} ."
+    ),
+    "source-asserted quantity that takes the place of evidence of its record": lambda g: (
+        g.remove((EX["q-stated"], FB.evidence, None))
+    ),
+    "quantity a rule program derived under confirmed rules, confirmed by rule": _quantity_confirmed_by_rule,
     "dating of a circa date with precision approximate": _patch(
         add='ex:dx a findbuch:Dating ; findbuch:ofRecord ex:r-cv ; findbuch:earliest "1890"^^xsd:gYear ; '
         f'findbuch:latest "1890"^^xsd:gYear ; findbuch:precision findbuch:precision-approximate ; {SURVEY} .'
     ),
+    "dating approximate and inferred by the source": lambda g: g.add(
+        (EX["d-copy"], FB.precision, FB["precision-approximate"])
+    ),
+    "dating the source does not mark as inferred": lambda g: g.set(
+        (EX["d-copy"], FB.inferredBySource, Literal(False))
+    ),
+    "dating stated as exact": lambda g: g.add(
+        (EX["d-draft"], FB.precision, FB["precision-exact"])
+    ),
     "dating of a group as the span of its material": _patch(
         add='ex:dg a findbuch:Dating ; findbuch:ofRecord ex:r-estate-portal ; findbuch:fromField dcterms:date ; findbuch:quote "1880–1925" ; '
         'findbuch:earliest "1880"^^xsd:gYear ; findbuch:latest "1925"^^xsd:gYear ; findbuch:evidence ex:p16 ; '
-        "findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ."
+        f"{SOURCE} ."
+    ),
+    "person doubts a dating confirmed by rule": lambda g: _decide(
+        g, "dec-work", EX["d-work"], FB["status-doubted"]
     ),
     "rights as text": lambda g: g.add(
         (EX["rep-volume"], FB.rights, Literal("Gemeinfrei laut Portal"))
     ),
     "rights as an IRI and in the words of whoever serves it": lambda g: g.add(
         (EX["rep-iiif"], FB.rights, Literal("CC BY-NC-SA laut Portal"))
+    ),
+    "representation whose portion was not determined": lambda g: g.remove(
+        (EX["rep-volume"], FB.portion, None)
     ),
     "several content kinds on one representation": lambda g: g.add(
         (EX["rep-iiif"], FB.contentKind, FB["contentKind-transcription"])
@@ -1048,39 +1317,61 @@ ACCEPTED: dict[str, Mutation] = {
         f"ex:gap-calendar a findbuch:Gap ; findbuch:inSource ex:calendar ; {UNCHECKED} ; {SURVEY} ."
     ),
     "source without kind": lambda g: g.remove((EX.report, FB.sourceKind, None)),
-    "rule program whose rules are all confirmed confirms its claims": _confirm_name_rule_by_person,
-    "rule program under a confirmed rule leaves an open reconciliation a proposal": lambda g: [
-        g.set((EX["rec-mustermund"], FB.producedBy, EX.parser)),
-        g.add((EX["rec-mustermund"], FB.byRule, EX.unitRule)),
+    "source issued on a typed date": lambda g: g.set(
+        (EX.edition, DCT.issued, Literal("1998", datatype=XSD.gYear))
+    ),
+    "case class outside the model": _patch(
+        add="ex:Letter rdfs:subClassOf schema:CreativeWork ."
+    ),
+    "selection rule confirmed by a person leaves records, connections and reaches proposals": _confirm_name_rule_by_person,
+    "rule program under a confirmed rule leaves a reconciliation a proposal": lambda g: [
+        g.set((EX["rec-anna"], FB.producedBy, EX.parser)),
+        g.add((EX["rec-anna"], FB.byRule, EX.unitRule)),
     ],
     "later decision of a person changes the status": lambda g: _decide(
         g, "dec-later", EX.same1, FB["status-doubted"]
     ),
-    "person corrects a decision on the same day, with times": _patch(
+    "person corrects a decision on the same day": _patch(
         update="DELETE WHERE { ex:same2 findbuch:status ?s } ; "
         'DELETE WHERE { ex:dec1 findbuch:decidedOn ?t } ; INSERT DATA { ex:dec1 findbuch:decidedOn "2026-01-20T10:00:00Z"^^xsd:dateTime . '
         "ex:same2 findbuch:status findbuch:status-doubted }",
         add="ex:decfix a findbuch:Decision ; findbuch:decides ex:same2 ; findbuch:verdict findbuch:status-doubted ; findbuch:producedBy ex:expert ; "
-        'findbuch:decidedOn "2026-01-20T15:00:00+00:00"^^xsd:dateTime .',
+        'findbuch:decidedOn "2026-01-20T15:00:00Z"^^xsd:dateTime .',
     ),
+    "decision at the time the snapshot was frozen": lambda g: g.set(
+        (
+            EX.dec5,
+            FB.decidedOn,
+            Literal("2026-01-25T12:00:00Z", datatype=XSD.dateTime, normalize=False),
+        )
+    ),
+    "one decision rejects two connections": lambda g: [
+        _decision(
+            g, "dec-both", EX["st-register-subject"], FB["status-rejected"], LATER
+        ),
+        g.add((EX["dec-both"], FB.decides, EX["st-register-mentioned"])),
+        g.set((EX["st-register-subject"], FB.status, FB["status-rejected"])),
+        g.set((EX["st-register-mentioned"], FB.status, FB["status-rejected"])),
+    ],
     "claim produced by a person and confirmed by her decision": lambda g: [
-        g.set((EX["q-counted"], FB.producedBy, EX.expert)),
-        _decide(g, "dec-own", EX["q-counted"], CONFIRMED),
+        g.set((EX["q-stated"], FB.producedBy, EX.expert)),
+        _decide(g, "dec-own", EX["q-stated"], CONFIRMED),
     ],
     "record confirmed by the decision of a person": lambda g: _decide(
         g, "dec-record", EX["r-cv"], CONFIRMED
     ),
-    "confirmed connection with one role": _confirmed_connection_with_one_role,
+    "person confirms one role and rejects the other": _person_settles_the_roles,
+    "person confirms one candidate and rejects the other": _person_settles_the_candidates,
     "two authority files for one person as two reconciliations": _patch(
-        add=f"ex:recx a findbuch:Reconciliation ; findbuch:ofRecord ex:r-letter-ed ; findbuch:entity ex:anna ; findbuch:candidate auth:gnd-1 ; {SURVEY} . "
-        f"ex:recy a findbuch:Reconciliation ; findbuch:ofRecord ex:r-letter-ed ; findbuch:entity ex:anna ; findbuch:candidate auth:viaf-1 ; {SURVEY} ."
-    ),
-    "reconciliation with one candidate proposed by an agent": _patch(
-        add=f"ex:recx a findbuch:Reconciliation ; findbuch:ofRecord ex:r-work ; findbuch:entity ex:mustermund ; findbuch:candidate auth:p-100 ; {SURVEY} ."
+        add="ex:recx a findbuch:Reconciliation ; findbuch:ofRecord ex:r-letter-ed ; findbuch:entity ex:anna ; findbuch:candidate auth:gnd-1 ; "
+        f"findbuch:matchKind findbuch:matchKind-same ; {SURVEY} . "
+        "ex:recy a findbuch:Reconciliation ; findbuch:ofRecord ex:r-letter-ed ; findbuch:entity ex:anna ; findbuch:candidate auth:viaf-1 ; "
+        f"findbuch:matchKind findbuch:matchKind-same ; {SURVEY} ."
     ),
     "reconciliation with another local node as candidate": _patch(
         add='ex:carl2 a schema:Person ; schema:name "C. Muster" . '
-        f"ex:recl a findbuch:Reconciliation ; findbuch:entity ex:carl2 ; findbuch:candidate ex:carl ; {SURVEY} ."
+        "ex:recl a findbuch:Reconciliation ; findbuch:entity ex:carl2 ; findbuch:candidate ex:carl ; "
+        f"findbuch:matchKind findbuch:matchKind-same ; {SURVEY} ."
     ),
     "family typed with a class of another vocabulary": _patch(
         add='ex:beispiel-family a rico:Family ; rdfs:label "Familie Beispiel" . '
@@ -1088,15 +1379,20 @@ ACCEPTED: dict[str, Mutation] = {
         f"findbuch:role findbuch:role-creator ; findbuch:identityControl findbuch:identityControl-nameMatch ; {SURVEY} ."
     ),
     "connection read from a field of the case": _patch(
-        add='ex:st-shelf a findbuch:Connection ; findbuch:ofRecord ex:r-letter-portal ; findbuch:fromField ex:formerShelfmark ; findbuch:quote "NL 12" ; '
+        add='ex:st-shelf a findbuch:Connection ; findbuch:ofRecord ex:r-letter-portal ; findbuch:fromField ex:holderShelfmark ; findbuch:quote "NL 12" ; '
         "findbuch:entity ex:archive ; findbuch:role findbuch:role-holder ; findbuch:identityControl findbuch:identityControl-sourceTerm ; "
-        "findbuch:evidence ex:p9 ; findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ."
+        f"findbuch:evidence ex:p9 ; {SOURCE} ."
+    ),
+    "holder read from the introduction of an edition": _patch(
+        add='ex:st-title a findbuch:Connection ; findbuch:ofRecord ex:r-estate-ed ; findbuch:fromField findbuch:quote ; findbuch:quote "Stadtarchiv Musterstadt" ; '
+        "findbuch:entity ex:archive ; findbuch:role findbuch:role-holder ; findbuch:basis findbuch:basis-text ; "
+        f"findbuch:identityControl findbuch:identityControl-sourceTerm ; {SOURCE} ."
     ),
     "addressee in the role list of the core": _patch(
         add='ex:st-addressee a findbuch:Connection ; findbuch:ofRecord ex:r-letter-ed ; findbuch:fromField findbuch:quote ; findbuch:quote "Carl Muster" ; '
-        "findbuch:entity ex:carl ; findbuch:role findbuch:role-addressee ; findbuch:basis findbuch:basis-field ; "
-        "findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p5 ; "
-        "findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ."
+        "findbuch:entity ex:carl ; findbuch:role findbuch:role-addressee ; findbuch:basis findbuch:basis-text ; "
+        "findbuch:identityControl findbuch:identityControl-nameMatch ; findbuch:evidence ex:p5 ; "
+        f"{SOURCE} ."
     ),
     "record with only its entry text": _patch(
         add=_record("ex:rx", "ex:catalogue", "ex:p11")
@@ -1112,14 +1408,16 @@ ACCEPTED: dict[str, Mutation] = {
             "findbuch:within ex:r-estate ; findbuch:level findbuch:level-file ;",
         )
     ),
+    # The holder moves up to the group of holdings, the top record of the catalogue.
     "holding within a group of holdings of the same source": _patch(
+        update="DELETE DATA { ex:st-holder findbuch:ofRecord ex:r-estate } ; INSERT DATA { ex:st-holder findbuch:ofRecord ex:rg }",
         add=_record(
             "ex:rg",
             "ex:catalogue",
             "ex:p1",
-            "findbuch:level findbuch:level-holdingGroup ;",
+            'findbuch:level findbuch:level-holdingGroup ; findbuch:holderText "Stadtarchiv Musterstadt" ;',
         )
-        + " ex:r-estate findbuch:within ex:rg ."
+        + " ex:r-estate findbuch:within ex:rg .",
     ),
     "entry listed under two sections of a bibliography": _patch(
         add=_record("ex:sec1", "ex:workIndex", "ex:p7")
@@ -1133,6 +1431,18 @@ ACCEPTED: dict[str, Mutation] = {
             "findbuch:within ex:sec1, ex:sec2 ;",
         )
     ),
+    # The holder moves up to the portal group, the top record of the portal.
+    "portal entry within a portal group and part of a holding of a finding aid": _patch(
+        update="DELETE DATA { ex:st-holder-portal findbuch:ofRecord ex:r-letter-portal } ; "
+        "INSERT DATA { ex:st-holder-portal findbuch:ofRecord ex:pg }",
+        add=_record(
+            "ex:pg",
+            "ex:portal",
+            "ex:p16",
+            'findbuch:level findbuch:level-part ; findbuch:holderText "Stadtarchiv Musterstadt" ;',
+        )
+        + " ex:r-letter-portal findbuch:within ex:pg .",
+    ),
     "derived claim evidenced in another source than its record": lambda g: g.set(
         (EX["q-stated"], FB.evidence, EX.p15)
     ),
@@ -1143,7 +1453,7 @@ ACCEPTED: dict[str, Mutation] = {
         update='INSERT DATA { ex:r-report findbuch:holderText "Stadtarchiv Musterstadt" }'
     ),
     "record with two working notes and two further addresses": _patch(
-        update='INSERT DATA { ex:r-letter-ed skos:editorialNote "Check the date against the catalogue."@en , "Nachweis prüfen"@de ; '
+        update='INSERT DATA { ex:r-letter-ed skos:note "Check the date against the catalogue."@en , "Nachweis prüfen"@de ; '
         "rdfs:seeAlso <https://example.org/edition/pdf/17> }"
     ),
     "dating with only a latest date": _patch(
@@ -1166,6 +1476,9 @@ ACCEPTED: dict[str, Mutation] = {
         + " ex:sameH a findbuch:Link ; findbuch:linkKind findbuch:linkKind-sameThing ; findbuch:links ex:r-estate, ex:h2 ; "
         f"{SURVEY} ."
     ),
+    "part of the same level as its whole": lambda g: g.add(
+        (EX["r-letter-portal"], FB.level, FB["level-holding"])
+    ),
     "aggregator record as copy of a catalogue record": _patch(
         add="ex:copyx a findbuch:Link ; findbuch:linkKind findbuch:linkKind-copy ; findbuch:links ex:r-letter-portal, ex:r-letter-cat ; "
         f"findbuch:original ex:r-letter-cat ; {SURVEY} ."
@@ -1185,22 +1498,26 @@ ACCEPTED: dict[str, Mutation] = {
         f"{SURVEY} ."
     ),
     "not checked once per source for a form": _patch(
-        add="ex:gapx a findbuch:Gap ; findbuch:inSource ex:report ; findbuch:searchedFor findbuch:form-iiif ; "
+        add="ex:gapx a findbuch:Gap ; findbuch:inSource ex:report ; findbuch:concerns findbuch:form-iiif ; "
         f"findbuch:gapKind findbuch:gapKind-notChecked ; {SURVEY} ."
     ),
     "not checked once per source for an object kind": _patch(
-        add="ex:gapy a findbuch:Gap ; findbuch:inSource ex:edition ; findbuch:searchedFor ex:objectKind-clipping ; "
+        add="ex:gapy a findbuch:Gap ; findbuch:inSource ex:edition ; findbuch:concerns ex:objectKind-clipping ; "
         f"findbuch:gapKind findbuch:gapKind-notChecked ; {SURVEY} ."
     ),
+    "every entry taken looked through without a digital form": _patch(
+        add="ex:gapw a findbuch:Gap ; findbuch:inSource ex:report ; findbuch:concerns findbuch:formList ; "
+        f'findbuch:gapKind findbuch:gapKind-noResult ; findbuch:query "Looked for an image link in every entry taken." ; {SURVEY} .'
+    ),
     "gap that names a node and a concept": _patch(
-        add="ex:gapz a findbuch:Gap ; findbuch:inSource ex:report ; findbuch:entity ex:carl ; findbuch:searchedFor ex:objectKind-letter ; "
+        add="ex:gapz a findbuch:Gap ; findbuch:inSource ex:report ; findbuch:entity ex:carl ; findbuch:concerns ex:objectKind-letter ; "
         f'findbuch:gapKind findbuch:gapKind-noResult ; findbuch:query "Muster" ; {SURVEY} .'
     ),
     "claim resting on two readings": _patch(
         add="ex:readingx a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:p8 ; "
         'findbuch:question "Under which heading does the dataset list this record?" ; '
         'findbuch:answer "Under the heading of the work, not under a person." . '
-        "ex:st-match findbuch:basedOn ex:readingx ."
+        "ex:st-match findbuch:fromReading ex:readingx ."
     ),
     "reading with a raw answer": lambda g: g.add(
         (
@@ -1216,7 +1533,7 @@ ACCEPTED: dict[str, Mutation] = {
         "findbuch:outcome findbuch:outcome-contradicts ."
     ),
     "reading of a claim without outcome": _patch(
-        add="ex:readingn a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:st-register ; "
+        add="ex:readingn a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:st-register-subject ; "
         'findbuch:question "Which roles does the register heading allow?" ; '
         'findbuch:answer "Author, subject or mentioned. The register does not say which." .'
     ),
@@ -1229,8 +1546,8 @@ ACCEPTED: dict[str, Mutation] = {
     "record resting on the reading of its capture": _patch(
         add="ex:readingr a findbuch:Reading ; findbuch:producedBy ex:parser ; findbuch:readingOf ex:p12 ; "
         'findbuch:question "Split the entry at its first full stop into identifier and text." ; '
-        'findbuch:answer "Identifier 2/2, text Lebenslauf, selbstverfasst, Fotokopie." . '
-        "ex:r-cv findbuch:basedOn ex:readingr ."
+        'findbuch:answer "Identifier 2/2, text Lebenslauf, selbstverfasst, 1878?, Fotokopie." . '
+        "ex:r-cv findbuch:fromReading ex:readingr ."
     ),
     "subject node as a SKOS concept with a label": _patch(
         add='ex:subject-music a skos:Concept ; skos:prefLabel "Musik"@de . '
@@ -1240,14 +1557,8 @@ ACCEPTED: dict[str, Mutation] = {
     ),
     "place node with an RDFS label": _patch(
         add='ex:musterstadt a schema:Place ; rdfs:label "Musterstadt" . '
-        f"ex:recp a findbuch:Reconciliation ; findbuch:entity ex:musterstadt ; findbuch:candidate auth:g-1 ; {SURVEY} ."
-    ),
-    "snapshot frozen at a time written with +00:00": lambda g: g.set(
-        (
-            EX.snap,
-            DCT.created,
-            Literal("2026-01-25T12:00:00+00:00", datatype=XSD.dateTime),
-        )
+        "ex:recp a findbuch:Reconciliation ; findbuch:entity ex:musterstadt ; findbuch:candidate auth:g-1 ; "
+        f"findbuch:matchKind findbuch:matchKind-same ; {SURVEY} ."
     ),
 }
 
@@ -1264,37 +1575,56 @@ def _used(data: Graph, model: Graph) -> set[Node]:
     return used
 
 
-def _check_planted(model: Graph, used: set[Node]) -> int:
-    missed = 0
-    for name, (shape, focus, mutate) in PLANTED.items():
-        data, shapes = _load()
-        mutate(data)
-        used |= _used(data, model)
-        ok, found, _ = _validate(data, shapes)
+_BASE: tuple[Graph, Graph, Graph] | None = None
+
+
+def _base() -> tuple[Graph, Graph, Graph]:
+    """Parse the data, shapes and model files once per process."""
+    global _BASE
+    if _BASE is None:
+        data, shapes, model = Graph(), Graph(), Graph()
+        for name in DATA_FILES:
+            data.parse(ROOT / name)
+        for name in SHAPE_FILES:
+            shapes.parse(ROOT / name)
+        model.parse(ROOT / MODEL_FILE)
+        _BASE = data, shapes, model
+    return _BASE
+
+
+def _copy(graph: Graph) -> Graph:
+    copy = Graph()
+    for prefix, namespace in graph.namespaces():
+        copy.bind(prefix, namespace)
+    copy += graph
+    return copy
+
+
+def _run(kind: str, name: str) -> tuple[str, bool, str, set[Node]]:
+    """Apply one variation to a copy of the example, validate it once and report the result.
+
+    Returns the kind, whether the expectation holds, the line or report to print, and the terms the data use.
+    """
+    # pyshacl switches literal normalisation back on after each validation, so it is switched off again here.
+    rdflib.NORMALIZE_LITERALS = False
+    base, shapes, model = _base()
+    data = _copy(base)
+    if kind == "planted":
+        shape, focus, mutate = PLANTED[name]
+    else:
+        mutate = ACCEPTED[name]
+    mutate(data)
+    used = _used(data, model)
+    ok, found, text = _validate(data, shapes)
+    if kind == "planted":
         if not ok and (shape, focus) in found:
-            print(f"caught      {name}")
-            continue
-        missed += 1
+            return kind, True, f"caught      {name}", used
         reported = sorted(f"{s} at {str(n).rsplit('/', 1)[-1]}" for s, n in found)
-        print(
-            f"NOT CAUGHT  {name} (expected {shape} at {focus}, reported {reported or 'nothing'})"
-        )
-    return missed
-
-
-def _check_accepted(model: Graph, used: set[Node]) -> int:
-    rejected = 0
-    for name, mutate in ACCEPTED.items():
-        data, shapes = _load()
-        mutate(data)
-        used |= _used(data, model)
-        ok, _, text = _validate(data, shapes)
-        if ok:
-            print(f"accepted    {name}")
-            continue
-        rejected += 1
-        print(f"REJECTED    {name}\n{text}")
-    return rejected
+        line = f"NOT CAUGHT  {name} (expected {shape} at {focus}, reported {reported or 'nothing'})"
+        return kind, False, line, used
+    if ok:
+        return kind, True, f"accepted    {name}", used
+    return kind, False, f"REJECTED    {name}\n{text}", used
 
 
 def _check_usage(model: Graph, used: set[Node]) -> int:
@@ -1325,23 +1655,28 @@ def _check_usage(model: Graph, used: set[Node]) -> int:
 
 
 def main() -> int:
-    data, shapes = _load()
-    model = Graph()
-    model.parse(ROOT / MODEL_FILE)
-    ok, _, text = _validate(data, shapes)
+    data, shapes, model = _base()
+    ok, _, text = _validate(_copy(data), shapes)
     if not ok:
         print(text)
         return 1
     print("example conforms")
     used = _used(data, model)
-    missed = _check_planted(model, used)
-    rejected = _check_accepted(model, used)
+    kinds = ["planted"] * len(PLANTED) + ["accepted"] * len(ACCEPTED)
+    names = [*PLANTED, *ACCEPTED]
+    failed = {"planted": 0, "accepted": 0}
+    with ProcessPoolExecutor(max_workers=os.cpu_count()) as pool:
+        for kind, passed, line, terms in pool.map(_run, kinds, names):
+            print(line)
+            used |= terms
+            if not passed:
+                failed[kind] += 1
     print(
-        f"planted errors caught {len(PLANTED) - missed} of {len(PLANTED)}, "
-        f"correct variations accepted {len(ACCEPTED) - rejected} of {len(ACCEPTED)}"
+        f"planted errors caught {len(PLANTED) - failed['planted']} of {len(PLANTED)}, "
+        f"correct variations accepted {len(ACCEPTED) - failed['accepted']} of {len(ACCEPTED)}"
     )
     unused = _check_usage(model, used)
-    return 1 if missed or rejected or unused else 0
+    return 1 if failed["planted"] or failed["accepted"] or unused else 0
 
 
 if __name__ == "__main__":

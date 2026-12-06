@@ -26,6 +26,7 @@ import re
 import sys
 from pathlib import Path
 
+import rdflib
 from pyshacl import validate
 from rdflib import RDF, Graph, Namespace, URIRef
 from rdflib.namespace import SKOS
@@ -95,6 +96,9 @@ def _with_context(value: object) -> object:
 
 
 def _parse(lang: str, body: str) -> Graph:
+    # rdflib would rewrite the Z of an xsd:dateTime as +00:00, which the shapes reject, and pyshacl switches
+    # literal normalisation back on after each validation, so it is switched off before every parse.
+    rdflib.NORMALIZE_LITERALS = False
     if lang == "turtle":
         return Graph().parse(data=TURTLE_HEAD + body, format="turtle")
     document = json.loads(body)
@@ -144,6 +148,7 @@ def main() -> int:
     shapes = Graph()
     for name in SHAPE_FILES:
         shapes.parse(ROOT / name)
+    rdflib.NORMALIZE_LITERALS = False
     fixture = Graph()
     fixture.parse(FIXTURE)
     snippets = _snippets()
