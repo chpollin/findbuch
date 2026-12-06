@@ -41,8 +41,8 @@ CONTEXT_REF = "../model/findbuch.context.jsonld"
 CONTEXT = json.loads(
     (ROOT / "model" / "findbuch.context.jsonld").read_text(encoding="utf-8")
 )["@context"]
-MODEL_FILES = ("model/core.ttl", "model/holdings.ttl", "model/relations.ttl")
-SHAPE_FILES = ("model/core-shapes.ttl", "model/holdings.ttl", "model/relations.ttl")
+MODEL_FILES = ("model/core.ttl",)
+SHAPE_FILES = ("model/core-shapes.ttl",)
 FIXTURE = ROOT / "tests" / "fixtures" / "example.ttl"
 FB = Namespace("https://example.org/findbuch/")
 CASE = "https://example.org/case/"

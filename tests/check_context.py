@@ -15,7 +15,7 @@ Three conditions must hold.
 - No key and no @type value of the compacted output still holds an IRI of the Findbuch
   namespace, full or as a compact IRI such as findbuch:portion, so every class and property the
   example uses has a term whose coercion fits its values.
-- Every class and property that core.ttl, holdings.ttl and relations.ttl declare has a term,
+- Every class and property that core.ttl declares has a term,
   including those the example does not use.
 
 Usage: python tests/check_context.py. The exit code is 0 only if all three conditions hold.
@@ -32,7 +32,7 @@ from rdflib.compare import isomorphic
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "model" / "findbuch.context.jsonld"
 EXAMPLE = ROOT / "tests" / "fixtures" / "example.ttl"
-SCHEMA_FILES = ("model/core.ttl", "model/holdings.ttl", "model/relations.ttl")
+SCHEMA_FILES = ("model/core.ttl",)
 FULL_NAMESPACES = ("https://example.org/findbuch/",)
 # A full IRI or a compact IRI with our prefix in a key or a @type value means the
 # context has no term for that class or property, or its coercion did not fit the value.

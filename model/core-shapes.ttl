@@ -1,6 +1,6 @@
-# SHACL shapes of Findbuch Core. Draft 0.6. They state what must be complete and consistent.
-# Validate with inference "none" and with the schema files loaded into the data graph. Class targets and
-# sh:class then follow rdfs:subClassOf in the data graph, and no rdfs:range can make a node an instance of a class.
+# SHACL shapes of the Findbuch model. Draft 0.7. They state what must be complete and consistent.
+# Validate with inference "none" and with core.ttl loaded into the data graph. Class targets and sh:class then follow
+# rdfs:subClassOf in the data graph, and no rdfs:range can make a node an instance of a class.
 # The shapes catch typical errors of agents. They do not make data trustworthy, and knowledge/model-method.md names what they leave
 # to the procedure and to people.
 # The shapes have a namespace of their own, apart from the vocabulary, so that no shape is read as a term of the model.
@@ -15,7 +15,7 @@
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 
-# The prefixes of every SPARQL constraint, in the core and in both extensions. The extensions use this node and add nothing to it.
+# The prefixes of every SPARQL constraint.
 
 fbs:prefixes
     sh:declare [ sh:prefix "findbuch" ; sh:namespace "https://example.org/findbuch/"^^xsd:anyURI ] ,
@@ -38,20 +38,29 @@ fbs:ObjectKindValueShape a sh:NodeShape ;
 fbs:AssertingPartyValueShape a sh:NodeShape ;
     sh:class skos:Concept ;
     sh:property [ sh:path ( skos:inScheme [ sh:zeroOrOnePath findbuch:extends ] ) ; sh:hasValue findbuch:assertingPartyList ] .
+fbs:LevelValueShape a sh:NodeShape ;
+    sh:class skos:Concept ;
+    sh:property [ sh:path ( skos:inScheme [ sh:zeroOrOnePath findbuch:extends ] ) ; sh:hasValue findbuch:levelList ] .
+fbs:MeaningValueShape a sh:NodeShape ;
+    sh:class skos:Concept ;
+    sh:property [ sh:path ( skos:inScheme [ sh:zeroOrOnePath findbuch:extends ] ) ; sh:hasValue findbuch:meaningList ] .
+fbs:EvidenceTypeValueShape a sh:NodeShape ;
+    sh:class skos:Concept ;
+    sh:property [ sh:path ( skos:inScheme [ sh:zeroOrOnePath findbuch:extends ] ) ; sh:hasValue findbuch:evidenceTypeList ] .
+fbs:SelectionStateValueShape a sh:NodeShape ;
+    sh:class skos:Concept ;
+    sh:property [ sh:path ( skos:inScheme [ sh:zeroOrOnePath findbuch:extends ] ) ; sh:hasValue findbuch:selectionStateList ] .
 
 # A captured text field is a plain string, with or without a language tag.
 
 fbs:PlainTextShape a sh:NodeShape ;
     sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) .
 
-# Every claim says who asserts it and has one producer, one status and at least one snapshot.
-# The target is the superclass. Claims of an extension are covered through rdfs:subClassOf in the data graph.
+# Every record and every claim has one producer, one status and at least one snapshot, and a record or claim a rule run
+# produced names the rules it was produced by.
 
-fbs:ClaimShape a sh:NodeShape ;
-    sh:targetClass findbuch:Claim ;
-    sh:property [ sh:path findbuch:assertedBy ; sh:minCount 1 ; sh:maxCount 1 ;
-                  sh:in ( findbuch:asserter-source findbuch:asserter-survey ) ] ;
-    sh:property [ sh:path findbuch:assertingParty ; sh:node fbs:AssertingPartyValueShape ] ;
+fbs:EntryShape a sh:NodeShape ;
+    sh:targetClass findbuch:Record, findbuch:Claim ;
     sh:property [ sh:path findbuch:producedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:Producer ] ;
     sh:property [ sh:path findbuch:status ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( findbuch:status-proposal findbuch:status-confirmed findbuch:status-doubted findbuch:status-rejected ) ] ;
@@ -59,22 +68,30 @@ fbs:ClaimShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:evidence ; sh:class findbuch:PlaceOfEvidence ] ;
     sh:property [ sh:path findbuch:byRule ; sh:class findbuch:Rule ] ;
     sh:property [ sh:path findbuch:basedOn ; sh:class findbuch:Reading ] ;
-    sh:property [ sh:path findbuch:wording ; sh:nodeKind sh:Literal ; sh:pattern "\\S" ] ;
-    # What the source asserts has a place of evidence.
-    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ] ]
-            [ sh:property [ sh:path findbuch:evidence ; sh:minCount 1 ] ] ) ;
-    # An asserting party is a party within the source, so only a claim of the source names one.
-    sh:or ( [ sh:property [ sh:path findbuch:assertingParty ; sh:maxCount 0 ] ]
-            [ sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ] ) ;
-    # A claim a rule run produced names the rules it was produced by.
+    sh:property [ sh:path findbuch:quote ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] ;
     sh:or ( [ sh:not [ sh:property [ sh:path findbuch:producedBy ; sh:minCount 1 ; sh:class findbuch:RuleRun ] ] ]
             [ sh:property [ sh:path findbuch:byRule ; sh:minCount 1 ] ] ) .
 
-# A claim or a rule leaves the status proposal only on one of three grounds, and never against the latest decision of a person.
-# Decisions are ordered by the written value of findbuch:decidedOn, so a date counts as earlier than a time on that day.
+# Every claim says who asserts it. What the source asserts has a place of evidence, and only it may name a party within
+# the source. A claim may carry working notes of the survey in skos:note. A record asserts nothing of its own, since it is what the source says, and its closed shape keeps
+# findbuch:assertedBy off it.
+
+fbs:ClaimShape a sh:NodeShape ;
+    sh:targetClass findbuch:Claim ;
+    sh:property [ sh:path findbuch:assertedBy ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( findbuch:asserter-source findbuch:asserter-survey ) ] ;
+    sh:property [ sh:path findbuch:assertingParty ; sh:node fbs:AssertingPartyValueShape ] ;
+    sh:property [ sh:path skos:note ; sh:nodeKind sh:Literal ] ;
+    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ] ]
+            [ sh:property [ sh:path findbuch:evidence ; sh:minCount 1 ] ] ) ;
+    sh:or ( [ sh:property [ sh:path findbuch:assertingParty ; sh:maxCount 0 ] ]
+            [ sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ] ) .
+
+# A record, claim or rule leaves the status proposal only on one of three grounds, and never against the latest decision of
+# a person. Decisions are ordered by the written value of findbuch:decidedOn, so a date counts as earlier than a time on that day.
 
 fbs:StatusShape a sh:NodeShape ;
-    sh:targetClass findbuch:Claim, findbuch:Rule ;
+    sh:targetClass findbuch:Record, findbuch:Claim, findbuch:Rule ;
     sh:sparql [
         sh:message "The status is not proposal, but no person produced it, no decision of a person gives this status, and it was not produced by a rule run under rules that are all confirmed." ;
         sh:prefixes fbs:prefixes ;
@@ -114,7 +131,7 @@ fbs:StatusShape a sh:NodeShape ;
 
 fbs:SourceShape a sh:NodeShape ;
     sh:targetClass findbuch:Source ;
-    sh:property [ sh:path findbuch:sourceKind ; sh:minCount 1 ; sh:node fbs:SourceKindValueShape ] ;
+    sh:property [ sh:path findbuch:sourceKind ; sh:node fbs:SourceKindValueShape ] ;
     sh:property [ sh:path dcterms:title ; sh:minCount 1 ; sh:nodeKind sh:Literal ; sh:pattern "\\S" ] ;
     sh:property [ sh:path findbuch:landingPage ; sh:nodeKind sh:IRI ] .
 
@@ -125,19 +142,17 @@ fbs:PlaceOfEvidenceShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:readOn ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
     sh:property [ sh:path findbuch:checksum ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] .
 
-# Captured layer. A record is what a source says, as plain text, with its place of evidence in that source.
-# The shape is closed. A record carries rdf:type, the properties of every claim, the properties listed here and the level
-# of the extension Holdings, and nothing else, so an interpretation cannot hide in the captured layer. Like every claim it
-# may name the readings it rests on, such as the reading of its capture.
+# A record is what a source says, as plain text, with its place of evidence in that source. The shape is closed, so an
+# interpretation cannot hide in a record. It carries the production properties of every entry, the properties listed
+# here, working notes in skos:note and further addresses of the entry in rdfs:seeAlso, and nothing else.
 
 fbs:RecordShape a sh:NodeShape ;
     sh:targetClass findbuch:Record ;
     sh:closed true ;
-    sh:ignoredProperties ( rdf:type findbuch:assertingParty findbuch:producedBy findbuch:status findbuch:inSnapshot findbuch:byRule findbuch:basedOn findbuch:level ) ;
-    sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ;
+    sh:ignoredProperties ( rdf:type findbuch:producedBy findbuch:status findbuch:inSnapshot findbuch:byRule findbuch:basedOn ) ;
     sh:property [ sh:path findbuch:inSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:Source ] ;
-    sh:property [ sh:path findbuch:wording ; sh:minCount 1 ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ] ;
     sh:property [ sh:path findbuch:evidence ; sh:minCount 1 ] ;
+    sh:property [ sh:path findbuch:quote ; sh:node fbs:PlainTextShape ] ;
     sh:property [ sh:path dcterms:title ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] ;
     sh:property [ sh:path dcterms:description ; sh:node fbs:PlainTextShape ] ;
     sh:property [ sh:path dcterms:identifier ; sh:node fbs:PlainTextShape ] ;
@@ -146,13 +161,20 @@ fbs:RecordShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:holderText ; sh:node fbs:PlainTextShape ] ;
     sh:property [ sh:path findbuch:landingPage ; sh:nodeKind sh:IRI ] ;
     sh:property [ sh:path findbuch:within ; sh:class findbuch:Record ] ;
+    sh:property [ sh:path findbuch:level ; sh:maxCount 1 ; sh:node fbs:LevelValueShape ] ;
     sh:property [ sh:path findbuch:objectKind ; sh:node fbs:ObjectKindValueShape ] ;
     sh:property [ sh:path findbuch:access ; sh:maxCount 1 ; sh:in ( findbuch:access-open findbuch:access-restricted ) ] ;
     sh:property [ sh:path findbuch:transmission ; sh:maxCount 1 ;
                   sh:in ( findbuch:transmission-original findbuch:transmission-draft findbuch:transmission-copy
                           findbuch:transmission-laterCopy findbuch:transmission-reproduction ) ] ;
-    sh:property [ sh:path findbuch:selectionState ; sh:maxCount 1 ;
-                  sh:in ( findbuch:selectionState-selected findbuch:selectionState-candidate ) ] ;
+    sh:property [ sh:path findbuch:selectionState ; sh:maxCount 1 ; sh:node fbs:SelectionStateValueShape ] ;
+    sh:property [ sh:path skos:note ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path rdfs:seeAlso ; sh:nodeKind sh:IRI ] ;
+    # A record carries at least one text of the source, its entry text or one of its fields.
+    sh:or ( [ sh:property [ sh:path findbuch:quote ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path dcterms:title ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path dcterms:description ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path dcterms:identifier ; sh:minCount 1 ] ] ) ;
     sh:sparql [
         sh:message "The place of evidence of a record lies in another source than the record." ;
         sh:prefixes fbs:prefixes ;
@@ -161,51 +183,37 @@ fbs:RecordShape a sh:NodeShape ;
               $this findbuch:inSource ?source ; findbuch:evidence ?value . ?value findbuch:inSource ?other . FILTER (?other != ?source)
             }""" ] ;
     sh:sparql [
-        sh:message "A record is placed within a record of another source." ;
-        sh:prefixes fbs:prefixes ;
-        sh:select """
-            SELECT $this ?value WHERE {
-              $this findbuch:inSource ?source ; findbuch:within ?value . ?value findbuch:inSource ?other . FILTER (?other != ?source)
-            }""" ] ;
-    sh:sparql [
         sh:message "The chain of findbuch:within returns to the record." ;
         sh:prefixes fbs:prefixes ;
         sh:select """
             SELECT $this WHERE { $this findbuch:within+ $this }""" ] ;
     sh:sparql [
-        sh:message "The record is bound to two different items." ;
+        sh:message "A record is placed within a record of a narrower core level." ;
         sh:prefixes fbs:prefixes ;
         sh:select """
-            SELECT DISTINCT $this WHERE {
-              ?a findbuch:links $this ; findbuch:item ?itemA . ?b findbuch:links $this ; findbuch:item ?itemB . FILTER (?itemA != ?itemB)
+            SELECT $this ?value WHERE {
+              $this findbuch:within ?value ; findbuch:level ?level . ?value findbuch:level ?outerLevel .
+              ?level skos:inScheme findbuch:levelList . ?outerLevel skos:inScheme findbuch:levelList .
+              ?outerLevel skos:broader+ ?level .
             }""" ] .
 
-# Derived layer. A derived claim points to its record and may name the captured field it was read from, which the record
-# must have. What the source asserts is evidenced in the source of its record. A representation is exempt from this,
-# since a portal can evidence the image of a letter a catalogue describes.
+# A derived claim points to its record and may name the captured field it was read from, which the record must have. A claim
+# that names its field repeats the words it read. Its place of evidence may lie in another source than its record.
 
 fbs:DerivedClaimShape a sh:NodeShape ;
     sh:targetSubjectsOf findbuch:ofRecord, findbuch:fromField ;
     sh:property [ sh:path findbuch:ofRecord ; sh:minCount 1 ; sh:class findbuch:Record ] ;
     sh:property [ sh:path findbuch:fromField ; sh:maxCount 1 ;
                   sh:in ( dcterms:title dcterms:description dcterms:identifier dcterms:extent dcterms:date
-                          findbuch:holderText findbuch:wording ) ] ;
+                          findbuch:holderText findbuch:quote ) ] ;
+    sh:or ( [ sh:property [ sh:path findbuch:fromField ; sh:maxCount 0 ] ]
+            [ sh:property [ sh:path findbuch:quote ; sh:minCount 1 ] ] ) ;
     sh:sparql [
         sh:message "The field a derived claim was read from is not a field of its record." ;
         sh:prefixes fbs:prefixes ;
         sh:select """
             SELECT $this ?value WHERE {
               $this findbuch:fromField ?value ; findbuch:ofRecord ?record . FILTER NOT EXISTS { ?record ?value ?any }
-            }""" ] ;
-    sh:sparql [
-        sh:message "A derived claim the source asserts has its place of evidence in another source than its record." ;
-        sh:prefixes fbs:prefixes ;
-        sh:select """
-            SELECT $this ?value WHERE {
-              $this findbuch:assertedBy findbuch:asserter-source ; findbuch:ofRecord ?record ; findbuch:evidence ?value .
-              FILTER NOT EXISTS { $this a findbuch:Representation }
-              ?value findbuch:inSource ?other .
-              FILTER NOT EXISTS { $this findbuch:ofRecord ?anyRecord . ?anyRecord findbuch:inSource ?other }
             }""" ] .
 
 fbs:QuantityShape a sh:NodeShape ;
@@ -214,8 +222,9 @@ fbs:QuantityShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 0 ;
                   sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] ) ] ;
     sh:property [ sh:path findbuch:countingUnit ; sh:minCount 1 ; sh:maxCount 1 ; sh:node fbs:UnitValueShape ] ;
-    sh:property [ sh:path findbuch:precision ; sh:minCount 1 ; sh:maxCount 1 ;
-                  sh:in ( findbuch:precision-exact findbuch:precision-approximate findbuch:precision-minimum ) ] .
+    sh:property [ sh:path findbuch:precision ; sh:maxCount 1 ;
+                  sh:in ( findbuch:precision-exact findbuch:precision-approximate findbuch:precision-minimum findbuch:precision-upperBound ) ] ;
+    sh:property [ sh:path findbuch:refersTo ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] .
 
 # The earliest date is not after the latest. A year counts from its first day as earliest and to its last day as latest.
 
@@ -224,6 +233,9 @@ fbs:DatingShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:ofRecord ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:Record ] ;
     sh:property [ sh:path findbuch:earliest ; sh:maxCount 1 ; sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:date ] ) ] ;
     sh:property [ sh:path findbuch:latest ; sh:maxCount 1 ; sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:date ] ) ] ;
+    sh:property [ sh:path findbuch:precision ; sh:maxCount 1 ;
+                  sh:in ( findbuch:precision-exact findbuch:precision-approximate findbuch:precision-minimum findbuch:precision-upperBound ) ] ;
+    sh:property [ sh:path findbuch:refersTo ; sh:maxCount 1 ; sh:node fbs:PlainTextShape ; sh:pattern "\\S" ] ;
     sh:or ( [ sh:property [ sh:path findbuch:earliest ; sh:minCount 1 ] ]
             [ sh:property [ sh:path findbuch:latest ; sh:minCount 1 ] ] ) ;
     sh:sparql [
@@ -237,7 +249,31 @@ fbs:DatingShape a sh:NodeShape ;
               FILTER (?from > ?to)
             }""" ] .
 
-# One candidate states a match, several leave it open. The survey may reconcile a node without a record.
+# A statement connects a record with a local node. Meaning, type of evidence and control of the link are independent.
+
+fbs:StatementShape a sh:NodeShape ;
+    sh:targetClass findbuch:Statement ;
+    sh:property [ sh:path findbuch:ofRecord ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:Record ] ;
+    sh:property [ sh:path findbuch:entity ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path findbuch:meaning ; sh:minCount 1 ; sh:node fbs:MeaningValueShape ] ;
+    sh:property [ sh:path findbuch:evidenceType ; sh:minCount 1 ; sh:maxCount 1 ; sh:node fbs:EvidenceTypeValueShape ] ;
+    sh:property [ sh:path findbuch:linkControl ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( findbuch:linkControl-authority findbuch:linkControl-sourceTerm findbuch:linkControl-nameMatch ) ] ;
+    # An authority identifier given by the source is something the source says.
+    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:linkControl ; sh:hasValue findbuch:linkControl-authority ] ] ]
+            [ sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-source ] ] ) ;
+    # A name match is confirmed only by a person, never by a rule.
+    sh:sparql [
+        sh:message "A statement from a name match is confirmed without a person." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this findbuch:linkControl findbuch:linkControl-nameMatch ; findbuch:status findbuch:status-confirmed .
+              FILTER NOT EXISTS { $this findbuch:producedBy ?p . ?p a findbuch:PersonProducer }
+              FILTER NOT EXISTS { ?d findbuch:decides $this ; findbuch:verdict findbuch:status-confirmed ; findbuch:producedBy ?dp . ?dp a findbuch:PersonProducer }
+            }""" ] .
+
+# Several candidates leave a reconciliation open. The survey may reconcile a node without a record.
 
 fbs:ReconciliationShape a sh:NodeShape ;
     sh:targetClass findbuch:Reconciliation ;
@@ -245,70 +281,42 @@ fbs:ReconciliationShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:entity ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
     sh:property [ sh:path findbuch:candidate ; sh:minCount 1 ; sh:nodeKind sh:IRI ] .
 
-# Records belong together only through claims. Only a confirmed same-item claim names an item.
+# Records belong together only through links. A copy links exactly two records of different sources and names the one passed
+# on as original. A same unit lies in different sources. Records confirmed as one object are not also confirmed as one text.
 
-fbs:SameItemShape a sh:NodeShape ;
-    sh:targetClass findbuch:SameItem ;
+fbs:LinkShape a sh:NodeShape ;
+    sh:targetClass findbuch:Link ;
     sh:property [ sh:path findbuch:links ; sh:minCount 2 ; sh:class findbuch:Record ] ;
-    sh:property [ sh:path findbuch:item ; sh:maxCount 1 ; sh:class findbuch:Item ] ;
-    sh:or ( [ sh:property [ sh:path findbuch:item ; sh:maxCount 0 ] ]
-            [ sh:property [ sh:path findbuch:status ; sh:hasValue findbuch:status-confirmed ] ] ) .
-
-# A same-text claim says the carriers differ. If a confirmed same-item claim already puts all its records on one
-# carrier, the two confirmations contradict each other.
-
-fbs:SameTextShape a sh:NodeShape ;
-    sh:targetClass findbuch:SameText ;
-    sh:property [ sh:path findbuch:links ; sh:minCount 2 ; sh:class findbuch:Record ] ;
-    sh:property [ sh:path findbuch:item ; sh:maxCount 0 ] ;
+    sh:property [ sh:path findbuch:linkKind ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( findbuch:linkKind-sameObject findbuch:linkKind-sameText findbuch:linkKind-sameUnit findbuch:linkKind-copy ) ] ;
+    sh:property [ sh:path findbuch:original ; sh:maxCount 1 ; sh:class findbuch:Record ] ;
+    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-copy ] ] ;
+              sh:property [ sh:path findbuch:original ; sh:maxCount 0 ] ]
+            [ sh:property [ sh:path findbuch:linkKind ; sh:hasValue findbuch:linkKind-copy ] ;
+              sh:property [ sh:path findbuch:links ; sh:maxCount 2 ] ;
+              sh:property [ sh:path findbuch:original ; sh:minCount 1 ] ] ) ;
     sh:sparql [
-        sh:message "A confirmed same-text claim links only records that a confirmed same-item claim puts on one carrier." ;
+        sh:message "The original of a copy is not one of the linked records." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this ?value WHERE { $this findbuch:original ?value . FILTER NOT EXISTS { $this findbuch:links ?value } }""" ] ;
+    sh:sparql [
+        sh:message "A copy or a same unit links two records of the same source." ;
         sh:prefixes fbs:prefixes ;
         sh:select """
             SELECT DISTINCT $this ?value WHERE {
-              $this findbuch:status findbuch:status-confirmed .
-              ?value a findbuch:SameItem ; findbuch:status findbuch:status-confirmed .
-              FILTER NOT EXISTS { $this findbuch:links ?record . FILTER NOT EXISTS { ?value findbuch:links ?record } }
-            }""" ] .
-
-fbs:SameUnitShape a sh:NodeShape ;
-    sh:targetClass findbuch:SameUnit ;
-    sh:property [ sh:path findbuch:links ; sh:minCount 2 ; sh:class findbuch:Record ] ;
-    sh:property [ sh:path findbuch:item ; sh:maxCount 0 ] ;
-    sh:sparql [
-        sh:message "A same-unit claim links two records of the same source." ;
-        sh:prefixes fbs:prefixes ;
-        sh:select """
-            SELECT DISTINCT $this ?value WHERE {
+              $this findbuch:linkKind ?kind . FILTER (?kind IN (findbuch:linkKind-copy, findbuch:linkKind-sameUnit))
               $this findbuch:links ?value, ?other . FILTER (?value != ?other)
               ?value findbuch:inSource ?source . ?other findbuch:inSource ?source .
-            }""" ] .
-
-fbs:CopyOfShape a sh:NodeShape ;
-    sh:targetClass findbuch:CopyOf ;
-    sh:property [ sh:path findbuch:copy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:Record ] ;
-    sh:property [ sh:path findbuch:original ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:Record ] ;
+            }""" ] ;
     sh:sparql [
-        sh:message "A copy claim names a copy and an original in the same source." ;
+        sh:message "A confirmed same text links only records that a confirmed same object puts on one carrier." ;
         sh:prefixes fbs:prefixes ;
         sh:select """
-            SELECT $this ?value WHERE {
-              $this findbuch:copy ?value ; findbuch:original ?original . ?value findbuch:inSource ?source . ?original findbuch:inSource ?source .
-            }""" ] .
-
-fbs:ItemShape a sh:NodeShape ;
-    sh:targetClass findbuch:Item ;
-    sh:sparql [
-        sh:message "An item carries a property. Everything about an item is said by its records." ;
-        sh:prefixes fbs:prefixes ;
-        sh:select """
-            SELECT $this ?path WHERE { $this ?path ?o . FILTER (?path != rdf:type) }""" ] ;
-    sh:sparql [
-        sh:message "No confirmed same-item claim names the item." ;
-        sh:prefixes fbs:prefixes ;
-        sh:select """
-            SELECT $this WHERE {
-              FILTER NOT EXISTS { ?claim a findbuch:SameItem ; findbuch:item $this ; findbuch:status findbuch:status-confirmed }
+            SELECT DISTINCT $this ?value WHERE {
+              $this findbuch:linkKind findbuch:linkKind-sameText ; findbuch:status findbuch:status-confirmed .
+              ?value findbuch:linkKind findbuch:linkKind-sameObject ; findbuch:status findbuch:status-confirmed .
+              FILTER NOT EXISTS { $this findbuch:links ?record . FILTER NOT EXISTS { ?value findbuch:links ?record } }
             }""" ] .
 
 fbs:RepresentationShape a sh:NodeShape ;
@@ -321,18 +329,28 @@ fbs:RepresentationShape a sh:NodeShape ;
                   sh:in ( findbuch:contentKind-facsimile findbuch:contentKind-transcription ) ] ;
     sh:property [ sh:path findbuch:portion ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( findbuch:portion-whole findbuch:portion-part findbuch:portion-containing findbuch:portion-unknown ) ] ;
-    # A licence is an IRI that is no concept of a value list, or the provider's words, or rights not stated.
+    # A licence is an address that is no concept of a value list, or words, or rights not stated.
     sh:property [ sh:path findbuch:rights ; sh:minCount 1 ;
                   sh:or ( [ sh:nodeKind sh:Literal ]
                           [ sh:nodeKind sh:IRI ; sh:not [ sh:class skos:Concept ] ]
                           [ sh:in ( findbuch:rights-notStated ) ] ) ] .
 
-# Not checked and searched without result are findings of the survey. A stated absence is said by the source.
+# Not checked and searched without result are findings of the survey. A stated absence is said by the source. An empty
+# result concerns a whole source or a single record of that source, so a case can say once per source that a kind of thing,
+# named by a value of a list, was not checked.
 
 fbs:EmptyResultShape a sh:NodeShape ;
     sh:targetClass findbuch:EmptyResult ;
     sh:property [ sh:path findbuch:inSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:Source ] ;
     sh:property [ sh:path findbuch:searchedFor ; sh:minCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path findbuch:ofRecord ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "The record an empty result concerns lies in another source than the empty result." ;
+        sh:prefixes fbs:prefixes ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this findbuch:inSource ?source ; findbuch:ofRecord ?value . ?value findbuch:inSource ?other . FILTER (?other != ?source)
+            }""" ] ;
     sh:property [ sh:path findbuch:emptyCase ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( findbuch:emptyCase-notChecked findbuch:emptyCase-noResult findbuch:emptyCase-absenceStated ) ] ;
     sh:or ( [ sh:not [ sh:property [ sh:path findbuch:emptyCase ; sh:hasValue findbuch:emptyCase-noResult ] ] ]
@@ -345,9 +363,8 @@ fbs:EmptyResultShape a sh:NodeShape ;
             [ sh:not [ sh:property [ sh:path findbuch:emptyCase ; sh:hasValue findbuch:emptyCase-absenceStated ] ] ;
               sh:property [ sh:path findbuch:assertedBy ; sh:hasValue findbuch:asserter-survey ] ] ) .
 
-# A reach names its rule or, if the survey read the whole source, says so in findbuch:query. A measured population gives its
-# number, an unmeasured one gives none. Counts are not negative, selected entries do not exceed the population, and found
-# known items need expected ones and do not exceed them. The source may state the population, then it asserts the reach.
+# A reach names its rule or, if the survey read the whole source, says so in findbuch:query. A population that was not
+# measured is left out. Counts are not negative, and selected entries do not exceed the population.
 
 fbs:ReachShape a sh:NodeShape ;
     sh:targetClass findbuch:Reach ;
@@ -356,19 +373,8 @@ fbs:ReachShape a sh:NodeShape ;
     sh:property [ sh:path findbuch:selected ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
                   sh:lessThanOrEquals findbuch:population ] ;
     sh:property [ sh:path findbuch:population ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
-    sh:property [ sh:path findbuch:knownItemsFound ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
-                  sh:lessThanOrEquals findbuch:knownItemsExpected ] ;
-    sh:property [ sh:path findbuch:knownItemsExpected ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
-    sh:property [ sh:path findbuch:populationState ; sh:minCount 1 ; sh:maxCount 1 ;
-                  sh:in ( findbuch:populationState-measured findbuch:populationState-notMeasured ) ] ;
     sh:or ( [ sh:property [ sh:path findbuch:byRule ; sh:minCount 1 ] ]
-            [ sh:property [ sh:path findbuch:query ; sh:minCount 1 ] ] ) ;
-    sh:or ( [ sh:property [ sh:path findbuch:knownItemsFound ; sh:maxCount 0 ] ]
-            [ sh:property [ sh:path findbuch:knownItemsExpected ; sh:minCount 1 ] ] ) ;
-    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:populationState ; sh:hasValue findbuch:populationState-measured ] ] ]
-            [ sh:property [ sh:path findbuch:population ; sh:minCount 1 ] ] ) ;
-    sh:or ( [ sh:not [ sh:property [ sh:path findbuch:populationState ; sh:hasValue findbuch:populationState-notMeasured ] ] ]
-            [ sh:property [ sh:path findbuch:population ; sh:maxCount 0 ] ] ) .
+            [ sh:property [ sh:path findbuch:query ; sh:minCount 1 ] ] ) .
 
 # Producers. The status rules trust persons only, so a person carries nothing of an LLM agent or a rule run, and an LLM
 # agent is never also a rule run. Whether a node typed as a person is one, the shapes cannot tell.
@@ -398,7 +404,7 @@ fbs:RuleShape a sh:NodeShape ;
 fbs:DecisionShape a sh:NodeShape ;
     sh:targetClass findbuch:Decision ;
     sh:property [ sh:path findbuch:decides ; sh:minCount 1 ; sh:maxCount 1 ;
-                  sh:or ( [ sh:class findbuch:Claim ] [ sh:class findbuch:Rule ] ) ] ;
+                  sh:or ( [ sh:class findbuch:Record ] [ sh:class findbuch:Claim ] [ sh:class findbuch:Rule ] ) ] ;
     sh:property [ sh:path findbuch:verdict ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( findbuch:status-proposal findbuch:status-confirmed findbuch:status-doubted findbuch:status-rejected ) ] ;
     sh:property [ sh:path findbuch:producedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class findbuch:PersonProducer ] ;
@@ -406,18 +412,17 @@ fbs:DecisionShape a sh:NodeShape ;
                   sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ] ;
     sh:property [ sh:path findbuch:answer ; sh:nodeKind sh:Literal ] ;
     sh:property [ sh:path findbuch:question ; sh:nodeKind sh:Literal ] ;
-    sh:property [ sh:path findbuch:purpose ; sh:nodeKind sh:Literal ] ;
     sh:property [ sh:path findbuch:inSnapshot ; sh:class findbuch:Snapshot ] .
 
-# A reading is the trace of an LLM agent or a rule run behind a proposal or a check of a claim. It is no claim and carries
-# no status. Its outcome is a hint for the person, and no status rule looks at it.
+# A reading is the trace of an LLM agent or a rule run behind a proposal or a check. It is no claim and carries no status.
+# Its outcome is a hint for the person, and no status rule looks at it.
 
 fbs:ReadingShape a sh:NodeShape ;
     sh:targetClass findbuch:Reading ;
     sh:property [ sh:path findbuch:producedBy ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:or ( [ sh:class findbuch:LLMAgent ] [ sh:class findbuch:RuleRun ] ) ] ;
     sh:property [ sh:path findbuch:readingOf ; sh:minCount 1 ;
-                  sh:or ( [ sh:class findbuch:Claim ] [ sh:class findbuch:PlaceOfEvidence ] ) ] ;
+                  sh:or ( [ sh:class findbuch:Record ] [ sh:class findbuch:Claim ] [ sh:class findbuch:PlaceOfEvidence ] ) ] ;
     sh:property [ sh:path findbuch:outcome ; sh:maxCount 1 ;
                   sh:in ( findbuch:outcome-agrees findbuch:outcome-doubts findbuch:outcome-contradicts ) ] ;
     sh:property [ sh:path findbuch:question ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ; sh:pattern "\\S" ] ;

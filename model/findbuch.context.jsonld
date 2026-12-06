@@ -11,15 +11,10 @@
 
     "Source": "findbuch:Source",
     "Record": "findbuch:Record",
-    "Item": "findbuch:Item",
     "Representation": "findbuch:Representation",
     "PlaceOfEvidence": "findbuch:PlaceOfEvidence",
     "Snapshot": "findbuch:Snapshot",
     "Claim": "findbuch:Claim",
-    "SameItem": "findbuch:SameItem",
-    "SameText": "findbuch:SameText",
-    "SameUnit": "findbuch:SameUnit",
-    "CopyOf": "findbuch:CopyOf",
     "Quantity": "findbuch:Quantity",
     "Dating": "findbuch:Dating",
     "Reconciliation": "findbuch:Reconciliation",
@@ -32,8 +27,8 @@
     "Rule": "findbuch:Rule",
     "Decision": "findbuch:Decision",
     "Reading": "findbuch:Reading",
-    "DescriptionState": "findbuch:DescriptionState",
     "Statement": "findbuch:Statement",
+    "Link": "findbuch:Link",
 
     "assertedBy": { "@id": "findbuch:assertedBy", "@type": "@id" },
     "assertingParty": { "@id": "findbuch:assertingParty", "@type": "@id" },
@@ -41,7 +36,7 @@
     "status": { "@id": "findbuch:status", "@type": "@id" },
     "inSnapshot": { "@id": "findbuch:inSnapshot", "@type": "@id" },
     "evidence": { "@id": "findbuch:evidence", "@type": "@id" },
-    "wording": "findbuch:wording",
+    "quote": "findbuch:quote",
     "byRule": { "@id": "findbuch:byRule", "@type": "@id" },
 
     "ofRecord": { "@id": "findbuch:ofRecord", "@type": "@id" },
@@ -62,20 +57,19 @@
     "selectionState": { "@id": "findbuch:selectionState", "@type": "@id" },
 
     "links": { "@id": "findbuch:links", "@type": "@id" },
-    "item": { "@id": "findbuch:item", "@type": "@id" },
-    "copy": { "@id": "findbuch:copy", "@type": "@id" },
+    "linkKind": { "@id": "findbuch:linkKind", "@type": "@id" },
     "original": { "@id": "findbuch:original", "@type": "@id" },
 
     "form": { "@id": "findbuch:form", "@type": "@id" },
     "contentKind": { "@id": "findbuch:contentKind", "@type": "@id" },
     "portion": { "@id": "findbuch:portion", "@type": "@id" },
     "address": { "@id": "findbuch:address", "@type": "@id" },
-    "provider": "findbuch:provider",
     "rights": "findbuch:rights",
 
     "value": "findbuch:value",
     "countingUnit": { "@id": "findbuch:countingUnit", "@type": "@id" },
     "precision": { "@id": "findbuch:precision", "@type": "@id" },
+    "refersTo": "findbuch:refersTo",
 
     "earliest": "findbuch:earliest",
     "latest": "findbuch:latest",
@@ -87,11 +81,8 @@
     "searchedFor": { "@id": "findbuch:searchedFor", "@type": "@id" },
     "query": "findbuch:query",
 
-    "populationState": { "@id": "findbuch:populationState", "@type": "@id" },
     "population": { "@id": "findbuch:population", "@type": "xsd:integer" },
     "selected": { "@id": "findbuch:selected", "@type": "xsd:integer" },
-    "knownItemsExpected": { "@id": "findbuch:knownItemsExpected", "@type": "xsd:integer" },
-    "knownItemsFound": { "@id": "findbuch:knownItemsFound", "@type": "xsd:integer" },
 
     "model": "findbuch:model",
     "promptChecksum": "findbuch:promptChecksum",
@@ -100,7 +91,6 @@
     "decides": { "@id": "findbuch:decides", "@type": "@id" },
     "verdict": { "@id": "findbuch:verdict", "@type": "@id" },
     "answer": "findbuch:answer",
-    "purpose": "findbuch:purpose",
     "decidedOn": "findbuch:decidedOn",
     "manifestChecksum": "findbuch:manifestChecksum",
     "extends": { "@id": "findbuch:extends", "@type": "@id" },
@@ -112,11 +102,7 @@
     "outcome": { "@id": "findbuch:outcome", "@type": "@id" },
 
     "level": { "@id": "findbuch:level", "@type": "@id" },
-    "depth": { "@id": "findbuch:depth", "@type": "@id" },
-    "coverage": { "@id": "findbuch:coverage", "@type": "@id" },
-    "selection": "findbuch:selection",
 
-    "via": { "@id": "findbuch:via", "@type": "@id" },
     "meaning": { "@id": "findbuch:meaning", "@type": "@id" },
     "evidenceType": { "@id": "findbuch:evidenceType", "@type": "@id" },
     "linkControl": { "@id": "findbuch:linkControl", "@type": "@id" },
@@ -134,6 +120,8 @@
     "broader": { "@id": "skos:broader", "@type": "@id" },
     "prefLabel": "skos:prefLabel",
     "definition": "skos:definition",
-    "scopeNote": "skos:scopeNote"
+    "scopeNote": "skos:scopeNote",
+    "note": "skos:note",
+    "seeAlso": { "@id": "rdfs:seeAlso", "@type": "@id" }
   }
 }

@@ -9,8 +9,13 @@ entry in a document is a line that starts with a compact IRI in backticks, such 
 blockquote directly below it, if any, is its quoted definition. A value is a list item that starts with
 its compact IRI in backticks.
 
-Five conditions must hold.
-- Every class of the findbuch: namespace has a term entry whose blockquote equals its skos:definition.
+Seven conditions must hold.
+- Every class and property of the findbuch: namespace has an English rdfs:label, a skos:definition and
+  rdfs:isDefinedBy naming the ontology.
+- Every class of the findbuch: namespace has a term entry whose blockquote equals its skos:definition, and
+  the documents contain its English scope notes word for word.
+- Every property of the findbuch: namespace is named in the model documents, so that no term is defined
+  without being reachable from them.
 - Every concept scheme has a term entry whose blockquote equals its skos:definition.
 - Every concept of a scheme has a list item that contains its English label, its definition if it has
   one, and its scope notes.
@@ -19,7 +24,7 @@ Five conditions must hold.
   and a property lowerCamel, neither with a hyphen nor ending in List. A scheme is its stem followed by
   List, and a value is the stem of its scheme, a hyphen and a name.
 
-Usage: python tests/check_definitions.py. The exit code is 0 only if all five conditions hold.
+Usage: python tests/check_definitions.py. The exit code is 0 only if all seven conditions hold.
 """
 
 import re
@@ -32,7 +37,8 @@ from rdflib.namespace import SKOS
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = sorted((ROOT / "knowledge").glob("model*.md"))
-MODEL_FILES = ("model/core.ttl", "model/holdings.ttl", "model/relations.ttl")
+MODEL_FILES = ("model/core.ttl",)
+ONTOLOGY = URIRef("https://example.org/findbuch/")
 OWN = "findbuch:"
 TERM = re.compile(r"^`(findbuch:[A-Za-z-]+)`")
 ITEM = re.compile(r"^- `(findbuch:[A-Za-z-]+)`(.*)$")
@@ -127,8 +133,31 @@ def main() -> int:
         curie(c): c for s in schemes.values() for c in graph.subjects(SKOS.inScheme, s)
     }
 
+    properties = {
+        curie(p): p
+        for p in graph.subjects(RDF.type, RDF.Property)
+        if curie(p).startswith(OWN)
+    }
+    text = " ".join(" ".join(doc.read_text(encoding="utf-8").split()) for doc in DOCS)
+    for name, node in sorted({**classes, **properties}.items()):
+        for prop, label in (
+            (RDFS.label, "rdfs:label"),
+            (SKOS.definition, "skos:definition"),
+        ):
+            if not _english(graph, node, prop):
+                errors.append(f"{name} has no English {label}")
+        if (node, RDFS.isDefinedBy, ONTOLOGY) not in graph:
+            errors.append(f"{name} has no rdfs:isDefinedBy naming the ontology")
+    for name in sorted(properties):
+        if f"`{name}`" not in text:
+            errors.append(f"property {name} is not named in the model documents")
     for name, node in sorted(classes.items()):
         definition = " ".join(_english(graph, node, SKOS.definition))
+        for note in _english(graph, node, SKOS.scopeNote):
+            if note not in text:
+                errors.append(
+                    f"the scope note of {name} is not quoted in the model documents"
+                )
         if name not in terms:
             errors.append(f"class {name} is not explained in the model documents")
         elif terms[name][1] != definition:
@@ -157,11 +186,6 @@ def main() -> int:
         ):
             if expected not in text:
                 errors.append(f"{place} the entry of {name} lacks {expected!r}")
-    properties = {
-        curie(p)
-        for p in graph.subjects(RDF.type, RDF.Property)
-        if curie(p).startswith(OWN)
-    }
     errors += _naming(classes.keys(), properties, schemes, concepts, graph, curie)
     known = classes.keys() | schemes.keys() | concepts.keys()
     for name, (place, _) in sorted({**terms, **items}.items()):
