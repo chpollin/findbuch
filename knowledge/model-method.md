@@ -8,9 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 language: en
-version: "0.1.0"
+version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Domain knowledge template
@@ -38,7 +38,7 @@ Each test is a script that exits with 0 only if all its checks pass, and [tests/
 - The data test is the rest of `check_example.py`. Each planted error is applied to a fresh copy of the fixture and counts as caught only if the shape named for it reports a violation whose focus node is the node the entry names. Each correct variation must conform. The node an entry names shows the pattern it tests. Last, every class and property must be used by the fixture or by a planted error or accepted variation, and an abstract class counts as used through its subclasses.
 - The query test is `check_questions.py`. Each competency question runs as a query over the fixture and must return exactly its expected rows, and every class and property must be named in a query or a user story.
 
-`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, and `check_definitions.py` also tests the naming rule and that every class and property has a label, a definition and `rdfs:isDefinedBy` and is named in the model documents. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
+`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, and `check_definitions.py` also tests the naming rule and that every class and property has an English and a German label, a definition and `rdfs:isDefinedBy` and is named in the model documents. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
 
 ## Deviations from SAMOD
 
@@ -57,11 +57,15 @@ The shapes catch typical errors of agents, such as a missing place of evidence, 
 
 - That a derived quote really occurs in its record. The shapes check that a derived claim names a field its record has and repeats the words it read. A substring test would reject legitimate normalisations, such as a span across a line break, and pass a quote copied from the wrong record, so the person who confirms the claim compares it with the record.
 - That a place of evidence is exact. The shapes check that the place of evidence of a record lies in the source of the record and that every place has a locator and a day of reading, and only opening the source shows whether the locator leads to the entry.
-- That a producer typed as a person is a person. The shapes reject a person node that carries the model or prompt checksum of an LLM agent or is typed as an agent or rule run, and the procedure must ensure that only a person is recorded as a person, since every status rule trusts persons.
+- That a producer typed as a person is a person. The shapes reject a person node that carries the LLM name or a checksum, or is typed as an LLM agent or rule program, and the procedure must ensure that only a person is recorded as a person, since every status follows from the decisions of persons.
+- That a time is in UTC. The shapes accept a time only with the zone Z or +00:00 and without fractions of a second, and they cannot see whether a day of reading or decision is the UTC day. The order of two decisions is the order of their written values, so a decision with a time of day counts as later than one with the bare day of that date.
+- That a field of the case is a field. A record accepts the Dublin Core fields the model names and every property declared directly as `rdfs:subPropertyOf findbuch:field`. Without inference a sub-property of such a sub-property is rejected, and a case declares each of its fields directly.
+- That a source without a reach was really not looked at. A source needs a reach or, in its place, a gap not checked for the whole source, and the shapes cannot tell whether the agent looked at the source and left the reach out.
+- That a graph describes one snapshot. The shapes allow one snapshot node per graph and check its checksum and time, and whether the entries of the graph were built from that snapshot is shown only by the manifest check of the build.
 - That a reading is right. The shapes check that a reading names its producer, what it read, the question and the answer, and that an outcome comes from its closed list. The person who decides judges whether the answer is right, whether the claim follows from it and whether an outcome is warranted.
 - That the questions are the right ones, which is the open review by people with subject knowledge.
 
-Some apparent errors are no errors under the definitions of draft 0.7 and are therefore not checked. The status of an entry is its current status, so a claim that stands confirmed in a snapshot whose decisions came later is consistent, and the earlier status follows from the dated decisions.
+Some apparent errors are no errors under the definitions of draft 0.8 and are therefore not checked. A graph describes one snapshot, and its statuses follow from the decisions it holds, so a claim that stood as proposal in an earlier graph and stands confirmed in a later one is consistent.
 
 ## Adding a scenario
 

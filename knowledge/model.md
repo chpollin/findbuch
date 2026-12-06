@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-06
 language: en
-version: "0.3.0"
+version: "0.4.0"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Domain knowledge template
@@ -20,14 +20,14 @@ related: [model-alignment, model-method, specification]
 ---
 # Findbuch model
 
-This document explains draft 0.7 of the Findbuch model one pattern at a time. Each pattern says in plain language what situation it records, gives the classes and value lists it uses with their definitions and scope notes, and shows a Turtle snippet. The definitions and scope notes are quoted from [model/core.ttl](../model/README.md), which is canonical, and `tests/check_definitions.py` fails when a quotation here differs from it. The correspondences with established vocabularies are in [model-alignment.md](model-alignment.md), and how the model is developed and tested is in [model-method.md](model-method.md).
+This document explains draft 0.8 of the Findbuch model one pattern at a time. Each pattern says in plain language what situation it records, gives the classes and value lists it uses with their definitions and scope notes, and shows a Turtle snippet. The definitions and scope notes are quoted from [model/core.ttl](../model/README.md), which is canonical, and `tests/check_definitions.py` fails when a quotation here differs from it. The correspondences with established vocabularies are in [model-alignment.md](model-alignment.md), and how the model is developed and tested is in [model-method.md](model-method.md).
 
 ## Three levels
 
 The model keeps apart three levels of what a Findbuch says.
 
 - Description. What a source says. A source, its records and their places of evidence, and the claims the source asserts, such as the extent an entry states.
-- Survey. What the survey reads or states. The claims the survey concludes, the readings of agents and rule runs, the rules, what was not found and how much of each source was taken.
+- Survey. What the survey reads or states. The claims the survey concludes, the readings of LLM agents and rule programs, the rules, the gaps of the survey and how much of each source was taken.
 - Checking. Who checks and who decides. The producer of every entry, the outcome of a reading that checks a claim, and the decisions of persons, from which the status of every record, claim and rule follows.
 
 ## Overview
@@ -37,47 +37,47 @@ The model keeps apart three levels of what a Findbuch says.
                            ^
                            | inSource
                            |
-   PlaceOfEvidence <---- Record <------ within (another Record)
+   PlaceOfEvidence <---- Record <------ within (a Record of the same source)
          ^      evidence   ^  ^
-         |                 |  | links, original
+         |                 |  | links, original, whole
          | evidence        |  +--------------------- Link
          |                 | ofRecord
-         +------------- Claim: Quantity, Dating, Statement, Reconciliation,
-                           |   Representation, EmptyResult, Reach, Link
+         +------------- Claim: Quantity, Dating, Connection, Reconciliation,
+                           |   Representation, Gap, Reach, Link
                            | basedOn
                            v
                         Reading ---- readingOf ---> Record, Claim or PlaceOfEvidence
 
    Decision ---- decides ---> Record, Claim or Rule
-   every entry ---- producedBy ---> Producer: LLMAgent, RuleRun or PersonProducer
-   every entry ---- inSnapshot ---> Snapshot
+   every entry ---- producedBy ---> Producer: LLMAgent, RuleProgram or PersonProducer
    Record, Claim ---- byRule ---> Rule
+   the graph describes one Snapshot
 ```
 
-The core is what every case needs, the classes `findbuch:Source`, `findbuch:Record`, `findbuch:PlaceOfEvidence`, `findbuch:Claim`, `findbuch:Producer` with `findbuch:LLMAgent`, `findbuch:RuleRun` and `findbuch:PersonProducer`, `findbuch:Decision` and `findbuch:Snapshot`. A case adds the building blocks it needs.
+The core is what every case needs, the classes `findbuch:Source`, `findbuch:Record`, `findbuch:PlaceOfEvidence`, `findbuch:Claim`, `findbuch:Producer` with `findbuch:LLMAgent`, `findbuch:RuleProgram` and `findbuch:PersonProducer`, `findbuch:Decision`, `findbuch:Snapshot` and `findbuch:Reach`, since every source states how much of it the survey took. A case adds the building blocks it needs.
 
 - Derivation. `findbuch:Quantity`, `findbuch:Dating` and `findbuch:Rule`.
-- Relations. `findbuch:Statement` and `findbuch:Reconciliation`.
+- Relations. `findbuch:Connection` and `findbuch:Reconciliation`.
 - Digital forms. `findbuch:Representation`.
-- Gaps of the survey. `findbuch:EmptyResult` and `findbuch:Reach`.
+- Gaps of the survey. `findbuch:Gap`.
 - Readings. `findbuch:Reading`.
 - Belonging together. `findbuch:Link`.
 
-All terms stand in one vocabulary file and are checked by one shapes file. A building block a case does not use costs it nothing.
+All terms stand in one vocabulary file and are checked by one shapes file. A building block a case does not use costs it nothing. The reach is explained with the gaps, since both say what the survey covered. A rule is explained with derivation, and every reach names one.
 
 ## How the model is built
 
 The Findbuch model is an application profile with a small vocabulary of its own. It declares RDFS classes and properties, SKOS value lists and SHACL shapes, and takes the text fields of a record from Dublin Core terms. It adds no logical axioms beyond its subclass and sub-property relations to PROV-O and Dublin Core and assumes no reasoner. Validation runs with inference none and with the model file loaded into the data graph, so that SHACL class targets follow `rdfs:subClassOf` and no declared range makes a node an instance of a class.
 
-The vocabulary has one namespace, `findbuch:`, for all classes, properties and value lists, and its address `https://example.org/findbuch/` is a placeholder. The ontology header gives title, description, licence, version and dates, and every class and property names the ontology with `rdfs:isDefinedBy`. The naming rule keeps the four kinds of term apart. A class is written UpperCamel and a property lowerCamel, and neither has a hyphen or ends in List. A value list is its stem followed by List, and a value is the stem of its list, a hyphen and its name, so the property `findbuch:status`, the list `findbuch:statusList` and the value `findbuch:status-proposal` cannot share a name. The stem is the name of the property the list serves wherever the list serves one. The shapes have a prefix of their own, `fbs:`, with an address outside the vocabulary namespace.
+The vocabulary has one namespace, `findbuch:`, for all classes, properties and value lists, and its address `https://example.org/findbuch/` is a placeholder. The ontology header gives title, description, licence, version and dates, and every class and property names the ontology with `rdfs:isDefinedBy`. Every class and property has an English and a German label, and every list and value an English and a German preferred label. The naming rule keeps the four kinds of term apart. A class is written UpperCamel and a property lowerCamel, and neither has a hyphen or ends in List. A value list is its stem followed by List, and a value is the stem of its list, a hyphen and its name, so the property `findbuch:status`, the list `findbuch:statusList` and the value `findbuch:status-proposal` cannot share a name. The stem is the name of the property the list serves wherever the list serves one. The shapes have a prefix of their own, `fbs:`, with an address outside the vocabulary namespace.
 
-The data of a case and the value lists of the case live in one case namespace with a short prefix. In the snippets and the test data the prefix `ex:` stands for this case namespace. It belongs to an invented case and has the address `https://example.org/case/`, and it is a placeholder in every snippet. A real case replaces it with a prefix named after the case, such as `styria:`, and never writes `ex:` into its own data. The lists of the invented case follow the same naming rule as the model, as in `ex:objectKindList` and `ex:objectKind-letter`. How a real case declares its prefix is described in [Case files](procedure/case-files.md#how-a-case-declares-its-namespace).
+The data of a case and the value lists of the case live in one case namespace with a short prefix. In the snippets and the test data the prefix `ex:` stands for this case namespace. It belongs to an invented case and has the address `https://example.org/case/`, and it is a placeholder in every snippet. A real case replaces it with a prefix named after the case, such as `styria:`, and never writes `ex:` into its own data. The lists of the invented case follow the same naming rule as the model, as in `ex:objectKindList` and `ex:objectKind-letter`. A value of a case list lies in the case namespace and never in a core list. How a real case declares its prefix is described in [Case files](procedure/case-files.md#how-a-case-declares-its-namespace).
 
-The model keeps its own terms and names the closest established term for each of them as an alignment. Where a class is a subclass of a PROV-O class, as a claim is a `prov:Entity` and a reading a `prov:Activity`, the axiom is stated, and so are two sub-properties of Dublin Core, `findbuch:within` of `dcterms:isPartOf` and `findbuch:decidedOn` of `dcterms:created`. Every other correspondence is given with `rdfs:seeAlso`, which entails nothing, and a comment names the difference.
+The model keeps its own terms and names the closest established term for each of them as an alignment. Where a class is a subclass of a PROV-O class, as a claim and a reading are each a `prov:Entity` and a place of evidence a `prov:Location`, the axiom is stated, and so are the sub-properties `findbuch:producedBy` of `prov:wasAttributedTo`, `findbuch:within` of `dcterms:isPartOf` and `findbuch:decidedOn` of `dcterms:created`. Every other correspondence is given with `rdfs:seeAlso`, which entails nothing, and a comment names the difference.
 
-A Findbuch aggregates metadata records from many sources and never holds the originals. The record is the captured layer. It keeps what the source says, interprets nothing, and its shape is closed, so a record carries no property the model does not name for records. Everything the survey reads out of a record is a derived claim that points to it.
+A Findbuch aggregates metadata records from many sources and never holds the originals. The record is the captured layer. Its text fields keep the words of the source, and its values from lists are the coding the survey gives the entry. A record carries no property the model does not name for records, except the fields its case declares. Everything the survey reads out of a record is a derived claim that points to it.
 
-Three terms collide with an established use of the same word. A source is always the source of metadata, while in German historical usage a Quelle often means the original. A record is the described thing as one source describes it. In RiC-O a finding aid and its entries are themselves records, record resources that describe a separate node for the described thing, and a Findbuch record is neither that entry as a document nor the identified thing. A link of the kind copy concerns the metadata entry one source passes on from another, while a handwritten or photographic copy of a document is a form of transmission.
+Three terms collide with an established use of the same word. A source is always the source of metadata, while in German historical usage a Quelle often means the original. A record is a metadata record in the library sense, the captured entry. In archival usage, and in RiC-O, a record is the document itself, and a finding aid and its entries are record resources that describe a separate node for the described thing. A link of the kind copy concerns the metadata entry one source passes on from another, while a handwritten or photographic copy of a document stays words of the entry.
 
 The snippets are Turtle, because Turtle shows a pattern more readably than JSON-LD. They use the prefixes `findbuch:`, `ex:`, `auth:` (`https://example.org/authority/`), `schema:`, `skos:`, `dcterms:`, `rdfs:` and `xsd:` without declaring them. A snippet that rests on nodes of the test data names them in a comment above it, and `tests/check_snippets.py` validates every snippet against the shapes, as [tests/README.md](../tests/README.md#snippets-and-definitions) describes. How a case delivers the same data as JSON-LD is shown once, in [Case files](procedure/case-files.md#how-a-case-declares-its-namespace).
 
@@ -85,43 +85,47 @@ The snippets are Turtle, because Turtle shows a pattern more readably than JSON-
 
 ### A record as the source gives it
 
-The catalogue of the estate of Anna Beispiel opens with an entry for the estate as a whole, which reads "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt". The survey keeps this text unchanged as the quote of a record, copies identifier, title, date, extent and holder as the entry words them, gives the level the catalogue gives, and records the page where the entry stands and the day it was read. It interprets nothing, so the date and the extent stay strings of words and become a dating and a quantity only as derived claims. Every piece of the estate is captured the same way and placed within this record, because the catalogue lists it there.
+The catalogue of the estate of Anna Beispiel opens with an entry for the estate as a whole, which reads "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt". The survey keeps this text unchanged as the quote of a record, copies identifier, title, date, extent and holder as the entry words them, gives the level the catalogue gives, and records the page where the entry stands and the day it was read. The date and the extent stay strings of words and become a dating and a quantity only as derived claims. Every piece of the estate is captured the same way and placed within this record, because the catalogue lists it there. The survey read the whole catalogue, so its reach names the rule to take every entry.
 
 ```text
-   Source "Katalog Nachlass Anna Beispiel"
+   Source "Katalog Nachlass Anna Beispiel"  <---- inSource ---- Reach (byRule, deepestLevel)
       ^
       | inSource
    Record  ---- evidence ---->  PlaceOfEvidence "S. 3, Zusammenfassung", read on 2026-01-08
-      |  quote, dcterms:title, dcterms:identifier, dcterms:date, dcterms:extent, holderText
-      |  level, selectionState, skos:note, rdfs:seeAlso
-      +---- within ---->  a record of the same or another source
+      |  quote, dcterms:title, dcterms:identifier, dcterms:date, dcterms:extent, holderText, fields of the case
+      |  level, objectKind, selectionState, skos:editorialNote, rdfs:seeAlso
+      +---- within ---->  a record of the same source
 ```
 
 #### Source
 
-`findbuch:Source`, German working word Quelle.
+`findbuch:Source`, German label Quelle.
 
 > A catalogue, inventory, database, edition, bibliography or portal in which entries stand.
 
-A source is the container of entries and never the institution that publishes it. An institution whose finding aids are not yet identified is entered as a source named after it, until its finding aids are known.
+A source is the container of entries and never the institution that publishes it. An institution whose finding aids are not yet identified is entered as a source of the kind findbuch:sourceKind-placeholder, titled with the name of the institution, until its finding aids are known.
 
-A source needs a title, read from the document, and may give its licence and its `findbuch:landingPage`. It may name its kinds with `findbuch:sourceKind`, which is recommended and left out where nothing states the kind and naming one would be an inference.
+A source needs a title, read from the document, and may give its licence and its `findbuch:landingPage`. It may name its kinds with `findbuch:sourceKind`, which is recommended and left out where nothing states the kind and naming one would be an inference. Every source has at least one reach, or a gap not checked for the whole source where the survey has only listed it.
 
 #### Record
 
-`findbuch:Record`, German working word Nachweis.
+`findbuch:Record`, German label Nachweis.
 
-> The description one source gives of one thing, kept as that source gives it.
+> The captured entry of one source, a metadata record in the library sense, standing for the thing the entry describes without a statement of which object that is. It is no record in the archival sense.
 
-A record stands for the described thing as this source sees it, in the way a proxy does in the Europeana Data Model, but it makes no statement about which object that is. Its text fields are the statements of the source about the thing. A record is not the catalogue entry as a document. Where the entry stands is said by its source and its place of evidence. Two sources describing the same holding give two records.
+Its text fields are the words of the source. Its values from lists, level, object kind and selection state, are the survey's coding of the entry, and the status of the record covers them. Two sources describing the same holding give two records.
 
-A record names its source with `findbuch:inSource` and its place of evidence in that source with `findbuch:evidence`. Its texts are the `findbuch:quote` of the entry, required where the source has running entry text, and the fields `dcterms:title`, `dcterms:description`, `dcterms:identifier`, `dcterms:extent`, `dcterms:date` and `findbuch:holderText`, each a plain literal in the words of the source. A source that gives fields and no running text, as a database does, gives a record without a quote, and a record carries at least one of quote, title, description and identifier. A record does not say who asserts it, since it is by definition what the source says, and its closed shape rejects `findbuch:assertedBy`. It may give `findbuch:landingPage`, `findbuch:level`, `findbuch:objectKind`, `findbuch:transmission`, `findbuch:access` and `findbuch:selectionState` as the source gives them. A record may carry `skos:note` for working notes and open questions of the survey, which are never released without a grant, and `rdfs:seeAlso` for a further place where the entry is documented.
+A record stands for the described thing as this source sees it, in the way a proxy does in the Europeana Data Model. It names its source with `findbuch:inSource` and its place of evidence in that source with `findbuch:evidence`. Its texts are the `findbuch:quote` of the entry, required where the source has running entry text, and the fields `dcterms:title`, `dcterms:description`, `dcterms:identifier`, `dcterms:extent`, `dcterms:date`, `dcterms:accessRights` and `findbuch:holderText`, each a plain literal in the words of the source. A source that gives fields and no running text, as a database does, gives a record without a quote, and a record carries at least one of quote, title, description and identifier. A record does not say who asserts it, since it is by definition what the source says, and the shapes reject `findbuch:assertedBy` on it. It may give `findbuch:landingPage`, `findbuch:level`, `findbuch:objectKind` and `findbuch:selectionState`. A record may carry `skos:editorialNote` for working notes and open questions of the survey, which are never released without a grant, and `rdfs:seeAlso` for a further place where the entry is documented.
 
-A record may sit within another record with `findbuch:within`, as the source orders it. The other record may lie in another source, as a portal entry may belong under the holding a finding aid describes, and the own place of evidence of a record still stays in its own source. This says nothing about how the originals are grouped. The status of a record concerns the capture. Confirmed means that a person compared the captured record with the source, rejected that it was captured wrongly, and neither says whether the source is right. A record may name the readings its capture rests on, such as the run of a parser that split the entry into fields.
+A record may sit within another record of the same source with `findbuch:within`, as the source orders it. Where a source places its entry under a record of another source, as a portal names the holding a finding aid describes, that placement is a link of the kind part of. Neither says anything about how the originals are grouped. The status of a record concerns the capture and its coding. Confirmed means that a person compared the captured record with the source, rejected that it was captured wrongly, and neither says whether the source is right. A record may name the readings its capture rests on, such as the reading of a parser that split the entry into fields.
+
+#### Fields of the case
+
+The property `findbuch:field` is a text field of an entry in the words of the source, and `findbuch:holderText` is one. A case that captures a column of its sources the model does not name, such as a former shelfmark, declares it in its case namespace as a sub-property of `findbuch:field`, with a label and a definition, and writes it as a plain literal on the record. The shapes accept such a field only where it is declared as a direct sub-property, since no inference runs. A derived claim may name a field of the case as the field it was read from. A field of the case never carries an address, a value of a list or an interpretation, which belong to claims.
 
 #### Place of evidence
 
-`findbuch:PlaceOfEvidence`, German working word Fundstelle.
+`findbuch:PlaceOfEvidence`, German label Fundstelle.
 
 > The exact spot in a source where something stands, with the day it was read.
 
@@ -131,14 +135,14 @@ It names its source with `findbuch:inSource`, the spot with `findbuch:locator` a
 
 #### Selection state of a record
 
-`findbuch:selectionStateList`, German working word Auswahlstand.
+`findbuch:selectionStateList`, German label Auswahlstand.
 
-> Whether the selection rule selected a record or the survey captured it as a candidate.
+> Whether the selection rule selected a record or the survey captured it to consider it.
 
 - `findbuch:selectionState-selected`, selected. The selection rule selected the entry.
-- `findbuch:selectionState-candidate`, candidate. The selection rule did not select the entry, but the survey captured and judged it.
+- `findbuch:selectionState-considered`, considered. The selection rule did not select the entry, but the survey captured and judged it.
 
-The list is open. A case that keeps finer states, such as a holding known only from a directory entry or a group kept as a search hint, adds them in a scheme that extends this one. The name avoids "scope", which archivists read as the scope and content element of ISAD(G).
+Open. A case that keeps finer states, such as a holding known only from a directory entry or a group kept as a search hint, adds them in a scheme that extends this one. The name avoids "scope", which archivists read as the scope and content element of ISAD(G).
 
 #### Kind of source
 
@@ -152,57 +156,37 @@ The list is open. A case that keeps finer states, such as a holding known only f
 - `findbuch:sourceKind-bibliography`, bibliography.
 - `findbuch:sourceKind-report`, report or study.
 - `findbuch:sourceKind-dataset`, dataset.
+- `findbuch:sourceKind-placeholder`, placeholder for an institution. An institution whose finding aids are not yet identified, entered as a source titled with its name until they are known.
 
 The list is open, and a case adds kinds of its own in a scheme that extends it. A source may have several kinds, such as a calendar of charters that is edition and finding aid at once.
 
 #### Level of description
 
-`findbuch:levelList`, German working word Beschreibungsebene.
+`findbuch:levelList`, German label Beschreibungsebene.
 
-> The level at which a record describes material, from the holding down to the single piece.
+> The level at which a record describes material, from a group of holdings down to the single piece.
 
+- `findbuch:level-holdingGroup`, group of holdings. A group of holdings or a collecting area that contains holdings.
 - `findbuch:level-holding`, holding.
-- `findbuch:level-part`, part of a holding.
-- `findbuch:level-unit`, file, volume or folder. A folder, box, volume or file described as one. It is one level among others and not the unit of description in general, which may stand at any level.
+- `findbuch:level-part`, part of a holding. A group within a holding, such as a series, a section or the letters of one correspondent.
+- `findbuch:level-file`, file, volume or folder. A folder, box, volume or file described as one. It is one level among others and not the unit of description in general, which may stand at any level.
 - `findbuch:level-piece`, single piece.
 
-The list is open, and a case adds levels of its own in a scheme that extends it. Only the core levels are ordered, by `skos:broader`, and only between them do the shapes check that a record is not placed within a record of a narrower level. The level is given as the source gives it.
+Closed and ordered by skos:broader. It holds levels of description only. A kind of entry, such as a directory entry or an enclosure, is an object kind or a value of a case list. The shapes check that a record is not placed within a record of a narrower level. The level is given as the source gives it.
 
 #### Object kind
 
 `findbuch:objectKindList`
 
-> What kind of object a record describes, as the source classifies it.
+> What kind of object or entry a record describes, as the source classifies it.
 
-The list is open and has no values in the core, and a case adds the object kinds of its sources in a scheme that extends it. An object kind is given only where the source classifies the entry.
-
-#### Form of transmission
-
-`findbuch:transmissionList`, German working word Überlieferungsform.
-
-> In which form a document is handed down, as far as the source states it.
-
-- `findbuch:transmission-original`, original.
-- `findbuch:transmission-draft`, draft.
-- `findbuch:transmission-copy`, contemporary copy.
-- `findbuch:transmission-laterCopy`, later handwritten copy. A copy written by hand long after the original. For example a copy of a medieval charter written in the nineteenth century.
-- `findbuch:transmission-reproduction`, later reproduction. A photographic or technical reproduction, such as a photocopy.
-
-It concerns the document. A record that passes on the metadata entry of another source is a link of the kind copy.
-
-#### Access
-
-`findbuch:accessList`
-
-> Whether the material a record describes may be consulted, as far as the source states it.
-
-- `findbuch:access-open`, open.
-- `findbuch:access-restricted`, restricted.
+Open and without values in the core. A case adds the object kinds of its sources in a scheme that extends this one. An object kind is given only where the source classifies the entry. Whether a document is an original, a draft or a later copy stays in the words of the entry, or in a case list where a case needs to search by it.
 
 #### In Turtle
 
-The LLM agent that captured the record and the snapshot it stands in are explained in the next section, and the other snippets name these nodes in their fixture comment.
+The LLM agent that captured the record and the snapshot the graph describes are explained in the next section, and the other snippets name these nodes in their fixture comment. The rule the reach names is the rule of the test data to take every entry.
 
+<!-- fixture: ex:readAll -->
 ```turtle
 ex:catalogue a findbuch:Source ;
     findbuch:sourceKind findbuch:sourceKind-findingAid ;
@@ -211,11 +195,12 @@ ex:catalogue a findbuch:Source ;
     findbuch:landingPage <https://example.org/catalogue/nl12> .
 
 ex:agent a findbuch:LLMAgent ;
-    findbuch:model "example-model-1" ;
-    findbuch:promptChecksum "sha256:5555 (invented)" .
+    findbuch:llmName "example-model-1" ;
+    findbuch:checksum "sha256:5555 (invented)" .
 
 ex:snap a findbuch:Snapshot ;
-    findbuch:manifestChecksum "sha256:0000 (invented)" .
+    findbuch:checksum "sha256:0000 (invented)" ;
+    dcterms:created "2026-01-25T12:00:00Z"^^xsd:dateTime .
 
 ex:p1 a findbuch:PlaceOfEvidence ;
     findbuch:inSource ex:catalogue ;
@@ -235,14 +220,29 @@ ex:r-estate a findbuch:Record ;
     findbuch:quote "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt" ;
     findbuch:evidence ex:p1 ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
+
+ex:reach-catalogue a findbuch:Reach ;
+    findbuch:inSource ex:catalogue ;
+    findbuch:ofRecord ex:r-estate ;
+    findbuch:byRule ex:readAll ;
+    findbuch:unit findbuch:unit-records ;
+    findbuch:entriesInSource 55 ;
+    findbuch:entriesTaken 54 ;
+    findbuch:deepestLevel findbuch:level-piece ;
+    findbuch:assertedBy findbuch:asserter-survey ;
+    findbuch:producedBy ex:agent ;
+    findbuch:status findbuch:status-proposal .
 ```
 
-A regional portal gives a letter of the estate as fields only, without running entry text. Its record has no quote, belongs under the holding record of the catalogue, carries a working note and names a second address of the entry.
+A regional portal gives a letter of the estate as fields only, without running entry text, among them a former shelfmark, which the case declares as a field of its own. The portal names the signature of the estate, so a link of the kind part of places the record under the holding record of the catalogue. The record carries a working note and names a second address of the entry.
 
-<!-- fixture: ex:portal ex:r-estate ex:agent ex:snap -->
+<!-- fixture: ex:portal ex:r-estate ex:agent -->
 ```turtle
+ex:formerShelfmark rdfs:subPropertyOf findbuch:field ;
+    rdfs:label "former shelfmark"@en ;
+    skos:definition "The shelfmark the holder used before, as the source gives it."@en .
+
 ex:p-letter-portal a findbuch:PlaceOfEvidence ;
     findbuch:inSource ex:portal ;
     findbuch:locator "Objekt 0411" ;
@@ -250,89 +250,97 @@ ex:p-letter-portal a findbuch:PlaceOfEvidence ;
 
 ex:r-letter-portal-2 a findbuch:Record ;
     findbuch:inSource ex:portal ;
-    findbuch:within ex:r-estate ;
     dcterms:identifier "0411" ;
     dcterms:title "Brief, Anna Beispiel an Carl Muster" ;
     dcterms:date "1922" ;
-    findbuch:access findbuch:access-open ;
-    findbuch:transmission findbuch:transmission-original ;
-    skos:note "The catalogue lists no letter of 1922. Ask the archive." ;
+    dcterms:accessRights "frei zugänglich" ;
+    ex:formerShelfmark "NL 12, 2/18" ;
+    skos:editorialNote "The catalogue lists no letter of 1922. Ask the archive." ;
     rdfs:seeAlso <https://example.org/portal/permalink/0411> ;
     findbuch:evidence ex:p-letter-portal ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
+
+ex:part-letter-portal a findbuch:Link ;
+    findbuch:linkKind findbuch:linkKind-partOf ;
+    findbuch:links ex:r-letter-portal-2, ex:r-estate ;
+    findbuch:whole ex:r-estate ;
+    findbuch:assertedBy findbuch:asserter-survey ;
+    findbuch:producedBy ex:agent ;
+    findbuch:status findbuch:status-proposal .
 ```
 
-The questions US-02, US-03 and US-13 of the [specification](specification.md#epics-and-user-stories) ask how a source orders the records of a holding, where an entry stands and which records name a holder.
+The questions US-02, US-03, US-13, US-16 and US-21 of the [specification](specification.md#epics-and-user-stories) ask how a source orders the records of a holding, where an entry stands, which records describe material of an institution, which records one source places under another, and which fields a case adds.
 
 ### Claims, producers and decisions
 
-The image database of the Musterbibliothek is read by a deterministic program under two rules, one selecting entries by a subject heading and one counting in the units the database uses. An archivist confirms the counting rule and leaves the selection rule a proposal, because it misses records that use another name form, so everything produced under the selection rule stays a proposal. In the catalogue an LLM agent proposed that a museum report and a catalogue entry describe one letter, and the archivist rejected this with the question the decision settles and an answer in words. Another time the archivist decided with a time of day, so that a correction on the same day can follow.
+The image database of the Musterbibliothek is read by a deterministic program under two rules, one selecting entries by a subject heading and one counting in the units the database uses. An archivist confirms the counting rule and doubts the selection rule, because it misses records that use another name form, so everything produced under the selection rule stays a proposal. In the catalogue an LLM agent proposed that a museum report and a catalogue entry describe one letter, and the archivist rejected this with the question the decision settles and an answer in words. Another time the archivist decided with a time of day, so that a correction on the same day can follow.
 
 #### Claim
 
-`findbuch:Claim`, German working word Angabe.
+`findbuch:Claim`, German label Angabe.
 
-> Anything the survey states beyond copying an entry.
+> Anything the survey states beyond copying an entry. A claim differs from a record as the derived from the captured, and both may be as certain or uncertain as their status says.
 
-Every claim says who produced it, whether the source asserts it or the survey concluded it, where its evidence stands, and its current status. What a source says counts as content, what the survey concludes as information in the sense of symogih. A claim made by an agent is a proposal until a person decides.
+Every claim says who produced it, whether the source asserts it or the survey concluded it, where its evidence stands, and its current status. A claim made by an agent is a proposal until a person decides.
 
-A record is no claim, since a record copies an entry. Every claim says with `findbuch:assertedBy` whether the source asserts it or the survey concluded it. What the source asserts has a place of evidence, and where a source has several voices, `findbuch:assertingParty` says which of them asserts. A derived claim names its record with `findbuch:ofRecord` and may name the captured field it was read from with `findbuch:fromField`, and then it repeats the words it read in its `findbuch:quote`. A claim never overwrites another claim, contradicting claims stand side by side, and every claim may carry working notes in `skos:note`.
+Every claim says with `findbuch:assertedBy` whether the source asserts it or the survey concluded it. The value is a kind and names no agent. What the source asserts has a place of evidence, and where a source has several voices, `findbuch:assertingParty` says which of them asserts. A derived claim names its record with `findbuch:ofRecord` and may name the captured field it was read from with `findbuch:fromField`, and then it repeats the words it read in its `findbuch:quote`. A claim never overwrites another claim, contradicting claims stand side by side, and every claim may carry working notes in `skos:editorialNote`. A node that names a record with `findbuch:ofRecord`, records with `findbuch:links` or a local node with `findbuch:entity` must be typed as a claim of the model.
 
 #### Producer
 
-`findbuch:Producer`, German working word Urheber.
+`findbuch:Producer`, German label Urheber.
 
-> Who produced a record, claim, rule, reading or decision in the survey: an LLM agent with the exact name of the LLM, a run of rules, or a person with a role.
+> Who produced a record, claim, rule, reading or decision in the survey: an LLM agent, a rule program, or a person recorded by function.
 
 A producer is someone working on the Findbuch and never a person the records are about.
 
-A node is never both a person and an LLM agent or rule run, and never both an LLM agent and a rule run. The property `findbuch:producedBy` serves records, claims, rules, decisions and readings alike. On an entity it corresponds to `prov:wasAttributedTo` and on a reading, which is an activity, to `prov:wasAssociatedWith`, so it is a sub-property of neither.
+A node is never both a person and an LLM agent or rule program, and never both an LLM agent and a rule program. The property `findbuch:producedBy` serves records, claims, rules, decisions and readings alike, all of which are entities in the sense of PROV-O, and it is a sub-property of `prov:wasAttributedTo`.
 
 #### LLM agent
 
-`findbuch:LLMAgent`
+`findbuch:LLMAgent`, German label LLM-Agent.
 
-> A session of an LLM agent, with the exact name of the LLM.
+> An LLM agent, identified by the name of its LLM and the checksum of its prompt.
 
-It names the LLM with `findbuch:model` and may give the `findbuch:promptChecksum` of the brief it started from.
+Several sessions on the same LLM with the same prompt are one LLM agent.
 
-#### Rule run
+It names its LLM with `findbuch:llmName` and its prompt with `findbuch:checksum`, and both are required. A changed prompt is a new LLM agent.
 
-`findbuch:RuleRun`
+#### Rule program
 
-> A run of a deterministic program that applied one or more rules.
+`findbuch:RuleProgram`, German label Regelprogramm.
 
-Every record or claim a rule run produced names the rules it was produced by with `findbuch:byRule`.
+> A deterministic program of rules in a given version, identified by the checksum of that version.
+
+It gives the `findbuch:checksum` of its version. Every record or claim a rule program produced names the rules it was produced by with `findbuch:byRule`.
 
 #### Person
 
-`findbuch:PersonProducer`
+`findbuch:PersonProducer`, German label Person der Erhebung.
 
-> A person who produces or decides in the survey, recorded by role.
+> A person who produces or decides in the survey, recorded by function.
 
-A person is recorded with `findbuch:role` and institution and without a name. The model cannot verify that a node typed as a person is one. The shapes only reject a person node that carries what belongs to an LLM agent or a rule run, and the procedure must ensure that only a person is recorded as a person.
+A person is recorded with `findbuch:function` and institution and without a name. The model cannot verify that a node typed as a person is one. The shapes only reject a person node that carries what belongs to an LLM agent or a rule program, and the procedure must ensure that only a person is recorded as a person.
 
 #### Decision
 
-`findbuch:Decision`, German working word Entscheidung.
+`findbuch:Decision`, German label Entscheidung.
 
-> The dated act by which a person confirms, doubts or rejects a record, a claim or a rule.
+> The dated record of a person's verdict on a record, a claim or a rule.
 
-Only a person decides. Decisions accumulate, and the current status follows from the latest.
+Only a person decides. Decisions accumulate, and the status follows from the latest.
 
-A decision names what it `findbuch:decides`, its `findbuch:verdict` and when it was `findbuch:decidedOn`, and it may state the `findbuch:question` it settles and its `findbuch:answer` in words. A record, claim or rule leaves the status proposal only if a person produced it, if the latest decision of a person gives that status, or, for confirmed, if a rule run produced it and all the rules it names are confirmed. A name-match statement is confirmed only through a person, and a check by another agent session does not decide. Decisions are ordered by their written value, so a decision with a date only counts as earlier than one with a time on that day. The value is always written with its datatype, `xsd:date` or `xsd:dateTime`.
+A decision names what it `findbuch:decides`, its `findbuch:verdict`, which is confirmed, doubted or rejected, and when it was `findbuch:decidedOn`, and it may state the `findbuch:question` it settles and its `findbuch:answer` in words. The status of a record, claim or rule is a function of the decisions. It is the verdict of the latest decision of a person on it. Without such a decision it is confirmed if a rule program produced it and every rule it names is confirmed, and otherwise proposal. A connection whose identity control is a name match is never confirmed by a rule program alone, and neither is an open connection with several roles or an open reconciliation with several candidates, since an open entry cannot be confirmed. A check by another agent session does not decide. Decisions are ordered by their written value, so a decision with a day only counts as earlier than one with a time on that day. The value is written with its datatype, `xsd:date` or `xsd:dateTime`, and a time in UTC without fractions of a second, which the shapes check by a pattern.
 
 #### Snapshot
 
-`findbuch:Snapshot`, German working word Eingefrorener Stand.
+`findbuch:Snapshot`, German label Eingefrorener Stand.
 
-> A frozen state of the register with the checksum of its manifest.
+> A frozen state of the register, identified by the checksum of its manifest and dated by the time it was frozen.
 
-Every record, claim, reading and decision names the snapshots it belongs to.
+A graph describes one snapshot and names it once. The status an entry had in an earlier snapshot follows from the decisions dated before that snapshot was frozen.
 
-A snapshot is identified by its `findbuch:manifestChecksum`, and an entry names it with `findbuch:inSnapshot`. The status of an entry is its current status, and the status it had in an earlier snapshot follows from the dated decisions. The register is written without `findbuch:inSnapshot`. The build creates the snapshot node with the checksum of the manifest it was built from and adds `findbuch:inSnapshot` to every entry, so the snippets show entries as the built graph holds them.
+A snapshot gives the `findbuch:checksum` of its manifest and `dcterms:created`, the time in UTC when it was frozen. The register is written without a snapshot node, and the build adds it to the graph it builds. No entry names its snapshot.
 
 #### Who asserts
 
@@ -349,33 +357,34 @@ A snapshot is identified by its `findbuch:manifestChecksum`, and an entry names 
 
 > Who within a source asserts a claim the source asserts, such as a cataloguer, an editor or a community.
 
-The list is open and has no values in the core. A case adds parties in a scheme that extends this one.
+Open and without values in the core. A case adds parties in a scheme that extends this one.
 
 #### Status
 
 `findbuch:statusList`
 
-> How far a record, claim or rule holds, given as its current status and as the verdict of a decision.
+> How far a record, claim or rule holds, given as its status and as the verdict of a decision.
 
-- `findbuch:status-proposal`, proposal.
+- `findbuch:status-proposal`, proposal. No decision and no confirmed rule program supports it. Never the verdict of a decision.
 - `findbuch:status-confirmed`, confirmed.
 - `findbuch:status-doubted`, doubted.
 - `findbuch:status-rejected`, rejected.
 
-The `findbuch:status` is the current one, and an earlier status follows from the dated decisions of persons.
+Confirmed means for a record that a person compared the captured entry with the source, for a claim the source asserts that it was read correctly from the source, for a claim the survey concluded that the conclusion is accepted, and for a rule that it may be applied.
 
 #### In Turtle
 
-An LLM agent needs exactly one model name, and a person at least one role and no model or prompt checksum. A rule needs its `findbuch:ruleText` and a status. A rule run needs nothing of its own, and every claim it produces names the rules it applied, so here the rule run that applied the confirmed rule produces a confirmed dating.
+An LLM agent needs exactly one LLM name and one checksum of its prompt, a rule program one checksum of its version, and a person at least one function and neither. A rule needs its `findbuch:ruleText` and a status. Every claim a rule program produces names the rules it applied, so here the rule program that applied the confirmed rule produces a confirmed dating.
 
-<!-- fixture: ex:r-estate ex:p1 ex:catalogue ex:agent ex:snap -->
+<!-- fixture: ex:r-estate ex:p1 ex:catalogue ex:agent -->
 ```turtle
 ex:expert a findbuch:PersonProducer ;
-    findbuch:role "Archivist, Stadtarchiv Musterstadt" .
+    findbuch:function "Archivist, Stadtarchiv Musterstadt" .
 
-ex:run-dates a findbuch:RuleRun .
+ex:program-dates a findbuch:RuleProgram ;
+    findbuch:checksum "sha256:7777 (invented)" .
 
-ex:d-estate a findbuch:Dating ;
+ex:d-estate-read a findbuch:Dating ;
     findbuch:ofRecord ex:r-estate ;
     findbuch:fromField dcterms:date ;
     findbuch:quote "1880–1925" ;
@@ -383,10 +392,9 @@ ex:d-estate a findbuch:Dating ;
     findbuch:latest "1925"^^xsd:gYear ;
     findbuch:evidence ex:p1 ;
     findbuch:assertedBy findbuch:asserter-source ;
-    findbuch:producedBy ex:run-dates ;
+    findbuch:producedBy ex:program-dates ;
     findbuch:byRule ex:rule-years ;
-    findbuch:status findbuch:status-confirmed ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-confirmed .
 
 ex:rule-years a findbuch:Rule ;
     findbuch:ruleText "Read a date written as two years joined by a dash as the earliest and the latest year." ;
@@ -399,65 +407,65 @@ ex:dec-years a findbuch:Decision ;
     findbuch:question "Does the rule read every date of the form 1880–1925 correctly?" ;
     findbuch:answer "Yes, checked on the entries of the estate." ;
     findbuch:producedBy ex:expert ;
-    findbuch:decidedOn "2026-01-21T09:15:00"^^xsd:dateTime ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:decidedOn "2026-01-21T09:15:00Z"^^xsd:dateTime .
 ```
 
-The questions US-11, US-12 and US-20 ask what persons decided, which entries rest on a rule nobody confirmed and who produced the entries of a snapshot.
+The questions US-11, US-12 and US-20 ask what persons decided, which entries rest on a rule nobody confirmed and which snapshot a graph describes and who produced its entries.
 
 ## Building blocks
 
 ### Derivation
 
-The entry of the estate states 53 writings without a qualifier, while the survey counts 55 records in the catalogue. The stated and the counted numbers differ, and both stay side by side, each in its own unit and each saying whether the source stated it or the survey counted it. The edition writes that the estate holds about 20 letters of Carl Muster, which is a quantity with precision approximate for a part of the holding. The catalogue dates the estate 1880–1925, which becomes a dating with two bounds. A newspaper clipping in the estate is dated only "vor 1900", so its dating has a latest bound and no earliest, and it lies within a span until 1900 and never within the years 1890 to 1900.
+The entry of the estate states 53 writings without a qualifier, while the survey counts 55 records in the catalogue. The stated and the counted numbers differ, and both stay side by side, each in its own unit and each saying whether the source stated it or the survey counted it. The edition writes that the estate holds about 20 letters of Carl Muster, which is a quantity with precision approximate for a part of the holding. The catalogue dates the estate 1880–1925, which becomes a dating with two bounds and, since the estate is a group, gives the span of its material. A newspaper clipping in the estate is dated only "vor 1900", so its dating has a latest bound and no earliest, and it lies within a span until 1900 and never within the years 1890 to 1900. The catalogue dates a later copy of a letter "[1895]", and the square brackets mark the year as inferred by the catalogue.
 
 ```text
    Record r-estate                         Quantity q-stated
      dcterms:extent "53 Schreiben" <-----    ofRecord r-estate, fromField dcterms:extent
-                                             quote "53 Schreiben", value 53, countingUnit pieces
+                                             quote "53 Schreiben", value 53, unit pieces
                                              assertedBy the source, evidence p1, status proposal
 ```
 
 #### Quantity
 
-`findbuch:Quantity`, German working word Mengenangabe.
+`findbuch:Quantity`, German label Mengenangabe.
 
-> A number read from the extent a source states, with its counting unit and precision.
+> A number with its unit, read from an extent a source states or counted by the survey from the records it captured.
 
-It repeats the words it was read from and may name the part of the holding it refers to. It is a reading of a text, or a count the survey made of its own records, and never a count of the material.
+A number read from a source repeats its words and may say which part of the holding it refers to. A number the survey counts is asserted by the survey and counts records, never sheets or pieces it has not seen.
 
-A quantity gives its `findbuch:value` and its `findbuch:countingUnit`. Its `findbuch:precision` is optional and left out where the source gives the number without a qualifier, since a default value would be an invention. What the number refers to, such as the letters of one writer within a holding, is said in words with `findbuch:refersTo`. Two differing statements of an extent are two quantities, each with its own asserter. The survey may also count what it captured, such as the records of a source in the catalogue. Such a quantity is asserted by the survey and counts records, never sheets or pieces it has not seen. Quantities in unlike units are never added.
+A quantity gives its `findbuch:value` and its `findbuch:unit`, which counts, as pieces or records do, or measures, as shelf metres do. Its `findbuch:precision` is optional and left out where the source gives the number without a qualifier, since a default value would be an invention. What the number refers to, such as the letters of one writer within a holding, is said in words with `findbuch:refersTo`. Two differing statements of an extent are two quantities, each with its own asserter. Quantities in unlike units are never added.
 
 #### Dating
 
-`findbuch:Dating`, German working word Datierung.
+`findbuch:Dating`, German label Datierung.
 
-> The earliest and latest date within which a source places the thing, read from its date text.
+> The earliest and latest date a source gives for what a record describes, read from its date text: for a single piece the bounds of an uncertain date, for a group the span of its material.
 
-It bounds an uncertain date and does not describe a period of activity.
+It does not describe a period of activity of a person or body.
 
-A dating gives `findbuch:earliest`, `findbuch:latest` or both. A dating with one bound says nothing about the other, and it lies within a span only as far as its known bound shows it. Each bound is an `xsd:gYear` or an `xsd:date` and is always written with its datatype, since a plain string could be either. A dating may carry a precision, as approximate for a source that writes ca., and may say with `findbuch:refersTo` what it dates, such as a postmark, a print or a run, where that differs from what the record describes.
+A dating gives `findbuch:earliest`, `findbuch:latest` or both. A dating with one bound says nothing about the other, and it lies within a span only as far as its known bound shows it. Each bound is an `xsd:gYear` or an `xsd:date` and is always written with its datatype, since a plain string could be either. A dating may carry a precision, exact, approximate for a source that writes ca., or inferred for a date the source marks as inferred, and may say with `findbuch:refersTo` what it dates, such as a postmark, a print or a run, where that differs from what the record describes. A minimum or maximum is no precision of a dating, since its bounds already say it.
 
 #### Rule
 
-`findbuch:Rule`, German working word Regel.
+`findbuch:Rule`, German label Regel.
 
 > The text of a rule by which records are selected or claims derived, with a status of its own.
 
-A claim a rule run produced names its rules, so that the claims of a faulty rule can be found.
+A record or claim a rule program produced names its rules, so that the entries of a faulty rule can be found. Reading a source in full is a selection rule too.
 
-#### Counting unit
+#### Unit
 
-`findbuch:countingUnitList`, German working word Zähleinheit.
+`findbuch:unitList`, German label Einheit.
 
-> The unit in which a quantity or a reach counts.
+> The unit in which a quantity or a reach counts or measures.
 
-- `findbuch:countingUnit-records`, records.
-- `findbuch:countingUnit-pieces`, pieces.
-- `findbuch:countingUnit-sheets`, sheets.
-- `findbuch:countingUnit-boxes`, boxes.
+- `findbuch:unit-records`, records. Entries of a source, counted one per entry as the survey captures each entry as one record.
+- `findbuch:unit-pieces`, pieces.
+- `findbuch:unit-sheets`, sheets.
+- `findbuch:unit-boxes`, boxes.
+- `findbuch:unit-shelfMetres`, shelf metres. A length of shelving, a measure and no count.
 
-The list is open, and a case adds units of its own in a scheme that extends it.
+Open. A case adds units of its own in a scheme that extends this one.
 
 #### Precision
 
@@ -467,127 +475,163 @@ The list is open, and a case adds units of its own in a scheme that extends it.
 
 - `findbuch:precision-exact`, exact.
 - `findbuch:precision-approximate`, approximate. For a source that writes ca.
-- `findbuch:precision-lowerBound`, at least.
-- `findbuch:precision-upperBound`, at most.
+- `findbuch:precision-lowerBound`, at least. Only on a quantity.
+- `findbuch:precision-upperBound`, at most. Only on a quantity.
+- `findbuch:precision-inferred`, inferred. A date the source itself marks as inferred, as square brackets do in a finding aid. Only on a dating.
 
 Two differing statements of an extent are two quantities, each with its own asserter, and never one quantity with a precision.
 
 #### In Turtle
 
-<!-- fixture: ex:r-estate-ed ex:p15 ex:edition ex:agent ex:snap -->
+<!-- fixture: ex:r-estate-ed ex:p15 ex:edition ex:agent -->
 ```turtle
 ex:q-ed-letters-2 a findbuch:Quantity ;
     findbuch:ofRecord ex:r-estate-ed ;
     findbuch:fromField findbuch:quote ;
     findbuch:quote "etwa 20 Briefe von Carl Muster" ;
     findbuch:value 20 ;
-    findbuch:countingUnit findbuch:countingUnit-pieces ;
+    findbuch:unit findbuch:unit-pieces ;
     findbuch:precision findbuch:precision-approximate ;
     findbuch:refersTo "letters of Carl Muster" ;
     findbuch:evidence ex:p15 ;
     findbuch:assertedBy findbuch:asserter-source ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 ```
 
-<!-- fixture: ex:r-estate ex:agent ex:snap -->
+<!-- fixture: ex:r-estate ex:agent -->
 ```turtle
 ex:q-estate-records a findbuch:Quantity ;
     findbuch:ofRecord ex:r-estate ;
     findbuch:value 55 ;
-    findbuch:countingUnit findbuch:countingUnit-records ;
+    findbuch:unit findbuch:unit-records ;
     findbuch:precision findbuch:precision-exact ;
     findbuch:assertedBy findbuch:asserter-survey ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
+```
+
+<!-- fixture: ex:r-copy ex:p14 ex:catalogue ex:agent -->
+```turtle
+ex:d-copy-read a findbuch:Dating ;
+    findbuch:ofRecord ex:r-copy ;
+    findbuch:fromField dcterms:date ;
+    findbuch:quote "[1895]" ;
+    findbuch:earliest "1895"^^xsd:gYear ;
+    findbuch:latest "1895"^^xsd:gYear ;
+    findbuch:precision findbuch:precision-inferred ;
+    findbuch:evidence ex:p14 ;
+    findbuch:assertedBy findbuch:asserter-source ;
+    findbuch:producedBy ex:agent ;
+    findbuch:status findbuch:status-proposal .
 ```
 
 The questions US-04 and US-14 ask for the quantities of a record and for the records of a period.
 
 ### Relations
 
-The image database of the Musterbibliothek indexes a miniature under its controlled term for Duke Mustermund, and its cataloguers assert that it depicts him. A register of narrative sources lists the work "Admonitio Mustermundi" under "Mustermund, Herzog" without saying whether the duke wrote it, is its subject or is only mentioned, so its statement names three meanings and stays open until a person decides. A research data repository describes a corpus "including the Vita Mustermundi", and the survey connects the dataset with the duke from the agreement of the name alone, which is a lead that only a person may confirm. The register of an edition gives an authority identifier for Carl Muster, so the source asserts that the local node for him matches that entry. For the duke the survey found two authority entries itself, so its reconciliation names both and stays open.
+The image database of the Musterbibliothek indexes a miniature under its controlled term for Duke Mustermund, and its cataloguers assert that it depicts him. A register of narrative sources lists the work "Admonitio Mustermundi" under "Mustermund, Herzog" without saying whether the duke wrote it, is its subject or is only mentioned, so its connection names three roles and stays open until a person decides. A research data repository describes a corpus "including the Vita Mustermundi", and the survey connects the dataset with the duke from the agreement of the name alone, which is a lead that only a person may confirm. The register of an edition gives an authority identifier for Carl Muster, so the source asserts that the local node for him matches that entry. For the duke the survey found two authority entries itself, so its reconciliation names both and stays open. The catalogue names the Stadtarchiv Musterstadt as holder of the estate once, at the record of the holding, and that connection holds for every record within it.
 
-What a connection means, how the source evidences it and how well the identity is controlled are three independent axes.
+The role of a connection, the basis on which the source makes it and how well the identity of its local node is controlled are three independent axes.
 
-#### Statement
+#### Connection
 
-`findbuch:Statement`, German working word Aussage.
+`findbuch:Connection`, German label Verbindung.
 
-> The connection of a record with a person, body, place or subject, with what the connection means, such as sender or addressee.
+> The connection of a record with a person, family, body, place or subject, with what the connection means, such as sender or addressee.
 
-It records that a source or the survey makes this connection. It does not identify the person. That is the task of a reconciliation.
+It identifies the entity locally and not against an authority file, which is the task of a reconciliation. findbuch:assertedBy concerns the connection the source makes, findbuch:identityControl the identity of the local node.
 
-A statement names its local node with `findbuch:entity`, what the connection means with `findbuch:meaning`, how the source evidences it with `findbuch:evidenceType` and how well the identity is controlled with `findbuch:linkControl`. With one meaning it states that meaning. With several it is open, and its values are the candidates. Facts about the person or subject itself, such as dates of life, are excluded.
+A connection names its local node with `findbuch:entity`, the role in which the node stands to the record with `findbuch:role`, the kind of passage it rests on with `findbuch:basis`, which is optional, and how well the identity of the node is controlled with `findbuch:identityControl`. With one role it states that role. With several the roles are open alternatives, and a confirmed connection has exactly one. The holder of a holding is connected once, at the topmost record of the holding in a source, and a query finds the records within it through `findbuch:within`. Facts about the person or subject itself, such as dates of life, are excluded.
 
 #### Reconciliation
 
-`findbuch:Reconciliation`, German working word Abgleich mit Normdaten.
+`findbuch:Reconciliation`, German label Abgleich mit Normdaten.
 
-> The proposal that a local person, body, place or subject node corresponds to an entry in an authority file.
+> The claim that a local person, family, body, place or subject node corresponds to an entry in an authority file or is the same entity as another local node.
 
-Several candidates may stand side by side. A confirmed reconciliation is still a claim and no identity statement in the logical sense.
+Several candidates are open alternatives while the reconciliation is not confirmed, and a confirmed reconciliation has exactly one candidate. A confirmed reconciliation is still a claim and no identity statement in the logical sense.
 
-It names the local node with `findbuch:entity` and each authority entry with `findbuch:candidate`. Confirming an open reconciliation confirms only that the match is among its candidates. Two authority files for one person are two reconciliations. The source asserts it when the source gives the identifier, and the survey asserts it when it found the candidates itself, and then it may stand without a record.
+It names the local node with `findbuch:entity` and each authority entry or other local node with `findbuch:candidate`. Two authority files for one person are two reconciliations. The source asserts it when the source gives the identifier, and the survey asserts it when it found the candidates itself, and then it may stand without a record.
 
-#### Meaning of a connection
+#### Role in a connection
 
-`findbuch:meaningList`
+`findbuch:roleList`, German label Rolle in einer Verbindung.
 
-> What the connection of a record with a person, body, place or subject means, such as sender, holder or subject.
+> The role in which a person, family, body, place or subject stands to a record.
 
-The list is open and has no values in the model. A case adds its meanings in a scheme that extends it.
+- `findbuch:role-holder`, holder. The institution that keeps the material. Written at the topmost record of a source for a holding and read as holding for the records within it.
+- `findbuch:role-creator`, creator of the holding. The person, family or body that formed a holding.
+- `findbuch:role-sender`, sender.
+- `findbuch:role-addressee`, addressee.
+- `findbuch:role-subject`, subject. What the described material is about.
 
-#### Type of evidence
+Open. A case adds further roles in a scheme that extends this one.
 
-`findbuch:evidenceTypeList`
+#### Basis of a connection
 
-> How the source evidences a connection.
+`findbuch:basisList`
 
-- `findbuch:evidenceType-field`, structured field. The source has a field for this relation.
-- `findbuch:evidenceType-index`, index or subject heading. The source lists the record under a heading or in a register, often without saying in what sense.
-- `findbuch:evidenceType-text`, running text. The relation is read from a title, note or description.
+> The kind of passage of the source on which a connection rests.
 
-The list is open, and a case adds types of its own in a scheme that extends it.
+- `findbuch:basis-field`, structured field. The source has a field for this relation.
+- `findbuch:basis-index`, index or subject heading. The source lists the record under a heading or in a register, often without saying in what sense.
+- `findbuch:basis-text`, running text. The relation is read from a title, note or description.
 
-#### Control of the link
+Open. A case adds types of its own in a scheme that extends this one.
 
-`findbuch:linkControlList`
+#### Control of identity
 
-> How well the identity of the person, body, place or subject in a connection is controlled.
+`findbuch:identityControlList`
 
-- `findbuch:linkControl-authority`, authority identifier given by the source. The source gives an identifier of an authority file for the person, body, place or subject. Only on a statement the source asserts, since the source gives the identifier.
-- `findbuch:linkControl-sourceTerm`, controlled term of the source. The source names the person, body, place or subject with a term it controls, such as a register heading.
-- `findbuch:linkControl-nameMatch`, name match. Only the string agrees. A lead, never a confirmed identity without a person.
+> How well the identity of the local node in a connection is controlled.
 
-A printed name heading is a controlled term of the source where the source files its entries under it, as a register or index does. A name an agent reads in the text of an entry is a name match, however it is printed.
+- `findbuch:identityControl-authority`, authority identifier given by the source. The source gives an identifier of an authority file for the person, family, body, place or subject. Only on a connection the source asserts, since the source gives the identifier.
+- `findbuch:identityControl-sourceTerm`, controlled term of the source. The source names the person, family, body, place or subject with a term it controls, such as a register heading.
+- `findbuch:identityControl-nameMatch`, name match. Only the string agrees. A lead, never confirmed without a person.
+
+Closed. It concerns the local node of the case and not an authority file, which a reconciliation matches. A printed name heading is a controlled term of the source where the source files its entries under it, as a register or index does. A name an agent reads in the text of an entry is a name match, however it is printed.
 
 #### Local nodes
 
-A local node stands for a person, body, place or subject within one case, and reconciliations and statements point to it. It has a type and a label and nothing else the model requires. The type is a class of schema.org, such as `schema:Person`, `schema:Organization`, `schema:Place` or `schema:CreativeWork`, or `skos:Concept` for a subject. The label is `schema:name`, `skos:prefLabel` or `rdfs:label`. The model declares no class of its own for local nodes, and the shapes reject a local node typed with a class of the model. Facts about the person or place, such as dates of life, stay out of the Findbuch.
+A local node stands for a person, family, body, place or subject within one case, and connections, reconciliations and gaps point to it. It has a type and a label and nothing else the model requires. The type is a class of a vocabulary outside the model, such as `schema:Person`, `schema:Organization`, `schema:Place` or `schema:CreativeWork`, `skos:Concept` for a subject, and for a family `rico:Family` of RiC-O, since schema.org has no class for a family. The label is `schema:name`, `skos:prefLabel` or `rdfs:label`. The model declares no class of its own for local nodes, and the shapes reject a local node without a type outside the model or typed with a class of the model. Facts about the person or place, such as dates of life, stay out of the Findbuch.
 
 #### In Turtle
 
-<!-- fixture: ex:r-dataset ex:p8 ex:dataRepo ex:mustermund ex:agent ex:snap -->
+<!-- fixture: ex:r-dataset ex:p8 ex:dataRepo ex:mustermund ex:agent -->
 ```turtle
-ex:st-dataset-subject a findbuch:Statement ;
+ex:st-dataset-subject a findbuch:Connection ;
     findbuch:ofRecord ex:r-dataset ;
     findbuch:fromField dcterms:description ;
     findbuch:quote "Vita Mustermundi" ;
     findbuch:entity ex:mustermund ;
-    findbuch:meaning ex:meaning-subject, ex:meaning-mentioned ;
-    findbuch:evidenceType findbuch:evidenceType-text ;
-    findbuch:linkControl findbuch:linkControl-nameMatch ;
+    findbuch:role findbuch:role-subject, ex:role-mentioned ;
+    findbuch:basis findbuch:basis-text ;
+    findbuch:identityControl findbuch:identityControl-nameMatch ;
     findbuch:evidence ex:p8 ;
     findbuch:assertedBy findbuch:asserter-survey ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 ```
 
-<!-- fixture: ex:agent ex:snap -->
+The family that formed the estate is a local node typed with the RiC-O class for a family, and the survey connects it with the holding record.
+
+<!-- fixture: ex:r-estate ex:agent -->
+```turtle
+ex:family-beispiel a <https://www.ica.org/standards/RiC/ontology#Family> ;
+    rdfs:label "Familie Beispiel" .
+
+ex:st-creator a findbuch:Connection ;
+    findbuch:ofRecord ex:r-estate ;
+    findbuch:entity ex:family-beispiel ;
+    findbuch:role findbuch:role-creator ;
+    findbuch:identityControl findbuch:identityControl-nameMatch ;
+    findbuch:assertedBy findbuch:asserter-survey ;
+    findbuch:producedBy ex:agent ;
+    findbuch:status findbuch:status-proposal .
+```
+
+<!-- fixture: ex:agent -->
 ```turtle
 ex:musterstadt a schema:Place ;
     schema:name "Musterstadt" .
@@ -597,25 +641,24 @@ ex:rec-musterstadt a findbuch:Reconciliation ;
     findbuch:candidate auth:g-310, auth:g-311 ;
     findbuch:assertedBy findbuch:asserter-survey ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 ```
 
-The questions US-01, US-09, US-10 and US-15 ask for the records connected with a person, the connections whose meaning is open, those that rest on a name match alone and the matches with authority files.
+The questions US-01, US-09, US-10, US-13 and US-15 ask for the records connected with a person, the connections whose role is open, those that rest on a name match alone, the material of an institution and the matches with authority files.
 
 ### Digital forms
 
-The regional portal serves a IIIF manifest of a letter that the catalogue describes, so the place of evidence of the representation lies in the portal while its record lies in the catalogue. The edition serves a transcription of the same letter and states no rights for it. A digitised volume contains a draft the catalogue lists, so its representation shows a larger unit than the record describes.
+The regional portal serves a IIIF manifest of a letter that the catalogue describes, so the place of evidence of the representation lies in the portal while its record lies in the catalogue. The edition serves a transcription of the same letter and states no rights for it, so its representation gives none. A digitised volume contains a draft the catalogue lists, so its representation shows a larger unit than the record describes.
 
 #### Representation
 
-`findbuch:Representation`, German working word Digitale Repräsentation.
+`findbuch:Representation`, German label Digitale Repräsentation.
 
 > The claim that a digital form of what a record describes can be reached at an address, such as an image, a manifest or a transcription.
 
 It is the survey's statement about the resource. The resource itself is not part of the Findbuch.
 
-It gives its `findbuch:address`, its `findbuch:form`, its `findbuch:contentKind`, the `findbuch:portion` it shows and the `findbuch:rights` stated for it. The internal structure of a manifest or file is excluded. Its place of evidence may lie in another source than its record, and like every claim the survey asserts it may have none.
+It gives its `findbuch:address`, its `findbuch:form`, its `findbuch:contentKind`, the `findbuch:portion` it shows and, where a licence is stated, the `findbuch:rights`, as an address or in the words of whoever serves it. Where no licence is stated, `findbuch:rights` is left out. The internal structure of a manifest or file is excluded. Its place of evidence may lie in another source than its record, and like every claim the survey asserts it may have none.
 
 #### Form of a representation
 
@@ -654,19 +697,9 @@ A representation may have several kinds of content.
 
 The extent of the material is a different thing, which a record gives as its extent.
 
-#### Rights statements of the Findbuch
-
-`findbuch:rightsList`
-
-> Statements the Findbuch makes about the rights of a representation where no licence is stated.
-
-- `findbuch:rights-notStated`, rights not stated. No licence is stated for the representation.
-
-The list holds only the value for a missing licence. A licence itself is given as an address or in the words of whoever serves the representation.
-
 #### In Turtle
 
-<!-- fixture: ex:r-letter-cat ex:p9 ex:portal ex:catalogue ex:agent ex:snap -->
+<!-- fixture: ex:r-letter-cat ex:p9 ex:portal ex:catalogue ex:agent -->
 ```turtle
 ex:rep-letter-images a findbuch:Representation ;
     findbuch:ofRecord ex:r-letter-cat ;
@@ -674,91 +707,78 @@ ex:rep-letter-images a findbuch:Representation ;
     findbuch:contentKind findbuch:contentKind-facsimile ;
     findbuch:portion findbuch:portion-whole ;
     findbuch:address <https://example.org/portal/object/0410/images> ;
-    findbuch:rights findbuch:rights-notStated ;
     findbuch:evidence ex:p9 ;
     findbuch:assertedBy findbuch:asserter-source ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 ```
 
 The question US-07 asks which records lead to a digital representation and under which rights.
 
 ### Gaps of the survey
 
-The catalogue states at its handover note that the letters were not handed over to the archive, which is an absence the source states. The survey searched the regional portal for Anna Beispiel without result and did not check the image database for her. These three empty cases stay apart, so that an unchecked source is not read as an empty one. What was searched for is always a node, a local person or a value of a list, such as letters as an object kind or facsimiles as a kind of content, and the words entered in a search are its query. A case says once per source that a kind of thing was not checked, as that no digital forms were looked for in the report of a museum, without one empty result per record. For each source the survey also says how much it took. In the image database it measured 211000 decorative units, of which a rule selected 242. In a register of narrative sources the rule selected 12 records from its register of persons, and nobody measured how many the register holds. The catalogue was read in full instead of by a rule, so its reach names no rule and says how it was read.
+The catalogue states at its handover note that the letters were not handed over to the archive, which is an absence the source states. The survey searched the regional portal for Anna Beispiel without result and did not check the image database for her. These three kinds of gap stay apart, so that an unchecked source is not read as an empty one. What a gap concerns is a concept, such as letters as an object kind or facsimiles as a kind of content, a whole concept scheme, such as the list of forms when no digital form was looked for, or a local node, such as a person. The words entered in a search are its query. A case says once per source that a kind of thing was not checked, as that no digital forms were looked for in the index of works, without one gap per record. Where the image database stopped serving records, a gap not checked names the part not reached in words. A parish archive is known by name only, so it is a source of the kind placeholder with one gap not checked for the whole source.
 
-#### Empty result
+For each source the survey also says how much it took. In the image database it measured 211000 decorative units, of which it took 242 by its selection rule. In a register of narrative sources it took 12 records from the register of persons, and nobody measured how many the register holds. The catalogue was read in full, which is itself a rule, and its reach concerns the holding of the estate and says that the catalogue describes it down to the single piece.
 
-`findbuch:EmptyResult`, German working word Leerfall.
+#### Gap
 
-> The record of a gap.
+`findbuch:Gap`, German label Leerfall.
 
-It keeps three cases apart: a source that was not checked, a search that found nothing, and an absence the source itself states. Only the third is a statement about the material.
+> A gap of the survey in one source: something was not checked there, was searched for without result, or is absent as the source itself states.
 
-It names its source with `findbuch:inSource`, what was searched for with `findbuch:searchedFor`, its `findbuch:emptyCase` and, for a search, its `findbuch:query`. It concerns the whole source or, with `findbuch:ofRecord`, a single record of that source. It is never the claim that something does not exist. A source counts as not checked only where an empty result says so, and a source the survey never listed is unknown to the graph.
+Only the stated absence is a statement about the material. Not checked and searched without result describe the survey.
+
+A gap names its source with `findbuch:inSource`, what it concerns with `findbuch:searchedFor`, `findbuch:entity` or both, its `findbuch:gapKind` and, for a search, its `findbuch:query`. It concerns the whole source, a single record of that source with `findbuch:ofRecord`, or a part of the source named in words with `findbuch:refersTo`, and its record and place of evidence lie in its own source. It is never the claim that something does not exist. A source counts as not checked only where a gap says so, and a source the survey never listed is unknown to the graph.
 
 #### Reach
 
-`findbuch:Reach`, German working word Reichweite.
+`findbuch:Reach`, German label Reichweite.
 
-> How much of one source the survey took: how many entries the source has and how many the selection rule selected.
+> How much of one source the survey took, what is elsewhere called coverage: by which rule, how many entries the source has, how many of them the survey took, and down to which level the source describes.
 
-It describes the survey and not the holding.
+It describes the survey and the source and not the holding. With findbuch:ofRecord it concerns the entries within one holding of the source.
 
-It gives the `findbuch:population` of the source where the survey measured it and leaves it out otherwise, so whether a population is given shows on the reach itself. It gives the number `findbuch:selected` in its counting unit and names the rule, or, where the survey read the whole source instead of applying a rule, says in its query how the source was read. A reach may name the section of the source it covers through the locator of its place of evidence.
+A reach names its rules with `findbuch:byRule`, which may be the rule to read the source in full. It gives `findbuch:entriesInSource` where the survey measured it and leaves it out otherwise, so whether the total is known shows on the reach itself. It gives `findbuch:entriesTaken` in its unit, may give `findbuch:deepestLevel`, the deepest level down to which the source describes what the reach covers, and may name the section of the source it covers through the locator of its place of evidence. Its record and place of evidence lie in its own source.
 
-#### Empty case
+#### Kind of gap
 
-`findbuch:emptyCaseList`, German working word Leerfall.
+`findbuch:gapKindList`, German label Art des Leerfalls.
 
-> Why a source yields nothing for what was searched for.
+> Why a source yields nothing for what a gap concerns.
 
-- `findbuch:emptyCase-notChecked`, not checked. The survey did not look at the source for it. Carries no query and no place of evidence, since nothing was looked at.
-- `findbuch:emptyCase-noResult`, searched without result. The survey searched the source for it and found nothing.
-- `findbuch:emptyCase-absenceStated`, absence stated by the source. The source itself states that it does not hold it.
+- `findbuch:gapKind-notChecked`, not checked. The survey did not look at the source, or at the part findbuch:refersTo names, for it. Carries no query and no place of evidence, since nothing was looked at.
+- `findbuch:gapKind-noResult`, searched without result. The survey searched the source for it and found nothing.
+- `findbuch:gapKind-absenceStated`, absence stated by the source. The source itself states that it does not hold it.
 
 #### In Turtle
 
-<!-- fixture: ex:portal ex:catalogue ex:carl ex:agent ex:snap -->
+<!-- fixture: ex:portal ex:carl ex:agent -->
 ```turtle
-ex:empty-portal-carl a findbuch:EmptyResult ;
+ex:gap-portal-carl a findbuch:Gap ;
     findbuch:inSource ex:portal ;
-    findbuch:searchedFor ex:carl ;
+    findbuch:entity ex:carl ;
     findbuch:query "Muster, Carl" ;
-    findbuch:emptyCase findbuch:emptyCase-noResult ;
+    findbuch:gapKind findbuch:gapKind-noResult ;
     findbuch:assertedBy findbuch:asserter-survey ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
-
-ex:reach-catalogue a findbuch:Reach ;
-    findbuch:inSource ex:catalogue ;
-    findbuch:query "Read the whole catalogue page by page." ;
-    findbuch:countingUnit findbuch:countingUnit-records ;
-    findbuch:population 55 ;
-    findbuch:selected 54 ;
-    findbuch:assertedBy findbuch:asserter-survey ;
-    findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 ```
 
-The survey did not look for digital forms in the report of the museum at all. One empty result for the source says so, with the value of the list of forms as what was not looked for.
+The survey did not look for digital forms in the report of the museum at all. One gap for the source says so, with the list of forms as what was not looked for.
 
-<!-- fixture: ex:report ex:agent ex:snap -->
+<!-- fixture: ex:report ex:agent -->
 ```turtle
-ex:empty-report-images a findbuch:EmptyResult ;
+ex:gap-report-forms a findbuch:Gap ;
     findbuch:inSource ex:report ;
-    findbuch:searchedFor findbuch:form-imageSet ;
-    findbuch:emptyCase findbuch:emptyCase-notChecked ;
+    findbuch:searchedFor findbuch:formList ;
+    findbuch:gapKind findbuch:gapKind-notChecked ;
     findbuch:assertedBy findbuch:asserter-survey ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 ```
 
-The questions US-05 and US-08 ask where nothing was found and how much of each source was taken.
+The questions US-05, US-08 and US-22 ask where nothing was found, how much of each source was taken and which sources were only listed.
 
 ### Readings
 
@@ -776,17 +796,17 @@ The catalogue dates a draft "31. Mai 1892". An LLM agent is asked which day the 
 
 #### Reading
 
-`findbuch:Reading`, German working word Lesevorgang.
+`findbuch:Reading`, German label Lesevorgang.
 
-> The trace of what an agent or a rule read and answered, with the question put and the answer given.
+> The trace of what an LLM agent or a rule program read and answered, with the question put and the answer given, either in reading an entry out into a record or claim or in checking an existing claim.
 
-A reading of an existing claim may agree, doubt or contradict. It is a hint for the person, has no status and never changes one. Reading a source is not believing it, as in CRMinf.
+A reading of an existing claim may agree, doubt or contradict. It is a hint for the person, has no status and never changes one.
 
 A reading names what was read with `findbuch:readingOf`, which is a record, a claim or a place of evidence, the question with `findbuch:question`, the answer with `findbuch:answer` and the day with `findbuch:readOn`, and it may keep the unparsed output with `findbuch:rawAnswer`. A record or claim names the readings it rests on with `findbuch:basedOn`. A reading is never a decision, and no status rule looks at it or at its `findbuch:outcome`. A person does not read in this sense, since what a person judges is a decision. The shapes check that a reading has its producer, question and answer, and not that the answer is right or that the claim follows from it. The outcome is read from the answer of this one reading, so a disagreement between repeated runs of the same reading is not an outcome.
 
 #### Outcome of a reading
 
-`findbuch:outcomeList`, German working word Befund eines Lesevorgangs.
+`findbuch:outcomeList`, German label Befund eines Lesevorgangs.
 
 > What the answer of a reading says about the record or claim that was read.
 
@@ -794,11 +814,11 @@ A reading names what was read with `findbuch:readingOf`, which is a record, a cl
 - `findbuch:outcome-doubts`, doubts. The answer gives reason to doubt what was read, without contradicting it.
 - `findbuch:outcome-contradicts`, contradicts. The answer contradicts what was read.
 
-The list is closed. The outcome is a hint for the person who decides. It is never a status, and no status rule looks at it.
+Closed. A hint for the person who decides. It is never a status, and no status rule looks at it.
 
 #### In Turtle
 
-<!-- fixture: ex:r-draft ex:p2 ex:agent ex:snap -->
+<!-- fixture: ex:r-draft ex:p2 ex:agent -->
 ```turtle
 ex:reading-draft-date a findbuch:Reading ;
     findbuch:readingOf ex:r-draft ;
@@ -806,8 +826,7 @@ ex:reading-draft-date a findbuch:Reading ;
     findbuch:answer "31 May 1892." ;
     findbuch:rawAnswer "{\"day\": \"1892-05-31\"}" ;
     findbuch:producedBy ex:agent ;
-    findbuch:readOn "2026-01-12"^^xsd:date ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:readOn "2026-01-12"^^xsd:date .
 
 ex:d-draft-read a findbuch:Dating ;
     findbuch:ofRecord ex:r-draft ;
@@ -819,8 +838,7 @@ ex:d-draft-read a findbuch:Dating ;
     findbuch:basedOn ex:reading-draft-date ;
     findbuch:assertedBy findbuch:asserter-source ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 
 ex:reading-draft-check a findbuch:Reading ;
     findbuch:readingOf ex:d-draft-read ;
@@ -828,25 +846,24 @@ ex:reading-draft-check a findbuch:Reading ;
     findbuch:answer "The catalogue lists the draft between letters of April 1892, so the month may be misread." ;
     findbuch:outcome findbuch:outcome-doubts ;
     findbuch:producedBy ex:agent ;
-    findbuch:readOn "2026-01-15"^^xsd:date ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:readOn "2026-01-15"^^xsd:date .
 ```
 
 The question US-18 asks for the readings behind a claim, and US-19 for the claims a reading doubts or contradicts.
 
 ### Belonging together
 
-Records belong together only through links. A museum report describes a letter of Carl Muster to Anna Beispiel, and the catalogue lists a draft of it. An agent proposed that both describe one object, an archivist rejected this, and a link of the kind same text records that they carry one text on two carriers. A postcard of Anna Beispiel is described in the catalogue and in the regional portal, and an archivist confirmed that both describe one physical card. The introduction of an edition describes the estate in words of its own, and a link of the kind same unit says that it is the same holding as the catalogue describes. The portal passes on the catalogue entry of the estate word for word, and a link of the kind copy keeps the two from counting as independent witnesses.
+Records of different sources belong together only through links. A museum report describes a letter of Carl Muster to Anna Beispiel, and the catalogue lists a draft of it. An agent proposed that both describe one thing, an archivist rejected this, and a link of the kind same text records that they carry one text on two carriers. A postcard of Anna Beispiel is described in the catalogue and in the regional portal, and an archivist confirmed that both describe one physical card. The introduction of an edition describes the estate in words of its own, and a link of the kind same thing says that it is the same holding as the catalogue describes. The portal passes on the catalogue entry of the estate word for word, and a link of the kind copy keeps the two from counting as independent witnesses. Another portal entry belongs under the estate, which a link of the kind part of says, as the first section shows.
 
 #### Link
 
-`findbuch:Link`, German working word Verknüpfung.
+`findbuch:Link`, German label Verknüpfung.
 
-> The claim that two records belong together, as descriptions of the same physical object, the same text or the same holding, or as an aggregator's copy of the other.
+> The claim that two or more records belong together, as descriptions of the same thing or the same text, as an aggregator's copy of another entry, or as part and whole across sources.
 
-It is the only way records are connected. Nothing is merged.
+It is the only way records of different sources are connected. Nothing is merged.
 
-A link names the records with `findbuch:links` and its kind with `findbuch:linkKind`. A link of the kind same object, same text or same unit may name more than two records, as a letter described in three sources needs one link and not three. A link of the kind copy names exactly two records of different sources and names with `findbuch:original` the record whose entry it passes on. A same unit lies in different sources. Contradicting links stand side by side, but records that a confirmed link puts on one carrier are not also confirmed as one text on different carriers.
+A link names the records with `findbuch:links` and its kind with `findbuch:linkKind`. A link of the kind same thing or same text may name more than two records, as a letter described in three sources needs one link and not three. A link of the kind copy names exactly two records of different sources and names with `findbuch:original` the record whose entry it passes on. A link of the kind part of names its whole with `findbuch:whole`, which lies in another source than the other records of the link. Contradicting links stand side by side, but records that a confirmed link puts on one carrier are not also confirmed as one text on different carriers.
 
 #### Kind of link
 
@@ -854,16 +871,16 @@ A link names the records with `findbuch:links` and its kind with `findbuch:linkK
 
 > In which sense two or more records belong together.
 
-- `findbuch:linkKind-sameObject`, same object. The records describe the same physical object.
+- `findbuch:linkKind-sameThing`, same thing. The records describe the same thing, a single piece or a group such as a holding or a file. The levels of the records say whether a piece or a group is meant.
 - `findbuch:linkKind-sameText`, same text. The records concern the same text on different carriers, such as a draft and the letter that was sent.
-- `findbuch:linkKind-sameUnit`, same unit. Records in different sources describe the same unit of description, such as the same holding or the same file.
-- `findbuch:linkKind-copy`, copy. One record is the entry of the other passed on to a second source, as an aggregator takes over the entries of a catalogue. The original names the record passed on. A copy is no independent witness. It concerns the metadata entry, while a handwritten or photographic copy of a document is a form of transmission.
+- `findbuch:linkKind-copy`, copy. One record is the entry of the other passed on to a second source, as an aggregator takes over the entries of a catalogue. The original names the record passed on. A copy is no independent witness. It concerns the metadata entry and not a copy of the document.
+- `findbuch:linkKind-partOf`, part of. The other linked records belong under the record the whole names, which lies in another source, as a portal entry belongs under the holding a finding aid describes. Placement within one source is findbuch:within.
 
-The list is closed. Contradicting links stand side by side, but records confirmed as one object are not also confirmed as one text on different carriers.
+Closed. Contradicting links stand side by side, but records confirmed as one thing are not also confirmed as one text on different carriers.
 
 #### In Turtle
 
-<!-- fixture: ex:catalogue ex:portal ex:agent ex:expert ex:snap -->
+<!-- fixture: ex:catalogue ex:portal ex:agent ex:expert -->
 ```turtle
 ex:p-card-cat a findbuch:PlaceOfEvidence ;
     findbuch:inSource ex:catalogue ;
@@ -880,35 +897,31 @@ ex:r-card-cat a findbuch:Record ;
     findbuch:quote "2/9. Anna Beispiel an Carl Muster, Postkarte, 12. Juli 1910" ;
     findbuch:evidence ex:p-card-cat ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 
 ex:r-card-portal a findbuch:Record ;
     findbuch:inSource ex:portal ;
     findbuch:quote "Postkarte, Anna Beispiel an Carl Muster, 1910. Stadtarchiv Musterstadt" ;
     findbuch:evidence ex:p-card-portal ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 
 ex:same-card a findbuch:Link ;
-    findbuch:linkKind findbuch:linkKind-sameObject ;
+    findbuch:linkKind findbuch:linkKind-sameThing ;
     findbuch:links ex:r-card-cat, ex:r-card-portal ;
     findbuch:assertedBy findbuch:asserter-survey ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-confirmed ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-confirmed .
 
 ex:dec-card a findbuch:Decision ;
     findbuch:decides ex:same-card ;
     findbuch:verdict findbuch:status-confirmed ;
     findbuch:answer "Both entries describe the one postcard." ;
     findbuch:producedBy ex:expert ;
-    findbuch:decidedOn "2026-01-22"^^xsd:date ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:decidedOn "2026-01-22"^^xsd:date .
 ```
 
-<!-- fixture: ex:r-estate ex:r-estate-portal ex:agent ex:snap -->
+<!-- fixture: ex:r-estate ex:r-estate-portal ex:agent -->
 ```turtle
 ex:copy-estate a findbuch:Link ;
     findbuch:linkKind findbuch:linkKind-copy ;
@@ -916,17 +929,16 @@ ex:copy-estate a findbuch:Link ;
     findbuch:original ex:r-estate ;
     findbuch:assertedBy findbuch:asserter-survey ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 ```
 
-The questions US-06, US-16 and US-17 ask which records are one object, one text or one unit of description, and which only pass on another entry.
+The questions US-06, US-16 and US-17 ask which records are one thing or one text, which records one source places under a record of another, and which only pass on another entry.
 
 ## Value lists and case schemes
 
-A closed list is checked with `sh:in`, and a case cannot extend it. An open list has a core scheme, which may hold values or none. A case adds values in a scheme of its own that names the core scheme with `findbuch:extends`, and a value is accepted on an open-list property only if its scheme is the core scheme of that property or extends it, so a value of one list can never stand in for a value of another. Three open lists have no values in the model, and every case that uses them fills them, the object kinds of a record, the meanings of a statement and the asserting parties within a source. Where a case needs them, it also extends the kinds of source, the selection states, counting units, evidence types and levels. A case list lives in the case namespace and follows the naming rule of the model, and, as in the model, every list it adds carries a definition and every value whose label alone does not say what it means carries one too.
+A closed list is checked with `sh:in`, and a case cannot extend it. The closed lists are the levels, the control of identity, the forms, kinds of content and portions of a representation, the kinds of gap, the outcomes of a reading and the kinds of link, besides who asserts, the status and the precision. An open list has a core scheme, which may hold values or none. A case adds values in a scheme of its own that names the core scheme with `findbuch:extends`, and a value is accepted on an open-list property only if its scheme is the core scheme of that property or extends it, so a value of one list can never stand in for a value of another. A value counts as a core value only if it lies in the `findbuch:` namespace, so a case value cannot enter a core list by naming the core scheme. Two open lists have no values in the model, and every case that uses them fills them, the object kinds of a record and the asserting parties within a source. Where a case needs them, it also extends the kinds of source, the selection states, units, roles and bases. A case list lives in the case namespace and follows the naming rule of the model, and, as in the model, every list it adds carries a definition and every value whose label alone does not say what it means carries one too.
 
-<!-- fixture: ex:catalogue ex:r-estate ex:agent ex:snap -->
+<!-- fixture: ex:catalogue ex:r-estate ex:agent -->
 ```turtle
 ex:objectKind-postcard a skos:Concept ;
     skos:inScheme ex:objectKindList ;
@@ -945,6 +957,5 @@ ex:r-card a findbuch:Record ;
     findbuch:quote "2/10. Postkarte an Anna Beispiel, ohne Datum" ;
     findbuch:evidence ex:p-card ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 ```

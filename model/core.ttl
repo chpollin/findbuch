@@ -1,4 +1,4 @@
-# Findbuch model. Draft 0.7, a proposal written by LLM agents, not validated by a person with subject knowledge.
+# Findbuch model. Draft 0.8, a proposal written by LLM agents, not validated by a person with subject knowledge.
 # One vocabulary file: RDFS classes and properties and SKOS value lists. The shapes are in core-shapes.ttl.
 # A Findbuch aggregates metadata records from many sources. It never holds the originals.
 # No reasoner is assumed. Domains and ranges document intended use and are never relied on for validation.
@@ -28,7 +28,7 @@ findbuch: a owl:Ontology ;
     dcterms:creator "LLM agents directed by the researcher who maintains the template"@en ;
     dcterms:created "2026-12-05"^^xsd:date ;
     dcterms:modified "2026-12-06"^^xsd:date ;
-    owl:versionInfo "0.7" .
+    owl:versionInfo "0.8" .
 
 # Core. Sources, records and places of evidence
 
@@ -37,24 +37,25 @@ findbuch:Source a rdfs:Class ;
     rdfs:label "Source"@en, "Quelle"@de ;
     rdfs:isDefinedBy findbuch: ;
     skos:definition "A catalogue, inventory, database, edition, bibliography or portal in which entries stand."@en ;
-    skos:scopeNote "A source is the container of entries and never the institution that publishes it. An institution whose finding aids are not yet identified is entered as a source named after it, until its finding aids are known."@en .
+    skos:scopeNote "A source is the container of entries and never the institution that publishes it. An institution whose finding aids are not yet identified is entered as a source of the kind findbuch:sourceKind-placeholder, titled with the name of the institution, until its finding aids are known."@en .
 
 findbuch:Record a rdfs:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Record"@en, "Nachweis"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "The description one source gives of one thing, kept as that source gives it."@en ;
-    skos:scopeNote "A record stands for the described thing as this source sees it, in the way a proxy does in the Europeana Data Model, but it makes no statement about which object that is. Its text fields are the statements of the source about the thing. A record is not the catalogue entry as a document. Where the entry stands is said by its source and its place of evidence. Two sources describing the same holding give two records."@en ;
+    skos:definition "The captured entry of one source, a metadata record in the library sense, standing for the thing the entry describes without a statement of which object that is. It is no record in the archival sense."@en ;
+    skos:scopeNote "Its text fields are the words of the source. Its values from lists, level, object kind and selection state, are the survey's coding of the entry, and the status of the record covers them. Two sources describing the same holding give two records."@en ;
     rdfs:seeAlso ore:Proxy ;
-    rdfs:comment "Close to ore:Proxy, but ORE requires every proxy to stand for an object, and a Findbuch record need not. In RiC-O a finding aid and its entries are themselves records, record resources that describe a separate node for the described thing. A Findbuch record is the thing as this source sees it, which is neither that entry as a document nor the identified thing. No subclass axiom to ORE or RiC-O is stated."@en .
+    rdfs:comment "Close to ore:Proxy, but ORE requires every proxy to name the object it stands for, and a Findbuch record does not. In RiC-O a finding aid and its entries are record resources that describe a separate node for the described thing. A Findbuch record keeps the entry and stands for the thing without such a node. No subclass axiom to ORE or RiC-O is stated."@en .
 
 findbuch:PlaceOfEvidence a rdfs:Class ;
+    rdfs:subClassOf prov:Location ;
     rdfs:label "Place of evidence"@en, "Fundstelle"@de ;
     rdfs:isDefinedBy findbuch: ;
     skos:definition "The exact spot in a source where something stands, with the day it was read."@en ;
     skos:scopeNote "It is free text in the terms of the source, such as a page, a record number or a field. It is not a selector that software can resolve."@en ;
     rdfs:seeAlso oa:SpecificResource ;
-    rdfs:comment "Close to oa:SpecificResource, but the locator is free text in the wording of the source and no selector model is used."@en .
+    rdfs:comment "A prov:Location, which PROV-O allows to be a non-geographic place such as a row or column. Close to oa:SpecificResource, but the locator is free text in the wording of the source and no selector model is used. The place is named by findbuch:evidence and not by prov:atLocation, since it is where a claim's evidence stands and not where the claim is."@en .
 
 # Core. Claims, producers, decisions and snapshots
 
@@ -62,49 +63,50 @@ findbuch:Claim a rdfs:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Claim"@en, "Angabe"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "Anything the survey states beyond copying an entry."@en ;
-    skos:scopeNote "Every claim says who produced it, whether the source asserts it or the survey concluded it, where its evidence stands, and its current status. What a source says counts as content, what the survey concludes as information in the sense of symogih. A claim made by an agent is a proposal until a person decides."@en .
+    skos:definition "Anything the survey states beyond copying an entry. A claim differs from a record as the derived from the captured, and both may be as certain or uncertain as their status says."@en ;
+    skos:scopeNote "Every claim says who produced it, whether the source asserts it or the survey concluded it, where its evidence stands, and its current status. A claim made by an agent is a proposal until a person decides."@en .
 
 findbuch:Producer a rdfs:Class ;
     rdfs:subClassOf prov:Agent ;
     rdfs:label "Producer"@en, "Urheber"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "Who produced a record, claim, rule, reading or decision in the survey: an LLM agent with the exact name of the LLM, a run of rules, or a person with a role."@en ;
+    skos:definition "Who produced a record, claim, rule, reading or decision in the survey: an LLM agent, a rule program, or a person recorded by function."@en ;
     skos:scopeNote "A producer is someone working on the Findbuch and never a person the records are about."@en .
 
 findbuch:LLMAgent a rdfs:Class ;
     rdfs:subClassOf findbuch:Producer, prov:SoftwareAgent ;
-    rdfs:label "LLM agent"@en ;
+    rdfs:label "LLM agent"@en, "LLM-Agent"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "A session of an LLM agent, with the exact name of the LLM."@en .
+    skos:definition "An LLM agent, identified by the name of its LLM and the checksum of its prompt."@en ;
+    skos:scopeNote "Several sessions on the same LLM with the same prompt are one LLM agent."@en .
 
-findbuch:RuleRun a rdfs:Class ;
+findbuch:RuleProgram a rdfs:Class ;
     rdfs:subClassOf findbuch:Producer, prov:SoftwareAgent ;
-    rdfs:label "Rule run"@en ;
+    rdfs:label "Rule program"@en, "Regelprogramm"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "A run of a deterministic program that applied one or more rules."@en .
+    skos:definition "A deterministic program of rules in a given version, identified by the checksum of that version."@en .
 
 findbuch:PersonProducer a rdfs:Class ;
     rdfs:subClassOf findbuch:Producer, prov:Person ;
-    rdfs:label "Person"@en ;
+    rdfs:label "Person in the survey"@en, "Person der Erhebung"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "A person who produces or decides in the survey, recorded by role."@en .
+    skos:definition "A person who produces or decides in the survey, recorded by function."@en .
 
 findbuch:Decision a rdfs:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Decision"@en, "Entscheidung"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "The dated act by which a person confirms, doubts or rejects a record, a claim or a rule."@en ;
-    skos:scopeNote "Only a person decides. Decisions accumulate, and the current status follows from the latest."@en .
+    skos:definition "The dated record of a person's verdict on a record, a claim or a rule."@en ;
+    skos:scopeNote "Only a person decides. Decisions accumulate, and the status follows from the latest."@en .
 
 findbuch:Snapshot a rdfs:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Snapshot"@en, "Eingefrorener Stand"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "A frozen state of the register with the checksum of its manifest."@en ;
-    skos:scopeNote "Every record, claim, reading and decision names the snapshots it belongs to."@en ;
+    skos:definition "A frozen state of the register, identified by the checksum of its manifest and dated by the time it was frozen."@en ;
+    skos:scopeNote "A graph describes one snapshot and names it once. The status an entry had in an earlier snapshot follows from the decisions dated before that snapshot was frozen."@en ;
     rdfs:seeAlso prov:Bundle ;
-    rdfs:comment "Close to prov:Bundle, but membership is stated per entry with findbuch:inSnapshot and an entry may belong to several snapshots."@en .
+    rdfs:comment "Close to prov:Bundle, a named set of provenance descriptions, but the graph that describes a snapshot is not declared as a named graph, and the snapshot is identified by the checksum of its manifest."@en .
 
 # Building block derivation
 
@@ -112,39 +114,38 @@ findbuch:Quantity a rdfs:Class ;
     rdfs:subClassOf findbuch:Claim ;
     rdfs:label "Quantity"@en, "Mengenangabe"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "A number read from the extent a source states, with its counting unit and precision."@en ;
-    skos:scopeNote "It repeats the words it was read from and may name the part of the holding it refers to. It is a reading of a text, or a count the survey made of its own records, and never a count of the material."@en ;
-    rdfs:comment "The survey may also count what it captured, such as the records of a source in the catalogue. Such a quantity is asserted by the survey and counts records, never sheets or pieces it has not seen."@en .
+    skos:definition "A number with its unit, read from an extent a source states or counted by the survey from the records it captured."@en ;
+    skos:scopeNote "A number read from a source repeats its words and may say which part of the holding it refers to. A number the survey counts is asserted by the survey and counts records, never sheets or pieces it has not seen."@en .
 
 findbuch:Dating a rdfs:Class ;
     rdfs:subClassOf findbuch:Claim ;
     rdfs:label "Dating"@en, "Datierung"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "The earliest and latest date within which a source places the thing, read from its date text."@en ;
-    skos:scopeNote "It bounds an uncertain date and does not describe a period of activity."@en .
+    skos:definition "The earliest and latest date a source gives for what a record describes, read from its date text: for a single piece the bounds of an uncertain date, for a group the span of its material."@en ;
+    skos:scopeNote "It does not describe a period of activity of a person or body."@en .
 
 findbuch:Rule a rdfs:Class ;
     rdfs:subClassOf prov:Plan ;
     rdfs:label "Rule"@en, "Regel"@de ;
     rdfs:isDefinedBy findbuch: ;
     skos:definition "The text of a rule by which records are selected or claims derived, with a status of its own."@en ;
-    skos:scopeNote "A claim a rule run produced names its rules, so that the claims of a faulty rule can be found."@en .
+    skos:scopeNote "A record or claim a rule program produced names its rules, so that the entries of a faulty rule can be found. Reading a source in full is a selection rule too."@en .
 
 # Building block relations
 
-findbuch:Statement a rdfs:Class ;
+findbuch:Connection a rdfs:Class ;
     rdfs:subClassOf findbuch:Claim ;
-    rdfs:label "Statement"@en, "Aussage"@de ;
+    rdfs:label "Connection"@en, "Verbindung"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "The connection of a record with a person, body, place or subject, with what the connection means, such as sender or addressee."@en ;
-    skos:scopeNote "It records that a source or the survey makes this connection. It does not identify the person. That is the task of a reconciliation."@en .
+    skos:definition "The connection of a record with a person, family, body, place or subject, with what the connection means, such as sender or addressee."@en ;
+    skos:scopeNote "It identifies the entity locally and not against an authority file, which is the task of a reconciliation. findbuch:assertedBy concerns the connection the source makes, findbuch:identityControl the identity of the local node."@en .
 
 findbuch:Reconciliation a rdfs:Class ;
     rdfs:subClassOf findbuch:Claim ;
     rdfs:label "Reconciliation"@en, "Abgleich mit Normdaten"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "The proposal that a local person, body, place or subject node corresponds to an entry in an authority file."@en ;
-    skos:scopeNote "Several candidates may stand side by side. A confirmed reconciliation is still a claim and no identity statement in the logical sense."@en .
+    skos:definition "The claim that a local person, family, body, place or subject node corresponds to an entry in an authority file or is the same entity as another local node."@en ;
+    skos:scopeNote "Several candidates are open alternatives while the reconciliation is not confirmed, and a confirmed reconciliation has exactly one candidate. A confirmed reconciliation is still a claim and no identity statement in the logical sense."@en .
 
 # Building block digital forms
 
@@ -159,29 +160,29 @@ findbuch:Representation a rdfs:Class ;
 
 # Building block gaps of the survey
 
-findbuch:EmptyResult a rdfs:Class ;
+findbuch:Gap a rdfs:Class ;
     rdfs:subClassOf findbuch:Claim ;
-    rdfs:label "Empty result"@en, "Leerfall"@de ;
+    rdfs:label "Gap"@en, "Leerfall"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "The record of a gap."@en ;
-    skos:scopeNote "It keeps three cases apart: a source that was not checked, a search that found nothing, and an absence the source itself states. Only the third is a statement about the material."@en ;
-    rdfs:comment "It concerns a whole source or, with findbuch:ofRecord, a single record of that source."@en .
+    skos:definition "A gap of the survey in one source: something was not checked there, was searched for without result, or is absent as the source itself states."@en ;
+    skos:scopeNote "Only the stated absence is a statement about the material. Not checked and searched without result describe the survey."@en ;
+    rdfs:comment "It concerns a whole source, a single entry of that source with findbuch:ofRecord, or a part of the source named in words with findbuch:refersTo."@en .
 
 findbuch:Reach a rdfs:Class ;
     rdfs:subClassOf findbuch:Claim ;
     rdfs:label "Reach"@en, "Reichweite"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "How much of one source the survey took: how many entries the source has and how many the selection rule selected."@en ;
-    skos:scopeNote "It describes the survey and not the holding."@en .
+    skos:definition "How much of one source the survey took, what is elsewhere called coverage: by which rule, how many entries the source has, how many of them the survey took, and down to which level the source describes."@en ;
+    skos:scopeNote "It describes the survey and the source and not the holding. With findbuch:ofRecord it concerns the entries within one holding of the source."@en .
 
 # Building block readings
 
 findbuch:Reading a rdfs:Class ;
-    rdfs:subClassOf prov:Activity ;
+    rdfs:subClassOf prov:Entity ;
     rdfs:label "Reading"@en, "Lesevorgang"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "The trace of what an agent or a rule read and answered, with the question put and the answer given."@en ;
-    skos:scopeNote "A reading of an existing claim may agree, doubt or contradict. It is a hint for the person, has no status and never changes one. Reading a source is not believing it, as in CRMinf."@en .
+    skos:definition "The trace of what an LLM agent or a rule program read and answered, with the question put and the answer given, either in reading an entry out into a record or claim or in checking an existing claim."@en ;
+    skos:scopeNote "A reading of an existing claim may agree, doubt or contradict. It is a hint for the person, has no status and never changes one."@en .
 
 # Building block belonging together
 
@@ -189,416 +190,427 @@ findbuch:Link a rdfs:Class ;
     rdfs:subClassOf findbuch:Claim ;
     rdfs:label "Link"@en, "Verknüpfung"@de ;
     rdfs:isDefinedBy findbuch: ;
-    skos:definition "The claim that two records belong together, as descriptions of the same physical object, the same text or the same holding, or as an aggregator's copy of the other."@en ;
-    skos:scopeNote "It is the only way records are connected. Nothing is merged."@en .
+    skos:definition "The claim that two or more records belong together, as descriptions of the same thing or the same text, as an aggregator's copy of another entry, or as part and whole across sources."@en ;
+    skos:scopeNote "It is the only way records of different sources are connected. Nothing is merged."@en .
 
 # Properties of records and claims
 
-findbuch:producedBy a rdf:Property ; rdfs:range findbuch:Producer ;
-    rdfs:label "produced by"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "Who produced a record, claim, rule, reading or decision."@en ;
-    rdfs:seeAlso prov:wasAttributedTo, prov:wasAssociatedWith ;
-    rdfs:comment "On an entity it corresponds to prov:wasAttributedTo, on a reading, which is an activity, to prov:wasAssociatedWith. One property serves both, so it is a sub-property of neither."@en .
+findbuch:producedBy a rdf:Property ; rdfs:subPropertyOf prov:wasAttributedTo ; rdfs:range findbuch:Producer ;
+    rdfs:label "produced by"@en, "erzeugt von"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "Who produced a record, claim, rule, reading or decision."@en .
 findbuch:status a rdf:Property ; rdfs:range skos:Concept ;
-    rdfs:label "status"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The current status of a record, claim or rule, a value of findbuch:statusList."@en ;
-    rdfs:comment "An earlier status follows from the dated decisions of persons."@en .
-findbuch:inSnapshot a rdf:Property ; rdfs:range findbuch:Snapshot ;
-    rdfs:label "in snapshot"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "A snapshot a record, claim, reading or decision belongs to."@en .
+    rdfs:label "status"@en, "Status"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The status of a record, claim or rule, a value of findbuch:statusList that follows from the decisions on it."@en ;
+    rdfs:comment "The build writes it as a function. It is the verdict of the latest decision on the node. Without a decision it is confirmed if a rule program produced the node and every rule the node names is confirmed, except for a connection whose identity control is a name match and for a connection with several roles or a reconciliation with several candidates, which stay open, and otherwise proposal."@en .
 findbuch:evidence a rdf:Property ; rdfs:range findbuch:PlaceOfEvidence ;
-    rdfs:label "evidence"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "evidence"@en, "Beleg"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The place of evidence where what a record or claim says stands."@en .
 findbuch:quote a rdf:Property ;
-    rdfs:label "quote"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "quote"@en, "Zitat"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "Words of the source, repeated unchanged."@en ;
     rdfs:comment "On a record the full text of the entry, where the source has running entry text. On a derived claim the exact span of the field it was read from. Never empty."@en .
 findbuch:byRule a rdf:Property ; rdfs:range findbuch:Rule ;
-    rdfs:label "by rule"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "by rule"@en, "nach Regel"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "A rule by which a record or claim was produced."@en .
 findbuch:basedOn a rdf:Property ; rdfs:range findbuch:Reading ;
-    rdfs:label "based on"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "based on"@en, "beruht auf"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "A reading a record or claim rests on."@en .
 findbuch:assertedBy a rdf:Property ; rdfs:domain findbuch:Claim ; rdfs:range skos:Concept ;
-    rdfs:label "asserted by"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "Whether the source says a claim or the survey concluded it, a value of findbuch:asserterList."@en .
+    rdfs:label "asserted by"@en, "behauptet von"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "Whether the source says a claim or the survey concluded it. The value is one of the two kinds in findbuch:asserterList, the source or the survey, and names no agent."@en .
 findbuch:assertingParty a rdf:Property ; rdfs:domain findbuch:Claim ; rdfs:range skos:Concept ;
-    rdfs:label "asserting party"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "asserting party"@en, "behauptende Partei"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "Who within the source asserts a claim the source asserts, a value of a case scheme that extends findbuch:assertingPartyList."@en .
 findbuch:ofRecord a rdf:Property ; rdfs:domain findbuch:Claim ; rdfs:range findbuch:Record ;
-    rdfs:label "of record"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The record a derived claim is attached to, or the single record an empty result concerns."@en .
+    rdfs:label "of record"@en, "zum Nachweis"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The record a derived claim is attached to, the single record a gap concerns, or the record of the holding a reach is limited to."@en .
 findbuch:fromField a rdf:Property ; rdfs:domain findbuch:Claim ;
-    rdfs:label "from field"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "from field"@en, "aus Feld"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The captured field of its record a derived claim was read from."@en ;
-    rdfs:comment "One of dcterms:title, dcterms:description, dcterms:identifier, dcterms:extent, dcterms:date, findbuch:holderText and findbuch:quote. The record must have that field."@en .
+    rdfs:comment "One of dcterms:title, dcterms:description, dcterms:identifier, dcterms:extent, dcterms:date, dcterms:accessRights and findbuch:quote, or a field of the case, which is a sub-property of findbuch:field. The record must have that field."@en .
 
 # Properties of sources and places of evidence
 
 findbuch:sourceKind a rdf:Property ; rdfs:domain findbuch:Source ; rdfs:range skos:Concept ;
-    rdfs:label "kind of source"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "kind of source"@en, "Quellenart"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "A kind of the source, from findbuch:sourceKindList or a case scheme that extends it."@en ;
     rdfs:comment "Optional and recommended. Left out where nothing states the kind and naming one would be an inference."@en .
 findbuch:inSource a rdf:Property ; rdfs:range findbuch:Source ;
-    rdfs:label "in source"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The source a record, place of evidence, empty result or reach lies in."@en .
+    rdfs:label "in source"@en, "in Quelle"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The source a record, place of evidence, gap or reach lies in."@en .
 findbuch:landingPage a rdf:Property ;
-    rdfs:label "landing page"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "landing page"@en, "Einstiegsseite"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The address of the page of a source, or of an entry in its source."@en .
 findbuch:locator a rdf:Property ; rdfs:domain findbuch:PlaceOfEvidence ;
-    rdfs:label "locator"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "locator"@en, "Stellenangabe"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "Where in its source a place of evidence lies, such as section, page, anchor, record number or field."@en .
 findbuch:readOn a rdf:Property ; rdfs:range xsd:date ;
-    rdfs:label "read on"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "read on"@en, "gelesen am"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The day a place of evidence was read, or the day of a reading."@en .
-findbuch:checksum a rdf:Property ; rdfs:domain findbuch:PlaceOfEvidence ;
-    rdfs:label "checksum"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The checksum of the retrieved file a place of evidence lies in."@en .
+findbuch:checksum a rdf:Property ;
+    rdfs:label "checksum"@en, "Prüfsumme"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The checksum that fixes what a node rests on: the retrieved content of a place of evidence, the prompt of an LLM agent, the version of a rule program or the manifest of a snapshot."@en ;
+    rdfs:comment "A string with the algorithm as prefix, such as sha256:."@en .
 
-# Properties of records. The text fields are dcterms:title, dcterms:description, dcterms:identifier, dcterms:extent and
-# dcterms:date, each a plain literal in the wording of the source. A record may also carry rdfs:seeAlso for a further
-# place where the entry is documented. Every record and claim may carry skos:note for working notes and open questions of
-# the survey, which are never released without a grant.
+# Properties of records. The text fields are dcterms:title, dcterms:description, dcterms:identifier, dcterms:extent,
+# dcterms:date and dcterms:accessRights, each a plain literal in the wording of the source, and every field of the case
+# declared as a sub-property of findbuch:field. A record may also carry rdfs:seeAlso for a further place where the entry is
+# documented. Every record and claim may carry skos:editorialNote for working notes and open questions of the survey,
+# which are never released without a grant.
 
-findbuch:holderText a rdf:Property ; rdfs:domain findbuch:Record ;
-    rdfs:label "holder text"@en ; rdfs:isDefinedBy findbuch: ;
+findbuch:field a rdf:Property ;
+    rdfs:label "field of the entry"@en, "Feld des Eintrags"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "A text field of an entry in the words of the source."@en ;
+    rdfs:comment "A case declares a field the model does not name as a sub-property of findbuch:field, in its case namespace, and writes it as a plain literal. The shapes accept a direct sub-property only, since no inference runs."@en .
+findbuch:holderText a rdf:Property ; rdfs:subPropertyOf findbuch:field ; rdfs:domain findbuch:Record ;
+    rdfs:label "holder text"@en, "Verwahrer laut Quelle"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The holding institution as the source words it."@en .
 findbuch:within a rdf:Property ; rdfs:subPropertyOf dcterms:isPartOf ; rdfs:domain findbuch:Record ; rdfs:range findbuch:Record ;
-    rdfs:label "within"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "A record under which this record is placed."@en ;
-    rdfs:comment "Usually the source places the entry there. It may name a record of another source, as a portal entry may belong under the holding a finding aid describes. Several values are allowed. It makes no claim about how the originals are grouped."@en .
+    rdfs:label "within"@en, "innerhalb von"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "A record of the same source under which the source places this record."@en ;
+    rdfs:comment "Several values are allowed. Placement under a record of another source is a link of the kind findbuch:linkKind-partOf. It makes no claim about how the originals are grouped."@en .
 findbuch:level a rdf:Property ; rdfs:domain findbuch:Record ; rdfs:range skos:Concept ;
-    rdfs:label "level"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The level at which the source describes the record, from findbuch:levelList or a case scheme that extends it."@en .
+    rdfs:label "level"@en, "Ebene"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The level of description at which the source describes the entry, from findbuch:levelList."@en .
 findbuch:objectKind a rdf:Property ; rdfs:domain findbuch:Record ; rdfs:range skos:Concept ;
-    rdfs:label "object kind"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The kind of object the source classifies the record as, from a case scheme that extends findbuch:objectKindList."@en .
-findbuch:transmission a rdf:Property ; rdfs:domain findbuch:Record ; rdfs:range skos:Concept ;
-    rdfs:label "form of transmission"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The form in which the source says the document is handed down, from findbuch:transmissionList."@en .
-findbuch:access a rdf:Property ; rdfs:domain findbuch:Record ; rdfs:range skos:Concept ;
-    rdfs:label "access"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "Whether the source says the material may be consulted, from findbuch:accessList."@en .
+    rdfs:label "object kind"@en, "Objektart"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The kind of object or entry the source classifies the record as, from a case scheme that extends findbuch:objectKindList."@en .
 findbuch:selectionState a rdf:Property ; rdfs:domain findbuch:Record ; rdfs:range skos:Concept ;
-    rdfs:label "selection state"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "Whether the selection rule selected the record or the survey captured it as a candidate, from findbuch:selectionStateList or a case scheme that extends it."@en .
+    rdfs:label "selection state"@en, "Auswahlstand"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "Whether the selection rule selected the record or the survey captured it to consider it, from findbuch:selectionStateList or a case scheme that extends it."@en .
 
 # Properties of quantities and datings
 
 findbuch:value a rdf:Property ; rdfs:domain findbuch:Quantity ;
-    rdfs:label "value"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "value"@en, "Wert"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The number of a quantity, a non-negative xsd:integer or xsd:decimal."@en .
-findbuch:countingUnit a rdf:Property ; rdfs:range skos:Concept ;
-    rdfs:label "counting unit"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The unit a quantity or a reach counts in, from findbuch:countingUnitList or a case scheme that extends it."@en .
+findbuch:unit a rdf:Property ; rdfs:range skos:Concept ;
+    rdfs:label "unit"@en, "Einheit"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The unit in which a quantity or a reach counts or measures, from findbuch:unitList or a case scheme that extends it."@en .
 findbuch:precision a rdf:Property ; rdfs:range skos:Concept ;
-    rdfs:label "precision"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "precision"@en, "Genauigkeit"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "How exactly the number of a quantity or the bounds of a dating are meant, from findbuch:precisionList."@en ;
-    rdfs:comment "Optional. Left out where the source gives the number or date without a qualifier, since a default value would be an invention."@en .
+    rdfs:comment "Optional. Left out where the source gives the number or date without a qualifier, since a default value would be an invention. A dating takes only exact, approximate or inferred."@en .
 findbuch:refersTo a rdf:Property ;
-    rdfs:label "refers to"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "What the number of a quantity or the bounds of a dating refer to, in words."@en ;
-    rdfs:comment "On a quantity the part of the holding it counts, such as the letters of one writer. On a dating what is dated, such as the letter, a postmark, a print or a run. Left out where the quantity or dating refers to what the record describes as a whole."@en .
+    rdfs:label "refers to"@en, "bezieht sich auf"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "What the number of a quantity, the bounds of a dating or a gap refer to, in words."@en ;
+    rdfs:comment "On a quantity the part of the holding it counts, such as the letters of one writer. On a dating what is dated, such as the letter, a postmark, a print or a run. On a gap the part of the source it concerns, such as the positions not reached. Left out where the claim refers to what the record describes as a whole, or a gap to the whole source."@en .
 findbuch:earliest a rdf:Property ; rdfs:domain findbuch:Dating ;
-    rdfs:label "earliest"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "earliest"@en, "frühestens"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The earliest date of a dating, an xsd:gYear or xsd:date written with its datatype."@en .
 findbuch:latest a rdf:Property ; rdfs:domain findbuch:Dating ;
-    rdfs:label "latest"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "latest"@en, "spätestens"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The latest date of a dating, an xsd:gYear or xsd:date written with its datatype."@en .
 
-# Properties of rules, producers, decisions and snapshots
+# Properties of rules, producers and decisions
 
 findbuch:ruleText a rdf:Property ; rdfs:domain findbuch:Rule ;
-    rdfs:label "rule text"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "rule text"@en, "Regeltext"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The wording of a rule."@en .
-findbuch:model a rdf:Property ; rdfs:domain findbuch:LLMAgent ;
-    rdfs:label "model"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The exact name of the LLM a session ran on."@en .
-findbuch:promptChecksum a rdf:Property ; rdfs:domain findbuch:LLMAgent ;
-    rdfs:label "prompt checksum"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The checksum of the brief a session started from."@en .
-findbuch:role a rdf:Property ; rdfs:domain findbuch:PersonProducer ;
-    rdfs:label "role"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The role and institution of a person, without the name."@en .
+findbuch:llmName a rdf:Property ; rdfs:domain findbuch:LLMAgent ;
+    rdfs:label "name of the LLM"@en, "Name des LLM"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The exact name of the LLM an LLM agent runs on, as the provider identifies it."@en .
+findbuch:function a rdf:Property ; rdfs:domain findbuch:PersonProducer ;
+    rdfs:label "function"@en, "Funktion"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The function and institution of a person in the survey, without the name."@en .
 findbuch:decides a rdf:Property ; rdfs:domain findbuch:Decision ;
-    rdfs:label "decides"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "decides"@en, "entscheidet"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The record, claim or rule a decision is about."@en .
 findbuch:verdict a rdf:Property ; rdfs:domain findbuch:Decision ; rdfs:range skos:Concept ;
-    rdfs:label "verdict"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The status a decision gives, from findbuch:statusList."@en .
+    rdfs:label "verdict"@en, "Urteil"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The status a decision gives, confirmed, doubted or rejected from findbuch:statusList."@en .
 findbuch:decidedOn a rdf:Property ; rdfs:subPropertyOf dcterms:created ; rdfs:domain findbuch:Decision ;
-    rdfs:label "decided on"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The date or time of a decision, an xsd:date or xsd:dateTime written with its datatype."@en ;
-    rdfs:comment "Decisions are ordered by their written value, so a decision with a date only counts as earlier than one with a time on that day. Times are given in UTC."@en .
+    rdfs:label "decided on"@en, "entschieden am"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The day or time of a decision, an xsd:date or an xsd:dateTime in UTC, written with its datatype."@en ;
+    rdfs:comment "Decisions are ordered by their written value, so a decision with a day only counts as earlier than one with a time on that day. A time is written in UTC without fractions of a second, and the shapes check the pattern, so that the written values order as the times do."@en .
 findbuch:question a rdf:Property ;
-    rdfs:label "question"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "question"@en, "Frage"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The question or instruction as it was put, in words, to an agent in a reading or to a person in a decision."@en .
 findbuch:answer a rdf:Property ;
-    rdfs:label "answer"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "An answer in words, what the agent or rule run answered in a reading or what the person decided."@en .
-findbuch:manifestChecksum a rdf:Property ; rdfs:domain findbuch:Snapshot ;
-    rdfs:label "manifest checksum"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The checksum of the manifest of a snapshot, which identifies it."@en .
+    rdfs:label "answer"@en, "Antwort"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "An answer in words, what the agent or rule program answered in a reading or what the person decided."@en .
 
-# Properties of statements and reconciliations
+# Properties of connections and reconciliations
 
 findbuch:entity a rdf:Property ;
-    rdfs:label "entity"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The local person, body, place or subject node a statement or reconciliation concerns."@en .
-findbuch:meaning a rdf:Property ; rdfs:domain findbuch:Statement ; rdfs:range skos:Concept ;
-    rdfs:label "meaning"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "What a connection means, from a case scheme that extends findbuch:meaningList. Several values are the candidates while the meaning is open."@en .
-findbuch:evidenceType a rdf:Property ; rdfs:domain findbuch:Statement ; rdfs:range skos:Concept ;
-    rdfs:label "type of evidence"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "How the source evidences a connection, from findbuch:evidenceTypeList or a case scheme that extends it."@en .
-findbuch:linkControl a rdf:Property ; rdfs:domain findbuch:Statement ; rdfs:range skos:Concept ;
-    rdfs:label "control of the link"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "How well the identity in a connection is controlled, from findbuch:linkControlList."@en .
+    rdfs:label "entity"@en, "Entität"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The local person, family, body, place or subject node a connection, reconciliation or gap concerns."@en .
+findbuch:role a rdf:Property ; rdfs:domain findbuch:Connection ; rdfs:range skos:Concept ;
+    rdfs:label "role"@en, "Rolle"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The role in which the entity of a connection stands to the record, from findbuch:roleList or a case scheme that extends it."@en ;
+    rdfs:comment "Several values are open alternatives while the connection is not confirmed, and a confirmed connection has exactly one."@en .
+findbuch:basis a rdf:Property ; rdfs:domain findbuch:Connection ; rdfs:range skos:Concept ;
+    rdfs:label "basis"@en, "Grundlage"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The kind of passage of the source on which a connection rests, from findbuch:basisList or a case scheme that extends it."@en ;
+    rdfs:comment "Optional."@en .
+findbuch:identityControl a rdf:Property ; rdfs:domain findbuch:Connection ; rdfs:range skos:Concept ;
+    rdfs:label "control of identity"@en, "Identitätskontrolle"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "How well the identity of the local node in a connection is controlled, from findbuch:identityControlList."@en .
 findbuch:candidate a rdf:Property ; rdfs:domain findbuch:Reconciliation ;
-    rdfs:label "candidate"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The address of an entry in an authority file that may correspond to the local node."@en .
+    rdfs:label "candidate"@en, "Kandidat"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The address of an entry in an authority file, or another local node, that may be the same entity as the local node."@en .
 
 # Properties of representations
 
 findbuch:form a rdf:Property ; rdfs:domain findbuch:Representation ; rdfs:range skos:Concept ;
-    rdfs:label "form"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "form"@en, "Form"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The form in which a representation is served, from findbuch:formList."@en .
 findbuch:contentKind a rdf:Property ; rdfs:domain findbuch:Representation ; rdfs:range skos:Concept ;
-    rdfs:label "kind of content"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "kind of content"@en, "Inhaltsart"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "What a representation shows, from findbuch:contentKindList."@en .
 findbuch:portion a rdf:Property ; rdfs:domain findbuch:Representation ; rdfs:range skos:Concept ;
-    rdfs:label "portion"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "portion"@en, "Anteil"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "How much of what the record describes a representation shows, from findbuch:portionList."@en .
 findbuch:address a rdf:Property ; rdfs:domain findbuch:Representation ;
-    rdfs:label "address"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "address"@en, "Adresse"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "Where a representation is reached."@en .
 findbuch:rights a rdf:Property ; rdfs:domain findbuch:Representation ;
-    rdfs:label "rights"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The licence stated for a representation, as an address, in the words of whoever serves it, or as findbuch:rights-notStated."@en .
+    rdfs:label "rights"@en, "Rechte"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The licence stated for a representation, as an address or in the words of whoever serves it."@en ;
+    rdfs:comment "Left out where no licence is stated."@en .
 
-# Properties of empty results and reaches
+# Properties of gaps and reaches
 
-findbuch:emptyCase a rdf:Property ; rdfs:domain findbuch:EmptyResult ; rdfs:range skos:Concept ;
-    rdfs:label "empty case"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "Which of the three cases an empty result is, from findbuch:emptyCaseList."@en .
-findbuch:searchedFor a rdf:Property ; rdfs:domain findbuch:EmptyResult ;
-    rdfs:label "searched for"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "What was searched for, as a node: a local person, body, place or subject node, or a value of a list, such as a form, a kind of content or an object kind."@en ;
-    rdfs:comment "The words entered in a search go into findbuch:query. A value of a list lets a case say once per source that a kind of thing was not checked, for example that no digital forms were looked for."@en .
-findbuch:query a rdf:Property ;
-    rdfs:label "query"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "How the survey put its search to the source, as the query entered or, for a source read in full, in words how it was read."@en .
-findbuch:population a rdf:Property ; rdfs:domain findbuch:Reach ; rdfs:range xsd:integer ;
-    rdfs:label "population"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "How many entries the source has in the counting unit of the reach. Left out where it was not measured."@en .
-findbuch:selected a rdf:Property ; rdfs:domain findbuch:Reach ; rdfs:range xsd:integer ;
-    rdfs:label "selected"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "How many entries the selection rule selected, in the counting unit of the reach."@en .
+findbuch:gapKind a rdf:Property ; rdfs:domain findbuch:Gap ; rdfs:range skos:Concept ;
+    rdfs:label "kind of gap"@en, "Art des Leerfalls"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "Which of the three kinds a gap is, from findbuch:gapKindList."@en .
+findbuch:searchedFor a rdf:Property ; rdfs:domain findbuch:Gap ;
+    rdfs:label "searched for"@en, "gesucht nach"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The kind of thing a gap concerns, a concept or a whole concept scheme, such as an object kind or the list of forms."@en ;
+    rdfs:comment "A whole scheme says that nothing of the list was looked for, as findbuch:formList says that no digital form was looked for. A local person, family, body, place or subject node a gap concerns is named with findbuch:entity, and the words entered in a search with findbuch:query."@en .
+findbuch:query a rdf:Property ; rdfs:domain findbuch:Gap ;
+    rdfs:label "query"@en, "Suchanfrage"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The search as the survey entered it in the source, its words or its query."@en .
+findbuch:entriesInSource a rdf:Property ; rdfs:domain findbuch:Reach ; rdfs:range xsd:integer ;
+    rdfs:label "entries in the source"@en, "Einträge der Quelle"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "How many entries the source has, in the unit of the reach. Left out where it was not measured."@en .
+findbuch:entriesTaken a rdf:Property ; rdfs:domain findbuch:Reach ; rdfs:range xsd:integer ;
+    rdfs:label "entries taken"@en, "übernommene Einträge"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "How many entries the survey took from the source by the rules of the reach, in the unit of the reach."@en .
+findbuch:deepestLevel a rdf:Property ; rdfs:domain findbuch:Reach ; rdfs:range skos:Concept ;
+    rdfs:label "deepest level"@en, "tiefste Ebene"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The deepest level down to which the source describes what the reach covers, from findbuch:levelList."@en .
 
 # Properties of readings
 
 findbuch:readingOf a rdf:Property ; rdfs:domain findbuch:Reading ;
-    rdfs:label "reading of"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "reading of"@en, "Lesung von"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "A record, claim or place of evidence that was read."@en .
 findbuch:outcome a rdf:Property ; rdfs:domain findbuch:Reading ; rdfs:range skos:Concept ;
-    rdfs:label "outcome"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "outcome"@en, "Befund"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "Whether the answer of a reading agrees with what was read, doubts it or contradicts it, from findbuch:outcomeList."@en .
 findbuch:rawAnswer a rdf:Property ; rdfs:domain findbuch:Reading ;
-    rdfs:label "raw answer"@en ; rdfs:isDefinedBy findbuch: ;
-    skos:definition "The unedited output of the agent or rule run, where it differs from the answer in words."@en .
+    rdfs:label "raw answer"@en, "Rohantwort"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The unedited output of the agent or rule program, where it differs from the answer in words."@en .
 
 # Properties of links
 
 findbuch:links a rdf:Property ; rdfs:domain findbuch:Link ; rdfs:range findbuch:Record ;
-    rdfs:label "links"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "links"@en, "verknüpft"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "A record a link connects."@en .
 findbuch:linkKind a rdf:Property ; rdfs:domain findbuch:Link ; rdfs:range skos:Concept ;
-    rdfs:label "kind of link"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "kind of link"@en, "Art der Verknüpfung"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "In which sense the linked records belong together, from findbuch:linkKindList."@en .
 findbuch:original a rdf:Property ; rdfs:domain findbuch:Link ; rdfs:range findbuch:Record ;
-    rdfs:label "original"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "original"@en, "Vorlage"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The record whose entry a copy passes on."@en .
+findbuch:whole a rdf:Property ; rdfs:domain findbuch:Link ; rdfs:range findbuch:Record ;
+    rdfs:label "whole"@en, "Ganzes"@de ; rdfs:isDefinedBy findbuch: ;
+    skos:definition "The record of the whole in a link of the kind part of."@en .
 
 # Value lists
 
 findbuch:extends a rdf:Property ; rdfs:domain skos:ConceptScheme ; rdfs:range skos:ConceptScheme ;
-    rdfs:label "extends"@en ; rdfs:isDefinedBy findbuch: ;
+    rdfs:label "extends"@en, "erweitert"@de ; rdfs:isDefinedBy findbuch: ;
     skos:definition "The core scheme of an open list that a case scheme extends."@en ;
-    rdfs:comment "A value is accepted on an open-list property only if its scheme is the core scheme of that property or extends it."@en .
+    rdfs:comment "A value is accepted on an open-list property only if its scheme is the core scheme of that property or extends it. A value of a case scheme lies in the case namespace and never names a core scheme with skos:inScheme."@en .
 
 # The closed lists are checked with sh:in. Each open list has a core scheme, possibly without values, and a case adds
 # values in a scheme of its own that names the core scheme with findbuch:extends.
 # Every scheme has a definition. A value has one where its label alone does not say what it means.
 
-findbuch:asserterList a skos:ConceptScheme ; skos:prefLabel "Who asserts"@en ;
+findbuch:asserterList a skos:ConceptScheme ; skos:prefLabel "Who asserts"@en, "Behauptet von"@de ;
     skos:definition "Who asserts a claim, the source or the survey."@en .
-findbuch:asserter-source a skos:Concept ; skos:inScheme findbuch:asserterList ; skos:prefLabel "the source"@en ;
+findbuch:asserter-source a skos:Concept ; skos:inScheme findbuch:asserterList ; skos:prefLabel "the source"@en, "die Quelle"@de ;
     skos:definition "The source says it. The claim has a place of evidence."@en .
-findbuch:asserter-survey a skos:Concept ; skos:inScheme findbuch:asserterList ; skos:prefLabel "the survey"@en ;
+findbuch:asserter-survey a skos:Concept ; skos:inScheme findbuch:asserterList ; skos:prefLabel "the survey"@en, "die Erhebung"@de ;
     skos:definition "The survey concluded, counted or measured it. The source does not say it."@en .
 
-findbuch:assertingPartyList a skos:ConceptScheme ; skos:prefLabel "Asserting party within a source"@en ;
+findbuch:assertingPartyList a skos:ConceptScheme ; skos:prefLabel "Asserting party within a source"@en, "Behauptende Partei in einer Quelle"@de ;
     skos:definition "Who within a source asserts a claim the source asserts, such as a cataloguer, an editor or a community."@en ;
     skos:scopeNote "Open and without values in the core. A case adds parties in a scheme that extends this one."@en .
 
-findbuch:statusList a skos:ConceptScheme ; skos:prefLabel "Status"@en ;
-    skos:definition "How far a record, claim or rule holds, given as its current status and as the verdict of a decision."@en .
-findbuch:status-proposal  a skos:Concept ; skos:inScheme findbuch:statusList ; skos:prefLabel "proposal"@en, "Vorschlag"@de .
+findbuch:statusList a skos:ConceptScheme ; skos:prefLabel "Status"@en, "Status"@de ;
+    skos:definition "How far a record, claim or rule holds, given as its status and as the verdict of a decision."@en ;
+    skos:scopeNote "Confirmed means for a record that a person compared the captured entry with the source, for a claim the source asserts that it was read correctly from the source, for a claim the survey concluded that the conclusion is accepted, and for a rule that it may be applied."@en .
+findbuch:status-proposal  a skos:Concept ; skos:inScheme findbuch:statusList ; skos:prefLabel "proposal"@en, "Vorschlag"@de ;
+    skos:definition "No decision and no confirmed rule program supports it."@en ;
+    skos:scopeNote "Never the verdict of a decision."@en .
 findbuch:status-confirmed a skos:Concept ; skos:inScheme findbuch:statusList ; skos:prefLabel "confirmed"@en, "bestätigt"@de .
 findbuch:status-doubted   a skos:Concept ; skos:inScheme findbuch:statusList ; skos:prefLabel "doubted"@en, "bezweifelt"@de .
 findbuch:status-rejected  a skos:Concept ; skos:inScheme findbuch:statusList ; skos:prefLabel "rejected"@en, "verworfen"@de .
 
 findbuch:selectionStateList a skos:ConceptScheme ; skos:prefLabel "Selection state of a record"@en, "Auswahlstand"@de ;
-    skos:definition "Whether the selection rule selected a record or the survey captured it as a candidate."@en ;
+    skos:definition "Whether the selection rule selected a record or the survey captured it to consider it."@en ;
     skos:scopeNote "Open. A case that keeps finer states, such as a holding known only from a directory entry or a group kept as a search hint, adds them in a scheme that extends this one."@en .
 findbuch:selectionState-selected  a skos:Concept ; skos:inScheme findbuch:selectionStateList ; skos:prefLabel "selected"@en, "ausgewählt"@de ;
     skos:definition "The selection rule selected the entry."@en .
-findbuch:selectionState-candidate a skos:Concept ; skos:inScheme findbuch:selectionStateList ; skos:prefLabel "candidate"@en, "Kandidat"@de ;
+findbuch:selectionState-considered a skos:Concept ; skos:inScheme findbuch:selectionStateList ; skos:prefLabel "considered"@en, "erwogen"@de ;
     skos:definition "The selection rule did not select the entry, but the survey captured and judged it."@en .
 
-findbuch:sourceKindList a skos:ConceptScheme ; skos:prefLabel "Kind of source"@en ;
+findbuch:sourceKindList a skos:ConceptScheme ; skos:prefLabel "Kind of source"@en, "Quellenart"@de ;
     skos:definition "What kind of source a source is."@en ;
     skos:scopeNote "Open. A case adds kinds of its own in a scheme that extends this one."@en .
 findbuch:sourceKind-findingAid   a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "finding aid"@en, "Findmittel"@de ;
     skos:definition "A catalogue, inventory or database by which a holder describes what it keeps."@en .
-findbuch:sourceKind-aggregator   a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "aggregator"@en .
-findbuch:sourceKind-edition      a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "edition"@en .
-findbuch:sourceKind-bibliography a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "bibliography"@en .
-findbuch:sourceKind-report       a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "report or study"@en .
-findbuch:sourceKind-dataset      a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "dataset"@en .
+findbuch:sourceKind-aggregator   a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "aggregator"@en, "Aggregator"@de .
+findbuch:sourceKind-edition      a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "edition"@en, "Edition"@de .
+findbuch:sourceKind-bibliography a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "bibliography"@en, "Bibliographie"@de .
+findbuch:sourceKind-report       a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "report or study"@en, "Bericht oder Studie"@de .
+findbuch:sourceKind-dataset      a skos:Concept ; skos:inScheme findbuch:sourceKindList ; skos:prefLabel "dataset"@en, "Datensatz"@de .
+findbuch:sourceKind-placeholder  a skos:Concept ; skos:inScheme findbuch:sourceKindList ;
+    skos:prefLabel "placeholder for an institution"@en, "Platzhalter für eine Einrichtung"@de ;
+    skos:definition "An institution whose finding aids are not yet identified, entered as a source titled with its name until they are known."@en .
 
 findbuch:levelList a skos:ConceptScheme ; skos:prefLabel "Level of description"@en, "Beschreibungsebene"@de ;
-    skos:definition "The level at which a record describes material, from the holding down to the single piece."@en ;
-    skos:scopeNote "Open. A case adds levels of its own in a scheme that extends this one. Only the core levels are ordered, by skos:broader."@en .
-findbuch:level-holding a skos:Concept ; skos:inScheme findbuch:levelList ; skos:prefLabel "holding"@en, "Bestand"@de .
-findbuch:level-part    a skos:Concept ; skos:inScheme findbuch:levelList ; skos:broader findbuch:level-holding ; skos:prefLabel "part of a holding"@en, "Teilbestand"@de .
-findbuch:level-unit    a skos:Concept ; skos:inScheme findbuch:levelList ; skos:broader findbuch:level-part ;
+    skos:definition "The level at which a record describes material, from a group of holdings down to the single piece."@en ;
+    skos:scopeNote "Closed and ordered by skos:broader. It holds levels of description only. A kind of entry, such as a directory entry or an enclosure, is an object kind or a value of a case list."@en .
+findbuch:level-holdingGroup a skos:Concept ; skos:inScheme findbuch:levelList ;
+    skos:prefLabel "group of holdings"@en, "Bestandsgruppe"@de ;
+    skos:definition "A group of holdings or a collecting area that contains holdings."@en .
+findbuch:level-holding a skos:Concept ; skos:inScheme findbuch:levelList ; skos:broader findbuch:level-holdingGroup ;
+    skos:prefLabel "holding"@en, "Bestand"@de .
+findbuch:level-part    a skos:Concept ; skos:inScheme findbuch:levelList ; skos:broader findbuch:level-holding ;
+    skos:prefLabel "part of a holding"@en, "Teilbestand"@de ;
+    skos:definition "A group within a holding, such as a series, a section or the letters of one correspondent."@en .
+findbuch:level-file    a skos:Concept ; skos:inScheme findbuch:levelList ; skos:broader findbuch:level-part ;
     skos:prefLabel "file, volume or folder"@en, "Akte, Band oder Mappe"@de ;
     skos:definition "A folder, box, volume or file described as one."@en ;
     skos:scopeNote "It is one level among others and not the unit of description in general, which may stand at any level."@en .
-findbuch:level-piece   a skos:Concept ; skos:inScheme findbuch:levelList ; skos:broader findbuch:level-unit ; skos:prefLabel "single piece"@en, "Einzelstück"@de .
+findbuch:level-piece   a skos:Concept ; skos:inScheme findbuch:levelList ; skos:broader findbuch:level-file ;
+    skos:prefLabel "single piece"@en, "Einzelstück"@de .
 
-findbuch:objectKindList a skos:ConceptScheme ; skos:prefLabel "Object kind"@en ;
-    skos:definition "What kind of object a record describes, as the source classifies it."@en ;
+findbuch:objectKindList a skos:ConceptScheme ; skos:prefLabel "Object kind"@en, "Objektart"@de ;
+    skos:definition "What kind of object or entry a record describes, as the source classifies it."@en ;
     skos:scopeNote "Open and without values in the core. A case adds the object kinds of its sources in a scheme that extends this one."@en .
 
-findbuch:transmissionList a skos:ConceptScheme ; skos:prefLabel "Form of transmission"@en, "Überlieferungsform"@de ;
-    skos:definition "In which form a document is handed down, as far as the source states it."@en ;
-    skos:scopeNote "Concerns the document. A record that passes on the metadata entry of another source is a link of the kind copy."@en .
-findbuch:transmission-original a skos:Concept ; skos:inScheme findbuch:transmissionList ; skos:prefLabel "original"@en .
-findbuch:transmission-draft    a skos:Concept ; skos:inScheme findbuch:transmissionList ; skos:prefLabel "draft"@en, "Entwurf"@de .
-findbuch:transmission-copy     a skos:Concept ; skos:inScheme findbuch:transmissionList ; skos:prefLabel "contemporary copy"@en, "zeitgenössische Abschrift"@de .
-findbuch:transmission-laterCopy a skos:Concept ; skos:inScheme findbuch:transmissionList ; skos:prefLabel "later handwritten copy"@en, "spätere Abschrift"@de ;
-    skos:definition "A copy written by hand long after the original."@en ;
-    skos:scopeNote "For example a copy of a medieval charter written in the nineteenth century."@en .
-findbuch:transmission-reproduction a skos:Concept ; skos:inScheme findbuch:transmissionList ; skos:prefLabel "later reproduction"@en, "Kopie"@de ;
-    skos:definition "A photographic or technical reproduction, such as a photocopy."@en .
-
-findbuch:accessList a skos:ConceptScheme ; skos:prefLabel "Access"@en ;
-    skos:definition "Whether the material a record describes may be consulted, as far as the source states it."@en .
-findbuch:access-open       a skos:Concept ; skos:inScheme findbuch:accessList ; skos:prefLabel "open"@en .
-findbuch:access-restricted a skos:Concept ; skos:inScheme findbuch:accessList ; skos:prefLabel "restricted"@en .
-
-findbuch:countingUnitList a skos:ConceptScheme ; skos:prefLabel "Counting unit"@en, "Zähleinheit"@de ;
-    skos:definition "The unit in which a quantity or a reach counts."@en ;
+findbuch:unitList a skos:ConceptScheme ; skos:prefLabel "Unit"@en, "Einheit"@de ;
+    skos:definition "The unit in which a quantity or a reach counts or measures."@en ;
     skos:scopeNote "Open. A case adds units of its own in a scheme that extends this one."@en .
-findbuch:countingUnit-records a skos:Concept ; skos:inScheme findbuch:countingUnitList ; skos:prefLabel "records"@en .
-findbuch:countingUnit-pieces  a skos:Concept ; skos:inScheme findbuch:countingUnitList ; skos:prefLabel "pieces"@en .
-findbuch:countingUnit-sheets  a skos:Concept ; skos:inScheme findbuch:countingUnitList ; skos:prefLabel "sheets"@en .
-findbuch:countingUnit-boxes   a skos:Concept ; skos:inScheme findbuch:countingUnitList ; skos:prefLabel "boxes"@en .
+findbuch:unit-records a skos:Concept ; skos:inScheme findbuch:unitList ; skos:prefLabel "records"@en, "Nachweise"@de ;
+    skos:definition "Entries of a source, counted one per entry as the survey captures each entry as one record."@en .
+findbuch:unit-pieces  a skos:Concept ; skos:inScheme findbuch:unitList ; skos:prefLabel "pieces"@en, "Stück"@de .
+findbuch:unit-sheets  a skos:Concept ; skos:inScheme findbuch:unitList ; skos:prefLabel "sheets"@en, "Blatt"@de .
+findbuch:unit-boxes   a skos:Concept ; skos:inScheme findbuch:unitList ; skos:prefLabel "boxes"@en, "Schachteln"@de .
+findbuch:unit-shelfMetres a skos:Concept ; skos:inScheme findbuch:unitList ; skos:prefLabel "shelf metres"@en, "Laufmeter"@de ;
+    skos:definition "A length of shelving, a measure and no count."@en .
 
-findbuch:precisionList a skos:ConceptScheme ; skos:prefLabel "Precision"@en ;
+findbuch:precisionList a skos:ConceptScheme ; skos:prefLabel "Precision"@en, "Genauigkeit"@de ;
     skos:definition "How exactly the number of a quantity or the bounds of a dating are meant."@en ;
     skos:scopeNote "Two differing statements of an extent are two quantities, each with its own asserter, and never one quantity with a precision."@en .
-findbuch:precision-exact       a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "exact"@en .
-findbuch:precision-approximate a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "approximate"@en ;
+findbuch:precision-exact       a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "exact"@en, "genau"@de .
+findbuch:precision-approximate a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "approximate"@en, "ungefähr"@de ;
     skos:scopeNote "For a source that writes ca."@en .
-findbuch:precision-lowerBound  a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "at least"@en .
-findbuch:precision-upperBound  a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "at most"@en .
+findbuch:precision-lowerBound  a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "at least"@en, "mindestens"@de ;
+    skos:scopeNote "Only on a quantity."@en .
+findbuch:precision-upperBound  a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "at most"@en, "höchstens"@de ;
+    skos:scopeNote "Only on a quantity."@en .
+findbuch:precision-inferred    a skos:Concept ; skos:inScheme findbuch:precisionList ; skos:prefLabel "inferred"@en, "erschlossen"@de ;
+    skos:definition "A date the source itself marks as inferred, as square brackets do in a finding aid."@en ;
+    skos:scopeNote "Only on a dating."@en .
 
-findbuch:meaningList a skos:ConceptScheme ; skos:prefLabel "Meaning of a connection"@en ;
-    skos:definition "What the connection of a record with a person, body, place or subject means, such as sender, holder or subject."@en ;
-    skos:scopeNote "Open and without values in the model. A case adds its meanings in a scheme that extends this one."@en .
+findbuch:roleList a skos:ConceptScheme ; skos:prefLabel "Role in a connection"@en, "Rolle in einer Verbindung"@de ;
+    skos:definition "The role in which a person, family, body, place or subject stands to a record."@en ;
+    skos:scopeNote "Open. A case adds further roles in a scheme that extends this one."@en .
+findbuch:role-holder    a skos:Concept ; skos:inScheme findbuch:roleList ; skos:prefLabel "holder"@en, "Verwahrer"@de ;
+    skos:definition "The institution that keeps the material."@en ;
+    skos:scopeNote "Written at the topmost record of a source for a holding and read as holding for the records within it."@en .
+findbuch:role-creator   a skos:Concept ; skos:inScheme findbuch:roleList ; skos:prefLabel "creator of the holding"@en, "Bestandsbildner"@de ;
+    skos:definition "The person, family or body that formed a holding."@en .
+findbuch:role-sender    a skos:Concept ; skos:inScheme findbuch:roleList ; skos:prefLabel "sender"@en, "Absender"@de .
+findbuch:role-addressee a skos:Concept ; skos:inScheme findbuch:roleList ; skos:prefLabel "addressee"@en, "Empfänger"@de .
+findbuch:role-subject   a skos:Concept ; skos:inScheme findbuch:roleList ; skos:prefLabel "subject"@en, "Gegenstand"@de ;
+    skos:definition "What the described material is about."@en .
 
-findbuch:evidenceTypeList a skos:ConceptScheme ; skos:prefLabel "Type of evidence"@en ;
-    skos:definition "How the source evidences a connection."@en ;
+findbuch:basisList a skos:ConceptScheme ; skos:prefLabel "Basis of a connection"@en, "Grundlage einer Verbindung"@de ;
+    skos:definition "The kind of passage of the source on which a connection rests."@en ;
     skos:scopeNote "Open. A case adds types of its own in a scheme that extends this one."@en .
-findbuch:evidenceType-field a skos:Concept ; skos:inScheme findbuch:evidenceTypeList ; skos:prefLabel "structured field"@en ;
+findbuch:basis-field a skos:Concept ; skos:inScheme findbuch:basisList ; skos:prefLabel "structured field"@en, "strukturiertes Feld"@de ;
     skos:definition "The source has a field for this relation."@en .
-findbuch:evidenceType-index a skos:Concept ; skos:inScheme findbuch:evidenceTypeList ; skos:prefLabel "index or subject heading"@en ;
+findbuch:basis-index a skos:Concept ; skos:inScheme findbuch:basisList ; skos:prefLabel "index or subject heading"@en, "Register oder Schlagwort"@de ;
     skos:definition "The source lists the record under a heading or in a register, often without saying in what sense."@en .
-findbuch:evidenceType-text  a skos:Concept ; skos:inScheme findbuch:evidenceTypeList ; skos:prefLabel "running text"@en ;
+findbuch:basis-text  a skos:Concept ; skos:inScheme findbuch:basisList ; skos:prefLabel "running text"@en, "Fließtext"@de ;
     skos:definition "The relation is read from a title, note or description."@en .
 
-findbuch:linkControlList a skos:ConceptScheme ; skos:prefLabel "Control of the link"@en ;
-    skos:definition "How well the identity of the person, body, place or subject in a connection is controlled."@en .
-findbuch:linkControl-authority  a skos:Concept ; skos:inScheme findbuch:linkControlList ; skos:prefLabel "authority identifier given by the source"@en ;
-    skos:definition "The source gives an identifier of an authority file for the person, body, place or subject."@en ;
-    skos:scopeNote "Only on a statement the source asserts, since the source gives the identifier."@en .
-findbuch:linkControl-sourceTerm a skos:Concept ; skos:inScheme findbuch:linkControlList ; skos:prefLabel "controlled term of the source"@en ;
-    skos:definition "The source names the person, body, place or subject with a term it controls, such as a register heading."@en .
-findbuch:linkControl-nameMatch  a skos:Concept ; skos:inScheme findbuch:linkControlList ; skos:prefLabel "name match"@en ;
+findbuch:identityControlList a skos:ConceptScheme ; skos:prefLabel "Control of identity"@en, "Identitätskontrolle"@de ;
+    skos:definition "How well the identity of the local node in a connection is controlled."@en ;
+    skos:scopeNote "Closed. It concerns the local node of the case and not an authority file, which a reconciliation matches."@en .
+findbuch:identityControl-authority  a skos:Concept ; skos:inScheme findbuch:identityControlList ;
+    skos:prefLabel "authority identifier given by the source"@en, "Normdatenkennung der Quelle"@de ;
+    skos:definition "The source gives an identifier of an authority file for the person, family, body, place or subject."@en ;
+    skos:scopeNote "Only on a connection the source asserts, since the source gives the identifier."@en .
+findbuch:identityControl-sourceTerm a skos:Concept ; skos:inScheme findbuch:identityControlList ;
+    skos:prefLabel "controlled term of the source"@en, "kontrollierter Begriff der Quelle"@de ;
+    skos:definition "The source names the person, family, body, place or subject with a term it controls, such as a register heading."@en .
+findbuch:identityControl-nameMatch  a skos:Concept ; skos:inScheme findbuch:identityControlList ;
+    skos:prefLabel "name match"@en, "Namensgleichheit"@de ;
     skos:definition "Only the string agrees."@en ;
-    skos:scopeNote "A lead, never a confirmed identity without a person."@en .
+    skos:scopeNote "A lead, never confirmed without a person."@en .
 
-findbuch:formList a skos:ConceptScheme ; skos:prefLabel "Form of a representation"@en ;
+findbuch:formList a skos:ConceptScheme ; skos:prefLabel "Form of a representation"@en, "Form einer Repräsentation"@de ;
     skos:definition "In which form a digital representation is served."@en .
-findbuch:form-image      a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "single image"@en .
-findbuch:form-imageSet   a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "set of images"@en .
-findbuch:form-iiif       a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "IIIF manifest"@en .
-findbuch:form-mets       a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "METS file"@en .
-findbuch:form-repository a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "repository object"@en .
-findbuch:form-text       a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "text"@en ;
+findbuch:form-image      a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "single image"@en, "Einzelbild"@de .
+findbuch:form-imageSet   a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "set of images"@en, "Bildfolge"@de .
+findbuch:form-iiif       a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "IIIF manifest"@en, "IIIF-Manifest"@de .
+findbuch:form-mets       a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "METS file"@en, "METS-Datei"@de .
+findbuch:form-repository a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "repository object"@en, "Repositoriumsobjekt"@de .
+findbuch:form-text       a skos:Concept ; skos:inScheme findbuch:formList ; skos:prefLabel "text"@en, "Text"@de ;
     skos:definition "A transcription or edition text, for example TEI."@en .
 
-findbuch:contentKindList a skos:ConceptScheme ; skos:prefLabel "Kind of content"@en ;
+findbuch:contentKindList a skos:ConceptScheme ; skos:prefLabel "Kind of content"@en, "Inhaltsart"@de ;
     skos:definition "What a digital representation shows of the material, its image or its text."@en .
-findbuch:contentKind-facsimile     a skos:Concept ; skos:inScheme findbuch:contentKindList ; skos:prefLabel "facsimile"@en .
-findbuch:contentKind-transcription a skos:Concept ; skos:inScheme findbuch:contentKindList ; skos:prefLabel "transcription"@en .
+findbuch:contentKind-facsimile     a skos:Concept ; skos:inScheme findbuch:contentKindList ; skos:prefLabel "facsimile"@en, "Faksimile"@de .
+findbuch:contentKind-transcription a skos:Concept ; skos:inScheme findbuch:contentKindList ; skos:prefLabel "transcription"@en, "Transkription"@de .
 
-findbuch:portionList a skos:ConceptScheme ; skos:prefLabel "Portion shown by a representation"@en ;
+findbuch:portionList a skos:ConceptScheme ; skos:prefLabel "Portion shown by a representation"@en, "Gezeigter Anteil"@de ;
     skos:definition "How much of what the record describes a representation shows."@en .
-findbuch:portion-whole      a skos:Concept ; skos:inScheme findbuch:portionList ; skos:prefLabel "the whole of what the record describes"@en .
-findbuch:portion-part       a skos:Concept ; skos:inScheme findbuch:portionList ; skos:prefLabel "a part of it"@en .
-findbuch:portion-containing a skos:Concept ; skos:inScheme findbuch:portionList ; skos:prefLabel "a larger unit that contains it"@en ;
+findbuch:portion-whole      a skos:Concept ; skos:inScheme findbuch:portionList ; skos:prefLabel "the whole of what the record describes"@en, "das Ganze"@de .
+findbuch:portion-part       a skos:Concept ; skos:inScheme findbuch:portionList ; skos:prefLabel "a part of it"@en, "ein Teil"@de .
+findbuch:portion-containing a skos:Concept ; skos:inScheme findbuch:portionList ; skos:prefLabel "a larger unit that contains it"@en, "eine größere Einheit"@de ;
     skos:scopeNote "For example a digitised volume in which the described letter fills two leaves."@en .
-findbuch:portion-unknown    a skos:Concept ; skos:inScheme findbuch:portionList ; skos:prefLabel "not determined"@en .
+findbuch:portion-unknown    a skos:Concept ; skos:inScheme findbuch:portionList ; skos:prefLabel "not determined"@en, "nicht bestimmt"@de .
 
-findbuch:rightsList a skos:ConceptScheme ; skos:prefLabel "Rights statements of the Findbuch"@en ;
-    skos:definition "Statements the Findbuch makes about the rights of a representation where no licence is stated."@en ;
-    skos:scopeNote "Holds only the value for a missing licence. A licence itself is given as an address or in the words of whoever serves the representation."@en .
-findbuch:rights-notStated a skos:Concept ; skos:inScheme findbuch:rightsList ; skos:prefLabel "rights not stated"@en ;
-    skos:definition "No licence is stated for the representation."@en .
-
-findbuch:emptyCaseList a skos:ConceptScheme ; skos:prefLabel "Empty case"@en, "Leerfall"@de ;
-    skos:definition "Why a source yields nothing for what was searched for."@en .
-findbuch:emptyCase-notChecked    a skos:Concept ; skos:inScheme findbuch:emptyCaseList ; skos:prefLabel "not checked"@en ;
-    skos:definition "The survey did not look at the source for it."@en ;
+findbuch:gapKindList a skos:ConceptScheme ; skos:prefLabel "Kind of gap"@en, "Art des Leerfalls"@de ;
+    skos:definition "Why a source yields nothing for what a gap concerns."@en .
+findbuch:gapKind-notChecked    a skos:Concept ; skos:inScheme findbuch:gapKindList ; skos:prefLabel "not checked"@en, "nicht geprüft"@de ;
+    skos:definition "The survey did not look at the source, or at the part findbuch:refersTo names, for it."@en ;
     skos:scopeNote "Carries no query and no place of evidence, since nothing was looked at."@en .
-findbuch:emptyCase-noResult      a skos:Concept ; skos:inScheme findbuch:emptyCaseList ; skos:prefLabel "searched without result"@en ;
+findbuch:gapKind-noResult      a skos:Concept ; skos:inScheme findbuch:gapKindList ; skos:prefLabel "searched without result"@en, "ohne Treffer gesucht"@de ;
     skos:definition "The survey searched the source for it and found nothing."@en .
-findbuch:emptyCase-absenceStated a skos:Concept ; skos:inScheme findbuch:emptyCaseList ; skos:prefLabel "absence stated by the source"@en ;
+findbuch:gapKind-absenceStated a skos:Concept ; skos:inScheme findbuch:gapKindList ; skos:prefLabel "absence stated by the source"@en, "Fehlen laut Quelle"@de ;
     skos:definition "The source itself states that it does not hold it."@en .
 
 findbuch:outcomeList a skos:ConceptScheme ; skos:prefLabel "Outcome of a reading"@en, "Befund eines Lesevorgangs"@de ;
     skos:definition "What the answer of a reading says about the record or claim that was read."@en ;
     skos:scopeNote "Closed. A hint for the person who decides. It is never a status, and no status rule looks at it."@en .
-findbuch:outcome-agrees      a skos:Concept ; skos:inScheme findbuch:outcomeList ; skos:prefLabel "agrees"@en ;
+findbuch:outcome-agrees      a skos:Concept ; skos:inScheme findbuch:outcomeList ; skos:prefLabel "agrees"@en, "stimmt überein"@de ;
     skos:definition "The answer agrees with what was read."@en .
-findbuch:outcome-doubts      a skos:Concept ; skos:inScheme findbuch:outcomeList ; skos:prefLabel "doubts"@en ;
+findbuch:outcome-doubts      a skos:Concept ; skos:inScheme findbuch:outcomeList ; skos:prefLabel "doubts"@en, "bezweifelt"@de ;
     skos:definition "The answer gives reason to doubt what was read, without contradicting it."@en .
-findbuch:outcome-contradicts a skos:Concept ; skos:inScheme findbuch:outcomeList ; skos:prefLabel "contradicts"@en ;
+findbuch:outcome-contradicts a skos:Concept ; skos:inScheme findbuch:outcomeList ; skos:prefLabel "contradicts"@en, "widerspricht"@de ;
     skos:definition "The answer contradicts what was read."@en .
 
-findbuch:linkKindList a skos:ConceptScheme ; skos:prefLabel "Kind of link"@en ;
+findbuch:linkKindList a skos:ConceptScheme ; skos:prefLabel "Kind of link"@en, "Art der Verknüpfung"@de ;
     skos:definition "In which sense two or more records belong together."@en ;
-    skos:scopeNote "Closed. Contradicting links stand side by side, but records confirmed as one object are not also confirmed as one text on different carriers."@en .
-findbuch:linkKind-sameObject a skos:Concept ; skos:inScheme findbuch:linkKindList ; skos:prefLabel "same object"@en ;
-    skos:definition "The records describe the same physical object."@en .
-findbuch:linkKind-sameText a skos:Concept ; skos:inScheme findbuch:linkKindList ; skos:prefLabel "same text"@en ;
+    skos:scopeNote "Closed. Contradicting links stand side by side, but records confirmed as one thing are not also confirmed as one text on different carriers."@en .
+findbuch:linkKind-sameThing a skos:Concept ; skos:inScheme findbuch:linkKindList ; skos:prefLabel "same thing"@en, "dasselbe"@de ;
+    skos:definition "The records describe the same thing, a single piece or a group such as a holding or a file."@en ;
+    skos:scopeNote "The levels of the records say whether a piece or a group is meant."@en .
+findbuch:linkKind-sameText a skos:Concept ; skos:inScheme findbuch:linkKindList ; skos:prefLabel "same text"@en, "derselbe Text"@de ;
     skos:definition "The records concern the same text on different carriers, such as a draft and the letter that was sent."@en .
-findbuch:linkKind-sameUnit a skos:Concept ; skos:inScheme findbuch:linkKindList ; skos:prefLabel "same unit"@en ;
-    skos:definition "Records in different sources describe the same unit of description, such as the same holding or the same file."@en .
-findbuch:linkKind-copy a skos:Concept ; skos:inScheme findbuch:linkKindList ; skos:prefLabel "copy"@en ;
+findbuch:linkKind-copy a skos:Concept ; skos:inScheme findbuch:linkKindList ; skos:prefLabel "copy"@en, "Übernahme"@de ;
     skos:definition "One record is the entry of the other passed on to a second source, as an aggregator takes over the entries of a catalogue. The original names the record passed on."@en ;
-    skos:scopeNote "A copy is no independent witness. It concerns the metadata entry, while a handwritten or photographic copy of a document is a form of transmission."@en .
+    skos:scopeNote "A copy is no independent witness. It concerns the metadata entry and not a copy of the document."@en .
+findbuch:linkKind-partOf a skos:Concept ; skos:inScheme findbuch:linkKindList ; skos:prefLabel "part of"@en, "Teil von"@de ;
+    skos:definition "The other linked records belong under the record the whole names, which lies in another source, as a portal entry belongs under the holding a finding aid describes."@en ;
+    skos:scopeNote "Placement within one source is findbuch:within."@en .

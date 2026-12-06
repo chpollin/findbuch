@@ -1,7 +1,8 @@
-# Test fixture of the Findbuch model, version 0.7. Every institution, person, record, identifier and number is invented.
+# Test fixture of the Findbuch model, version 0.8. Every institution, person, record, identifier and number is invented.
 # The nine cases follow patterns met in the reference cases and use each class of the model.
-# Records are the captured layer and keep the text of the source. Quantities, datings, statements and
+# Records are the captured layer and keep the text of the source. Quantities, datings, connections and
 # reconciliations are the derived layer and point to their record.
+# The graph describes one snapshot. Every status is the function of the decisions the model defines.
 
 @prefix findbuch:   <https://example.org/findbuch/> .
 @prefix ex: <https://example.org/case/> .
@@ -20,31 +21,32 @@ ex:objectKind-letter   a skos:Concept ; skos:inScheme ex:objectKindList ; skos:p
 ex:objectKind-cv       a skos:Concept ; skos:inScheme ex:objectKindList ; skos:prefLabel "curriculum vitae"@en .
 ex:objectKind-clipping a skos:Concept ; skos:inScheme ex:objectKindList ; skos:prefLabel "newspaper clipping"@en .
 
-ex:meaningList a skos:ConceptScheme ; findbuch:extends findbuch:meaningList ; skos:prefLabel "Meanings of the example case"@en .
-ex:meaning-sender    a skos:Concept ; skos:inScheme ex:meaningList ; skos:prefLabel "sender"@en .
-ex:meaning-addressee a skos:Concept ; skos:inScheme ex:meaningList ; skos:prefLabel "addressee"@en .
-ex:meaning-holder    a skos:Concept ; skos:inScheme ex:meaningList ; skos:prefLabel "holder"@en .
-ex:meaning-depicted  a skos:Concept ; skos:inScheme ex:meaningList ; skos:prefLabel "depicted"@en .
-ex:meaning-author    a skos:Concept ; skos:inScheme ex:meaningList ; skos:prefLabel "author or issuer"@en .
-ex:meaning-subject   a skos:Concept ; skos:inScheme ex:meaningList ; skos:prefLabel "subject"@en .
-ex:meaning-mentioned a skos:Concept ; skos:inScheme ex:meaningList ; skos:prefLabel "mentioned"@en .
+ex:roleList a skos:ConceptScheme ; findbuch:extends findbuch:roleList ; skos:prefLabel "Roles of the example case"@en .
+ex:role-depicted  a skos:Concept ; skos:inScheme ex:roleList ; skos:prefLabel "depicted"@en .
+ex:role-author    a skos:Concept ; skos:inScheme ex:roleList ; skos:prefLabel "author or issuer"@en .
+ex:role-mentioned a skos:Concept ; skos:inScheme ex:roleList ; skos:prefLabel "mentioned"@en .
 
 ex:assertingPartyList a skos:ConceptScheme ; findbuch:extends findbuch:assertingPartyList ; skos:prefLabel "Asserting parties of the example case"@en .
 ex:assertingParty-cataloguer a skos:Concept ; skos:inScheme ex:assertingPartyList ; skos:prefLabel "cataloguer"@en .
 ex:assertingParty-editor     a skos:Concept ; skos:inScheme ex:assertingPartyList ; skos:prefLabel "editor"@en .
 
-ex:countingUnitList a skos:ConceptScheme ; findbuch:extends findbuch:countingUnitList ; skos:prefLabel "Counting units of the example case"@en .
-ex:countingUnit-decorations a skos:Concept ; skos:inScheme ex:countingUnitList ; skos:prefLabel "decorative units"@en ;
+ex:unitList a skos:ConceptScheme ; findbuch:extends findbuch:unitList ; skos:prefLabel "Units of the example case"@en .
+ex:unit-decorations a skos:Concept ; skos:inScheme ex:unitList ; skos:prefLabel "decorative units"@en ;
     skos:definition "The unit in which the image database counts."@en .
 
-# Local persons, bodies and works that statements and reconciliations concern
+# A field of the case that the model does not name. The portal gives the former shelfmark of an entry.
+
+ex:formerShelfmark rdfs:subPropertyOf findbuch:field ; rdfs:label "former shelfmark"@en ;
+    skos:definition "The shelfmark the holder used before, as the source gives it."@en .
+
+# Local persons and bodies that connections, reconciliations and gaps concern
 
 ex:archive  a schema:Organization ; schema:name "Stadtarchiv Musterstadt" .
 ex:anna     a schema:Person ; schema:name "Anna Beispiel" .
 ex:carl     a schema:Person ; schema:name "Carl Muster" .
 ex:mustermund  a schema:Person ; schema:name "Herzog Mustermund von Musterland" .
 
-# Sources. The repository states no kind of its own, so none is given.
+# Sources. The repository states no kind of its own, so none is given. The parish archive is known by name only.
 
 ex:catalogue a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-findingAid ; dcterms:title "Katalog Nachlass Anna Beispiel" ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ; findbuch:landingPage <https://example.org/catalogue/nl12> .
@@ -55,17 +57,20 @@ ex:imageDb   a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-finding
 ex:workIndex a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-bibliography ; dcterms:title "Verzeichnis erzählender Quellen" .
 ex:dataRepo  a findbuch:Source ; dcterms:title "Forschungsdatenrepositorium" .
 ex:portal    a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-aggregator ; dcterms:title "Kulturportal Musterland" .
+ex:parish    a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-placeholder ; dcterms:title "Pfarrarchiv Musterdorf" .
 
 # Snapshot, producers, rules
 
-ex:snap a findbuch:Snapshot ; findbuch:manifestChecksum "sha256:0000 (invented)" .
-ex:agent  a findbuch:LLMAgent ; findbuch:model "example-model-1" ; findbuch:promptChecksum "sha256:5555 (invented)" .
-ex:expert a findbuch:PersonProducer ; findbuch:role "Archivist, Stadtarchiv Musterstadt" .
-ex:nameRule a findbuch:Rule ; findbuch:status findbuch:status-proposal ;
+ex:snap a findbuch:Snapshot ; findbuch:checksum "sha256:0000 (invented)" ; dcterms:created "2026-01-25T12:00:00Z"^^xsd:dateTime .
+ex:agent  a findbuch:LLMAgent ; findbuch:llmName "example-model-1" ; findbuch:checksum "sha256:5555 (invented)" .
+ex:expert a findbuch:PersonProducer ; findbuch:function "Archivist, Stadtarchiv Musterstadt" .
+ex:parser a findbuch:RuleProgram ; findbuch:checksum "sha256:6666 (invented)" .
+ex:nameRule a findbuch:Rule ; findbuch:status findbuch:status-doubted ;
     findbuch:ruleText "Select every record whose subject heading is the controlled term for Duke Mustermund." .
 ex:unitRule a findbuch:Rule ; findbuch:status findbuch:status-confirmed ;
     findbuch:ruleText "Count the records of the image database in the decorative units the database itself uses." .
-ex:parser a findbuch:RuleRun .
+ex:readAll a findbuch:Rule ; findbuch:status findbuch:status-proposal ; findbuch:producedBy ex:agent ;
+    findbuch:ruleText "Take every entry of the source, read page by page." .
 
 # Places of evidence. Each entry has a place of its own.
 
@@ -89,34 +94,34 @@ ex:p16 a findbuch:PlaceOfEvidence ; findbuch:inSource ex:portal ; findbuch:locat
 
 # Case 1. A catalogue describes an estate down to the single piece. The record keeps the entry as worded.
 # Its summary states 53 writings without a qualifier, so that quantity has no precision. The survey counts 55 records
-# in the catalogue. Both quantities stay.
-# The survey read the whole catalogue instead of applying a rule, and its reach says so.
+# in the catalogue. Both quantities stay. The holder is connected once, at the record of the holding, and holds for the
+# records within it. The survey read the whole catalogue, and its reach names that rule and the deepest level.
 
 ex:r-estate a findbuch:Record ; findbuch:inSource ex:catalogue ; findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "NL 12" ; dcterms:title "Nachlass Anna Beispiel" ; dcterms:date "1880–1925" ;
     dcterms:extent "53 Schreiben" ; findbuch:holderText "Stadtarchiv Musterstadt" ; findbuch:level findbuch:level-holding ;
     findbuch:landingPage <https://example.org/catalogue/nl12> ;
     findbuch:quote "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt" ;
-    findbuch:evidence ex:p1 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p1 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:q-stated a findbuch:Quantity ; findbuch:ofRecord ex:r-estate ; findbuch:fromField dcterms:extent ; findbuch:quote "53 Schreiben" ;
-    findbuch:value 53 ; findbuch:countingUnit findbuch:countingUnit-pieces ; findbuch:evidence ex:p1 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
-ex:q-counted a findbuch:Quantity ; findbuch:ofRecord ex:r-estate ; findbuch:value 55 ; findbuch:countingUnit findbuch:countingUnit-records ; findbuch:precision findbuch:precision-exact ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:value 53 ; findbuch:unit findbuch:unit-pieces ; findbuch:evidence ex:p1 ;
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:q-counted a findbuch:Quantity ; findbuch:ofRecord ex:r-estate ; findbuch:value 55 ; findbuch:unit findbuch:unit-records ; findbuch:precision findbuch:precision-exact ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:d-estate a findbuch:Dating ; findbuch:ofRecord ex:r-estate ; findbuch:fromField dcterms:date ; findbuch:quote "1880–1925" ;
     findbuch:earliest "1880"^^xsd:gYear ; findbuch:latest "1925"^^xsd:gYear ; findbuch:evidence ex:p1 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
-ex:st-holder a findbuch:Statement ; findbuch:ofRecord ex:r-estate ; findbuch:fromField findbuch:holderText ; findbuch:quote "Stadtarchiv Musterstadt" ;
-    findbuch:entity ex:archive ; findbuch:meaning ex:meaning-holder ;
-    findbuch:evidenceType findbuch:evidenceType-field ; findbuch:linkControl findbuch:linkControl-sourceTerm ; findbuch:evidence ex:p1 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+ex:st-holder a findbuch:Connection ; findbuch:ofRecord ex:r-estate ; findbuch:fromField findbuch:quote ; findbuch:quote "Stadtarchiv Musterstadt" ;
+    findbuch:entity ex:archive ; findbuch:role findbuch:role-holder ;
+    findbuch:basis findbuch:basis-field ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p1 ;
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
-ex:reach3 a findbuch:Reach ; findbuch:inSource ex:catalogue ; findbuch:query "Read the whole catalogue page by page." ;
-    findbuch:countingUnit findbuch:countingUnit-records ; findbuch:population 55 ; findbuch:selected 54 ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+ex:reach3 a findbuch:Reach ; findbuch:inSource ex:catalogue ; findbuch:ofRecord ex:r-estate ; findbuch:byRule ex:readAll ;
+    findbuch:unit findbuch:unit-records ; findbuch:entriesInSource 55 ; findbuch:entriesTaken 54 ; findbuch:deepestLevel findbuch:level-piece ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 # Case 2. A museum report describes a letter of Carl Muster to Anna Beispiel, the catalogue holds a draft of it.
 # The agent proposed that both records describe the same letter. An archivist rejected that, since a draft and
@@ -126,114 +131,131 @@ ex:r-report a findbuch:Record ; findbuch:inSource ex:report ; findbuch:selection
     dcterms:identifier "Mu/0001" ; dcterms:title "Brief von Carl Muster an Anna Beispiel" ; dcterms:date "1892" ;
     findbuch:holderText "Museum Musterstadt" ; findbuch:objectKind ex:objectKind-letter ;
     findbuch:quote "Mu/0001. Brief von Carl Muster an Anna Beispiel, 1892. Museum Musterstadt" ;
-    findbuch:evidence ex:p4 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p4 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:d-report a findbuch:Dating ; findbuch:ofRecord ex:r-report ; findbuch:fromField dcterms:date ; findbuch:quote "1892" ;
     findbuch:earliest "1892"^^xsd:gYear ; findbuch:latest "1892"^^xsd:gYear ; findbuch:evidence ex:p4 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+
+ex:reach-report a findbuch:Reach ; findbuch:inSource ex:report ; findbuch:byRule ex:readAll ;
+    findbuch:unit findbuch:unit-records ; findbuch:entriesTaken 1 ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:r-draft a findbuch:Record ; findbuch:inSource ex:catalogue ; findbuch:within ex:r-estate ; findbuch:level findbuch:level-piece ;
     findbuch:selectionState findbuch:selectionState-selected ;
-    dcterms:identifier "2/1" ; dcterms:date "31. Mai 1892" ;
-    findbuch:objectKind ex:objectKind-letter ; findbuch:transmission findbuch:transmission-draft ;
+    dcterms:identifier "2/1" ; dcterms:date "31. Mai 1892" ; findbuch:objectKind ex:objectKind-letter ;
     findbuch:quote "2/1. Carl Muster an Anna Beispiel, 31. Mai 1892, Entwurf" ;
-    findbuch:evidence ex:p2 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p2 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:d-draft a findbuch:Dating ; findbuch:ofRecord ex:r-draft ; findbuch:fromField dcterms:date ; findbuch:quote "31. Mai 1892" ;
     findbuch:earliest "1892-05-31"^^xsd:date ; findbuch:latest "1892-05-31"^^xsd:date ; findbuch:evidence ex:p2 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
-ex:same1 a findbuch:Link ; findbuch:linkKind findbuch:linkKind-sameObject ; findbuch:links ex:r-report, ex:r-draft ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-rejected ; findbuch:inSnapshot ex:snap .
+ex:same1 a findbuch:Link ; findbuch:linkKind findbuch:linkKind-sameThing ; findbuch:links ex:r-report, ex:r-draft ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-rejected .
 ex:dec4 a findbuch:Decision ; findbuch:decides ex:same1 ; findbuch:verdict findbuch:status-rejected ;
     findbuch:question "Do the report and the catalogue describe the same physical letter?" ;
     findbuch:answer "The report describes the sent letter, the catalogue holds the draft. Same text, two carriers." ;
-    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-21"^^xsd:date ; findbuch:inSnapshot ex:snap .
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-21"^^xsd:date .
 
 ex:text1 a findbuch:Link ; findbuch:linkKind findbuch:linkKind-sameText ; findbuch:links ex:r-report, ex:r-draft ;
-    skos:note "Open until the archivist has compared the draft with the digitised volume." ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    skos:editorialNote "Open until the archivist has compared the draft with the digitised volume." ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:rep-volume a findbuch:Representation ; findbuch:ofRecord ex:r-draft ; findbuch:form findbuch:form-mets ; findbuch:contentKind findbuch:contentKind-facsimile ;
     findbuch:portion findbuch:portion-containing ; findbuch:address <https://example.org/mets/volume2.xml> ;
-    findbuch:rights findbuch:rights-notStated ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 # Case 3. The catalogue states that the letters did not come to the archive, and lists a curriculum vitae as a photocopy
-# and a later handwritten copy of a letter. A newspaper clipping did not meet the selection rule, but the survey captured
-# and judged it as a candidate. Its date gives only a latest bound. The image database was not checked for Anna Beispiel,
-# the index of works was not checked for facsimiles at all, and the catalogue page of the curriculum vitae links no image.
+# and a later handwritten copy of a letter, which stay words of the entry. The catalogue dates the copy in square brackets,
+# which marks the year as inferred. A newspaper clipping did not meet the selection
+# rule, but the survey captured it to consider it. Its date gives only a latest bound, and the catalogue states
+# that it is closed. The image database was not checked for Anna Beispiel, the index of works not checked for any digital
+# form, and the catalogue page of the curriculum vitae links no image. The parish archive is known by name only and was
+# not checked at all.
 
-ex:empty-stated a findbuch:EmptyResult ; findbuch:inSource ex:catalogue ; findbuch:searchedFor ex:objectKind-letter ;
-    findbuch:emptyCase findbuch:emptyCase-absenceStated ; findbuch:quote "Die Briefe wurden nicht übergeben." ; findbuch:evidence ex:p3 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+ex:empty-stated a findbuch:Gap ; findbuch:inSource ex:catalogue ; findbuch:searchedFor ex:objectKind-letter ;
+    findbuch:gapKind findbuch:gapKind-absenceStated ; findbuch:quote "Die Briefe wurden nicht übergeben." ; findbuch:evidence ex:p3 ;
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:r-cv a findbuch:Record ; findbuch:inSource ex:catalogue ; findbuch:within ex:r-estate ; findbuch:level findbuch:level-piece ;
     findbuch:selectionState findbuch:selectionState-selected ;
-    dcterms:identifier "2/2" ; findbuch:objectKind ex:objectKind-cv ; findbuch:transmission findbuch:transmission-reproduction ;
+    dcterms:identifier "2/2" ; findbuch:objectKind ex:objectKind-cv ;
     findbuch:quote "2/2. Lebenslauf, selbstverfasst, Fotokopie" ;
-    findbuch:evidence ex:p12 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p12 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:r-copy a findbuch:Record ; findbuch:inSource ex:catalogue ; findbuch:within ex:r-estate ; findbuch:level findbuch:level-piece ;
     findbuch:selectionState findbuch:selectionState-selected ;
-    dcterms:identifier "2/4" ; findbuch:objectKind ex:objectKind-letter ; findbuch:transmission findbuch:transmission-laterCopy ;
-    findbuch:quote "2/4. Carl Muster an Anna Beispiel, spätere Abschrift" ;
-    findbuch:evidence ex:p14 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    dcterms:identifier "2/4" ; dcterms:date "[1895]" ; findbuch:objectKind ex:objectKind-letter ;
+    findbuch:quote "2/4. Carl Muster an Anna Beispiel, [1895], spätere Abschrift" ;
+    findbuch:evidence ex:p14 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+
+ex:d-copy a findbuch:Dating ; findbuch:ofRecord ex:r-copy ; findbuch:fromField dcterms:date ; findbuch:quote "[1895]" ;
+    findbuch:earliest "1895"^^xsd:gYear ; findbuch:latest "1895"^^xsd:gYear ; findbuch:precision findbuch:precision-inferred ; findbuch:evidence ex:p14 ;
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:r-clipping a findbuch:Record ; findbuch:inSource ex:catalogue ; findbuch:within ex:r-estate ; findbuch:level findbuch:level-piece ;
-    findbuch:selectionState findbuch:selectionState-candidate ;
-    dcterms:identifier "2/3" ; dcterms:date "vor 1900" ; findbuch:objectKind ex:objectKind-clipping ; findbuch:access findbuch:access-restricted ;
+    findbuch:selectionState findbuch:selectionState-considered ;
+    dcterms:identifier "2/3" ; dcterms:date "vor 1900" ; dcterms:accessRights "gesperrt" ; findbuch:objectKind ex:objectKind-clipping ;
     findbuch:quote "2/3. Zeitungsausschnitt über einen Vortrag von Carl Muster, vor 1900, gesperrt" ;
-    skos:note "Captured as a candidate. The rule selects letters, and the clipping reports a lecture of Carl Muster." ;
-    findbuch:evidence ex:p11 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    skos:editorialNote "Captured to consider it. The rule selects letters, and the clipping reports a lecture of Carl Muster." ;
+    findbuch:evidence ex:p11 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:d-clipping a findbuch:Dating ; findbuch:ofRecord ex:r-clipping ; findbuch:fromField dcterms:date ; findbuch:quote "vor 1900" ;
     findbuch:latest "1899"^^xsd:gYear ; findbuch:evidence ex:p11 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
-ex:empty-search a findbuch:EmptyResult ; findbuch:inSource ex:portal ; findbuch:searchedFor ex:anna ;
-    findbuch:emptyCase findbuch:emptyCase-noResult ; findbuch:query "Beispiel, Anna" ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
-ex:empty-open a findbuch:EmptyResult ; findbuch:inSource ex:imageDb ; findbuch:searchedFor ex:anna ;
-    findbuch:emptyCase findbuch:emptyCase-notChecked ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
-ex:empty-forms a findbuch:EmptyResult ; findbuch:inSource ex:workIndex ; findbuch:searchedFor findbuch:contentKind-facsimile ;
-    findbuch:emptyCase findbuch:emptyCase-notChecked ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
-ex:empty-cv a findbuch:EmptyResult ; findbuch:inSource ex:catalogue ; findbuch:ofRecord ex:r-cv ; findbuch:searchedFor findbuch:contentKind-facsimile ;
-    findbuch:emptyCase findbuch:emptyCase-noResult ; findbuch:query "Looked for an image link on the catalogue page of 2/2." ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+ex:empty-search a findbuch:Gap ; findbuch:inSource ex:portal ; findbuch:entity ex:anna ;
+    findbuch:gapKind findbuch:gapKind-noResult ; findbuch:query "Beispiel, Anna" ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:empty-open a findbuch:Gap ; findbuch:inSource ex:imageDb ; findbuch:entity ex:anna ;
+    findbuch:gapKind findbuch:gapKind-notChecked ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:empty-forms a findbuch:Gap ; findbuch:inSource ex:workIndex ; findbuch:searchedFor findbuch:formList ;
+    findbuch:gapKind findbuch:gapKind-notChecked ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:empty-cv a findbuch:Gap ; findbuch:inSource ex:catalogue ; findbuch:ofRecord ex:r-cv ; findbuch:searchedFor findbuch:contentKind-facsimile ;
+    findbuch:gapKind findbuch:gapKind-noResult ; findbuch:query "Looked for an image link on the catalogue page of 2/2." ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:empty-parish a findbuch:Gap ; findbuch:inSource ex:parish ; findbuch:searchedFor ex:objectKindList ;
+    findbuch:gapKind findbuch:gapKind-notChecked ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 # Case 4. An image database indexes a miniature under a controlled term. The cataloguers assert it. The database gives
 # fields and no running entry text, so the record has no quote.
-# The survey measured the total of the database, in a counting unit the database itself uses. A rule run produced
-# the record, the statement and the reaches under the selection rule, and the first reach also under the counting rule.
-# The reach in the index of works covers only its register of persons, which its place of evidence names.
+# The survey measured the total of the database, in a unit the database itself uses. A rule program produced
+# the record, the connection and the reaches under the selection rule, and the first reach also under the counting rule.
+# An archivist doubts the selection rule, so everything produced under it stays a proposal. The reach in the index of
+# works covers only its register of persons, which its place of evidence names. The image database could not be read
+# beyond one record, which a gap not checked for that part says.
 
 ex:r-miniature a findbuch:Record ; findbuch:inSource ex:imageDb ; findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "md0001" ; dcterms:description "Mustermund. Dekoreinheit, p. 280" ; findbuch:holderText "Musterbibliothek" ;
     findbuch:evidence ex:p6 ; findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ;
-    findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 
-ex:st-depicted a findbuch:Statement ; findbuch:ofRecord ex:r-miniature ; findbuch:fromField dcterms:description ; findbuch:quote "Mustermund" ;
-    findbuch:entity ex:mustermund ; findbuch:meaning ex:meaning-depicted ;
-    findbuch:evidenceType findbuch:evidenceType-index ; findbuch:linkControl findbuch:linkControl-sourceTerm ; findbuch:evidence ex:p6 ;
+ex:st-depicted a findbuch:Connection ; findbuch:ofRecord ex:r-miniature ; findbuch:fromField dcterms:description ; findbuch:quote "Mustermund" ;
+    findbuch:entity ex:mustermund ; findbuch:role ex:role-depicted ;
+    findbuch:basis findbuch:basis-index ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p6 ;
     findbuch:assertedBy findbuch:asserter-source ; findbuch:assertingParty ex:assertingParty-cataloguer ;
-    findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ; findbuch:status findbuch:status-proposal .
 
-ex:reach1 a findbuch:Reach ; findbuch:inSource ex:imageDb ; findbuch:byRule ex:nameRule, ex:unitRule ; findbuch:countingUnit ex:countingUnit-decorations ;
-    findbuch:population 211000 ; findbuch:selected 242 ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:parser ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
-ex:reach2 a findbuch:Reach ; findbuch:inSource ex:workIndex ; findbuch:byRule ex:nameRule ; findbuch:countingUnit findbuch:countingUnit-records ;
-    findbuch:selected 12 ; findbuch:evidence ex:p7 ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:parser ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+ex:reach1 a findbuch:Reach ; findbuch:inSource ex:imageDb ; findbuch:byRule ex:nameRule, ex:unitRule ; findbuch:unit ex:unit-decorations ;
+    findbuch:entriesInSource 211000 ; findbuch:entriesTaken 242 ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:parser ; findbuch:status findbuch:status-proposal .
+ex:reach2 a findbuch:Reach ; findbuch:inSource ex:workIndex ; findbuch:byRule ex:nameRule ; findbuch:unit findbuch:unit-records ;
+    findbuch:entriesTaken 12 ; findbuch:evidence ex:p7 ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:parser ; findbuch:status findbuch:status-proposal .
+ex:gap-rest a findbuch:Gap ; findbuch:inSource ex:imageDb ; findbuch:entity ex:mustermund ; findbuch:refersTo "records after md0900, which the database did not serve" ;
+    findbuch:gapKind findbuch:gapKind-notChecked ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
-ex:dec2 a findbuch:Decision ; findbuch:decides ex:nameRule ; findbuch:verdict findbuch:status-proposal ;
+ex:dec2 a findbuch:Decision ; findbuch:decides ex:nameRule ; findbuch:verdict findbuch:status-doubted ;
     findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-20"^^xsd:date ; findbuch:answer "The rule misses records that use another name form." .
 ex:dec3 a findbuch:Decision ; findbuch:decides ex:unitRule ; findbuch:verdict findbuch:status-confirmed ;
     findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-20"^^xsd:date ; findbuch:answer "The counting rule reads the units of the database correctly." .
 
-# Case 5. A register lists a work under the person without saying in what sense. Three meanings stay candidates.
+# Case 5. A register lists a work under the person without saying in what sense. Three roles stay open alternatives.
 # The survey found two authority entries that may be the duke, so the reconciliation is open. It rests on a reading
 # of the agent, which keeps the question put to the agent and its answer.
 
@@ -241,133 +263,144 @@ ex:r-work a findbuch:Record ; findbuch:inSource ex:workIndex ; findbuch:selectio
     dcterms:identifier "/werk/0001" ; dcterms:title "Admonitio Mustermundi" ;
     findbuch:quote "Admonitio Mustermundi. Register: Mustermund, Herzog" ;
     findbuch:evidence ex:p7 ; findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ;
-    findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 
-ex:st-register a findbuch:Statement ; findbuch:ofRecord ex:r-work ; findbuch:fromField findbuch:quote ; findbuch:quote "Mustermund, Herzog" ;
-    findbuch:entity ex:mustermund ; findbuch:meaning ex:meaning-author, ex:meaning-subject, ex:meaning-mentioned ;
-    findbuch:evidenceType findbuch:evidenceType-index ; findbuch:linkControl findbuch:linkControl-sourceTerm ; findbuch:evidence ex:p7 ;
+ex:st-register a findbuch:Connection ; findbuch:ofRecord ex:r-work ; findbuch:fromField findbuch:quote ; findbuch:quote "Mustermund, Herzog" ;
+    findbuch:entity ex:mustermund ; findbuch:role ex:role-author, findbuch:role-subject, ex:role-mentioned ;
+    findbuch:basis findbuch:basis-index ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p7 ;
     findbuch:assertedBy findbuch:asserter-source ; findbuch:assertingParty ex:assertingParty-editor ;
-    findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:producedBy ex:parser ; findbuch:byRule ex:nameRule ; findbuch:status findbuch:status-proposal .
 
 ex:rec-mustermund a findbuch:Reconciliation ; findbuch:ofRecord ex:r-work ; findbuch:entity ex:mustermund ;
     findbuch:candidate auth:p-100, auth:p-200 ; findbuch:basedOn ex:reading-mustermund ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:reading-mustermund a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:r-work ; findbuch:readOn "2026-01-12"^^xsd:date ;
     findbuch:question "Which entries of the authority file may denote the person under the register heading of this record?" ;
-    findbuch:answer "Two entries fit the heading 'Mustermund, Herzog', p-100 and p-200. The record gives nothing that decides between them." ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:answer "Two entries fit the heading 'Mustermund, Herzog', p-100 and p-200. The record gives nothing that decides between them." .
 
 # Case 6. The description of a dataset names a work about the person. The survey concludes the connection from a word match,
-# and the statement rests on the reading in which the agent was asked about the record.
-# The survey also looked Anna Beispiel up in the authority file itself, without a record.
+# and the connection rests on the reading in which the agent was asked about the record. The repository was searched by
+# the selection rule, which the agent applied. The survey also looked Anna Beispiel up in the authority file itself,
+# without a record.
 
 ex:r-dataset a findbuch:Record ; findbuch:inSource ex:dataRepo ; findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "10.0000/example" ; dcterms:description "Annotated corpus, including the Vita Mustermundi" ;
     findbuch:quote "10.0000/example. Annotated corpus, including the Vita Mustermundi" ;
-    findbuch:evidence ex:p8 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p8 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
-ex:st-match a findbuch:Statement ; findbuch:ofRecord ex:r-dataset ; findbuch:fromField dcterms:description ; findbuch:quote "Vita Mustermundi" ;
-    findbuch:entity ex:mustermund ; findbuch:meaning ex:meaning-mentioned ;
-    findbuch:evidenceType findbuch:evidenceType-text ; findbuch:linkControl findbuch:linkControl-nameMatch ; findbuch:evidence ex:p8 ; findbuch:basedOn ex:reading-dataset ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+ex:st-match a findbuch:Connection ; findbuch:ofRecord ex:r-dataset ; findbuch:fromField dcterms:description ; findbuch:quote "Vita Mustermundi" ;
+    findbuch:entity ex:mustermund ; findbuch:role ex:role-mentioned ;
+    findbuch:basis findbuch:basis-text ; findbuch:identityControl findbuch:identityControl-nameMatch ; findbuch:evidence ex:p8 ; findbuch:basedOn ex:reading-dataset ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:reading-dataset a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:r-dataset ; findbuch:readOn "2026-01-12"^^xsd:date ;
     findbuch:question "Does this record name a person of the case, directly or through a work about the person? Quote the words." ;
-    findbuch:answer "It names the Vita Mustermundi, a work about Duke Mustermund. Only the name agrees." ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:answer "It names the Vita Mustermundi, a work about Duke Mustermund. Only the name agrees." .
+
+ex:reach-data a findbuch:Reach ; findbuch:inSource ex:dataRepo ; findbuch:byRule ex:nameRule ;
+    findbuch:unit findbuch:unit-records ; findbuch:entriesTaken 1 ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:rec-anna a findbuch:Reconciliation ; findbuch:entity ex:anna ; findbuch:candidate auth:p-400 ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 # Case 7. A letter with digital representations. An archivist confirmed that the catalogue record, the edition record
-# and the portal record describe the same letter. The portal record gives fields only and is placed within the holding
-# record of the catalogue, since the portal names the signature of the estate.
+# and the portal record describe the same letter. The portal record gives fields only, among them a former shelfmark,
+# and belongs under the holding record of the catalogue, since the portal names the signature of the estate. That
+# placement crosses sources, so it is a link of the kind part of.
 # The register of the edition gives an authority identifier for Carl Muster, so the source asserts that reconciliation.
-# The edition also dates the postmark, a day after the letter.
+# The edition also dates the postmark, a day after the letter. Neither representation states rights for the transcription.
 
 ex:r-letter-cat a findbuch:Record ; findbuch:inSource ex:catalogue ; findbuch:within ex:r-estate ; findbuch:level findbuch:level-piece ;
     findbuch:selectionState findbuch:selectionState-selected ;
-    dcterms:identifier "2/17" ; dcterms:date "3. Mai 1921" ;
-    findbuch:objectKind ex:objectKind-letter ; findbuch:transmission findbuch:transmission-original ;
+    dcterms:identifier "2/17" ; dcterms:date "3. Mai 1921" ; findbuch:objectKind ex:objectKind-letter ;
     findbuch:quote "2/17. Anna Beispiel an Carl Muster, 3. Mai 1921" ;
-    findbuch:evidence ex:p13 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p13 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 ex:r-letter-ed a findbuch:Record ; findbuch:inSource ex:edition ; findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "Nr. 17" ; dcterms:date "3. Mai 1921" ; findbuch:objectKind ex:objectKind-letter ;
     findbuch:quote "17. Anna Beispiel an Carl Muster, Musterstadt, 3. Mai 1921. Poststempel 4. Mai 1921" ;
     rdfs:seeAlso <https://example.org/edition/online/17> ;
-    findbuch:evidence ex:p5 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
-ex:r-letter-portal a findbuch:Record ; findbuch:inSource ex:portal ; findbuch:within ex:r-estate ; findbuch:selectionState findbuch:selectionState-selected ;
+    findbuch:evidence ex:p5 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:r-letter-portal a findbuch:Record ; findbuch:inSource ex:portal ; findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "0410" ; dcterms:title "Brief, Anna Beispiel an Carl Muster" ; dcterms:date "1921" ;
+    ex:formerShelfmark "NL 12, 2/17" ;
     findbuch:holderText "Stadtarchiv Musterstadt, NL 12" ; findbuch:landingPage <https://example.org/portal/object/0410> ;
-    findbuch:evidence ex:p9 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p9 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 ex:r-register-carl a findbuch:Record ; findbuch:inSource ex:edition ;
     findbuch:quote "Muster, Carl (Normdatei p-300)" ;
-    findbuch:evidence ex:p10 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p10 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+
+ex:part1 a findbuch:Link ; findbuch:linkKind findbuch:linkKind-partOf ; findbuch:links ex:r-letter-portal, ex:r-estate ; findbuch:whole ex:r-estate ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:d-letter a findbuch:Dating ; findbuch:ofRecord ex:r-letter-cat ; findbuch:fromField dcterms:date ; findbuch:quote "3. Mai 1921" ;
     findbuch:earliest "1921-05-03"^^xsd:date ; findbuch:latest "1921-05-03"^^xsd:date ; findbuch:evidence ex:p13 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:d-postmark a findbuch:Dating ; findbuch:ofRecord ex:r-letter-ed ; findbuch:fromField findbuch:quote ; findbuch:quote "Poststempel 4. Mai 1921" ;
     findbuch:earliest "1921-05-04"^^xsd:date ; findbuch:latest "1921-05-04"^^xsd:date ; findbuch:refersTo "postmark" ; findbuch:evidence ex:p5 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
-ex:same2 a findbuch:Link ; findbuch:linkKind findbuch:linkKind-sameObject ; findbuch:links ex:r-letter-cat, ex:r-letter-ed, ex:r-letter-portal ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot ex:snap .
+ex:same2 a findbuch:Link ; findbuch:linkKind findbuch:linkKind-sameThing ; findbuch:links ex:r-letter-cat, ex:r-letter-ed, ex:r-letter-portal ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-confirmed .
 ex:dec1 a findbuch:Decision ; findbuch:decides ex:same2 ; findbuch:verdict findbuch:status-confirmed ;
     findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-20"^^xsd:date ; findbuch:answer "All three describe letter 17 of the estate." .
 
-ex:st-sender a findbuch:Statement ; findbuch:ofRecord ex:r-letter-ed ; findbuch:fromField findbuch:quote ; findbuch:quote "Anna Beispiel" ;
-    findbuch:entity ex:anna ; findbuch:meaning ex:meaning-sender ;
-    findbuch:evidenceType findbuch:evidenceType-field ; findbuch:linkControl findbuch:linkControl-sourceTerm ; findbuch:evidence ex:p5 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+ex:st-sender a findbuch:Connection ; findbuch:ofRecord ex:r-letter-ed ; findbuch:fromField findbuch:quote ; findbuch:quote "Anna Beispiel" ;
+    findbuch:entity ex:anna ; findbuch:role findbuch:role-sender ;
+    findbuch:basis findbuch:basis-field ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p5 ;
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:rec-carl a findbuch:Reconciliation ; findbuch:ofRecord ex:r-register-carl ; findbuch:entity ex:carl ;
     findbuch:candidate auth:p-300 ; findbuch:fromField findbuch:quote ; findbuch:quote "Normdatei p-300" ; findbuch:evidence ex:p10 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:rep-iiif a findbuch:Representation ; findbuch:ofRecord ex:r-letter-cat ; findbuch:form findbuch:form-iiif ; findbuch:contentKind findbuch:contentKind-facsimile ;
     findbuch:portion findbuch:portion-whole ; findbuch:address <https://example.org/iiif/letter17/manifest> ;
     findbuch:rights <https://creativecommons.org/licenses/by-nc-sa/4.0/> ; findbuch:evidence ex:p9 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 ex:rep-text a findbuch:Representation ; findbuch:ofRecord ex:r-letter-ed ; findbuch:form findbuch:form-text ; findbuch:contentKind findbuch:contentKind-transcription ;
-    findbuch:portion findbuch:portion-whole ; findbuch:address <https://example.org/edition/letter17.xml> ;
-    findbuch:rights findbuch:rights-notStated ; findbuch:evidence ex:p5 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:portion findbuch:portion-whole ; findbuch:address <https://example.org/edition/letter17.xml> ; findbuch:evidence ex:p5 ;
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+
+ex:reach-edition a findbuch:Reach ; findbuch:inSource ex:edition ; findbuch:byRule ex:readAll ;
+    findbuch:unit findbuch:unit-records ; findbuch:entriesTaken 3 ; findbuch:deepestLevel findbuch:level-piece ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:reach-portal a findbuch:Reach ; findbuch:inSource ex:portal ; findbuch:byRule ex:nameRule ;
+    findbuch:unit findbuch:unit-records ; findbuch:entriesTaken 2 ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 # A second agent session checked two claims. It doubts the stated quantity of the estate, since the catalogue lists more
-# records than its summary states, and it agrees with the confirmed link of the kind same object. The outcomes are hints for the
+# records than its summary states, and it agrees with the confirmed link of the kind same thing. The outcomes are hints for the
 # archivist and change no status.
 
 ex:reading-stated a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:q-stated ;
     findbuch:readOn "2026-01-14"^^xsd:date ; findbuch:outcome findbuch:outcome-doubts ;
     findbuch:question "Does the stated quantity agree with the records the catalogue lists under the estate?" ;
-    findbuch:answer "The catalogue lists 55 records under the estate, two more than the 53 writings its summary states." ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:answer "The catalogue lists 55 records under the estate, two more than the 53 writings its summary states." .
 ex:reading-same2 a findbuch:Reading ; findbuch:producedBy ex:agent ; findbuch:readingOf ex:same2 ;
     findbuch:readOn "2026-01-14"^^xsd:date ; findbuch:outcome findbuch:outcome-agrees ;
     findbuch:question "Do the three records describe the same letter?" ;
-    findbuch:answer "All three give the same sender, addressee and day, and the portal names the signature of the estate." ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:answer "All three give the same sender, addressee and day, and the portal names the signature of the estate." .
 
 # Case 8. The introduction of the edition describes the estate in words of its own. An archivist confirmed that it
-# describes the same holding as the catalogue, deciding with a time of day. The edition also states how many letters
+# describes the same holding as the catalogue, deciding with a time of day in UTC. The edition also states how many letters
 # of Carl Muster the estate holds, approximately and for a part of it.
 
 ex:r-estate-ed a findbuch:Record ; findbuch:inSource ex:edition ; findbuch:selectionState findbuch:selectionState-selected ;
     findbuch:quote "Der Nachlass Anna Beispiel liegt im Stadtarchiv Musterstadt unter der Signatur NL 12. Er enthält etwa 20 Briefe von Carl Muster." ;
-    findbuch:evidence ex:p15 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p15 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:q-ed-letters a findbuch:Quantity ; findbuch:ofRecord ex:r-estate-ed ; findbuch:fromField findbuch:quote ; findbuch:quote "etwa 20 Briefe von Carl Muster" ;
-    findbuch:value 20 ; findbuch:countingUnit findbuch:countingUnit-pieces ; findbuch:precision findbuch:precision-approximate ;
+    findbuch:value 20 ; findbuch:unit findbuch:unit-pieces ; findbuch:precision findbuch:precision-approximate ;
     findbuch:refersTo "letters of Carl Muster" ; findbuch:evidence ex:p15 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
-ex:unit1 a findbuch:Link ; findbuch:linkKind findbuch:linkKind-sameUnit ; findbuch:links ex:r-estate, ex:r-estate-ed ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-confirmed ; findbuch:inSnapshot ex:snap .
+ex:unit1 a findbuch:Link ; findbuch:linkKind findbuch:linkKind-sameThing ; findbuch:links ex:r-estate, ex:r-estate-ed ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-confirmed .
 ex:dec5 a findbuch:Decision ; findbuch:decides ex:unit1 ; findbuch:verdict findbuch:status-confirmed ;
-    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-21T10:30:00"^^xsd:dateTime ; findbuch:inSnapshot ex:snap ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-21T10:30:00Z"^^xsd:dateTime ;
     findbuch:answer "The edition describes the estate the catalogue lists as NL 12." .
 
 # Case 9. The portal passes on the catalogue entry of the estate word for word. The two records are one entry and
@@ -378,7 +411,7 @@ ex:r-estate-portal a findbuch:Record ; findbuch:inSource ex:portal ; findbuch:se
     dcterms:extent "53 Schreiben" ; findbuch:holderText "Stadtarchiv Musterstadt" ;
     findbuch:landingPage <https://example.org/portal/object/0400> ;
     findbuch:quote "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt" ;
-    findbuch:evidence ex:p16 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:evidence ex:p16 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
 
 ex:copy1 a findbuch:Link ; findbuch:linkKind findbuch:linkKind-copy ; findbuch:links ex:r-estate-portal, ex:r-estate ; findbuch:original ex:r-estate ;
-    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal ; findbuch:inSnapshot ex:snap .
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .

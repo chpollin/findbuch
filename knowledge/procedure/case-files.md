@@ -40,7 +40,7 @@ A case whose register holds restricted material or personal data of living perso
 
 The agent creates these documents in the first session, with the sections listed, and fills them as the steps proceed. Each follows the convention summarised in [INDEX.md](../INDEX.md#convention), with `status: draft` until the researcher accepts it.
 
-- `project.md`, the charter from [Scope](scope.md), with the sections Subject and purpose, Kind of case and building blocks, Scope rule (the rule, the five tested entries with their places of evidence and results, the entries it leaves open, what is out of scope on purpose), Routes of custody, Levels, object kinds and counting units, Rights and restrictions, Persons and roles (by role, and which session takes which role), Acceptance (date and words of the researcher).
+- `project.md`, the charter from [Scope](scope.md), with the sections Subject and purpose, Kind of case and building blocks, Scope rule (the rule, the five tested entries with their places of evidence and results, the entries it leaves open, what is out of scope on purpose), Routes of custody, Levels, object kinds, units and fields, Rights and restrictions, Persons and roles (by role, and which session takes which role), Acceptance (date and words of the researcher).
 - `specification.md`, with the sections User stories and competency questions (each with a stable id such as US-01, and whether a question of the model's [specification](../specification.md) answers it), Decisions on scope and rules (dated, each with its decision), Patterns the model does not cover (as [Overview](overview.md#when-a-source-shows-a-pattern-the-model-does-not-cover) describes).
 - `data.md`, with the sections Working format and location, Fixed numbers of the survey (how many statements of each profile are re-checked and how many entries read in full), Case lists (which lists the case supplies or extends, a link to `register/case-lists.ttl`, and the dated decisions that adopted values), Mapping to the model (for a table format), Base address, Snapshots (id, manifest checksum, date, reason, and the projections built from it with audience, grant version and output checksum).
 - `sources/<source_id>.md`, one profile per source, with the sections [Sources](sources.md#profile-every-source) gives.
@@ -56,9 +56,9 @@ A case keeps its data and its own value lists in one namespace with a short pref
 
 The case lists are written once, as SKOS in `register/case-lists.ttl`, so that they are frozen with the register and the build reads them as they are. Each list and value has a label, every list a definition, every value whose label alone does not say what it means a definition too, and each value names one worked record with `skos:example`. `knowledge/case/data.md` describes the lists and links the file, and no other document repeats the values.
 
-In Turtle the case declares its prefix at the head of every file, beside the prefix of the model. The snippet below adds an object kind as `register/case-lists.ttl` would, and a record that uses it as the built graph holds it. The register is written without `findbuch:inSnapshot`, and the build creates the snapshot node from the manifest checksum recorded in `knowledge/case/data.md` and adds `findbuch:inSnapshot` to every record, claim, reading and decision.
+In Turtle the case declares its prefix at the head of every file, beside the prefix of the model. The snippet below adds an object kind as `register/case-lists.ttl` would, and a record that uses it. The register is written without a snapshot node. The build adds one snapshot node to the graph it builds, with the checksum of the manifest recorded in `knowledge/case/data.md` and the time the snapshot was frozen as `dcterms:created`, and no entry names it.
 
-<!-- fixture: ex:catalogue ex:agent ex:snap -->
+<!-- fixture: ex:catalogue ex:agent -->
 ```turtle
 @prefix findbuch:   <https://example.org/findbuch/> .
 @prefix ex: <https://example.org/case/> .
@@ -85,13 +85,12 @@ ex:r-telegram a findbuch:Record ;
     findbuch:quote "2/30. Telegramm an Anna Beispiel, 1915" ;
     findbuch:evidence ex:p-telegram ;
     findbuch:producedBy ex:agent ;
-    findbuch:status findbuch:status-proposal ;
-    findbuch:inSnapshot ex:snap .
+    findbuch:status findbuch:status-proposal .
 ```
 
-In JSON-LD the case gives the shared context of the model and, after it, a context of its own that declares the case prefix. The path of the shared context is resolved against the address of the file that names it, so a file in `register/` names `../model/findbuch.context.jsonld` as below, and a build may write the content of the context in place of the reference so that its output stands alone. The shared context declares the prefixes `findbuch:`, `dcterms:`, `schema:`, `rdfs:`, `skos:` and `xsd:`, which local nodes and dates need, and it names every class and property of the model as a short term. It writes values of `readOn` as `xsd:date` and the values of list properties and of `searchedFor` as IRIs. The bounds of a dating and the date of a decision allow two datatypes each, so the context leaves them as they are written, and a case writes them as typed values with `@value` and `@type`. A plain string there fails the shapes, which is intended, since a plain string could be a year or a day. This is how a case delivers the same entry with its identifier and date as fields and a dating derived from the date.
+In JSON-LD the case gives the shared context of the model and, after it, a context of its own that declares the case prefix. The path of the shared context is resolved against the address of the file that names it, so a file in `register/` names `../model/findbuch.context.jsonld` as below, and a build may write the content of the context in place of the reference so that its output stands alone. The shared context declares the prefixes `findbuch:`, `dcterms:`, `schema:`, `rdfs:`, `skos:` and `xsd:`, which local nodes and dates need, and it names every class and property of the model as a short term. It writes values of `readOn` as `xsd:date`, of `created` as `xsd:dateTime`, and the values of list properties and of `searchedFor` as IRIs. The bounds of a dating and the date of a decision allow two datatypes each, so the context leaves them as they are written, and a case writes them as typed values with `@value` and `@type`. A plain string there fails the shapes, which is intended, since a plain string could be a year or a day. This is how a case delivers the same entry with its identifier and date as fields and a dating derived from the date.
 
-<!-- fixture: ex:catalogue ex:agent ex:snap -->
+<!-- fixture: ex:catalogue ex:agent -->
 ```json-ld
 {
   "@context": ["../model/findbuch.context.jsonld", {"ex": "https://example.org/case/"}],
@@ -101,12 +100,12 @@ In JSON-LD the case gives the shared context of the model and, after it, a conte
     {"@id": "ex:r-telegram", "@type": "Record", "inSource": "ex:catalogue",
      "identifier": "2/30", "date": "1915", "quote": "2/30. Telegramm an Anna Beispiel, 1915",
      "evidence": "ex:p-telegram",
-     "producedBy": "ex:agent", "status": "findbuch:status-proposal", "inSnapshot": "ex:snap"},
+     "producedBy": "ex:agent", "status": "findbuch:status-proposal"},
     {"@id": "ex:d-telegram", "@type": "Dating", "ofRecord": "ex:r-telegram",
      "fromField": "dcterms:date", "quote": "1915",
      "earliest": {"@value": "1915", "@type": "xsd:gYear"}, "latest": {"@value": "1915", "@type": "xsd:gYear"},
      "evidence": "ex:p-telegram", "assertedBy": "findbuch:asserter-source",
-     "producedBy": "ex:agent", "status": "findbuch:status-proposal", "inSnapshot": "ex:snap"}
+     "producedBy": "ex:agent", "status": "findbuch:status-proposal"}
   ]
 }
 ```
@@ -117,33 +116,33 @@ In JSON-LD the case gives the shared context of the model and, after it, a conte
 
 These rules hold for every entry, whatever the format.
 
-- A missing value is left empty and means only that there is no value. Not checked and nothing found are empty results.
+- A missing value is left empty and means only that there is no value. Not checked and nothing found are gaps.
 - Identifiers are local to the case and never reused. A source has a short slug, a record the slug of its source and a running number, and the other entries a prefix for their kind.
-- Dates follow ISO 8601, and times are given in UTC. A day of reading or of a decision is the UTC day, as are the snapshot ids.
-- The status is proposal, confirmed, doubted or rejected. Every entry an LLM agent writes is a proposal. A rule run writes confirmed only when every rule it applied is confirmed, and never for a statement whose link rests on a name match. Every other change of status is a decision of a person.
+- Dates follow ISO 8601, and times are given in UTC, written with Z and without fractions of a second. A day of reading or of a decision is the UTC day, as are the snapshot ids.
+- The status is proposal, confirmed, doubted or rejected, and the build writes it as a function of the decisions. It is the verdict of the latest decision of a person, otherwise confirmed for an entry of a rule program whose rules are all confirmed, except a connection resting on a name match and an open connection or reconciliation, and otherwise proposal. Every entry an LLM agent writes is a proposal until a person decides.
 
 The entries of the model carry the fields of their class. The procedure adds the entries and fields below, and none of them goes into the graph. Each stays where it is named, and a table format lists the columns concerned as kept outside the graph in its mapping. Where the graph carries a trace of one, the entry says which term.
 
-- Producer. The role of the session in the case (survey, derive, check, build or stranger), and for a rule run the rules it applied. Both stay in the producer entry of the register. In the graph each session is a producer node of its own, and the rules of a rule run appear on its claims as `findbuch:byRule`.
+- Producer. The role of the session in the case (survey, derive, check, build or stranger), and for a rule program the rules it applies. Both stay in the producer entry of the register. In the graph an LLM agent is one node per LLM and prompt, with `findbuch:llmName` and the `findbuch:checksum` of the prompt, so several sessions on the same prompt share it, and a rule program is one node per version with the checksum of that version. The rules of a rule program appear on its entries as `findbuch:byRule`.
 - Rule. Whether it selects records or produces claims, and the path of the code or the exact query that implements it. Both stay in the rule entry of the register and in the profile of the source, and the graph carries the rule as `findbuch:ruleText`.
-- Record and claim. A working note or open question of the survey, such as why a candidate was captured, goes into the graph as `skos:note` and is never released without a grant.
-- Reach. The request or file that yields the population, the input checksum, the probe state (misses found, none found, not checked) and, for none found, the second route and its size. They stay in the reach entry of the register and in the profile of the source. The section of the source a reach covers goes into the graph as the locator of its place of evidence.
+- Record and claim. A working note or open question of the survey, such as why an entry was captured to be considered, goes into the graph as `skos:editorialNote` and is never released without a grant.
+- Reach. The request or file that yields the entries in the source, the input checksum, the probe state (misses found, none found, not checked) and, for none found, the second route and its size. They stay in the reach entry of the register and in the profile of the source. The section of the source a reach covers goes into the graph as the locator of its place of evidence.
 - Probe finding. The reach, whether it is a miss or a false hit, the entry as the source identifies and labels it, the kind of reason from the case's list, the evidence, producer and status. It stays in the register and the profile of the source.
 - Known item. The source, the entry as the source identifies and labels it, the result expected under the current selection rule, why it is known, producer and status. It stays in the register and in the profile of the source, and the graph carries nothing of it.
 - Data note. The entry it concerns, the observation, its evidence, who raised it and when, and the resolution with its date. It stays in the register.
-- Manifest. Path, byte count and SHA-256 of every file of a snapshot. It stays in the snapshot folder, and the graph carries its checksum as `findbuch:manifestChecksum` of the snapshot node.
+- Manifest. Path, byte count and SHA-256 of every file of a snapshot. It stays in the snapshot folder, and the graph carries its checksum as `findbuch:checksum` of the snapshot node.
 - Grant. What it admits (a record, a field or a kind of claim), the purposes it may serve (display, search, facets, statistics), the decision that granted it and a note on what it leaves out. It stays in `release/`.
 - Case catalogue entry. The user story, the competency question with its concrete parameter, the expected record or claim ids, the expected answer in words, the places of evidence that support it, who set the expectation, and status. It stays in `checks/`.
 - Check run. Its time and kind (verification, agentic review, scholarly validation, stranger use), the case catalogue entry it checks, the snapshot and build checksums it ran on, its result (pass, fail, blocked, not run), the ids missing, additional and duplicate against the expected set, producer and note. It stays in `checks/`.
 
-An entity, a local person, body, place or subject that statements and reconciliations point to, is an entry of the model and goes into the graph, typed with a class of schema.org or as `skos:Concept`, with a label and no facts about it, as [model.md](../model.md#local-nodes) describes.
+An entity, a local person, family, body, place or subject that connections, reconciliations and gaps point to, is an entry of the model and goes into the graph, typed with a class outside the model, of schema.org, RiC-O or SKOS, with a label and no facts about it, as [model.md](../model.md#local-nodes) describes.
 
 ## Who writes what
 
 Each kind of entry has exactly one role that writes it. The other roles read it and send corrections as data notes, and the owning role resolves them.
 
-- Each session writes its own producer entry before anything else and changes no other. The role that records a person's first decision adds the person, and the role that runs a rule adds the rule run and the rule.
-- The survey role writes records, places of evidence, empty results, reaches, probe findings and known items, and the researcher adopts known items one by one.
+- Each session writes its own producer entry before anything else and changes no other. The role that records a person's first decision adds the person, and the role that runs a rule adds the rule program and the rule.
+- The survey role writes records, places of evidence, gaps, reaches, probe findings and known items, and the researcher adopts known items one by one.
 - The derive role writes the derived claims, readings and entities.
 - The survey role writes `register/case-lists.ttl`, the derive role sends a value it needs as a data note, and the researcher adopts each value.
 - The check role writes data notes, the case catalogue and the check runs.

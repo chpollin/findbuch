@@ -18,23 +18,22 @@
     "Quantity": "findbuch:Quantity",
     "Dating": "findbuch:Dating",
     "Reconciliation": "findbuch:Reconciliation",
-    "EmptyResult": "findbuch:EmptyResult",
+    "Gap": "findbuch:Gap",
     "Reach": "findbuch:Reach",
     "Producer": "findbuch:Producer",
     "LLMAgent": "findbuch:LLMAgent",
     "PersonProducer": "findbuch:PersonProducer",
-    "RuleRun": "findbuch:RuleRun",
+    "RuleProgram": "findbuch:RuleProgram",
     "Rule": "findbuch:Rule",
     "Decision": "findbuch:Decision",
     "Reading": "findbuch:Reading",
-    "Statement": "findbuch:Statement",
+    "Connection": "findbuch:Connection",
     "Link": "findbuch:Link",
 
     "assertedBy": { "@id": "findbuch:assertedBy", "@type": "@id" },
     "assertingParty": { "@id": "findbuch:assertingParty", "@type": "@id" },
     "producedBy": { "@id": "findbuch:producedBy", "@type": "@id" },
     "status": { "@id": "findbuch:status", "@type": "@id" },
-    "inSnapshot": { "@id": "findbuch:inSnapshot", "@type": "@id" },
     "evidence": { "@id": "findbuch:evidence", "@type": "@id" },
     "quote": "findbuch:quote",
     "byRule": { "@id": "findbuch:byRule", "@type": "@id" },
@@ -49,16 +48,16 @@
     "readOn": { "@id": "findbuch:readOn", "@type": "xsd:date" },
     "checksum": "findbuch:checksum",
 
+    "field": "findbuch:field",
     "holderText": "findbuch:holderText",
     "within": { "@id": "findbuch:within", "@type": "@id" },
     "objectKind": { "@id": "findbuch:objectKind", "@type": "@id" },
-    "transmission": { "@id": "findbuch:transmission", "@type": "@id" },
-    "access": { "@id": "findbuch:access", "@type": "@id" },
     "selectionState": { "@id": "findbuch:selectionState", "@type": "@id" },
 
     "links": { "@id": "findbuch:links", "@type": "@id" },
     "linkKind": { "@id": "findbuch:linkKind", "@type": "@id" },
     "original": { "@id": "findbuch:original", "@type": "@id" },
+    "whole": { "@id": "findbuch:whole", "@type": "@id" },
 
     "form": { "@id": "findbuch:form", "@type": "@id" },
     "contentKind": { "@id": "findbuch:contentKind", "@type": "@id" },
@@ -67,7 +66,7 @@
     "rights": "findbuch:rights",
 
     "value": "findbuch:value",
-    "countingUnit": { "@id": "findbuch:countingUnit", "@type": "@id" },
+    "unit": { "@id": "findbuch:unit", "@type": "@id" },
     "precision": { "@id": "findbuch:precision", "@type": "@id" },
     "refersTo": "findbuch:refersTo",
 
@@ -77,22 +76,22 @@
     "entity": { "@id": "findbuch:entity", "@type": "@id" },
     "candidate": { "@id": "findbuch:candidate", "@type": "@id" },
 
-    "emptyCase": { "@id": "findbuch:emptyCase", "@type": "@id" },
+    "gapKind": { "@id": "findbuch:gapKind", "@type": "@id" },
     "searchedFor": { "@id": "findbuch:searchedFor", "@type": "@id" },
     "query": "findbuch:query",
 
-    "population": { "@id": "findbuch:population", "@type": "xsd:integer" },
-    "selected": { "@id": "findbuch:selected", "@type": "xsd:integer" },
+    "entriesInSource": { "@id": "findbuch:entriesInSource", "@type": "xsd:integer" },
+    "entriesTaken": { "@id": "findbuch:entriesTaken", "@type": "xsd:integer" },
+    "deepestLevel": { "@id": "findbuch:deepestLevel", "@type": "@id" },
 
-    "model": "findbuch:model",
-    "promptChecksum": "findbuch:promptChecksum",
-    "role": "findbuch:role",
+    "llmName": "findbuch:llmName",
+    "function": "findbuch:function",
     "ruleText": "findbuch:ruleText",
     "decides": { "@id": "findbuch:decides", "@type": "@id" },
     "verdict": { "@id": "findbuch:verdict", "@type": "@id" },
     "answer": "findbuch:answer",
     "decidedOn": "findbuch:decidedOn",
-    "manifestChecksum": "findbuch:manifestChecksum",
+    "created": { "@id": "dcterms:created", "@type": "xsd:dateTime" },
     "extends": { "@id": "findbuch:extends", "@type": "@id" },
 
     "basedOn": { "@id": "findbuch:basedOn", "@type": "@id" },
@@ -103,15 +102,16 @@
 
     "level": { "@id": "findbuch:level", "@type": "@id" },
 
-    "meaning": { "@id": "findbuch:meaning", "@type": "@id" },
-    "evidenceType": { "@id": "findbuch:evidenceType", "@type": "@id" },
-    "linkControl": { "@id": "findbuch:linkControl", "@type": "@id" },
+    "role": { "@id": "findbuch:role", "@type": "@id" },
+    "basis": { "@id": "findbuch:basis", "@type": "@id" },
+    "identityControl": { "@id": "findbuch:identityControl", "@type": "@id" },
 
     "title": "dcterms:title",
     "description": "dcterms:description",
     "identifier": "dcterms:identifier",
     "extent": "dcterms:extent",
     "date": "dcterms:date",
+    "accessRights": "dcterms:accessRights",
     "license": "dcterms:license",
 
     "Concept": "skos:Concept",
@@ -121,7 +121,7 @@
     "prefLabel": "skos:prefLabel",
     "definition": "skos:definition",
     "scopeNote": "skos:scopeNote",
-    "note": "skos:note",
+    "editorialNote": "skos:editorialNote",
     "seeAlso": { "@id": "rdfs:seeAlso", "@type": "@id" }
   }
 }

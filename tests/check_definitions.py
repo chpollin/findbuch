@@ -9,9 +9,10 @@ entry in a document is a line that starts with a compact IRI in backticks, such 
 blockquote directly below it, if any, is its quoted definition. A value is a list item that starts with
 its compact IRI in backticks.
 
-Seven conditions must hold.
+Eight conditions must hold.
 - Every class and property of the findbuch: namespace has an English rdfs:label, a skos:definition and
   rdfs:isDefinedBy naming the ontology.
+- Every class and property has a German rdfs:label, and every scheme and value a German skos:prefLabel.
 - Every class of the findbuch: namespace has a term entry whose blockquote equals its skos:definition, and
   the documents contain its English scope notes word for word.
 - Every property of the findbuch: namespace is named in the model documents, so that no term is defined
@@ -24,7 +25,7 @@ Seven conditions must hold.
   and a property lowerCamel, neither with a hyphen nor ending in List. A scheme is its stem followed by
   List, and a value is the stem of its scheme, a hyphen and a name.
 
-Usage: python tests/check_definitions.py. The exit code is 0 only if all seven conditions hold.
+Usage: python tests/check_definitions.py. The exit code is 0 only if all eight conditions hold.
 """
 
 import re
@@ -78,6 +79,14 @@ def _english(graph: Graph, node: URIRef, prop: URIRef) -> list[str]:
         str(o)
         for o in graph.objects(node, prop)
         if getattr(o, "language", None) in (None, "en")
+    ]
+
+
+def _german(graph: Graph, node: URIRef, prop: URIRef) -> list[str]:
+    return [
+        str(o)
+        for o in graph.objects(node, prop)
+        if getattr(o, "language", None) == "de"
     ]
 
 
@@ -186,6 +195,12 @@ def main() -> int:
         ):
             if expected not in text:
                 errors.append(f"{place} the entry of {name} lacks {expected!r}")
+    for name, node in sorted({**classes, **properties}.items()):
+        if not _german(graph, node, RDFS.label):
+            errors.append(f"{name} has no German rdfs:label")
+    for name, node in sorted({**schemes, **concepts}.items()):
+        if not _german(graph, node, SKOS.prefLabel):
+            errors.append(f"{name} has no German skos:prefLabel")
     errors += _naming(classes.keys(), properties, schemes, concepts, graph, curie)
     known = classes.keys() | schemes.keys() | concepts.keys()
     for name, (place, _) in sorted({**terms, **items}.items()):
