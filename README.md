@@ -4,7 +4,7 @@
 
 A Findbuch in the sense of this repository aggregates metadata records from many sources, such as catalogues, inventories, databases, editions, bibliographies and aggregators. A person searches it to learn what is documented where, how deeply it is described and how far each entry is supported by evidence. In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many sources.
 
-This repository is a template. It holds the knowledge by which LLM agents in an AI harness build such a Findbuch together with a researcher, and Findbuch Core, the data model the result is written in. The repository is itself a Promptotyping project. Its knowledge base in `knowledge/` instructs the agent, and a case continues that knowledge base with its own documents.
+This repository is a template. It holds the knowledge by which LLM agents in an AI harness build such a Findbuch together with a researcher, and the Findbuch model, the data model the result is written in. The repository is itself a Promptotyping project. Its knowledge base in `knowledge/` instructs the agent, and a case continues that knowledge base with its own documents.
 
 ## Audience and requirements
 
@@ -36,15 +36,14 @@ ex:r-estate a findbuch:Record ;
     dcterms:date "1880–1925" ;
     dcterms:extent "53 Schreiben" ;
     findbuch:holderText "Stadtarchiv Musterstadt" ;
-    findbuch:wording "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt" ;
+    findbuch:quote "NL 12. Nachlass Anna Beispiel, 1880–1925. 53 Schreiben. Stadtarchiv Musterstadt" ;
     findbuch:evidence ex:p1 ;
-    findbuch:assertedBy findbuch:asserter-source ;
     findbuch:producedBy ex:agent ;
     findbuch:status findbuch:status-proposal ;
     findbuch:inSnapshot ex:snap .
 ```
 
-The extent, the date and the holder stay text. `findbuch:wording` keeps the whole entry as the source gives it, and `findbuch:evidence` names the page.
+The extent, the date and the holder stay text. `findbuch:quote` keeps the whole entry as the source gives it, and `findbuch:evidence` names the page.
 
 The derived layer holds what agents read out of the records afterwards, such as quantities, datings, connections with persons and subjects, and matches with authority files. Each derived claim points back to the record and the field it came from and repeats the words it read.
 
@@ -53,7 +52,7 @@ The derived layer holds what agents read out of the records afterwards, such as 
 ex:q-estate-stated a findbuch:Quantity ;
     findbuch:ofRecord ex:r-estate ;
     findbuch:fromField dcterms:extent ;
-    findbuch:wording "53 Schreiben" ;
+    findbuch:quote "53 Schreiben" ;
     findbuch:value 53 ;
     findbuch:countingUnit findbuch:countingUnit-pieces ;
     findbuch:precision findbuch:precision-exact ;
@@ -126,18 +125,18 @@ A case is bound either to a region or a kind of material, and then asks what ins
 
 ## Data model
 
-Findbuch Core is an application profile with a small vocabulary of its own. It declares classes and properties in RDFS, value lists in SKOS and rules in SHACL, and it takes the text fields of a record from Dublin Core. It uses no reasoner and adds no logical axioms.
+The Findbuch model is an application profile with a small vocabulary of its own. It declares classes and properties in RDFS, value lists in SKOS and rules in SHACL, and it takes the text fields of a record from Dublin Core. It uses no reasoner and adds no logical axioms beyond its subclass and sub-property relations to PROV-O and Dublin Core.
 
 - A source is a catalogue, database, edition or other place where metadata stand.
-- A record is one metadata entry as its source gives it.
+- A record is the description one source gives of one thing, kept as that source gives it.
 - A place of evidence is the exact spot in a source, with the date it was read.
 - A claim is anything derived or concluded, with its producer, its status and its place of evidence.
 - A reading is the trace of what an agent or a rule read and answered.
 - A decision is the dated act by which a person sets a status.
-- An item is the physical object records are about. It appears only where a person has confirmed that at least two records describe the same object.
+- A link says that records belong together, as descriptions of one object, one text or one holding, or as a copy of another entry.
 - A representation is a digital form of what a record describes, such as an image, an IIIF manifest, a METS container or a text.
 
-Two extensions add what only some cases need. Holdings adds the level of a record and the state of description. Relations adds the statement that connects a record with a person, body, place or subject.
+These terms form the core every case needs. Building blocks add what only some cases need, such as quantities and datings, statements that connect a record with a person, body, place or subject, empty results and reaches. All terms stand in one vocabulary file.
 
 All terms of the model share one namespace with the prefix `findbuch:`. A case keeps its data and its own value lists in a namespace of its own. Most terms have a similar term in an established vocabulary and differ from it in a way that can be named, mostly because they describe a claim about a thing where the standard term describes the thing. [knowledge/model-alignment.md](knowledge/model-alignment.md) lists these correspondences. An export into standard forms does not exist yet.
 
@@ -149,7 +148,7 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 
 ## Status and limitations
 
-- The model is a draft, version 0.6. It has been tested on invented test data and, in an earlier draft, on the real data of one case.
+- The model is a draft, version 0.7. It has been tested on invented test data and, in an earlier draft, on the real data of one case.
 - LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. A review by people with archival or library subject knowledge is open.
 - The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end.
 - The rules catch typical errors of agents. Whether a quoted wording really stands in the source, whether a place of evidence is exact, whether an agent's answer is correct and whether the questions are the right ones remain judgements for people. [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.

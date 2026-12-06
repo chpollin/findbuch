@@ -29,16 +29,19 @@ A researcher looking for material on a person, a holding or a region needs to kn
 
 ## Scope
 
-The template covers two kinds of case, a regional or material-bound case that asks what the institutions of a region hold of a kind of material, and a person- or subject-bound case that asks which records connect with a person, body, place or subject wherever they are kept. It covers the model with its two extensions, the procedure from scope to views, and checks of the model on invented data. The scripts and views of a case are written in the case and are no part of the template.
+The template covers two kinds of case, a regional or material-bound case that asks what the institutions of a region hold of a kind of material, and a person- or subject-bound case that asks which records connect with a person, body, place or subject wherever they are kept. It covers the model with its core and building blocks, the procedure from scope to views, and checks of the model on invented data. The scripts and views of a case are written in the case and are no part of the template.
 
 ## Decided
 
 - A Findbuch aggregates metadata records and never holds the originals.
 - The work runs in two layers. The captured layer keeps each entry as its source gives it, and the derived layer holds what agents, rules and persons read out of it, each claim pointing back to its record.
 - Everything an agent produces is a proposal, and only a person confirms, doubts or rejects, by a dated decision.
-- The model is an application profile with RDFS classes and properties, SKOS value lists and SHACL shapes. It carries no logical axioms, assumes no reasoner and is validated without inference.
-- The vocabulary has one namespace, `findbuch:`, for core, extensions and value lists, with a naming rule that keeps classes, properties, lists and values apart. The shapes have the prefix `fbs:`. A case keeps its data and its own lists in one case namespace with a short prefix, such as `styria:` or `charlemagne:`.
+- The model is an application profile with RDFS classes and properties, SKOS value lists and SHACL shapes. It carries no logical axioms beyond its subclass and sub-property relations to PROV-O and Dublin Core, assumes no reasoner and is validated without inference.
+- The model is one vocabulary file and one shapes file. Its terms group into a core every case needs and building blocks a case adds, and a term stays only where a real case uses it.
+- The vocabulary has one namespace, `findbuch:`, for all classes, properties and value lists, with a naming rule that keeps classes, properties, lists and values apart. The shapes have the prefix `fbs:`. A case keeps its data and its own lists in one case namespace with a short prefix, such as `styria:` or `charlemagne:`.
 - The model reuses established vocabularies by alignment. It keeps its own terms, states subclass axioms to PROV-O where they hold and names every other correspondence with `rdfs:seeAlso`, as [model-alignment.md](model-alignment.md) lists them. An export into established vocabularies is built from the alignment later.
+- A record is the described thing as one source describes it, in the manner of a provider proxy of EDM, and makes no statement about which object that is. It is no claim and does not say who asserts it. Records belong together only through a link, whose kind says whether they describe one object, one text or one unit, or whether one is a copy of the other.
+- Reuse runs by definition where a definition truly fits, as `findbuch:within` is a sub-property of `dcterms:isPartOf` and `findbuch:decidedOn` of `dcterms:created`, and records and claims take working notes in `skos:note` and further addresses in `rdfs:seeAlso`. The vocabulary states no axiom to RiC-O, ORE or EDM.
 - An agent may check an existing claim by reading it, and the reading may give an outcome, agrees, doubts or contradicts. The outcome is a hint for the person and never a status.
 - The model documents explain the model in Turtle, and JSON-LD appears once, where the procedure shows how a case delivers its data.
 - The model is developed by SAMOD, as [model-method.md](model-method.md) describes, and a case that meets a pattern the model does not cover proposes it as a scenario.

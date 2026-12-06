@@ -16,7 +16,7 @@ template:
   name: Index template
   version: "0.5"
   url: https://dhcraft.org/Promptotyping/templates/index.md
-related: [project, specification, model, model-holdings, model-relations, model-method, model-alignment, journal, procedure/overview, procedure/case-files, procedure/scope, procedure/sources, procedure/survey, procedure/freeze, procedure/graph, procedure/checks, procedure/release, procedure/explore, procedure/derive, procedure/human-decisions, procedure/pitfalls]
+related: [project, specification, model, model-method, model-alignment, journal, procedure/overview, procedure/case-files, procedure/scope, procedure/sources, procedure/survey, procedure/freeze, procedure/graph, procedure/checks, procedure/release, procedure/explore, procedure/derive, procedure/human-decisions, procedure/pitfalls]
 ---
 # Index
 
@@ -28,10 +28,8 @@ This knowledge base holds everything the Findbuch template knows, the model a ca
 |---|---|---|---|
 | [project.md](project.md) | Charter | What is the template, and what is decided? | on a change of purpose, scope or decisions |
 | [specification.md](specification.md) | Specification | Which questions must the model answer, and why does each property exist? | on a new scenario or requirement |
-| [model.md](model.md) | Domain knowledge | What does Findbuch Core record, and how is it written? | with every change of `model/core.ttl` |
-| [model-holdings.md](model-holdings.md) | Domain knowledge | How are levels and states of description recorded? | with every change of `model/holdings.ttl` |
-| [model-relations.md](model-relations.md) | Domain knowledge | How are connections with persons and subjects recorded? | with every change of `model/relations.ttl` |
-| [model-alignment.md](model-alignment.md) | Domain knowledge | Which established term comes closest to each term of the model, and how do they differ? | with every change of a model file |
+| [model.md](model.md) | Domain knowledge | What does the model record, in its core and its building blocks, and how is it written? | with every change of `model/core.ttl` |
+| [model-alignment.md](model-alignment.md) | Domain knowledge | Which established term comes closest to each term of the model, and how do they differ? | with every change of `model/core.ttl` |
 | [model-method.md](model-method.md) | Method | How is the model developed and tested, and where do its rules end? | on a change of the tests or the method |
 | [journal.md](journal.md) | Journal | What is open, and how did the template reach its state? | at the end of every session |
 | [procedure/overview.md](procedure/overview.md) | Procedure | Which kind of case, which roles, which order of steps? | on a change of roles or steps |
@@ -51,7 +49,7 @@ The steps between scope and derive are [sources](procedure/sources.md), [survey]
 
 ## Reading paths
 
-- Starting a case: [../SETUP.md](../SETUP.md), then [procedure/overview.md](procedure/overview.md), [procedure/case-files.md](procedure/case-files.md) and [model.md](model.md), then the step at hand. The extension documents follow once the case has chosen its extensions.
+- Starting a case: [../SETUP.md](../SETUP.md), then [procedure/overview.md](procedure/overview.md), [procedure/case-files.md](procedure/case-files.md) and [model.md](model.md), then the step at hand. The building blocks in model.md follow once the case has chosen them.
 - Continuing a case: `knowledge/case/journal.md` for what is open, then the step at hand and the case documents it names.
 - Deciding on a proposal of an agent: [procedure/human-decisions.md](procedure/human-decisions.md), then the pattern of the claim in the model documents.
 - Changing the model: [model-method.md](model-method.md), [specification.md](specification.md), the model documents and [journal.md](journal.md), since a change runs one SAMOD iteration with its tests.
