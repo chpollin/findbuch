@@ -2,7 +2,7 @@
 
 ## Overview
 
-A Findbuch in the sense of this repository aggregates metadata records from many sources, such as catalogues, inventories, databases, editions, bibliographies and aggregators. It never holds the originals. A person searches it to learn what is documented where, how deeply it is described and how far each entry is supported by evidence. In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many sources.
+A Findbuch in the sense of this repository aggregates metadata records from many sources, such as catalogues, inventories, databases, editions, bibliographies and aggregators. A person searches it to learn what is documented where, how deeply it is described and how far each entry is supported by evidence. In archival usage a Findbuch is the finding aid of a single holding. Here the word names a register across many sources.
 
 This repository is a template. It holds the knowledge by which LLM agents in an AI harness build such a Findbuch together with a researcher, and Findbuch Core, the data model the result is written in. The repository is itself a Promptotyping project. Its knowledge base in `knowledge/` instructs the agent, and a case continues that knowledge base with its own documents.
 
@@ -12,7 +12,7 @@ The template addresses researchers, archivists and librarians who want to survey
 
 - You need an AI harness that can read and write files and run commands, such as Claude Code.
 - You need Python with `rdflib` and `pyshacl` for the checks.
-- The agent writes the graph, so you do not need to write RDF yourself. Some familiarity with linked data helps when you judge what the agent built.
+- The agent writes the graph, so you do not need to write RDF yourself. You need a basic understanding of linked data to judge what the agent built.
 
 ## Concept
 
