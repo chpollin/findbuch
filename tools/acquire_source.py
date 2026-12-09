@@ -321,9 +321,10 @@ class Acquisition:
         if since is not None and pause - since > 0:
             self.sleep(pause - since)
 
-    def _open(self, url: str) -> http.client.HTTPResponse:
+    def _open(self, url: str, entry: Entry) -> http.client.HTTPResponse:
         """Wait and send one request. The caller calls _done once the response is read and closed."""
         self._wait(host_key(url))
+        entry.requested = _now()
         request = urllib.request.Request(url, headers={"User-Agent": self.plan.agent})
         return self.opener.open(request, timeout=TIMEOUT)
 
@@ -350,7 +351,7 @@ class Acquisition:
         data = b""
         try:
             try:
-                with self._open(url) as response:
+                with self._open(url, entry) as response:
                     entry.status = response.status
                     data = response.read(CHUNK)
                     if response.read(1):
@@ -425,7 +426,7 @@ class Acquisition:
         digest, size = hashlib.sha256(), 0
         try:
             try:
-                with handle, self._open(item.url) as response:
+                with handle, self._open(item.url, entry) as response:
                     entry.status = response.status
                     entry.content_type = response.headers.get("Content-Type")
                     entry.last_modified = response.headers.get("Last-Modified")
