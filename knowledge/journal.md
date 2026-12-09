@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: active
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-09
 language: en
 version: "0.2.3"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -39,6 +39,14 @@ This journal records what is open in the template and how it reached its state. 
 - The alignment beyond PROV-O and the SKOS documentation properties rests on ISAD(G) and EDM 5.2.8 read in full, on summaries of the other standards fetched at their sources and on older partial readings, and no person with knowledge of these vocabularies has checked it. No export into them exists.
 
 ## Entries
+
+### 2026-12-09 Reference code for downloads under fixed rules
+
+- Trigger: a case over all museums of a country was planned, and a reading of the regional case found that its downloads ran by hand, without a pause, without reading robots.txt and once under a browser name.
+- Decided: one script, `tools/acquire_source.py`, through which every download of a case goes, with rules that no command line option switches off. A refused, redirected or failing robots.txt closes the host, which is stricter than RFC 9309. The pause counts from the end of a response and holds across runs. The crawl delay is read by the script itself, since `urllib.robotparser` drops a value with a fraction without a word.
+- Rejected: following redirects, since the target was neither profiled nor checked against its robots.txt. Reading the allowed number of requests from the profile, which is prose, so the check role compares plan and profile.
+- Changed: `tools/acquire_source.py`, `tests/check_acquire.py`; README, AGENTS, tests/README, INDEX, the procedure document sources, CHANGELOG. No term, rule or fixture changed.
+- Evidence: the check runs against a server on the same machine that counts its requests. An independent review of the first version found that the pause started at the request, so that a long download used it up, that differently spelled addresses of one server got separate pauses and closures, that a crawl delay with a fraction and a robots.txt with a byte order mark were ignored, and that a request was sent before the target file was opened. Each has a check now. The check of the pause after a long response was not shown to fail on the first version, and no request to a server outside the machine has been made with the script yet.
 
 ### 2026-12-06 Reference code for snapshot, status and validation
 

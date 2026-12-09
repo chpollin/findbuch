@@ -12,8 +12,9 @@ The checks of the template run from a fresh checkout. They need `rdflib` and, fo
     python -X utf8 tests/check_status.py
     python -X utf8 tests/check_snapshot.py
     python -X utf8 tests/check_validate.py
+    python -X utf8 tests/check_acquire.py
 
-The last three check the reference code in `tools/`. They keep the form of the other checks, plain scripts with an exit code, so that one way of running checks serves the whole repository and no test runner is needed beside `rdflib` and `pyshacl`.
+The last four check the reference code in `tools/`. They keep the form of the other checks, plain scripts with an exit code, so that one way of running checks serves the whole repository and no test runner is needed beside `rdflib` and `pyshacl`.
 
 ## What each check does
 
@@ -26,6 +27,7 @@ The last three check the reference code in `tools/`. They keep the form of the o
 - `check_status.py` removes the statuses of the fixture and requires `tools/compute_status.py` to give every one back, confirmed by rule included. Variations of the fixture cover a dating under a doubted rule and one of an LLM agent, which stay proposals, a rule nobody decided, a later decision of a person, a decision of an LLM agent that counts for nothing, a tie of two decisions at the same time that is refused and a later decision that settles it, and the refusals of a status in the input, a decision after the snapshot, decisions without a snapshot, two snapshots and a decision time not written in UTC with Z. It runs the command once on the fixture written as JSON-LD.
 - `check_snapshot.py` freezes an invented register in a temporary folder with `tools/freeze_snapshot.py`, requires a manifest in a stable order, and changes one thing at a time, a byte, a missing file, an extra file, a path listed twice, a path outside the folder, an absolute path and the manifest itself, each of which must be refused. It also checks the snapshot node and that a manifest is never rewritten.
 - `check_validate.py` validates the fixture and two variants with planted errors taken from `check_example.py` with `tools/validate_graph.py`, once whole and once in parts, and requires equal grouped results. The planted errors are of the kinds whose constraint reads beyond its focus node, among them a decision on a node in another part. It also shows that a part built from outgoing triples alone gives another result at a decided node. It runs the parts in parallel processes and takes a few minutes.
+- `check_acquire.py` runs `tools/acquire_source.py` against a server on this machine that counts its requests, with a clock that moves only when the script sleeps or a response takes long. It requires the client name, robots.txt read once and obeyed, the pause after every response, after a long one and across runs, the host closed after a refusal, a server error and an unusable robots.txt, no redirect followed, a kept file not requested again, no request for a file that cannot be written, and the refusal of every plan that breaks a rule. It requests no address outside this machine.
 
 The model is not checked with a reasoner, since it is an application profile for exchanging and mapping data and states no axioms beyond domain, range, subclass and sub-property statements. The checks show that the shapes behave as intended on invented data. They do not show that the model fits real sources, which no person with subject knowledge has yet judged.
 

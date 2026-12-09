@@ -44,7 +44,7 @@ The steps between scope and derive are [sources](procedure/sources.md), [survey]
 
 - `knowledge/` holds the durable knowledge documents of the template, and `knowledge/case/` those of the case built from it.
 - `model/` holds the model files, which are canonical for every definition, the JSON-LD context and the competency questions as query files. Its [README](../model/README.md) says what each file is.
-- `tools/` holds the reference code a case runs, imports or copies into its `scripts/`, `freeze_snapshot.py` for [Freeze](procedure/freeze.md), `compute_status.py` and `validate_graph.py` for [Graph](procedure/graph.md), and the build of the specification page, which writes into `_site/`, a folder git ignores. The page holds only what `model/` holds, and nothing from `knowledge/`.
+- `tools/` holds the reference code a case runs, imports or copies into its `scripts/`, `acquire_source.py` for [Sources](procedure/sources.md#download-under-fixed-rules), `freeze_snapshot.py` for [Freeze](procedure/freeze.md), `compute_status.py` and `validate_graph.py` for [Graph](procedure/graph.md), and the build of the specification page, which writes into `_site/`, a folder git ignores. The page holds only what `model/` holds, and nothing from `knowledge/`.
 - `tests/` holds the checks of the template and of its reference code, and `tests/fixtures/` their invented test data. Case agents do not read the fixtures or the expected answers in `tests/check_questions.py`.
 - `register/`, `snapshots/`, `checks/`, `release/`, `scripts/` and `build/` exist only in a case, as [Case files](procedure/case-files.md#where-the-case-lives) describes. `register/` is working data, `snapshots/` frozen states that never change, and `build/` generated output that is never edited.
 

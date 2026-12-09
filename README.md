@@ -80,14 +80,15 @@ Several agents work on a case in separate roles. One surveys the sources, one de
 
 Clone the repository, open it in the harness and give the agent the start prompt in [SETUP.md](SETUP.md). The agent reads the knowledge base, clarifies the case with you and carries one source through the steps up to a validated graph. A view and a search are built by the case in the steps Release and Explore, for which the template gives instructions and no code.
 
-Three parts every case needs come as reference code in `tools/`, standard library, `rdflib` and `pyshacl` only. A case runs them, imports their functions or copies them into its `scripts/` and adapts them there.
+Four parts every case needs come as reference code in `tools/`, standard library, `rdflib` and `pyshacl` only. A case runs them, imports their functions or copies them into its `scripts/` and adapts them there.
 
+    python -X utf8 tools/acquire_source.py <plan of the download>.json
     python -X utf8 tools/freeze_snapshot.py freeze register snapshots
     python -X utf8 tools/freeze_snapshot.py node snapshots/<snapshot_id> <manifest checksum> --node <IRI of the snapshot> --out build/snapshot.ttl
     python -X utf8 tools/compute_status.py snapshots/<snapshot_id>/*.ttl build/snapshot.ttl --out build/graph.ttl
     python -X utf8 tools/validate_graph.py build/graph.ttl --out build/validation.json
 
-`freeze_snapshot.py` copies the register into a snapshot with a manifest of SHA-256 checksums, verifies a snapshot against the checksum the case recorded and writes the snapshot node. `compute_status.py` writes the status of every record, claim and rule from the decisions and rules and refuses a graph that breaks the status rule. `validate_graph.py` validates against the shapes, whole or with `--partition-size` in parallel parts for a large graph, and groups the results without judging their cause.
+`acquire_source.py` downloads the files of a source one request at a time, obeys robots.txt, pauses after every response, stops at the first refusal and logs every request with its checksum. `freeze_snapshot.py` copies the register into a snapshot with a manifest of SHA-256 checksums, verifies a snapshot against the checksum the case recorded and writes the snapshot node. `compute_status.py` writes the status of every record, claim and rule from the decisions and rules and refuses a graph that breaks the status rule. `validate_graph.py` validates against the shapes, whole or with `--partition-size` in parallel parts for a large graph, and groups the results without judging their cause.
 
 The checks of the model, the documents and the reference code run from a fresh checkout.
 

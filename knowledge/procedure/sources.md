@@ -8,9 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-09
 language: en
-version: "0.1.0"
+version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, case-files, survey]
 ---
@@ -61,6 +61,20 @@ Routes that gave nothing or failed, and the questions on rights, downloads or ki
 ```
 
 The number of re-checked statements and of entries read in full is set once for the case in `knowledge/case/data.md`. The check role reads each profile against the source for the re-checked statements. A profile is a proposal until the researcher accepts it, and it describes the source on the day of reading.
+
+## Download under fixed rules
+
+The sources of a Findbuch are run by archives, libraries and museums, many of them small, and a case that asks hundreds of them must not cost any of them anything. Every download of a case therefore goes through `tools/acquire_source.py`, and no agent requests a source by another route, with a browser name or in parallel sessions. In the regional case agents fetched lists and inventories by hand without a pause, without reading robots.txt and once under a browser name.
+
+1. Prefer the route that asks least: an export of the whole source, then a harvesting interface such as OAI-PMH, then single requests. Where the provider recommends a route for large amounts, take it.
+2. Write the profile first. The script refuses a source without `knowledge/case/sources/<source_id>.md`, and the profile states the route, the rights and the number of requests the source allows.
+3. Write a plan with the source, a contact address, the pause, the largest number of requests and the requests with their target files, and run it. The script reads robots.txt before the first request to a host and obeys it, sends one request at a time with the pause after every response, also across runs, keeps a file that exists, and stops asking a host after the first refusal, server error or failed connection. It follows no redirect.
+4. A refusal is a result. Record it as a gap with its route, as [below](#record-gaps-with-their-route), and put the question to the institution on the list for the researcher. Nothing is retried under another name, route or address.
+5. Where a source names neither an interface nor terms for its metadata, nothing is downloaded, and the question goes on the same list.
+
+The downloaded files lie in `register/acquisitions/<source_id>/` beside `acquisition-log.json`, which holds for every request its address, time, status, byte count and SHA-256, and the robots.txt as read. A case keeps large downloads out of git and commits the log, as [Case files](case-files.md#where-the-case-lives) describes for restricted material. `python -X utf8 tools/acquire_source.py PLAN.json --dry-run` lists the requests of a plan without making one.
+
+The check role compares the number of requests in the plan with what the profile allows, since the script reads the number from the plan. The researcher decides on every download that needs an account, on every source with unclear rights and on the contact address the client names.
 
 ## Write the selection rule and measure the reach
 
