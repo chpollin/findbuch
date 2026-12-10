@@ -16,7 +16,7 @@ template:
   name: Index template
   version: "0.5"
   url: https://dhcraft.org/Promptotyping/templates/index.md
-related: [project, specification, model, model-method, model-alignment, journal, procedure/overview, procedure/case-files, procedure/scope, procedure/sources, procedure/survey, procedure/freeze, procedure/graph, procedure/checks, procedure/release, procedure/explore, procedure/derive, procedure/human-decisions, procedure/pitfalls, interface-plan]
+related: [project, specification, model, model-method, model-alignment, journal, procedure/overview, procedure/case-files, procedure/scope, procedure/sources, procedure/survey, procedure/freeze, procedure/graph, procedure/checks, procedure/release, procedure/explore, procedure/derive, procedure/human-decisions, procedure/pitfalls, interface-plan, viewer-contract]
 ---
 # Index
 
@@ -32,6 +32,7 @@ This knowledge base holds everything the Findbuch template knows, the model a ca
 | [model-alignment.md](model-alignment.md) | Domain knowledge | Which established term comes closest to each term of the model, and how do they differ? | with every change of `model/core.ttl` |
 | [model-method.md](model-method.md) | Method | How is the model developed and tested, and where do its rules end? | on a change of the tests or the method |
 | [interface-plan.md](interface-plan.md) | Design | Which views does the general viewer offer, for which tasks, and how does it encode proof state and not-knowing? (proposal) | on a change of views, encoding or regime |
+| [viewer-contract.md](viewer-contract.md) | Data contract | What does the projection hold that a case build writes for the viewer, and how is each part derived from the graph? | on a change of `model/viewer.schema.json` or `tools/build_projection.py` |
 | [journal.md](journal.md) | Journal | What is open, and how did the template reach its state? | at the end of every session |
 | [procedure/overview.md](procedure/overview.md) | Procedure | Which kind of case, which roles, which order of steps? | on a change of roles or steps |
 | [procedure/case-files.md](procedure/case-files.md) | Procedure | Where does a case write, and what does each entry hold? | on a change of the case layout |

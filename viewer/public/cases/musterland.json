@@ -1,0 +1,1509 @@
+{
+ "contract": "findbuch-viewer/0.1",
+ "case": {
+  "key": "musterland",
+  "title": "Musterland, Archiv und Briefe",
+  "language": "de",
+  "invented": true,
+  "countUnit": {
+   "key": "https://chpollin.github.io/findbuch#unit-records",
+   "label": "Nachweise"
+  }
+ },
+ "release": "local",
+ "built": "2026-01-25T12:00:00Z",
+ "snapshot": {
+  "frozen": "2026-01-25T12:00:00Z",
+  "checksum": "sha256:0000 (invented)"
+ },
+ "modelVersion": "0.9.1",
+ "levels": [
+  {
+   "key": "https://chpollin.github.io/findbuch#level-holdingGroup",
+   "label": "Bestandsgruppe"
+  },
+  {
+   "key": "https://chpollin.github.io/findbuch#level-holding",
+   "label": "Bestand"
+  },
+  {
+   "key": "https://chpollin.github.io/findbuch#level-part",
+   "label": "Teilbestand"
+  },
+  {
+   "key": "https://chpollin.github.io/findbuch#level-file",
+   "label": "Akte, Band oder Mappe"
+  },
+  {
+   "key": "https://chpollin.github.io/findbuch#level-piece",
+   "label": "Einzelstück"
+  }
+ ],
+ "producers": [
+  {
+   "key": "agent",
+   "kind": "llmAgent",
+   "label": "example-model-1",
+   "version": "sha256:5555 (invented)"
+  },
+  {
+   "key": "parser",
+   "kind": "ruleProgram",
+   "label": null,
+   "version": "sha256:6666 (invented)"
+  },
+  {
+   "key": "expert",
+   "kind": "person",
+   "label": "Archivist, Stadtarchiv Musterstadt",
+   "version": null
+  }
+ ],
+ "holders": [
+  {
+   "key": "archive",
+   "label": "Stadtarchiv Musterstadt",
+   "kind": "node",
+   "place": {
+    "lat": 47.07,
+    "lon": 15.44
+   },
+   "notKnowing": [],
+   "search": "stadtarchiv musterstadt",
+   "counts": {
+    "sources": 2,
+    "byStatement": {
+     "notCounted": 1,
+     "partsOnly": 1
+    },
+    "byStatus": {
+     "proposal": 5
+    }
+   }
+  },
+  {
+   "key": "library",
+   "label": "Musterbibliothek",
+   "kind": "node",
+   "place": null,
+   "notKnowing": [
+    "unplaced"
+   ],
+   "search": "musterbibliothek",
+   "counts": {
+    "sources": 1,
+    "byStatement": {
+     "partlyTaken": 1
+    },
+    "byStatus": {
+     "proposal": 3
+    }
+   }
+  },
+  {
+   "key": "museum",
+   "label": "Museum Musterstadt",
+   "kind": "node",
+   "place": {
+    "lat": 47.81,
+    "lon": 13.04
+   },
+   "notKnowing": [],
+   "search": "museum musterstadt",
+   "counts": {
+    "sources": 1,
+    "byStatement": {
+     "notCounted": 1
+    },
+    "byStatus": {
+     "proposal": 1
+    }
+   }
+  },
+  {
+   "key": "_several",
+   "label": "mehrere Verwahrer",
+   "kind": "several",
+   "place": null,
+   "notKnowing": [],
+   "search": "mehrere verwahrer",
+   "counts": {
+    "sources": 1,
+    "byStatement": {
+     "partlyTaken": 1
+    },
+    "byStatus": {
+     "confirmed": 1,
+     "doubted": 1,
+     "rejected": 1
+    }
+   }
+  },
+  {
+   "key": "_none",
+   "label": "ohne Verwahrer",
+   "kind": "none",
+   "place": null,
+   "notKnowing": [],
+   "search": "ohne verwahrer",
+   "counts": {
+    "sources": 5,
+    "byStatement": {
+     "notChecked": 1,
+     "notCounted": 2,
+     "nothingTaken": 1,
+     "partsOnly": 1
+    },
+    "byStatus": {
+     "confirmed": 1,
+     "proposal": 5
+    }
+   }
+  }
+ ],
+ "sources": [
+  {
+   "key": "imageDb",
+   "title": "Bilddatenbank der Musterbibliothek",
+   "kinds": [
+    "Findmittel"
+   ],
+   "address": null,
+   "holder": "library",
+   "holders": [
+    "library"
+   ],
+   "statement": "partlyTaken",
+   "restricted": false,
+   "search": "bilddatenbank der musterbibliothek findmittel musterbibliothek",
+   "rows": [
+    {
+     "key": "reach1",
+     "kind": "reach",
+     "whole": true,
+     "part": null,
+     "unit": {
+      "key": "unit-decorations",
+      "label": "decorative units"
+     },
+     "taken": 242,
+     "inSource": 211000,
+     "deepestLevel": null,
+     "state": "partlyTaken",
+     "query": null,
+     "notKnowing": "partlyTaken",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "parser",
+      "producerKind": "ruleProgram",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "empty-open",
+     "kind": "gap",
+     "whole": false,
+     "part": {
+      "by": "entity",
+      "label": "Anna Beispiel"
+     },
+     "unit": null,
+     "taken": null,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "notChecked",
+     "query": null,
+     "notKnowing": "notChecked",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "gap-rest",
+     "kind": "gap",
+     "whole": false,
+     "part": {
+      "by": "text",
+      "label": "records after md0900, which the database did not serve"
+     },
+     "unit": null,
+     "taken": null,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "notChecked",
+     "query": null,
+     "notKnowing": "notChecked",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ]
+  },
+  {
+   "key": "edition",
+   "title": "Briefwechsel Beispiel und Muster. Edition",
+   "kinds": [
+    "Edition"
+   ],
+   "address": null,
+   "holder": "_none",
+   "holders": [],
+   "statement": "notCounted",
+   "restricted": false,
+   "search": "briefwechsel beispiel und muster. edition edition",
+   "rows": [
+    {
+     "key": "reach-edition",
+     "kind": "reach",
+     "whole": true,
+     "part": null,
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-records",
+      "label": "Nachweise"
+     },
+     "taken": 4,
+     "inSource": null,
+     "deepestLevel": "https://chpollin.github.io/findbuch#level-piece",
+     "state": "notCounted",
+     "query": null,
+     "notKnowing": "notCounted",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ]
+  },
+  {
+   "key": "dataRepo",
+   "title": "Forschungsdatenrepositorium",
+   "kinds": [],
+   "address": null,
+   "holder": "_none",
+   "holders": [],
+   "statement": "notCounted",
+   "restricted": false,
+   "search": "forschungsdatenrepositorium",
+   "rows": [
+    {
+     "key": "reach-data",
+     "kind": "reach",
+     "whole": true,
+     "part": null,
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-records",
+      "label": "Nachweise"
+     },
+     "taken": 1,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "notCounted",
+     "query": null,
+     "notKnowing": "notCounted",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ]
+  },
+  {
+   "key": "v-union",
+   "title": "Gesamtverzeichnis der Briefe in Musterland",
+   "kinds": [
+    "Bibliographie"
+   ],
+   "address": null,
+   "holder": "_several",
+   "holders": [
+    "library",
+    "museum"
+   ],
+   "statement": "partlyTaken",
+   "restricted": false,
+   "search": "gesamtverzeichnis der briefe in musterland bibliographie musterbibliothek museum musterstadt",
+   "rows": [
+    {
+     "key": "v-reach-union",
+     "kind": "reach",
+     "whole": true,
+     "part": null,
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-records",
+      "label": "Nachweise"
+     },
+     "taken": 2,
+     "inSource": 40,
+     "deepestLevel": null,
+     "state": "partlyTaken",
+     "query": null,
+     "notKnowing": "partlyTaken",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "doubted",
+      "decision": {
+       "verdict": "doubted",
+       "on": "2026-01-23T10:00:00Z",
+       "by": "Archivist, Stadtarchiv Musterstadt"
+      }
+     }
+    },
+    {
+     "key": "v-gap-carl",
+     "kind": "gap",
+     "whole": false,
+     "part": {
+      "by": "entity",
+      "label": "Carl Muster"
+     },
+     "unit": null,
+     "taken": null,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "noResult",
+     "query": "Muster, Karl",
+     "notKnowing": "noResult",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "rejected",
+      "decision": {
+       "verdict": "rejected",
+       "on": "2026-01-23T11:00:00Z",
+       "by": "Archivist, Stadtarchiv Musterstadt"
+      }
+     }
+    },
+    {
+     "key": "v-gap-clippings",
+     "kind": "gap",
+     "whole": false,
+     "part": {
+      "by": "concept",
+      "label": "newspaper clipping"
+     },
+     "unit": null,
+     "taken": null,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "absenceStated",
+     "query": null,
+     "notKnowing": "absenceStated",
+     "restricted": false,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "confirmed",
+      "decision": {
+       "verdict": "confirmed",
+       "on": "2026-01-23T10:30:00Z",
+       "by": "Archivist, Stadtarchiv Musterstadt"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "key": "v-inventory",
+   "title": "Inventar des Museums Musterstadt, Band 2",
+   "kinds": [
+    "Findmittel"
+   ],
+   "address": null,
+   "holder": "_none",
+   "holders": [],
+   "statement": "nothingTaken",
+   "restricted": false,
+   "search": "inventar des museums musterstadt, band 2 findmittel",
+   "rows": [
+    {
+     "key": "v-reach-inventory",
+     "kind": "reach",
+     "whole": true,
+     "part": null,
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-records",
+      "label": "Nachweise"
+     },
+     "taken": 0,
+     "inSource": 340,
+     "deepestLevel": null,
+     "state": "nothingTaken",
+     "query": null,
+     "notKnowing": "nothingTaken",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "expert",
+      "producerKind": "person",
+      "status": "confirmed",
+      "decision": {
+       "verdict": "confirmed",
+       "on": "2026-01-23T09:00:00Z",
+       "by": "Archivist, Stadtarchiv Musterstadt"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "key": "report",
+   "title": "Jahresbericht des Museums Musterstadt",
+   "kinds": [
+    "Bericht oder Studie"
+   ],
+   "address": null,
+   "holder": "museum",
+   "holders": [
+    "museum"
+   ],
+   "statement": "notCounted",
+   "restricted": false,
+   "search": "jahresbericht des museums musterstadt bericht oder studie museum musterstadt",
+   "rows": [
+    {
+     "key": "reach-report",
+     "kind": "reach",
+     "whole": true,
+     "part": null,
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-records",
+      "label": "Nachweise"
+     },
+     "taken": 1,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "notCounted",
+     "query": null,
+     "notKnowing": "notCounted",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ]
+  },
+  {
+   "key": "catalogue",
+   "title": "Katalog Nachlass Anna Beispiel",
+   "kinds": [
+    "Findmittel"
+   ],
+   "address": "https://example.org/catalogue/nl12",
+   "holder": "archive",
+   "holders": [
+    "archive"
+   ],
+   "statement": "partsOnly",
+   "restricted": false,
+   "search": "katalog nachlass anna beispiel findmittel stadtarchiv musterstadt",
+   "rows": [
+    {
+     "key": "empty-cv",
+     "kind": "gap",
+     "whole": false,
+     "part": {
+      "by": "record",
+      "label": "2/2, 2/2. Lebenslauf, selbstverfasst, 1878?, Fotokopie"
+     },
+     "unit": null,
+     "taken": null,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "noResult",
+     "query": null,
+     "notKnowing": "noResult",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "empty-stated",
+     "kind": "gap",
+     "whole": false,
+     "part": {
+      "by": "concept",
+      "label": "letter"
+     },
+     "unit": null,
+     "taken": null,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "absenceStated",
+     "query": null,
+     "notKnowing": "absenceStated",
+     "restricted": false,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "reach3",
+     "kind": "reach",
+     "whole": false,
+     "part": {
+      "by": "record",
+      "label": "NL 12, Nachlass Anna Beispiel"
+     },
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-records",
+      "label": "Nachweise"
+     },
+     "taken": 54,
+     "inSource": 55,
+     "deepestLevel": "https://chpollin.github.io/findbuch#level-piece",
+     "state": "partlyTaken",
+     "query": null,
+     "notKnowing": "partlyTaken",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ]
+  },
+  {
+   "key": "portal",
+   "title": "Kulturportal Musterland",
+   "kinds": [
+    "Aggregator"
+   ],
+   "address": null,
+   "holder": "archive",
+   "holders": [
+    "archive"
+   ],
+   "statement": "notCounted",
+   "restricted": false,
+   "search": "kulturportal musterland aggregator stadtarchiv musterstadt",
+   "rows": [
+    {
+     "key": "reach-portal",
+     "kind": "reach",
+     "whole": true,
+     "part": null,
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-records",
+      "label": "Nachweise"
+     },
+     "taken": 2,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "notCounted",
+     "query": null,
+     "notKnowing": "notCounted",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "empty-search",
+     "kind": "gap",
+     "whole": false,
+     "part": {
+      "by": "entity",
+      "label": "Anna Beispiel"
+     },
+     "unit": null,
+     "taken": null,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "noResult",
+     "query": "Beispiel, Anna",
+     "notKnowing": "noResult",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ]
+  },
+  {
+   "key": "parish",
+   "title": "Pfarrarchiv Musterdorf",
+   "kinds": [
+    "Platzhalter für die Findmittel einer Einrichtung"
+   ],
+   "address": null,
+   "holder": "_none",
+   "holders": [],
+   "statement": "notChecked",
+   "restricted": false,
+   "search": "pfarrarchiv musterdorf platzhalter fuer die findmittel einer einrichtung",
+   "rows": [
+    {
+     "key": "empty-parish",
+     "kind": "gap",
+     "whole": true,
+     "part": null,
+     "unit": null,
+     "taken": null,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "notChecked",
+     "query": null,
+     "notKnowing": "notChecked",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ]
+  },
+  {
+   "key": "workIndex",
+   "title": "Verzeichnis erzählender Quellen",
+   "kinds": [
+    "Bibliographie"
+   ],
+   "address": null,
+   "holder": "_none",
+   "holders": [],
+   "statement": "partsOnly",
+   "restricted": false,
+   "search": "verzeichnis erzaehlender quellen bibliographie",
+   "rows": [
+    {
+     "key": "empty-forms",
+     "kind": "gap",
+     "whole": false,
+     "part": {
+      "by": "concept",
+      "label": "Form einer Repräsentation"
+     },
+     "unit": null,
+     "taken": null,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "notChecked",
+     "query": null,
+     "notKnowing": "notChecked",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "reach2",
+     "kind": "reach",
+     "whole": false,
+     "part": {
+      "by": "text",
+      "label": "register of persons"
+     },
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-records",
+      "label": "Nachweise"
+     },
+     "taken": 12,
+     "inSource": null,
+     "deepestLevel": null,
+     "state": "notCounted",
+     "query": null,
+     "notKnowing": "notCounted",
+     "restricted": false,
+     "proof": {
+      "asserter": "survey",
+      "producer": "parser",
+      "producerKind": "ruleProgram",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "key": "r-clipping",
+   "source": "catalogue",
+   "label": "2/3. Zeitungsausschnitt über einen Vortrag von Carl Muster, vor 1900, gesperrt",
+   "identifier": "2/3",
+   "level": "https://chpollin.github.io/findbuch#level-piece",
+   "within": "r-estate",
+   "holders": [
+    "archive"
+   ],
+   "selection": "considered",
+   "datings": [
+    {
+     "key": "d-clipping",
+     "earliest": null,
+     "latest": "1899",
+     "precision": null,
+     "inferredBySource": false,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "2/3 2/3. zeitungsausschnitt ueber einen vortrag von carl muster, vor 1900, gesperrt"
+  },
+  {
+   "key": "r-copy",
+   "source": "catalogue",
+   "label": "2/4. Carl Muster an Anna Beispiel, [1895], spätere Abschrift",
+   "identifier": "2/4",
+   "level": "https://chpollin.github.io/findbuch#level-piece",
+   "within": "r-estate",
+   "holders": [
+    "archive"
+   ],
+   "selection": "selected",
+   "datings": [
+    {
+     "key": "d-copy",
+     "earliest": "1895",
+     "latest": "1895",
+     "precision": null,
+     "inferredBySource": true,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "2/4 2/4. carl muster an anna beispiel, [1895], spaetere abschrift"
+  },
+  {
+   "key": "r-cv",
+   "source": "catalogue",
+   "label": "2/2. Lebenslauf, selbstverfasst, 1878?, Fotokopie",
+   "identifier": "2/2",
+   "level": "https://chpollin.github.io/findbuch#level-piece",
+   "within": "r-estate",
+   "holders": [
+    "archive"
+   ],
+   "selection": "selected",
+   "datings": [
+    {
+     "key": "d-cv",
+     "earliest": "1878",
+     "latest": "1878",
+     "precision": "uncertain",
+     "inferredBySource": false,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "2/2 2/2. lebenslauf, selbstverfasst, 1878?, fotokopie"
+  },
+  {
+   "key": "r-dataset",
+   "source": "dataRepo",
+   "label": "Annotated corpus, including the Vita Mustermundi",
+   "identifier": "10.0000/example",
+   "level": null,
+   "within": null,
+   "holders": [],
+   "selection": "selected",
+   "datings": [],
+   "quantities": [],
+   "notKnowing": [
+    "undated"
+   ],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "10.0000/example annotated corpus, including the vita mustermundi"
+  },
+  {
+   "key": "r-draft",
+   "source": "catalogue",
+   "label": "2/1. Carl Muster an Anna Beispiel, 31. Mai 1892, Entwurf",
+   "identifier": "2/1",
+   "level": "https://chpollin.github.io/findbuch#level-piece",
+   "within": "r-estate",
+   "holders": [
+    "archive"
+   ],
+   "selection": "selected",
+   "datings": [
+    {
+     "key": "d-draft",
+     "earliest": "1892-05-31",
+     "latest": "1892-05-31",
+     "precision": null,
+     "inferredBySource": false,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "2/1 2/1. carl muster an anna beispiel, 31. mai 1892, entwurf"
+  },
+  {
+   "key": "r-ed-section",
+   "source": "edition",
+   "label": "II. Briefe aus dem Nachlass",
+   "identifier": null,
+   "level": "https://chpollin.github.io/findbuch#level-part",
+   "within": null,
+   "holders": [],
+   "selection": null,
+   "datings": [],
+   "quantities": [],
+   "notKnowing": [
+    "undated"
+   ],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "ii. briefe aus dem nachlass"
+  },
+  {
+   "key": "r-estate",
+   "source": "catalogue",
+   "label": "Nachlass Anna Beispiel",
+   "identifier": "NL 12",
+   "level": "https://chpollin.github.io/findbuch#level-holding",
+   "within": null,
+   "holders": [
+    "archive"
+   ],
+   "selection": "selected",
+   "datings": [
+    {
+     "key": "d-estate",
+     "earliest": "1880",
+     "latest": "1925",
+     "precision": null,
+     "inferredBySource": false,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [
+    {
+     "key": "q-stated",
+     "value": 53.0,
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-pieces",
+      "label": "Stück"
+     },
+     "precision": null,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "nl 12 nachlass anna beispiel"
+  },
+  {
+   "key": "r-estate-ed",
+   "source": "edition",
+   "label": "Der Nachlass Anna Beispiel liegt im Stadtarchiv Musterstadt unter der Signatur NL 12. Er enthält etwa 20 Briefe von Car…",
+   "identifier": null,
+   "level": null,
+   "within": null,
+   "holders": [],
+   "selection": "selected",
+   "datings": [],
+   "quantities": [
+    {
+     "key": "q-ed-letters",
+     "value": 20.0,
+     "unit": {
+      "key": "https://chpollin.github.io/findbuch#unit-pieces",
+      "label": "Stück"
+     },
+     "precision": "approximate",
+     "refersTo": "letters of Carl Muster",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "notKnowing": [
+    "undated"
+   ],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "der nachlass anna beispiel liegt im stadtarchiv musterstadt unter der signatur nl 12. er enthaelt etwa 20 briefe von car…"
+  },
+  {
+   "key": "r-estate-portal",
+   "source": "portal",
+   "label": "Nachlass Anna Beispiel",
+   "identifier": "NL 12",
+   "level": null,
+   "within": null,
+   "holders": [
+    "archive"
+   ],
+   "selection": "selected",
+   "datings": [],
+   "quantities": [],
+   "notKnowing": [
+    "undated"
+   ],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "nl 12 nachlass anna beispiel"
+  },
+  {
+   "key": "r-letter-cat",
+   "source": "catalogue",
+   "label": "2/17. Anna Beispiel an Carl Muster, 3. Mai 1921",
+   "identifier": "2/17",
+   "level": "https://chpollin.github.io/findbuch#level-piece",
+   "within": "r-estate",
+   "holders": [
+    "archive"
+   ],
+   "selection": "selected",
+   "datings": [
+    {
+     "key": "d-letter",
+     "earliest": "1921-05-03",
+     "latest": "1921-05-03",
+     "precision": null,
+     "inferredBySource": false,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "2/17 2/17. anna beispiel an carl muster, 3. mai 1921"
+  },
+  {
+   "key": "r-letter-ed",
+   "source": "edition",
+   "label": "17. Anna Beispiel an Carl Muster, Musterstadt, 3. Mai 1921. Poststempel 4. Mai 1921",
+   "identifier": "Nr. 17",
+   "level": null,
+   "within": "r-ed-section",
+   "holders": [],
+   "selection": "selected",
+   "datings": [
+    {
+     "key": "d-postmark",
+     "earliest": "1921-05-04",
+     "latest": "1921-05-04",
+     "precision": null,
+     "inferredBySource": false,
+     "refersTo": "postmark",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "nr. 17 17. anna beispiel an carl muster, musterstadt, 3. mai 1921. poststempel 4. mai 1921"
+  },
+  {
+   "key": "r-letter-portal",
+   "source": "portal",
+   "label": "Brief, Anna Beispiel an Carl Muster",
+   "identifier": "0410",
+   "level": null,
+   "within": null,
+   "holders": [
+    "archive"
+   ],
+   "selection": "selected",
+   "datings": [],
+   "quantities": [],
+   "notKnowing": [
+    "undated"
+   ],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "0410 brief, anna beispiel an carl muster"
+  },
+  {
+   "key": "r-miniature",
+   "source": "imageDb",
+   "label": "Mustermund. Dekoreinheit, p. 280",
+   "identifier": "md0001",
+   "level": null,
+   "within": null,
+   "holders": [
+    "library"
+   ],
+   "selection": "selected",
+   "datings": [],
+   "quantities": [],
+   "notKnowing": [
+    "undated"
+   ],
+   "proof": {
+    "asserter": null,
+    "producer": "parser",
+    "producerKind": "ruleProgram",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "md0001 mustermund. dekoreinheit, p. 280"
+  },
+  {
+   "key": "r-register-carl",
+   "source": "edition",
+   "label": "Muster, Carl (Normdatei p-300)",
+   "identifier": null,
+   "level": null,
+   "within": null,
+   "holders": [],
+   "selection": null,
+   "datings": [],
+   "quantities": [],
+   "notKnowing": [
+    "undated"
+   ],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "muster, carl (normdatei p-300)"
+  },
+  {
+   "key": "r-report",
+   "source": "report",
+   "label": "Brief von Carl Muster an Anna Beispiel",
+   "identifier": "Mu/0001",
+   "level": null,
+   "within": null,
+   "holders": [
+    "museum"
+   ],
+   "selection": "selected",
+   "datings": [
+    {
+     "key": "d-report",
+     "earliest": "1892",
+     "latest": "1892",
+     "precision": null,
+     "inferredBySource": false,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "mu/0001 brief von carl muster an anna beispiel"
+  },
+  {
+   "key": "r-union-14",
+   "source": "v-union",
+   "label": "Brief von Anna Beispiel an das Museum",
+   "identifier": "14",
+   "level": "https://chpollin.github.io/findbuch#level-piece",
+   "within": null,
+   "holders": [
+    "museum"
+   ],
+   "selection": "selected",
+   "datings": [
+    {
+     "key": "d-union-14",
+     "earliest": "1910",
+     "latest": "1910",
+     "precision": "approximate",
+     "inferredBySource": false,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "14 brief von anna beispiel an das museum"
+  },
+  {
+   "key": "r-union-31",
+   "source": "v-union",
+   "label": "Brief von Carl Muster an die Bibliothek",
+   "identifier": "31",
+   "level": "https://chpollin.github.io/findbuch#level-piece",
+   "within": null,
+   "holders": [
+    "library"
+   ],
+   "selection": "selected",
+   "datings": [],
+   "quantities": [],
+   "notKnowing": [
+    "undated"
+   ],
+   "proof": {
+    "asserter": null,
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "31 brief von carl muster an die bibliothek"
+  },
+  {
+   "key": "r-work",
+   "source": "workIndex",
+   "label": "Admonitio Mustermundi",
+   "identifier": "/werk/0001",
+   "level": null,
+   "within": null,
+   "holders": [],
+   "selection": "selected",
+   "datings": [
+    {
+     "key": "d-work",
+     "earliest": "1150",
+     "latest": "1150",
+     "precision": "approximate",
+     "inferredBySource": false,
+     "refersTo": null,
+     "proof": {
+      "asserter": "source",
+      "producer": "parser",
+      "producerKind": "ruleProgram",
+      "status": "confirmedByRule",
+      "decision": null
+     }
+    }
+   ],
+   "quantities": [],
+   "notKnowing": [],
+   "proof": {
+    "asserter": null,
+    "producer": "parser",
+    "producerKind": "ruleProgram",
+    "status": "proposal",
+    "decision": null
+   },
+   "search": "/werk/0001 admonitio mustermundi"
+  }
+ ],
+ "links": [
+  {
+   "key": "copy1",
+   "kind": "copy",
+   "records": [
+    "r-estate",
+    "r-estate-portal"
+   ],
+   "whole": null,
+   "original": "r-estate",
+   "proof": {
+    "asserter": "survey",
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   }
+  },
+  {
+   "key": "part1",
+   "kind": "partOf",
+   "records": [
+    "r-estate",
+    "r-letter-portal"
+   ],
+   "whole": "r-estate",
+   "original": null,
+   "proof": {
+    "asserter": "survey",
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   }
+  },
+  {
+   "key": "same1",
+   "kind": "sameThing",
+   "records": [
+    "r-draft",
+    "r-report"
+   ],
+   "whole": null,
+   "original": null,
+   "proof": {
+    "asserter": "survey",
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "rejected",
+    "decision": {
+     "verdict": "rejected",
+     "on": "2026-01-21T09:00:00Z",
+     "by": "Archivist, Stadtarchiv Musterstadt"
+    }
+   }
+  },
+  {
+   "key": "same2",
+   "kind": "sameThing",
+   "records": [
+    "r-letter-cat",
+    "r-letter-ed",
+    "r-letter-portal"
+   ],
+   "whole": null,
+   "original": null,
+   "proof": {
+    "asserter": "survey",
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "confirmed",
+    "decision": {
+     "verdict": "confirmed",
+     "on": "2026-01-20T14:00:00Z",
+     "by": "Archivist, Stadtarchiv Musterstadt"
+    }
+   }
+  },
+  {
+   "key": "text1",
+   "kind": "sameText",
+   "records": [
+    "r-draft",
+    "r-report"
+   ],
+   "whole": null,
+   "original": null,
+   "proof": {
+    "asserter": "survey",
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "proposal",
+    "decision": null
+   }
+  },
+  {
+   "key": "unit1",
+   "kind": "sameThing",
+   "records": [
+    "r-estate",
+    "r-estate-ed"
+   ],
+   "whole": null,
+   "original": null,
+   "proof": {
+    "asserter": "survey",
+    "producer": "agent",
+    "producerKind": "llmAgent",
+    "status": "confirmed",
+    "decision": {
+     "verdict": "confirmed",
+     "on": "2026-01-21T10:30:00Z",
+     "by": "Archivist, Stadtarchiv Musterstadt"
+    }
+   }
+  }
+ ]
+}

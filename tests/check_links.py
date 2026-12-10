@@ -3,9 +3,9 @@
 # ///
 """Check that every relative link and anchor in the Markdown files of the repository resolves.
 
-Data flow: every *.md file outside .git is read, fenced code blocks and inline code are skipped, and
-each inline link or image [text](target "title") whose target is no URL is resolved against the linking
-file. The target file must exist with the exact case of every path component, as on a case-sensitive file
+Data flow: every *.md file outside .git and outside installed packages in node_modules is read, fenced code
+blocks and inline code are skipped, and each inline link or image [text](target "title") whose target is no URL
+is resolved against the linking file. The target file must exist with the exact case of every path component, as on a case-sensitive file
 system such as the one GitHub serves from, and an anchor must match a heading of the target as GitHub derives
 it: lower case, the text of inline code kept and its backticks dropped, punctuation except hyphens and
 underscores removed, spaces turned into hyphens, and a repeated heading numbered -1, -2 and so on.
@@ -64,7 +64,7 @@ def _exists_exactly(target: Path) -> bool:
 
 
 def main() -> int:
-    files = sorted(p for p in ROOT.rglob("*.md") if ".git" not in p.parts)
+    files = sorted(p for p in ROOT.rglob("*.md") if not {".git", "node_modules"} & set(p.parts))
     errors, checked = [], 0
     for path in files:
         for line in _unfenced(path.read_text(encoding="utf-8")):

@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chpollin.github.io/findbuch/viewer.schema.json",
+  "title": "Projection of a Findbuch case graph for the viewer",
+  "description": "The JSON a case build writes from its graph and the viewer reads. Every relation, status, state and count is computed by the build, so that the viewer computes none. knowledge/viewer-contract.md explains each field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "case", "release", "built", "snapshot", "modelVersion", "levels", "producers", "holders", "sources", "records", "links"],
+  "properties": {
+    "contract": { "const": "findbuch-viewer/0.1" },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "title", "language", "invented", "countUnit"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "title": { "$ref": "#/$defs/text" },
+        "language": { "enum": ["de", "en"] },
+        "invented": { "type": "boolean" },
+        "countUnit": { "$ref": "#/$defs/term" }
+      }
+    },
+    "release": { "enum": ["local", "public"] },
+    "built": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frozen", "checksum"],
+      "properties": {
+        "frozen": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+        "checksum": { "type": ["string", "null"] }
+      }
+    },
+    "modelVersion": { "type": "string" },
+    "levels": { "type": "array", "items": { "$ref": "#/$defs/term" } },
+    "producers": { "type": "array", "items": { "$ref": "#/$defs/producer" } },
+    "holders": { "type": "array", "items": { "$ref": "#/$defs/holder" } },
+    "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
+    "records": { "type": "array", "items": { "$ref": "#/$defs/record" } },
+    "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+  },
+  "$defs": {
+    "key": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "pattern": "\\S" },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label"],
+      "properties": { "key": { "$ref": "#/$defs/key" }, "label": { "$ref": "#/$defs/text" } }
+    },
+    "status": { "enum": ["proposal", "confirmed", "confirmedByRule", "doubted", "rejected"] },
+    "producerKind": { "enum": ["llmAgent", "ruleProgram", "person"] },
+    "precision": { "enum": ["exact", "approximate", "uncertain", "lowerBound", "upperBound"] },
+    "notKnowing": {
+      "description": "The closed list of kinds of not-knowing. notListed and noHolderStatement lie outside the graph and are never the value of an item.",
+      "enum": ["absenceStated", "noResult", "notChecked", "partlyTaken", "notCounted", "nothingTaken", "undated", "unplaced", "notListed", "noHolderStatement"]
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asserter", "producer", "producerKind", "status", "decision"],
+      "properties": {
+        "asserter": { "enum": ["source", "survey", null] },
+        "producer": { "type": ["string", "null"] },
+        "producerKind": { "anyOf": [{ "$ref": "#/$defs/producerKind" }, { "type": "null" }] },
+        "status": { "$ref": "#/$defs/status" },
+        "decision": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["verdict", "on", "by"],
+              "properties": {
+                "verdict": { "enum": ["confirmed", "doubted", "rejected"] },
+                "on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+                "by": { "type": ["string", "null"] }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "label", "version"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "kind": { "$ref": "#/$defs/producerKind" },
+        "label": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] }
+      }
+    },
+    "holder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "kind", "place", "notKnowing", "search", "counts"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/text" },
+        "kind": { "enum": ["node", "several", "none"] },
+        "place": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["lat", "lon"],
+              "properties": {
+                "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+                "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+              }
+            }
+          ]
+        },
+        "notKnowing": { "type": "array", "items": { "const": "unplaced" }, "maxItems": 1 },
+        "search": { "type": "string" },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sources", "byStatement", "byStatus"],
+          "properties": {
+            "sources": { "type": "integer", "minimum": 0 },
+            "byStatement": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } },
+            "byStatus": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "title", "kinds", "address", "holder", "holders", "statement", "restricted", "search", "rows"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "title": { "type": ["string", "null"] },
+        "kinds": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "address": { "type": ["string", "null"], "pattern": "^https?://" },
+        "holder": { "$ref": "#/$defs/key" },
+        "holders": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+        "statement": { "enum": ["complete", "partlyTaken", "nothingTaken", "notCounted", "notChecked", "partsOnly", "noStatement"] },
+        "restricted": { "type": "boolean" },
+        "search": { "type": "string" },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "whole", "part", "unit", "taken", "inSource", "deepestLevel", "state", "query", "notKnowing", "restricted", "proof"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "kind": { "enum": ["reach", "gap"] },
+        "whole": { "type": "boolean" },
+        "part": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["by", "label"],
+              "properties": {
+                "by": { "enum": ["record", "text", "entity", "concept"] },
+                "label": { "$ref": "#/$defs/text" }
+              }
+            }
+          ]
+        },
+        "unit": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/term" }] },
+        "taken": { "type": ["integer", "null"], "minimum": 0 },
+        "inSource": { "type": ["integer", "null"], "minimum": 0 },
+        "deepestLevel": { "type": ["string", "null"] },
+        "state": { "enum": ["complete", "partlyTaken", "nothingTaken", "notCounted", "notChecked", "noResult", "absenceStated"] },
+        "query": { "type": ["string", "null"] },
+        "notKnowing": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/notKnowing" }] },
+        "restricted": { "type": "boolean" },
+        "proof": { "$ref": "#/$defs/proof" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "reach" } } },
+          "then": {
+            "properties": {
+              "unit": { "$ref": "#/$defs/term" },
+              "taken": { "type": "integer" },
+              "state": { "enum": ["complete", "partlyTaken", "nothingTaken", "notCounted"] }
+            }
+          },
+          "else": {
+            "properties": {
+              "unit": { "type": "null" },
+              "taken": { "type": "null" },
+              "inSource": { "type": "null" },
+              "state": { "enum": ["notChecked", "noResult", "absenceStated"] }
+            }
+          }
+        }
+      ]
+    },
+    "dating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "earliest", "latest", "precision", "inferredBySource", "refersTo", "proof"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "earliest": { "type": ["string", "null"] },
+        "latest": { "type": ["string", "null"] },
+        "precision": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/precision" }] },
+        "inferredBySource": { "type": "boolean" },
+        "refersTo": { "type": ["string", "null"] },
+        "proof": { "$ref": "#/$defs/proof" }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value", "unit", "precision", "refersTo", "proof"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "value": { "type": "number" },
+        "unit": { "$ref": "#/$defs/term" },
+        "precision": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/precision" }] },
+        "refersTo": { "type": ["string", "null"] },
+        "proof": { "$ref": "#/$defs/proof" }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "source", "label", "identifier", "level", "within", "holders", "selection", "datings", "quantities", "notKnowing", "proof", "search"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "source": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/text" },
+        "identifier": { "type": ["string", "null"] },
+        "level": { "type": ["string", "null"] },
+        "within": { "type": ["string", "null"] },
+        "holders": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+        "selection": { "enum": ["selected", "considered", null] },
+        "datings": { "type": "array", "items": { "$ref": "#/$defs/dating" } },
+        "quantities": { "type": "array", "items": { "$ref": "#/$defs/quantity" } },
+        "notKnowing": { "type": "array", "items": { "const": "undated" }, "maxItems": 1 },
+        "proof": { "$ref": "#/$defs/proof" },
+        "search": { "type": "string" }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "records", "whole", "original", "proof"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "kind": { "enum": ["sameThing", "sameText", "copy", "partOf"] },
+        "records": { "type": "array", "items": { "$ref": "#/$defs/key" }, "minItems": 2 },
+        "whole": { "type": ["string", "null"] },
+        "original": { "type": ["string", "null"] },
+        "proof": { "$ref": "#/$defs/proof" }
+      }
+    }
+  }
+}

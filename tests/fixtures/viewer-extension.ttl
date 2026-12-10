@@ -1,0 +1,94 @@
+# Extension of the test fixture for the viewer, draft 0.9.1 of the model. Every institution, record, identifier, number
+# and coordinate is invented. It is read together with example.ttl and never alone, and it adds only what the first
+# slice of the viewer needs beyond the fixture (knowledge/interface-plan.md, First worked slice), so that every status,
+# every producer kind and every kind of not-knowing the graph can hold occurs on a mark of the landscape:
+# - a reach of nothing taken from a counted source, produced and confirmed by a person,
+# - a source with records of two holders, whose reach is partly taken and doubted by a person,
+# - a gap absence stated confirmed by a person and a gap searched without result rejected by a person,
+# - a dated and an undated record, and holders with and without a place.
+# The statuses are the built state, as in example.ttl, and follow from the decisions below.
+
+@prefix findbuch: <https://chpollin.github.io/findbuch#> .
+@prefix ex:      <https://example.org/case/> .
+@prefix schema:  <https://schema.org/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# Places of two holders. The library has none, so it stands among the holders without a place.
+
+ex:archive schema:latitude 47.07 ; schema:longitude 15.44 .
+ex:museum  schema:latitude 47.81 ; schema:longitude 13.04 .
+
+# A rule a person stated for counting an inventory.
+
+ex:countRule a findbuch:Rule ; findbuch:status findbuch:status-confirmed ; findbuch:producedBy ex:expert ;
+    findbuch:ruleText "Count the numbered entries of the inventory and take those that name a letter." .
+ex:v-dec1 a findbuch:Decision ; findbuch:decides ex:countRule ; findbuch:verdict findbuch:status-confirmed ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-23T08:00:00Z"^^xsd:dateTime ;
+    findbuch:answer "The rule counts what the inventory numbers." .
+
+# The inventory of the museum. A person counted its entries and found no letter in it, and confirmed that count.
+
+ex:v-inventory a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-findingAid ; dcterms:title "Inventar des Museums Musterstadt, Band 2" .
+ex:v-reach-inventory a findbuch:Reach ; findbuch:inSource ex:v-inventory ; findbuch:byRule ex:countRule ;
+    findbuch:unit findbuch:unit-records ; findbuch:entriesInSource 340 ; findbuch:entriesTaken 0 ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:expert ; findbuch:status findbuch:status-confirmed .
+ex:v-dec2 a findbuch:Decision ; findbuch:decides ex:v-reach-inventory ; findbuch:verdict findbuch:status-confirmed ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-23T09:00:00Z"^^xsd:dateTime ;
+    findbuch:answer "Volume 2 holds no letter." .
+
+# A union list names material of the museum and of the library. The survey took two of its forty entries, and an
+# archivist doubts the reach, since the list may count a letter twice. The list itself states that it holds no
+# newspaper clippings, which the archivist confirmed. A search of the list for a person gave no result, and the archivist
+# rejected that gap, since the list was searched under a wrong name form.
+
+ex:p-v1 a findbuch:PlaceOfEvidence ; findbuch:inSource ex:v-union ; findbuch:locator "Nr. 14" ; findbuch:readOn "2026-01-11"^^xsd:date .
+ex:p-v2 a findbuch:PlaceOfEvidence ; findbuch:inSource ex:v-union ; findbuch:locator "Nr. 31" ; findbuch:readOn "2026-01-11"^^xsd:date .
+ex:p-v3 a findbuch:PlaceOfEvidence ; findbuch:inSource ex:v-union ; findbuch:locator "Vorbemerkung" ; findbuch:readOn "2026-01-11"^^xsd:date .
+
+ex:v-union a findbuch:Source ; findbuch:sourceKind findbuch:sourceKind-bibliography ; dcterms:title "Gesamtverzeichnis der Briefe in Musterland" .
+
+ex:r-union-14 a findbuch:Record ; findbuch:inSource ex:v-union ; findbuch:selectionState findbuch:selectionState-selected ;
+    dcterms:identifier "14" ; dcterms:title "Brief von Anna Beispiel an das Museum" ; dcterms:date "um 1910" ;
+    findbuch:holderText "Museum Musterstadt" ; findbuch:level findbuch:level-piece ;
+    findbuch:quote "14. Brief von Anna Beispiel an das Museum, um 1910. Museum Musterstadt" ;
+    findbuch:evidence ex:p-v1 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:d-union-14 a findbuch:Dating ; findbuch:ofRecord ex:r-union-14 ; findbuch:fromField dcterms:date ; findbuch:quote "um 1910" ;
+    findbuch:earliest "1910"^^xsd:gYear ; findbuch:latest "1910"^^xsd:gYear ; findbuch:precision findbuch:precision-approximate ;
+    findbuch:evidence ex:p-v1 ; findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:st-union-14 a findbuch:Connection ; findbuch:ofRecord ex:r-union-14 ; findbuch:fromField findbuch:holderText ; findbuch:quote "Museum Musterstadt" ;
+    findbuch:entity ex:museum ; findbuch:role findbuch:role-holder ;
+    findbuch:basis findbuch:basis-field ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p-v1 ;
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+
+ex:r-union-31 a findbuch:Record ; findbuch:inSource ex:v-union ; findbuch:selectionState findbuch:selectionState-selected ;
+    dcterms:identifier "31" ; dcterms:title "Brief von Carl Muster an die Bibliothek" ;
+    findbuch:holderText "Musterbibliothek" ; findbuch:level findbuch:level-piece ;
+    findbuch:quote "31. Brief von Carl Muster an die Bibliothek, ohne Datum. Musterbibliothek" ;
+    findbuch:evidence ex:p-v2 ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+ex:st-union-31 a findbuch:Connection ; findbuch:ofRecord ex:r-union-31 ; findbuch:fromField findbuch:holderText ; findbuch:quote "Musterbibliothek" ;
+    findbuch:entity ex:library ; findbuch:role findbuch:role-holder ;
+    findbuch:basis findbuch:basis-field ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p-v2 ;
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+
+ex:v-reach-union a findbuch:Reach ; findbuch:inSource ex:v-union ; findbuch:byRule ex:readAll ;
+    findbuch:unit findbuch:unit-records ; findbuch:entriesInSource 40 ; findbuch:entriesTaken 2 ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-doubted .
+ex:v-dec3 a findbuch:Decision ; findbuch:decides ex:v-reach-union ; findbuch:verdict findbuch:status-doubted ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-23T10:00:00Z"^^xsd:dateTime ;
+    findbuch:question "Does the list hold forty distinct letters?" ;
+    findbuch:answer "Entries 14 and 15 may describe the same letter." .
+
+ex:v-gap-clippings a findbuch:Gap ; findbuch:inSource ex:v-union ; findbuch:concerns ex:objectKind-clipping ;
+    findbuch:gapKind findbuch:gapKind-absenceStated ; findbuch:quote "Zeitungsausschnitte sind nicht verzeichnet." ; findbuch:evidence ex:p-v3 ;
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-confirmed .
+ex:v-dec4 a findbuch:Decision ; findbuch:decides ex:v-gap-clippings ; findbuch:verdict findbuch:status-confirmed ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-23T10:30:00Z"^^xsd:dateTime ;
+    findbuch:answer "The preliminary note says so." .
+
+ex:v-gap-carl a findbuch:Gap ; findbuch:inSource ex:v-union ; findbuch:entity ex:carl ;
+    findbuch:gapKind findbuch:gapKind-noResult ; findbuch:query "Muster, Karl" ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-rejected .
+ex:v-dec5 a findbuch:Decision ; findbuch:decides ex:v-gap-carl ; findbuch:verdict findbuch:status-rejected ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-23T11:00:00Z"^^xsd:dateTime ;
+    findbuch:answer "The list writes the name with a C, and record 31 names him." .
