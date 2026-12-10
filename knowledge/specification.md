@@ -8,16 +8,16 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-10
 language: en
-version: "0.5.1"
+version: "0.5.2"
 model-version: "0.9.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Specification template
   version: "0.3"
   url: https://dhcraft.org/Promptotyping/templates/specification.md
-related: [project, model, model-alignment, model-method]
+related: [project, model, model-alignment, model-method, viewer-contract]
 ---
 # Specification of the Findbuch model
 
@@ -28,6 +28,8 @@ This document states what draft 0.9.1 of the model is for and which questions it
 The model lets a case record what metadata sources say about archival, library and museum material, so that people can search what is documented where and judge how far each entry can be relied on. It is made for exchanging and mapping data and for guiding the agents that build a case.
 
 In scope are sources, the records captured from them, the claims derived from records, the links between records, digital representations, and everything the survey says about its own work, meaning who produced an entry, which rule selected it, who decided it, what was not checked and how much of a source was taken. Out of scope are the originals themselves, the internal structure of an image manifest or a container file, facts about persons such as dates of life, and the editing of texts.
+
+The template also holds a general viewer in `viewer/`, which draws the projection of a case graph as a landscape, a table and a detail. Its data is fixed in the [viewer contract](viewer-contract.md), its views in the [interface plan](interface-plan.md) and its marks in the [design document](design.md).
 
 The users are researchers who look for material on a person, subject or place, archivists, librarians and curators who check entries against their own finding aids, LLM agents and programs that build, check and extend a case, and people who build a search or a view on top of the graph.
 

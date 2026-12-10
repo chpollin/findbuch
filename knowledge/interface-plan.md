@@ -10,13 +10,13 @@ status: draft
 created: 2026-12-10
 updated: 2026-12-10
 language: en
-version: "0.1.0"
+version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
-related: [project, model, specification, procedure/explore, procedure/release, journal]
+related: [project, model, specification, procedure/explore, procedure/release, journal, viewer-contract, design]
 ---
 # Interface plan
 
-This plan describes a general Findbuch viewer, a static page that reads the projection of any case graph written in the [model](model.md) and turns it into a coordinated set of views. Every part of it is a proposal of an LLM (Large Language Model) agent for the researcher's acceptance. Nothing here is decided until the researcher accepts it, and no view is built from it before that. The plan follows the nested model (Munzner, 2009), the what-why-how abstraction (Munzner, 2014), the task typology of Brehmer and Munzner (2013) and the design study methodology (Sedlmair et al., 2012). Its form follows the interface plan of the house rules for frontend work.
+This plan describes a general Findbuch viewer, a static page that reads the projection of any case graph written in the [model](model.md) and turns it into a coordinated set of views. Every part of it is a proposal of an LLM (Large Language Model) agent for the researcher's acceptance. Nothing here is decided until the researcher accepts it. The decisions taken so far stand under [Decisions and open questions](#decisions-and-open-questions), and the first slice is built for the researcher's review. The plan follows the nested model (Munzner, 2009), the what-why-how abstraction (Munzner, 2014), the task typology of Brehmer and Munzner (2013) and the design study methodology (Sedlmair et al., 2012). Its form follows the interface plan of the house rules for frontend work.
 
 The viewer has two uses. It is the reading surface of every case, as [explore](procedure/explore.md) requires, and it opens an online talk on 28 January 2027 to staff of Austrian museums, many from small houses, as a demonstration of what LLM agents in an AI harness can build. The second use raises the visual ambition. It does not change which tasks the views serve, because a demonstration that misstates what the graph knows would contradict the talk's own argument about labelled machine output.
 
@@ -304,13 +304,15 @@ Approval of a demonstration is no validation (Sedlmair et al., 2012), and a reac
 2. Usage scenarios with three to five persons from the personas, a registrar and a provenance researcher first, working on their own institution's material in the museums case, with think-aloud and a critique question on what the view gets wrong. This tests the hypothesized personas and tasks T4 and T7 before further views are built on them.
 3. The case researcher's own use in the archive and letters case, recorded in the journal as a judgement in the researcher's words.
 
-## Open questions for the researcher
+## Decisions and open questions
 
-1. Should the model gain a provenance event and a gap in the history of a thing as claims the survey derives, so that the thing track can draw transfers? Recommendation yes, as a later model version, because the provenance personas need the difference between a survey gap and a gap in the history, and the viewer can draw it honestly only from the graph.
-2. Should the regime of the viewer be Vite with TypeScript, moving the regional view into it? Recommendation yes, for the reasons above.
-3. Should the talk show the museums case or the invented fixture of the archive and letters case? Recommendation the museums case, because it is open data from the audience's own institutions, provided its survey has holdings by then, and the fixture otherwise.
-4. Should the space-time cube stay out of the first release? Recommendation yes, keeping it as an option for the archive and letters case once records carry place and date of writing.
-5. Should bridges of persons and places wait until local nodes across cases are modelled? Recommendation yes.
+The researcher decided four of the five questions of this plan on 10 December 2026.
+
+1. A provenance event and a gap in the history of a thing come in a later model version. Until then, the thing track draws only holder statements.
+2. The viewer uses Vite with TypeScript, and the regional Depot view moves into it as the landscape. The first slice stands in `viewer/`, its data in the [viewer contract](viewer-contract.md) and its marks in the [design document](design.md).
+3. Still open: should the talk show the museums case or the invented fixture of the archive and letters case? Recommendation the museums case, because it is open data from the audience's own institutions, provided its survey has holdings by then, and the fixture otherwise.
+4. The space-time cube stays out of the first release.
+5. Bridges of persons and places wait until local nodes across cases are modelled.
 
 ## Sources
 

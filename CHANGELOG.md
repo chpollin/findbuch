@@ -14,6 +14,8 @@ Reference code. `tools/` holds three single-file scripts that every case needs, 
 
 `tests/check_status.py`, `tests/check_snapshot.py` and `tests/check_validate.py` check them on the fixture and on invented data.
 
+Viewer. `tools/build_projection.py` writes the projection JSON of a built case graph for the viewer and validates it against `model/viewer.schema.json`, whose contract [viewer-contract.md](knowledge/viewer-contract.md) describes. `tests/fixtures/viewer-extension.ttl` extends the fixture so that every status, producer kind and kind of not-knowing occurs, and `tests/check_projection.py` checks build, schema and fixture. `viewer/` holds the first slice of the general viewer, a landscape with table and detail, built with Vite and TypeScript, with its own unit checks and an acceptance script.
+
 Downloads. `tools/acquire_source.py`, standard library only, is the one route by which a case downloads from a source. It refuses a source without a profile, names itself with a contact address, reads and obeys robots.txt, sends one request at a time with a pause after every response, keeps a file that exists, follows no redirect, closes a host after the first refusal, server error or failed connection, and logs every request with status, byte count and SHA-256. [Sources](knowledge/procedure/sources.md#download-under-fixed-rules) states the rules, and `tests/check_acquire.py` checks them against a server on the same machine.
 
 ## Model draft 0.9.1, 2026-12-06

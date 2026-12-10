@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: active
 created: 2026-12-05
-updated: 2026-12-09
+updated: 2026-12-10
 language: en
 version: "0.2.3"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -29,7 +29,11 @@ This journal records what is open in the template and how it reached its state. 
 - Candidate scenario for a later draft, reach. A reach holds several things at once, the coverage of the survey, the depth to which the source describes, entry counts the source states and in one reference case the state of evaluation as a note, and both reference cases stretched it, with frequencies of chants in an index and with counts of a holding's entries without a total. A later draft could separate what the survey took from what the source states about itself.
 - Candidate scenario for a later draft, times. The shapes test the written form of a time, UTC with Z, and compare times as strings, which forces every consumer to switch off literal normalisation in rdflib. A comparison by value would remove that.
 - Candidate scenario for a later draft, properties whose meaning depends on the class. `findbuch:refersTo`, `findbuch:ofRecord`, `findbuch:checksum` and `findbuch:byRule` mean different things on different classes, and most corrections of the last drafts lay there.
-- Candidate scenario for a later draft, reference code for view and search. The template ships reference code for snapshot, status and validation in `tools/`, and none for a projection, a view or a search, which every case still writes anew. Neither reference case has yet run the code in `tools/` on its own data.
+- Candidate scenario for a later draft, reference code for search. The template now ships a projection build (`tools/build_projection.py`) and a viewer (`viewer/`), and no search on the graph, which every case still writes anew. Neither reference case has yet run the code in `tools/` on its own data.
+- The first slice of the viewer, the landscape with table and detail on the invented fixture, waits for the researcher's screen review and confirmation of its mark language before further views are built on it. Local preview: `npm run build` and `npm run preview` in `viewer/`.
+- Open design points of the slice, in [design.md](design.md#fresh-reader-findings-on-the-first-slice-10-december-2026): one source of 211,000 entries sets the scale of the landscape, the labels of small plates crowd, status plates and floor slots look alike at legend size, and the table has no key of its own.
+- To decide by the researcher: whether the talk on 28 January 2027 shows the museums case or the invented fixture ([interface plan](interface-plan.md#decisions-and-open-questions)), and whether and where the viewer is published, since the Pages workflow builds only the specification.
+- Labels of the fixture that the viewer shows in a German page come in English only, among them the kind of object newspaper clipping and the unit decorative units, because the fixture gives them no German label.
 - Candidate scenario for a later draft, completeness. Completeness as users ask for it in US-08 is not modelled. The model records how deep a source describes a holding as the deepest level of a reach, and how completely it describes the holding goes into `skos:note` and cannot be filtered.
 - To weigh by the researcher: a core field for the shelfmark as the source gives it, which the fixture keeps as a field of the case; a core role author beside the roles of letters, which the fixture keeps as a case role; the order of records under one parent, which the model does not record.
 - To decide by the maintainer, listed in [model-method.md](model-method.md#versions-and-publication): the creator as an address and German definitions.
@@ -39,6 +43,17 @@ This journal records what is open in the template and how it reached its state. 
 - The alignment beyond PROV-O and the SKOS documentation properties rests on ISAD(G) and EDM 5.2.8 read in full, on summaries of the other standards fetched at their sources and on older partial readings, and no person with knowledge of these vocabularies has checked it. No export into them exists.
 
 ## Entries
+
+### 2026-12-10 Viewer contract and first slice of the viewer
+
+- Trigger: the interface plan, whose regime, cube, bridges and provenance questions the researcher decided on 10 December 2026.
+- Decided: a projection JSON as the only input of the viewer, with its contract `findbuch-viewer/0.1` in `model/viewer.schema.json` and [viewer-contract.md](viewer-contract.md). The build derives holders by FR-27, the state of every reach and gap, the proof state with the latest decision of a person, the kinds of not-knowing and normalised search fields, and refuses a graph without computed statuses.
+- Decided: the fixture extension `tests/fixtures/viewer-extension.ttl` adds places, a source with nothing taken, a source with several holders, a stated absence, a rejected search, a doubted reach, a person as producer and a dating confirmed by rule, so that every status, producer kind and kind of not-knowing occurs.
+- Decided: the viewer in `viewer/` with Vite, TypeScript and bundled Three.js, the landscape with table and detail as first slice, status by texture, survey state by form and producer by glyph ([design.md](design.md)). The fragment keys of the regional Depot view still resolve. The viewer is not part of the Pages build.
+- Rejected: full schema validation in the browser, since the build validates and the page checks contract version and keys only.
+- Corrected after two fresh-reader tests: status marks that shared the square of the rule program, legend marks too alike, proof lines without verbs, a narrow layout widened by the legend, labels outside the figure.
+- Changed: tools/build_projection.py, model/viewer.schema.json, tests/check_projection.py, tests/fixtures/viewer-extension.ttl, viewer/, knowledge/viewer-contract.md, knowledge/design.md, knowledge/interface-plan.md, tests/check_links.py, which now skips installed packages.
+- Evidence: `tests/check_projection.py` passes and fails when a projected state is changed. `npm run accept` compares the scene and table with the projection, 508 of 508 checks, and fails when a slot form is swapped. The density check passes at both widths for the landscape, the detail, the table, and the table with detail.
 
 ### 2026-12-09 Reference code for downloads under fixed rules
 

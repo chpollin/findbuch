@@ -64,7 +64,9 @@ def _exists_exactly(target: Path) -> bool:
 
 
 def main() -> int:
-    files = sorted(p for p in ROOT.rglob("*.md") if not {".git", "node_modules"} & set(p.parts))
+    files = sorted(
+        p for p in ROOT.rglob("*.md") if not {".git", "node_modules"} & set(p.parts)
+    )
     errors, checked = [], 0
     for path in files:
         for line in _unfenced(path.read_text(encoding="utf-8")):

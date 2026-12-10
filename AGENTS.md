@@ -41,5 +41,6 @@ No person with subject knowledge has validated the model or the procedure, and t
 Before dependent steps, check the available tools, runtimes and connections, and name the checks that were not run.
 
 - Tests of the template, one at a time: `python -X utf8 tests/check_example.py`, `check_questions.py`, `check_context.py`, `check_snippets.py`, `check_definitions.py`, `check_links.py`, `check_spec.py`, `check_status.py`, `check_snapshot.py`, `check_validate.py`, `check_acquire.py`, `check_projection.py`, as `tests/README.md` describes. They run before every commit that changes `model/`, `knowledge/`, `tests/` or `tools/`.
+- Checks of the viewer, from `viewer/` after `npm ci`: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` and `npm run accept`, as `viewer/README.md` describes. They run before every commit that changes `viewer/`, and `tests/check_projection.py` runs too when the projection or its schema changes.
 - The specification page is built with `python -X utf8 tools/build_spec.py` into `_site/`, which git ignores, and published by `.github/workflows/pages.yml`, which runs only in the template repository. Nothing from `knowledge/` enters it.
 - Text files use UTF-8 and line feed as line ending, fixed in `.gitattributes`.
