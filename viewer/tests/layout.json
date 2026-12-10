@@ -1,0 +1,9 @@
+{
+  "scope": "body",
+  "rows": ".top > *, #legend > li",
+  "figure": "#scene canvas",
+  "limits": {
+    "wide": { "maxRowsBeforeFigure": 1, "maxFigureTopPx": 70, "minFigureWidthPercent": 95, "minFigureHeightPx": 640 },
+    "narrow": { "maxRowsBeforeFigure": 9, "maxFigureTopPx": 300, "minFigureWidthPercent": 95, "minFigureHeightPx": 400 }
+  }
+}
