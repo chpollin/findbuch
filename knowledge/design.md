@@ -68,6 +68,16 @@ The floor plan depends on the data. When a holder has a place, placed holders st
 
 The density check of the repository `pruefansicht` runs with the profile `work`. `viewer/tests/layout.json` holds the row and figure limits: at 1280 px at most one row before the figure, the figure top at 70 px or higher, at least 95 percent width and 640 px height; at 360 px at most nine rows, the figure top at 300 px or higher, at least 95 percent width and 400 px height. The landscape, the open detail, the table and the table with the detail were each within the limits at both widths on 10 December 2026.
 
+## Shared token set
+
+Status: proposal under review since 11 December 2026. The three cases are meant to show the same attributes in the same way. The proposal keeps the mark language above and adds three things.
+
+- One file `tokens.css` holds every value in three tiers, primitive values, semantic roles named after the value lists of the model, and component tokens. A script generates `tokens.json` in the Design Tokens Community Group format 2025.10 and stops when a value falls below its contrast or distance threshold.
+- The entity kinds person, family, body, place and subject get a hue each, always with their own sign and word, in the detail, the table and network views, and never on the marks of the landscape.
+- Content an LLM produced gets a filled violet four-point sparkle with the fixed word KI, or AI in English. The sparkle replaces the triangle, because the triangle was distinct from circle and square but meant nothing. It marks content only and never a button that starts an AI action.
+
+The proposal is shown in `design-book/`, a local review page that is not part of the published site. The general reasoning is the vault note „Designsystem mit semantischen Tokens“. Open decisions are whether interfaces say KI-erzeugt or keep the vault label AI-erzeugt, whether the check mark for human verification stays beside the status texture that already records a person's decision, and whether role words and definitions are generated from the SKOS labels of `model/core.ttl`.
+
 ## Operator feedback
 
 ### Landscape of the regional Depot view
@@ -96,6 +106,20 @@ The second reader read the coverage correctly from the table but not from the la
 - **The labels of small plates crowd.** They overlap one another and the marks, and the label of the large plate stands at its far front corner instead of near the tower.
 - **The plate textures look alike.** At legend size the status plates and the floor slots of without result and stated absence read as one family of rhombi.
 - **The table has no key.** Its producer glyphs are explained only by the legend of the landscape.
+
+### Design books for the shared token set, 11 December 2026
+
+Three variants of a design book were built independently and then merged. The researcher's feedback applies to all interfaces of the family.
+
+| Date | Feedback | Yardstick rule | Status |
+|---|---|---|---|
+| 2026-12-11 | „Warum sind hier so viele horizontale Linien? Die gefallen mir eigentlich fast nie.“ | 12, tightened the same day | addressed: sections and short lists are separated by spacing, a table keeps at most a header rule |
+| 2026-12-11 | Heading, sign and a code name below it are too dense and restless, the eye is not guided (paraphrase) | 1 and 20 | addressed: one line per entry, sign plus word, role names only in tooltips and the annex |
+| 2026-12-11 | „Warum ein Dreieck KI ist, macht keinen Sinn“ | none | addressed: sparkle plus the word KI |
+| 2026-12-11 | Colours and icons go in the right direction and can be refined (paraphrase) | none | addressed: lightness spread and one pictogram family on a 16-unit grid |
+| 2026-12-11 | Think the interface bilingual, use hover and tooltips where they make sense (paraphrase) | none | in progress: labels from the model, language switch, linked highlighting |
+
+All three variants failed to fit the legend with all groups into one row at 1280 px. The merged page sets it in two aligned rows and lets each group scroll sideways at 360 px, with KI first.
 
 ## Sources
 
