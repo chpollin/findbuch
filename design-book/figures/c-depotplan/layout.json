@@ -1,0 +1,9 @@
+{
+  "scope": "main",
+  "rows": ".top > *, .legend-row",
+  "figure": "#plan svg",
+  "limits": {
+    "wide": { "maxRowsBeforeFigure": 4, "maxFigureTopPx": 130, "minFigureWidthPercent": 95, "minFigureHeightPx": 240 },
+    "narrow": { "maxRowsBeforeFigure": 9, "maxFigureTopPx": 260, "minFigureWidthPercent": 95, "minFigureHeightPx": 450 }
+  }
+}

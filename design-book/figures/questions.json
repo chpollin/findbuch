@@ -1,0 +1,141 @@
+{
+  "case": "musterland",
+  "unit": "source part (a reach or gap row of a source)",
+  "parts": 18,
+  "sources": 10,
+  "questions": {
+    "decide": {
+      "question": "Where must a person still decide?",
+      "answer": "15 of 18 source parts are open",
+      "byStatus": {
+        "proposal": 14,
+        "doubted": 1,
+        "rejected": 1,
+        "confirmed": 2
+      },
+      "first": [
+        {
+          "source": "Gesamtverzeichnis der Briefe in Musterland",
+          "part": "whole source",
+          "status": "doubted"
+        }
+      ],
+      "sourcesWithOpenParts": [
+        "Bilddatenbank der Musterbibliothek",
+        "Briefwechsel Beispiel und Muster. Edition",
+        "Forschungsdatenrepositorium",
+        "Gesamtverzeichnis der Briefe in Musterland",
+        "Jahresbericht des Museums Musterstadt",
+        "Katalog Nachlass Anna Beispiel",
+        "Kulturportal Musterland",
+        "Pfarrarchiv Musterdorf",
+        "Verzeichnis erzählender Quellen"
+      ]
+    },
+    "completeness": {
+      "question": "How completely is a source gathered, and where is that unknown?",
+      "answer": "size unknown for 5 sources, 14 parts carry a kind of not-knowing",
+      "knownShares": [
+        {
+          "source": "Inventar des Museums Musterstadt, Band 2",
+          "taken": 0,
+          "inSource": 340,
+          "share": 0.0
+        },
+        {
+          "source": "Bilddatenbank der Musterbibliothek",
+          "taken": 242,
+          "inSource": 211000,
+          "share": 0.0011
+        },
+        {
+          "source": "Gesamtverzeichnis der Briefe in Musterland",
+          "taken": 2,
+          "inSource": 40,
+          "share": 0.05
+        },
+        {
+          "source": "Katalog Nachlass Anna Beispiel",
+          "taken": 54,
+          "inSource": 55,
+          "share": 0.9818
+        }
+      ],
+      "unknownSize": [
+        "Briefwechsel Beispiel und Muster. Edition",
+        "Forschungsdatenrepositorium",
+        "Jahresbericht des Museums Musterstadt",
+        "Kulturportal Musterland",
+        "Verzeichnis erzählender Quellen"
+      ],
+      "notKnowing": {
+        "notCounted": [
+          "Briefwechsel Beispiel und Muster. Edition: whole source",
+          "Forschungsdatenrepositorium: whole source",
+          "Jahresbericht des Museums Musterstadt: whole source",
+          "Kulturportal Musterland: whole source",
+          "Verzeichnis erzählender Quellen: register of persons"
+        ],
+        "notChecked": [
+          "Bilddatenbank der Musterbibliothek: Anna Beispiel",
+          "Bilddatenbank der Musterbibliothek: records after md0900, which the database did not serve",
+          "Pfarrarchiv Musterdorf: whole source",
+          "Verzeichnis erzählender Quellen: Form einer Repräsentation"
+        ],
+        "noResult": [
+          "Gesamtverzeichnis der Briefe in Musterland: Carl Muster",
+          "Katalog Nachlass Anna Beispiel: 2/2, 2/2. Lebenslauf, selbstverfasst, 1878?, Fotokopie",
+          "Kulturportal Musterland: Anna Beispiel"
+        ],
+        "absenceStated": [
+          "Gesamtverzeichnis der Briefe in Musterland: newspaper clipping",
+          "Katalog Nachlass Anna Beispiel: letter"
+        ]
+      }
+    },
+    "producers": {
+      "question": "Who produced a claim, and who confirmed it?",
+      "answer": "14 of 18 parts are undecided; producer kinds {'ruleProgram': 2, 'llmAgent': 15, 'person': 1}",
+      "byProducerKind": {
+        "ruleProgram": 2,
+        "llmAgent": 15,
+        "person": 1
+      },
+      "decisions": [
+        {
+          "source": "Gesamtverzeichnis der Briefe in Musterland",
+          "part": "whole source",
+          "verdict": "doubted",
+          "by": "Archivist, Stadtarchiv Musterstadt",
+          "on": "2026-01-23"
+        },
+        {
+          "source": "Gesamtverzeichnis der Briefe in Musterland",
+          "part": "Carl Muster",
+          "verdict": "rejected",
+          "by": "Archivist, Stadtarchiv Musterstadt",
+          "on": "2026-01-23"
+        },
+        {
+          "source": "Gesamtverzeichnis der Briefe in Musterland",
+          "part": "newspaper clipping",
+          "verdict": "confirmed",
+          "by": "Archivist, Stadtarchiv Musterstadt",
+          "on": "2026-01-23"
+        },
+        {
+          "source": "Inventar des Museums Musterstadt, Band 2",
+          "part": "whole source",
+          "verdict": "confirmed",
+          "by": "Archivist, Stadtarchiv Musterstadt",
+          "on": "2026-01-23"
+        }
+      ]
+    },
+    "parties": {
+      "question": "Which parties occur in which sources?",
+      "answer": "not answerable from the projection, which lists no parties",
+      "answerable": false
+    }
+  }
+}

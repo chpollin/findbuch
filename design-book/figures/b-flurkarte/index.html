@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de" data-mode="light" data-ai-hue="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>Flurkarte der Erhebung</title>
+    <link rel="stylesheet" href="../../../design/tokens.css" />
+    <link rel="stylesheet" href="flurkarte.css" />
+    <script defer src="flurkarte.js"></script>
+  </head>
+  <body>
+    <!-- Variant B of the main figure, a plot map. Local review artefact of the design book, never served on a public
+         site. Every visible text comes from flurkarte.js or from design/labels.json. -->
+    <header class="head">
+      <h1><span id="title">Flurkarte der Erhebung</span> <span class="head-case" id="case-name"></span></h1>
+      <div class="switches">
+        <div class="switch-group" id="case-switch" role="group"></div>
+        <button type="button" class="toggle" id="toggle-lang" lang="en">English</button>
+      </div>
+    </header>
+
+    <main>
+      <p class="load-error" id="load-error" role="alert" hidden></p>
+      <noscript><p class="load-error">Ohne JavaScript bleibt diese Seite leer.</p></noscript>
+      <div class="legend" id="legend" role="group"></div>
+      <figure class="map-figure" id="figure">
+        <svg id="map" role="group"></svg>
+        <figcaption class="caption" id="caption"></figcaption>
+      </figure>
+      <div class="register-wrap" id="register-wrap" tabindex="0" role="region">
+        <table class="register" id="register"></table>
+      </div>
+    </main>
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+  </body>
+</html>

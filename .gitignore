@@ -1,3 +1,6 @@
 # Local build of the specification site, written by tools/build_spec.py.
 _site/
 __pycache__/
+
+# Stress cases of the design-book figures, reproduced by the make_stress or generate_stress script beside each.
+design-book/figures/*/stress.json

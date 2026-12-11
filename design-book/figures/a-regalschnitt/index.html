@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de" data-mode="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>Erfassungsstand der Quellen</title>
+    <!-- The token set is imported, never copied. -->
+    <link rel="stylesheet" href="../../../design/tokens.css" />
+    <link rel="stylesheet" href="regal.css" />
+    <script defer src="regal.js"></script>
+  </head>
+  <body>
+    <!-- Figure variant A of the design book, shelf section with a review bar. Local review artefact, never served on a
+         public site. Every text in an element with data-t comes from the dictionary in regal.js. -->
+    <header class="head">
+      <h1><span data-t="title">Erfassungsstand der Quellen</span> <span class="head-case" id="case-line"></span></h1>
+      <div class="switches" role="group" data-t-label="display" aria-label="Darstellung">
+        <button type="button" class="toggle" id="case-musterland" aria-pressed="true" data-t="caseMusterland">Musterland</button>
+        <button type="button" class="toggle" id="case-stress" aria-pressed="false" data-t="caseStress">Belastungsprobe</button>
+        <button type="button" class="toggle" id="toggle-lang" lang="en" data-t="otherLanguage">English</button>
+      </div>
+    </header>
+
+    <main>
+      <p class="load-error" id="load-error" role="alert" hidden></p>
+      <noscript><p class="load-error">Ohne JavaScript bleibt diese Seite leer.</p></noscript>
+
+      <section class="work" id="work" data-t-label="work" aria-label="Arbeitsleiste und Regalschnitt">
+        <div class="bar" id="bar" role="group" data-t-label="barLabel" aria-label="Arbeitsleiste, Legende und Filter"></div>
+        <div class="shelf-wrap" id="shelf-wrap">
+          <table class="shelf" id="shelf"></table>
+        </div>
+      </section>
+    </main>
+
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+  </body>
+</html>

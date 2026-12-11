@@ -1,0 +1,1067 @@
+@layer tokens, reset, base, layout, components, review;
+
+/* Sections, groups and list lines are separated by spacing, alignment and type. A line stands only where a boundary
+   must be understood: the header rule of a table, the dashed edge of the holder group without a floor, and the
+   outline of a pressed or focused control (yardstick rule 12). */
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body,
+  h1,
+  h2,
+  p,
+  ul,
+  figure {
+    margin: 0;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--surface-ground);
+  }
+  body {
+    font-family: var(--font-text);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--text-ink);
+    background: var(--surface-ground);
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  code {
+    font-family: var(--font-code);
+    font-size: 0.86em;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer layout {
+  body {
+    padding: 1.25rem 1.5rem 4rem;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block-end: 1.25rem;
+  }
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .figure {
+    min-inline-size: 0;
+  }
+  .below {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 2rem;
+    align-items: start;
+    padding-block-start: 2.5rem;
+  }
+  .roles,
+  .perception {
+    padding-block-start: 6rem;
+  }
+  .roles-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+    padding-block-start: 1.25rem;
+  }
+  .specimen {
+    position: sticky;
+    top: 1.5rem;
+  }
+  /* The annex is set apart by a larger gap and a smaller, quieter type size. */
+  .annex {
+    padding-block-start: 9rem;
+    font-size: 0.8125rem;
+  }
+
+  @media (width < 64rem) {
+    body {
+      padding: 0.75rem 0.75rem 3rem;
+    }
+    .head {
+      padding-block-end: 0.75rem;
+    }
+    .below,
+    .roles-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* On a narrow screen the detail follows the figure directly, where a choice in the figure is made. */
+    .detail {
+      order: -1;
+    }
+    .specimen {
+      position: static;
+    }
+    .roles,
+    .perception {
+      padding-block-start: 4rem;
+    }
+    .annex {
+      padding-block-start: 6rem;
+    }
+  }
+}
+
+@layer components {
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  .head-case {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  h2 {
+    font-size: 1.0625rem;
+    font-weight: 650;
+  }
+  .lead {
+    max-inline-size: 48rem;
+    padding-block: 0.5rem 1.25rem;
+    color: var(--text-muted);
+  }
+  .quiet {
+    color: var(--text-muted);
+  }
+  .load-error,
+  .error-sample {
+    color: var(--feedback-error);
+  }
+
+  /* Display switches: one segmented row of three buttons. A pressed switch is a selection and carries the accent. */
+  .switches {
+    display: flex;
+    font-size: 0.8125rem;
+  }
+  .toggle {
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--surface-hairline);
+    background: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toggle + .toggle {
+    margin-inline-start: -1px;
+  }
+  .toggle:first-child {
+    border-start-start-radius: var(--chip-radius);
+    border-end-start-radius: var(--chip-radius);
+  }
+  .toggle:last-child {
+    border-start-end-radius: var(--chip-radius);
+    border-end-end-radius: var(--chip-radius);
+  }
+  .toggle[aria-pressed="true"] {
+    position: relative;
+  }
+  @media (width < 48rem) {
+    .toggle {
+      padding-inline: 0.45rem;
+    }
+  }
+  .toggle[aria-pressed="true"] {
+    border-color: var(--interaction-accent);
+    background: var(--interaction-accent-soft);
+    color: var(--interaction-accent);
+  }
+
+  /* Signs. One family: size from the component tier, colour from the role tokens through these classes, so a sign
+     looks the same in legend, landscape, table, detail and specimen. */
+  .sign {
+    inline-size: var(--legend-sign);
+    block-size: var(--legend-sign);
+    flex: none;
+    overflow: visible;
+    vertical-align: -0.15em;
+  }
+  .patterns {
+    position: absolute;
+  }
+  .g-solid {
+    fill: var(--survey-mark);
+  }
+  .g-hollow {
+    fill: none;
+    stroke: var(--survey-hollow);
+    stroke-width: 1.5;
+  }
+  .g-hollow.is-rejected {
+    stroke-dasharray: 2 1.5;
+  }
+  .g-cap {
+    fill: none;
+    stroke: var(--survey-mark);
+    stroke-width: 1.5;
+    stroke-dasharray: 0.01 2.6;
+    stroke-linecap: round;
+  }
+  .g-wire {
+    fill: none;
+    stroke: var(--survey-hollow);
+    stroke-width: 1;
+  }
+  .g-line,
+  .g-check,
+  .g-query {
+    fill: none;
+    stroke: var(--survey-mark);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .g-check {
+    stroke: var(--review-human-verified);
+  }
+  .g-query {
+    stroke: var(--status-mark);
+    stroke-width: 1.25;
+  }
+  .g-query-big {
+    stroke-width: 1.5;
+  }
+  .t-confirmed {
+    fill: var(--status-mark);
+  }
+  .t-proposal {
+    fill: url(#hatch);
+    stroke: var(--status-mark);
+    stroke-width: 1;
+  }
+  .t-doubted {
+    fill: url(#hatch-light);
+    stroke: var(--status-light);
+    stroke-width: 1;
+  }
+  .t-rejected {
+    fill: none;
+    stroke: var(--status-mark);
+    stroke-width: 1;
+    stroke-dasharray: 2 1.5;
+  }
+  .hatch-line {
+    stroke: var(--status-mark);
+    stroke-width: 1;
+  }
+  .hatch-line.hatch-light {
+    stroke: var(--status-light);
+    stroke-width: 0.8;
+  }
+  .glyph circle.g-line,
+  .glyph rect.g-line {
+    stroke: var(--producer-person);
+  }
+  .g-ai {
+    fill: var(--producer-llm-agent);
+  }
+  .g-even {
+    fill-rule: evenodd;
+  }
+  .entity {
+    fill: var(--entity-colour);
+  }
+  .entity-person,
+  .chip-person {
+    --entity-colour: var(--entity-person);
+    --entity-tint: var(--entity-person-tint);
+  }
+  .entity-family,
+  .chip-family {
+    --entity-colour: var(--entity-family);
+    --entity-tint: var(--entity-family-tint);
+  }
+  .entity-body,
+  .chip-body {
+    --entity-colour: var(--entity-body);
+    --entity-tint: var(--entity-body-tint);
+  }
+  .entity-place,
+  .chip-place {
+    --entity-colour: var(--entity-place);
+    --entity-tint: var(--entity-place-tint);
+  }
+  .entity-subject,
+  .chip-subject {
+    --entity-colour: var(--entity-subject);
+    --entity-tint: var(--entity-subject-tint);
+  }
+  /* An entity chip: the sign in its hue on the tint of its kind, the word beside it in ink. */
+  .chip {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+    flex: none;
+    border-radius: var(--chip-radius);
+    background: var(--entity-tint);
+  }
+  .chip .sign {
+    inline-size: 0.95rem;
+    block-size: 0.95rem;
+  }
+  /* The fixed pairing of sparkle and word KI. The word has its own darker text value. */
+  .ki {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .ki-word {
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    color: var(--legend-ki-word);
+  }
+  .signed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+
+  /* Legend and filter: one control. At 1280 px two aligned rows; each row holds two groups, and the group names
+     form a column of their own so that the entries of both rows start on one line. */
+  .legend-host {
+    position: relative;
+    padding-block-end: 1.6rem;
+  }
+  /* Two rows at 1280 px: survey with origin, status with parties. A break element ends the first row, and each row
+     spreads its two groups to both edges. */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.25rem;
+    font-size: 0.8125rem;
+  }
+  .legend-break {
+    flex-basis: 100%;
+  }
+  .legend-group {
+    display: grid;
+    grid-template-columns: 4.25rem repeat(6, max-content);
+    column-gap: 0.6rem;
+    align-items: center;
+  }
+  .legend-group:nth-child(even) {
+    grid-template-columns: 4.25rem repeat(5, max-content);
+  }
+  .legend-name {
+    color: var(--text-muted);
+  }
+  @media (width >= 80rem) {
+    body {
+      padding-inline: 1.25rem;
+    }
+  }
+  .entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.15rem;
+    border: 1px solid transparent;
+    border-radius: var(--chip-radius);
+    background: none;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .entry .chip {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+  }
+  .entry:hover {
+    border-color: var(--surface-hairline);
+  }
+  .entry[aria-pressed="true"],
+  .entry-sample {
+    border-color: var(--interaction-accent);
+    background: var(--interaction-accent-soft);
+  }
+  /* The count of the pressed entry stands in the band below the bar, under its entry, so pressing moves nothing. A
+     tooltip in the band covers it for as long as it is open. */
+  .legend-count {
+    position: absolute;
+    color: var(--interaction-accent);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    line-height: 1.35;
+    padding-block: 0.15rem;
+    white-space: nowrap;
+  }
+  .legend-host:has(> .legend-tip:not([hidden])) > .legend-count {
+    visibility: hidden;
+  }
+  /* The legend tooltip opens in the band below the bar, so it never covers the bar or the figure. */
+  .legend-tip,
+  .tip {
+    position: absolute;
+    z-index: 10;
+    max-inline-size: 40rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: var(--chip-radius);
+    background: var(--tooltip-ground);
+    color: var(--tooltip-ink);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    pointer-events: none;
+  }
+  .tip {
+    max-inline-size: 20rem;
+  }
+  /* The legend tooltip is one line inside the reserved band and never reaches the figure. */
+  .legend-tip {
+    max-inline-size: 100%;
+    padding-block: 0.15rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (width < 80rem) {
+    .legend {
+      justify-content: start;
+    }
+    .legend-break {
+      display: none;
+    }
+  }
+  /* On a phone each group is one row that scrolls sideways without a visible scrollbar and fades at its right edge
+     to say so; the band for the tooltip grows to two lines. */
+  @media (width < 48rem) {
+    .legend {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.15rem;
+    }
+    .legend-group,
+    .legend-group:nth-child(even) {
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px;
+      mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+    }
+    .legend-group::-webkit-scrollbar {
+      display: none;
+    }
+    .legend-name {
+      flex: none;
+      inline-size: 4.75rem;
+    }
+    .legend-host {
+      padding-block-end: 1.6rem;
+    }
+  }
+
+  /* Landscape. Holders stand as quiet tonal floors without a frame; only the group without a holder, which has no
+     floor, shows a dashed edge, because that boundary carries its meaning. */
+  .figure svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+  .figure-note {
+    margin-block-start: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  .plate-floor {
+    fill: var(--surface-plate);
+  }
+  .plate-none .plate-floor {
+    fill: none;
+    stroke: var(--surface-plate-edge);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+  }
+  .plate-label {
+    font: 600 13px var(--font-text);
+    fill: var(--text-ink);
+  }
+  .plot-label {
+    font: 12px var(--font-text);
+    fill: var(--text-muted);
+    text-anchor: middle;
+  }
+  .plot-step {
+    font-size: 11px;
+  }
+  .plot {
+    cursor: pointer;
+    outline: none;
+  }
+  .plot-hit {
+    fill: transparent;
+    stroke: none;
+  }
+  .plot.is-selected .plot-hit {
+    stroke: var(--interaction-accent);
+    stroke-width: 1.5;
+  }
+  .plot:focus-visible .plot-hit {
+    stroke: var(--focus-ring);
+    stroke-width: 2.5;
+  }
+  .plot:hover .plot-label,
+  .plot.is-selected .plot-label {
+    fill: var(--interaction-accent);
+  }
+  .column.is-dimmed,
+  .plot.is-dimmed .plot-label {
+    opacity: var(--figure-dimmed);
+  }
+
+  /* Table. The scroll box keeps a gutter below the last row, so a scrollbar never lies over content. */
+  .table-wrap {
+    overflow-x: auto;
+    padding-block-end: 0.75rem;
+  }
+  .rows,
+  .vision,
+  .annex-table {
+    border-collapse: collapse;
+    inline-size: 100%;
+    font-size: 0.8125rem;
+  }
+  .rows th,
+  .rows td,
+  .vision th,
+  .vision td,
+  .annex-table th,
+  .annex-table td {
+    padding: 0.25rem 0.7rem 0.25rem 0;
+    text-align: start;
+    vertical-align: middle;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .rows thead th,
+  .vision thead th,
+  .annex-table thead th {
+    color: var(--text-muted);
+    padding-block-end: 0.4rem;
+    border-block-end: 1px solid var(--surface-hairline);
+  }
+  .rows tbody tr:first-child > *,
+  .vision tbody tr:first-child > *,
+  .annex-table tbody tr:first-child > * {
+    padding-block-start: 0.6rem;
+  }
+  .rows .num,
+  .vision .num {
+    text-align: end;
+  }
+  .rows td.part {
+    white-space: nowrap;
+  }
+  .rows thead th {
+    vertical-align: bottom;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .rows thead th.num {
+    max-inline-size: 5.5rem;
+  }
+  .rows thead .illustration {
+    margin-inline-start: 0;
+  }
+  #head-producer {
+    max-inline-size: 9rem;
+  }
+  #head-producer .tipped {
+    white-space: nowrap;
+  }
+  .rows .sign-cell .tipped {
+    display: flex;
+  }
+  #head-producer .tipped {
+    vertical-align: middle;
+  }
+  .rows tr.group th {
+    padding-block-start: 1.1rem;
+  }
+  .rows tbody:first-of-type tr.group th {
+    padding-block-start: 0.6rem;
+  }
+  .source-link {
+    border: 0;
+    padding: 0;
+    background: none;
+    font-weight: 650;
+    text-align: start;
+    cursor: pointer;
+  }
+  .source-link:hover,
+  .source-link:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .source-link[aria-pressed="true"] {
+    color: var(--interaction-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+  .rows tbody.is-selected tr.group th {
+    background: var(--interaction-accent-soft);
+    padding-inline-start: 0.4rem;
+  }
+  .group-holder {
+    margin-inline-start: 0.6rem;
+    color: var(--text-muted);
+  }
+  .rows tr.is-dimmed {
+    opacity: var(--table-dimmed);
+  }
+  .tipped {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--chip-radius);
+    cursor: help;
+  }
+  .chips {
+    display: inline-flex;
+    gap: 0.75rem;
+  }
+  .signs {
+    display: inline-flex;
+    gap: 0.15rem;
+  }
+  .illustration {
+    margin-inline-start: 0.35rem;
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  /* Detail beside the table. It stands on the ground, set apart by the gap. */
+  .detail {
+    min-inline-size: 0;
+    display: grid;
+    gap: 0.6rem;
+    font-size: 0.8125rem;
+  }
+  @media (width >= 64rem) {
+    .detail {
+      position: sticky;
+      top: 1rem;
+    }
+  }
+  .by {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .decisions {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .decisions ul {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .decisions li {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .detail-title {
+    font-size: 0.9375rem;
+    font-weight: 650;
+  }
+  .close {
+    border: 0;
+    padding: 0.15rem;
+    background: none;
+    cursor: pointer;
+  }
+  .proofs,
+  .chip-list,
+  .records ul {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .proof,
+  .chip-list li,
+  .record {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+  .proof {
+    flex-wrap: wrap;
+    row-gap: 0.1rem;
+  }
+  .proof-part {
+    color: var(--text-muted);
+  }
+  .participants,
+  .records {
+    display: grid;
+    gap: 0.3rem;
+    padding-block-start: 0.6rem;
+  }
+  .detail-label {
+    color: var(--text-muted);
+  }
+  .detail-label .illustration {
+    margin-inline-start: 0.5rem;
+  }
+  .record-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Roles: one line per role, sign and word, the signs in one column, the group name leading. */
+  .role-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 2rem 1.5rem;
+    align-content: start;
+    font-size: 0.875rem;
+  }
+  .role-group-name {
+    color: var(--text-muted);
+    padding-block-end: 0.35rem;
+  }
+  .role {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    inline-size: 100%;
+    padding: 0.15rem 0.35rem 0.15rem 0;
+    border: 1px solid transparent;
+    border-radius: var(--chip-radius);
+    background: none;
+    text-align: start;
+    cursor: pointer;
+  }
+  .role > :first-child {
+    flex: none;
+  }
+  .role:hover {
+    color: var(--interaction-accent);
+  }
+  .role[aria-pressed="true"] {
+    color: var(--interaction-accent);
+    background: var(--interaction-accent-soft);
+  }
+  .role .sign,
+  .role .ki > .sign {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+  }
+  .role .chip {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-inline-start: -0.075rem;
+  }
+
+  /* Specimen of the selected role. Sign and word lead, values and uses follow in quieter type. */
+  .spec-head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .spec-sign {
+    display: inline-flex;
+    align-items: center;
+  }
+  .spec-sign .sign,
+  .spec-sign .chip .sign {
+    inline-size: var(--specimen-sign);
+    block-size: var(--specimen-sign);
+  }
+  .spec-sign .chip {
+    inline-size: calc(var(--specimen-sign) * 1.3);
+    block-size: calc(var(--specimen-sign) * 1.3);
+    border-radius: 6px;
+  }
+  .spec-sign .swatch {
+    inline-size: calc(var(--specimen-sign) * 0.8);
+    block-size: calc(var(--specimen-sign) * 0.8);
+  }
+  .big-ki {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .big-ki .ki-word {
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+  .spec-word {
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+  .values {
+    margin-block-start: 1.25rem;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  .values th,
+  .values td {
+    padding: 0.15rem 1.25rem 0.15rem 0;
+    text-align: start;
+    vertical-align: top;
+    font-weight: 400;
+  }
+  .values th,
+  .values td {
+    white-space: nowrap;
+  }
+  .values thead th,
+  .values tbody th {
+    color: var(--text-muted);
+  }
+  .values td > * + * {
+    margin-inline-start: 0.4rem;
+  }
+  .ratio {
+    color: var(--text-muted);
+  }
+  .swatch {
+    display: inline-block;
+    inline-size: 0.8rem;
+    block-size: 0.8rem;
+    border-radius: 2px;
+    vertical-align: -0.1em;
+    box-shadow: inset 0 0 0 1px var(--surface-plate-edge);
+  }
+  .swatch-accent {
+    background: var(--interaction-accent);
+  }
+  .swatch-error {
+    background: var(--feedback-error);
+  }
+  .uses {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-block-start: 1.75rem;
+  }
+  .verdict {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    padding-block-end: 0.35rem;
+  }
+  .caption {
+    margin-block-start: 0.35rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  .ex {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+  }
+  @media (width < 30rem) {
+    .uses {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .values tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .values tr > :first-child {
+      grid-column: 1 / -1;
+    }
+    .values thead tr > :first-child {
+      display: none;
+    }
+    .values td > span.ratio {
+      display: block;
+      margin-inline-start: 1.2rem;
+    }
+  }
+
+  /* Wrong uses. Their colours misuse roles on purpose and stand only in the specimen. */
+  .wrong-place {
+    fill: var(--entity-place);
+  }
+  .wrong-family {
+    fill: var(--entity-family);
+  }
+  .wrong-error {
+    fill: var(--feedback-error);
+  }
+  .wrong-person {
+    fill: var(--entity-person);
+  }
+  .wrong-ink {
+    fill: var(--text-ink);
+  }
+  .dot {
+    display: inline-block;
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 50%;
+    background: var(--entity-person);
+  }
+  .zero {
+    font-weight: 700;
+  }
+  .wrong-word-body {
+    color: var(--entity-body);
+  }
+  .wrong-floor {
+    display: inline-block;
+    inline-size: 2.5rem;
+    block-size: 1rem;
+    background: var(--entity-place-tint);
+    border-radius: 2px;
+  }
+  .wrong-hover {
+    padding: 0.05rem 0.3rem;
+    background: var(--entity-subject-tint);
+    color: var(--entity-subject);
+  }
+  .wrong-accent {
+    color: var(--interaction-accent);
+  }
+  .wrong-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--surface-hairline);
+    border-radius: var(--chip-radius);
+    color: var(--text-muted);
+  }
+
+  /* Perception check. */
+  .sim-marks {
+    display: inline-flex;
+    gap: 0.6rem;
+  }
+  .sim-marks .sign {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+  }
+
+  /* Annex. */
+  .annex-table td > * + * {
+    margin-inline-start: 0.4rem;
+  }
+  .annex-table code {
+    font-size: 0.8125rem;
+  }
+  .annex-table td.chain,
+  .annex-table td.reason {
+    white-space: normal;
+  }
+  .annex-table td.chain code {
+    overflow-wrap: anywhere;
+  }
+  .annex-table tr.annex-break th {
+    padding-block-start: 1.75rem;
+    color: var(--text-muted);
+  }
+}
+
+/* Linked highlighting. Hover or focus on a legend entry or a column adds .previewing to the figure, the table and
+   the legend and .is-lit to what matches. It reuses the dimming of the filter, overrides it only while it lasts, and
+   leaves the filter classes untouched, so that leaving restores the pressed state exactly. */
+@layer components {
+  .column,
+  .rows tbody tr,
+  .legend .entry {
+    transition: opacity 120ms ease-out;
+  }
+  #scene.previewing .column:not(.is-lit),
+  .rows.previewing tbody tr[data-row]:not(.is-lit) {
+    opacity: var(--figure-dimmed);
+  }
+  .rows.previewing tbody tr[data-row]:not(.is-lit) {
+    opacity: var(--table-dimmed);
+  }
+  /* The filter dimming always wins: a dimmed element is never lit. */
+  #scene.previewing .column.is-lit:not(.is-dimmed),
+  .rows.previewing tbody tr.is-lit:not(.is-dimmed) {
+    opacity: 1;
+  }
+  .legend.previewing .entry:not(.is-lit) {
+    opacity: var(--table-dimmed);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .column,
+    .rows tbody tr,
+    .legend .entry {
+      transition: none;
+    }
+  }
+  .column-hit {
+    fill: transparent;
+  }
+  .g-cut {
+    fill: var(--surface-ground);
+  }
+  .spec-definition {
+    max-inline-size: 34rem;
+    margin-block-start: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  /* Lower sections: introduction and table share one right edge. The section is as wide as its table, and the
+     introduction takes no width of its own (contain), so it wraps at the edge of the table. */
+  .perception,
+  .annex {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+  .perception .lead,
+  .annex .lead {
+    max-inline-size: none;
+    contain: inline-size;
+  }
+  .vision {
+    inline-size: auto;
+  }
+}
+
+/* Review switch for the KI hue. It re-aliases the semantic roles on the root, which is how a case would adopt the
+   variant without the hue; it is not part of the token set. */
+@layer review {
+  [data-ai-hue="off"] {
+    --provenance-ai-generated: var(--text-ink);
+    --provenance-ai-generated-text: var(--text-ink);
+  }
+}
