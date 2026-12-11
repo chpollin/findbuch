@@ -1,9 +1,9 @@
 {
   "scope": "body",
-  "rows": ".top > *, #legend > .legend-group",
-  "figure": "#scene canvas",
+  "rows": ".top h1, .top .switches, #lead, #bar .key, #samples, #list thead th",
+  "figure": "#bar .cells, #multiples, #list tbody",
   "limits": {
-    "wide": { "maxRowsBeforeFigure": 1, "maxFigureTopPx": 70, "minFigureWidthPercent": 95, "minFigureHeightPx": 640 },
-    "narrow": { "maxRowsBeforeFigure": 9, "maxFigureTopPx": 300, "minFigureWidthPercent": 95, "minFigureHeightPx": 400 }
+    "wide": { "maxRowsBeforeFigure": 2, "maxFigureTopPx": 110, "minFigureWidthPercent": 90, "minFigureHeightPx": 560 },
+    "narrow": { "maxRowsBeforeFigure": 6, "maxFigureTopPx": 230, "minFigureWidthPercent": 85, "minFigureHeightPx": 400 }
   }
 }

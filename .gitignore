@@ -4,3 +4,6 @@ __pycache__/
 
 # Stress cases of the design-book figures, reproduced by the make_stress or generate_stress script beside each.
 design-book/figures/*/stress.json
+
+# Local copies of projections the viewer opens through ?data= on localhost, such as the stress case of the design book.
+viewer/local/

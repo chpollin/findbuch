@@ -134,7 +134,13 @@ const out = {
     key: 'stress', title: 'Belastungsprobe, erfunden', language: 'de', invented: true,
     countUnit: { key: 'https://chpollin.github.io/findbuch#unit-records', label: 'Nachweise' },
   },
-  $comment: 'Invented stress case for the plot map variant of the design book, written by make_stress.cjs. Every name and number is invented.',
+  $comment: 'Invented stress case for the work page, written by make_stress.cjs. Every name and number is invented.',
+  // The remaining parts of the viewer contract, so that the viewer opens this file through ?data= as it opens a case.
+  release: 'local',
+  built: '2026-12-11T12:00:00Z',
+  snapshot: { frozen: null, checksum: null },
+  modelVersion: '0.9.1',
+  levels: [],
   producers: [
     { key: 'agent', kind: 'llmAgent', label: 'example-model-1', version: 'sha256:0000 (invented)' },
     { key: 'parser', kind: 'ruleProgram', label: null, version: 'sha256:0000 (invented)' },
@@ -143,6 +149,7 @@ const out = {
   holders: holders.filter((h) => sources.some((s) => s.holder === h.key)),
   sources,
   records: [],
+  links: [],
   illustration: {
     entities: Object.fromEntries(PARTIES.map(([k, label, kind]) => [k, { label, kind }])),
     parties,

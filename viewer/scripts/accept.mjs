@@ -1,37 +1,46 @@
-// Acceptance of the built viewer against its projection. Serves dist/ on the loopback interface, opens it in a
-// headless Chromium and compares what the scene and the table draw with what the projection says, computed here from
-// the JSON alone and not through the viewer's own modules, so that a fault shared by both cannot hide.
+// Acceptance of the built work page against its projection. Serves dist/ on the loopback interface, opens it in a
+// headless browser and compares what the page shows with what the projection says, computed here from the JSON alone
+// and not through the viewer's own modules, so that a fault shared by both cannot hide. It runs on Musterland and on
+// the invented stress case of the design book, which is served here and never copied into dist/.
 //
 // Usage: npm run build && node scripts/accept.mjs [--shots <dir>]
 // Exit code 0 only when every check passed. With --shots it writes screenshots of the states the web house rules ask
-// for at 1280 x 800 and 360 x 740.
+// for at 1280 x 800 and 360 x 740. PLAYWRIGHT_CHANNEL=chromium uses the bundled browser instead of installed Chrome.
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const ROOT = resolve(fileURLToPath(import.meta.url), '../../dist');
+const HERE = fileURLToPath(import.meta.url);
+const ROOT = resolve(HERE, '../../dist');
+const STRESS = resolve(HERE, '../../../design-book/figures/d-arbeitsseite/stress.json');
 const shotsAt = process.argv.indexOf('--shots');
 const SHOTS = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 
-const projection = JSON.parse(await readFile(join(ROOT, 'cases/musterland.json'), 'utf-8'));
+const musterland = JSON.parse(await readFile(join(ROOT, 'cases/musterland.json'), 'utf-8'));
+// The stress case is not versioned; its generator is, and it writes the same file from a fixed seed.
+if (!existsSync(STRESS)) execFileSync(process.execPath, [resolve(STRESS, '../make_stress.cjs')], { stdio: 'inherit' });
+const stress = JSON.parse(await readFile(STRESS, 'utf-8'));
 const index = JSON.parse(await readFile(join(ROOT, 'cases/index.json'), 'utf-8'));
 const emptyCase = {
-  ...projection,
-  case: { ...projection.case, key: 'empty', title: 'Leerer Fall' },
+  ...musterland,
+  case: { ...musterland.case, key: 'empty', title: 'Leerer Fall' },
   holders: [],
   sources: [],
   records: [],
   links: [],
 };
-const secondCase = { ...projection, case: { ...projection.case, key: 'second', title: 'Zweiter Fall' } };
+const secondCase = { ...musterland, case: { ...musterland.case, key: 'second', title: 'Zweiter Fall' } };
 // Test files exist only in this server, never in dist/.
 const VIRTUAL = {
+  '/test/stress.json': stress,
   '/test/empty.json': emptyCase,
   '/test/second.json': secondCase,
-  '/test/bad.json': { ...projection, contract: 'findbuch-viewer/9.9' },
+  '/test/bad.json': { ...musterland, contract: 'findbuch-viewer/9.9' },
   '/test/two.json': { cases: [...index.cases, { key: 'second', title: 'Zweiter Fall', file: '/test/second.json' }] },
 };
 
@@ -43,13 +52,13 @@ const server = createServer(async (req, res) => {
   }
   const file = normalize(join(ROOT, path.endsWith('/') ? `${path}index.html` : path));
   if (!file.startsWith(ROOT)) return res.writeHead(403).end();
+  let body;
   try {
-    res
-      .writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
-      .end(await readFile(file));
+    body = await readFile(file);
   } catch {
-    res.writeHead(404).end();
+    return res.writeHead(404).end();
   }
+  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
@@ -61,279 +70,310 @@ const check = (ok, what) => {
   if (!ok) failures.push(what);
 };
 
-// What every row must look like in the scene, from the projection alone.
-const TEXTURE = {
-  confirmed: 'solid',
-  confirmedByRule: 'solid',
-  proposal: 'hatched',
-  doubted: 'light',
-  rejected: 'outline',
-};
-const GLYPH = { person: 0, ruleProgram: 1, llmAgent: 2 };
-function expected(row, statusFilter = null) {
-  const reach = row.kind === 'reach';
-  const rejected = row.proof.status === 'rejected';
-  const drawn = !rejected;
+// What the page must say, from the projection alone. A source part is one row of a source.
+const ORDER = ['doubted', 'proposal', 'confirmed', 'confirmedByRule', 'rejected'];
+const OPEN = new Set(['proposal', 'doubted']);
+// The kinds of not-knowing the matrix shows; a reach that took part of its source is a state of completeness.
+const NK_KINDS = ['notCounted', 'notChecked', 'noResult', 'absenceStated'];
+const collator = new Intl.Collator('de');
+function expected(data) {
+  const parts = data.sources.flatMap((s) => s.rows.map((row, i) => ({ source: s, row, i, status: row.proof.status })));
+  parts.sort(
+    (a, b) =>
+      ORDER.indexOf(a.status) - ORDER.indexOf(b.status) ||
+      collator.compare(a.source.title, b.source.title) ||
+      a.i - b.i,
+  );
+  const byStatus = Object.fromEntries(ORDER.map((s) => [s, parts.filter((p) => p.status === s).length]));
+  const holders = new Set(parts.map((p) => p.source.holder));
+  const unknownSize = data.sources.filter(
+    (s) => s.rows.some((r) => r.kind === 'reach' && r.inSource === null) || s.rows.every((r) => r.kind === 'gap'),
+  );
+  const notKnowing = {};
+  for (const p of parts)
+    if (NK_KINDS.includes(p.row.notKnowing)) notKnowing[p.row.notKnowing] = (notKnowing[p.row.notKnowing] ?? 0) + 1;
+  const decisions = parts.filter((p) => p.row.proof.decision);
   return {
-    solid: reach && drawn ? row.taken : 0,
-    hollow: reach && drawn && row.inSource !== null ? row.inSource - row.taken : 0,
-    capLayers: reach && drawn && row.inSource === null ? 3 : 0,
-    frame: drawn && row.kind === 'gap' && row.state === 'notChecked',
-    slot: drawn && row.state === 'noResult' ? 'x' : drawn && row.state === 'absenceStated' ? 'dash' : null,
-    plateTexture: TEXTURE[row.proof.status],
-    glyph: row.proof.producerKind ? GLYPH[row.proof.producerKind] + (row.proof.status === 'doubted' ? 3 : 0) : null,
-    hidden: rejected && statusFilter !== 'rejected',
+    parts,
+    total: parts.length,
+    open: parts.filter((p) => OPEN.has(p.status)).length,
+    byStatus,
+    holders,
+    unknownSize,
+    notKnowing,
+    decisions,
+    multiples: parts.length >= 100,
   };
 }
+const flat = (s) => s.replace(/[\s  ]+/g, ' ').trim();
+const grouped = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
-// The installed Chrome by default, so that no browser download is needed; PLAYWRIGHT_CHANNEL=chromium uses the bundled one.
 const browser = await chromium.launch({
   channel: process.env.PLAYWRIGHT_CHANNEL ?? 'chrome',
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
-const ready = (page) => page.waitForFunction(() => document.body.dataset.ready, null, { timeout: 30000 });
-const summary = (page) => page.evaluate(() => window.findbuchViewer?.scene?.summary() ?? null);
-const shot = async (page, name) => {
+const WIDE = { width: 1280, height: 800 };
+const NARROW = { width: 360, height: 740 };
+async function shot(page, name) {
   if (!SHOTS) return;
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(100);
   await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-};
+}
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
-const rows = projection.sources.flatMap((s) => s.rows.map((r) => ({ src: s, row: r })));
-
-for (const [label, viewport] of [
-  ['wide', { width: 1280, height: 800 }],
-  ['narrow', { width: 360, height: 740 }],
-]) {
+async function open(url, viewport, { expectErrors = false } = {}) {
   const page = await browser.newPage({ viewport });
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-
-  // The landscape draws every row as the projection states it.
-  await page.goto(BASE);
-  await ready(page);
-  check((await page.evaluate(() => document.body.dataset.ready)) === 'scene', `${label}: the scene is built`);
-  const s = await summary(page);
-  for (const { src, row } of rows) {
-    const got = s?.columns[row.key];
-    const want = expected(row);
-    if (!got) {
-      check(false, `${label}: row ${row.key} has no column`);
-      continue;
-    }
-    check(got.source === src.key && got.holder === src.holder, `${label}: ${row.key} stands on ${src.holder}`);
-    for (const k of Object.keys(want)) {
-      check(
-        JSON.stringify(got[k]) === JSON.stringify(want[k]),
-        `${label}: ${row.key} ${k} is ${JSON.stringify(got[k])}, expected ${JSON.stringify(want[k])}`,
-      );
-    }
-  }
-  check(Object.keys(s?.columns ?? {}).length === rows.length, `${label}: one column per row`);
-  for (const h of projection.holders) {
-    const plate = s?.plates[h.key];
-    const n = projection.sources.filter((x) => x.holder === h.key).length;
-    check(plate?.plots === n, `${label}: plate ${h.key} carries ${n} plots`);
-    check(plate?.placed === Boolean(h.place), `${label}: plate ${h.key} placed ${Boolean(h.place)}`);
-    check(plate?.floor === (h.kind !== 'none'), `${label}: plate ${h.key} floor`);
-  }
-  // Every legend entry names a state, status or producer that occurs; the rejected one only through its filter.
-  const legend = await page.$$eval('#legend button[data-filter]', (bs) =>
-    bs.map((b) => `${b.dataset.filter}:${b.dataset.value}`),
-  );
-  for (const k of ['taken', 'inSource', 'notCounted', 'notChecked', 'noResult', 'absenceStated'])
-    check(legend.includes(`state:${k}`), `${label}: legend has state ${k}`);
-  for (const k of ['confirmed', 'proposal', 'doubted', 'rejected'])
-    check(legend.includes(`status:${k}`), `${label}: legend has status ${k}`);
-  for (const k of ['person', 'ruleProgram', 'llmAgent'])
-    check(legend.includes(`producer:${k}`), `${label}: legend has producer ${k}`);
-  // The AI sign is the violet sparkle with its word, and its entry leads the origin group.
-  const ki = await page.$eval('#legend button[data-value="llmAgent"]', (b) => ({
-    text: b.textContent,
-    name: b.getAttribute('aria-label'),
-    first: b === b.parentElement?.querySelector('button'),
-    use: b.querySelector('use')?.getAttribute('href'),
-  }));
-  check(ki.text === 'KI' && ki.name === 'KI-erzeugt' && ki.first && ki.use === '#m-llmAgent', `${label}: legend KI`);
-  check((await page.textContent('#legend')).includes('Bezweifelt'), `${label}: the doubted word is the model word`);
-  await shot(page, `${label}-landscape`);
-
-  // A filter dims and never removes: the doubted filter dims every other drawn row, the table keeps its length.
-  const tableRows = rows.length + projection.sources.filter((x) => !x.rows.some((r) => r.whole)).length;
-  await page.click('#legend button[data-value="doubted"]');
-  const d = await summary(page);
-  for (const { row } of rows) {
-    const want = expected(row);
-    check(d.columns[row.key].hidden === want.hidden, `${label}: doubted filter keeps ${row.key} hidden ${want.hidden}`);
-    check(
-      d.columns[row.key].dimmed === (!want.hidden && row.proof.status !== 'doubted'),
-      `${label}: doubted filter dims ${row.key}`,
-    );
-  }
-  check(Object.keys(d.columns).length === rows.length, `${label}: the filter removes no column`);
-  check((await page.$$('#table tr[data-source]')).length === tableRows, `${label}: the table keeps ${tableRows} rows`);
-  check(/status=doubted/.test(await page.evaluate(() => location.hash)), `${label}: the filter enters the address`);
-  check(
-    (await page.textContent('#legend-count')) === '1 Angabe' && (await page.isVisible('#legend-count')),
-    `${label}: the pressed filter counts its rows`,
-  );
-  check(
-    await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
-    `${label}: the page never grows wider than the screen`,
-  );
-  await shot(page, `${label}-filter-doubted`);
-
-  // Rejected rows appear only under their own filter, as a dashed plate.
-  await page.click('#legend button[data-value="rejected"]');
-  const r = await summary(page);
-  for (const { row } of rows.filter((x) => x.row.proof.status === 'rejected')) {
-    check(
-      !r.columns[row.key].hidden && !r.columns[row.key].dimmed,
-      `${label}: rejected ${row.key} shows under its filter`,
-    );
-  }
-  await page.click('#legend button[data-value="rejected"]');
-
-  // A source opens its detail from the scene by keyboard, and closes with Escape. Every address is loaded afresh,
-  // since a change of the fragment alone would keep the page and test the hashchange path instead of the start.
-  const load = async (url) => {
-    await page.goto('about:blank');
-    await page.goto(url);
-    await ready(page);
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(BASE + url);
+  await page.waitForFunction(() => document.body.dataset.ready, null, { timeout: 15000 });
+  page.done = async (label) => {
+    if (!expectErrors) check(errors.length === 0, `${label}: console errors ${errors.join(' | ')}`);
+    await page.close();
   };
-  await load(`${BASE}#source=v-union`);
-  await ready(page);
-  check(await page.isVisible('#detail h2'), `${label}: the source in the address opens its detail`);
-  check((await page.textContent('#detail h2')).includes('Gesamtverzeichnis'), `${label}: the detail names the source`);
-  check((await page.$$('#detail .rows > li')).length === 3, `${label}: the detail lists the three rows of the source`);
-  await shot(page, `${label}-detail`);
-  await page.focus('#scene');
+  return page;
+}
+const noSideways = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+const dimmedRows = (page) => page.locator('#list tr.part.is-dim').count();
+
+// The page on one case, both languages and both widths.
+async function workPage(name, url, data) {
+  const e = expected(data);
+  for (const [vpName, vp] of [
+    ['wide', WIDE],
+    ['narrow', NARROW],
+  ]) {
+    for (const lang of ['de', 'en']) {
+      const label = `${name} ${vpName} ${lang}`;
+      const page = await open(`${url}#lang=${lang}`, vp);
+      check((await page.evaluate(() => document.body.dataset.ready)) === 'work', `${label}: page not ready`);
+      check((await page.getAttribute('html', 'lang')) === lang, `${label}: html lang is not ${lang}`);
+
+      // Where must a person still decide: the head sentence states open, unreviewed and doubted.
+      const lead = flat(await page.locator('#lead').innerText());
+      const of = lang === 'de' ? 'von' : 'of';
+      check(lead.startsWith(`${grouped(e.open)} ${of} ${grouped(e.total)}`), `${label}: lead "${lead}"`);
+      check(lead.includes(grouped(e.byStatus.proposal)), `${label}: lead lacks the unreviewed count`);
+      check(lead.includes(grouped(e.byStatus.doubted)), `${label}: lead lacks the doubted count`);
+
+      // One list row per source part, in the order of the status groups, the doubted first.
+      const rows = page.locator('#list tr.part');
+      check((await rows.count()) === e.total, `${label}: ${await rows.count()} list rows for ${e.total} parts`);
+      const first = flat(await rows.first().locator('.c-source').innerText());
+      check(first.startsWith(e.parts[0].source.title), `${label}: first row "${first}"`);
+      check(
+        (await rows.first().getAttribute('data-k')) !== null && e.parts[0].status === 'doubted',
+        `${label}: first row is not a doubted part`,
+      );
+
+      // One bar cell per source part, in the single bar or in the small multiples.
+      const cells = await page.locator('#bar .cell[data-k], #multiples .cell[data-k]').count();
+      check(cells === e.total, `${label}: ${cells} bar cells for ${e.total} parts`);
+      check((await page.locator('#multiples').isVisible()) === e.multiples, `${label}: small multiples visibility`);
+      if (e.multiples && vpName === 'narrow') {
+        const shown = await page.locator('#multiples .mult:visible').count();
+        check(shown === Math.min(4, e.holders.size), `${label}: ${shown} holders in the narrow multiples`);
+      }
+
+      // How completely is a source gathered: the counted sources state taken of extent, the others the break.
+      for (const s of data.sources) {
+        const reach = s.rows.find((r) => r.kind === 'reach');
+        if (!reach) continue;
+        const row = page.locator(`#list tr.part[data-k="${reach.key}"]`);
+        const text = flat(await row.innerText());
+        if (reach.inSource === null) {
+          check((await row.locator('.break').count()) === 1, `${label}: ${s.title} lacks the break sign`);
+        } else {
+          check(
+            text.includes(`${grouped(reach.taken)} ${of} ${grouped(reach.inSource)}`),
+            `${label}: ${s.title} lacks ${reach.taken} of ${reach.inSource}`,
+          );
+        }
+      }
+      // The matrix shows every kind of not-knowing once per part that carries it.
+      for (const [kind, n] of Object.entries(e.notKnowing)) {
+        const items = await page.locator(`#matrix .m-item[data-kind="${kind}"]`).count();
+        check(items === n, `${label}: matrix shows ${items} of ${n} ${kind}`);
+      }
+      // Who produced a claim and who judged it: each decision names its person beside the producer.
+      for (const d of e.decisions) {
+        const row = page.locator(`#list tr.part[data-k="${d.row.key}"]`);
+        const text = flat(await row.innerText());
+        check(text.includes(d.row.proof.decision.by), `${label}: ${d.row.key} lacks the person who judged it`);
+      }
+      check(await noSideways(page), `${label}: sideways scroll`);
+      if (lang === 'de') await shot(page, `${name}-${vpName}`);
+      else await shot(page, `${name}-${vpName}-en`);
+      await page.done(label);
+    }
+  }
+}
+
+await workPage('musterland', '', musterland);
+await workPage('stress', '?data=/test/stress.json', stress);
+
+// Musterland answers the four task questions in words the reader sees.
+{
+  const page = await open('', WIDE);
+  const text = flat(await page.locator('main').innerText());
+  check(text.includes('15 von 18 Quellenteilen offen'), 'task decide: open count');
+  check(text.includes('Gesamtverzeichnis der Briefe in Musterland'), 'task decide: first doubted source');
+  check(text.includes('2 von 40') && text.includes('54 von 55'), 'task completeness: known shares');
+  check(text.includes('bezweifelt von Archivist, Stadtarchiv Musterstadt'), 'task producers: who doubted');
+  check(text.includes('Beteiligte'), 'task parties: the parties section is present');
+  await page.done('tasks');
+}
+
+// Filters dim and never remove; Escape clears them.
+{
+  const page = await open('', WIDE);
+  const e = expected(musterland);
+  await page.locator('#bar .key[data-status="doubted"]').click();
+  check((await page.locator('#list tr.part').count()) === e.total, 'filter status: rows removed');
+  check((await dimmedRows(page)) === e.total - e.byStatus.doubted, 'filter status: wrong rows dimmed');
+  check(page.url().includes('status=doubted'), 'filter status: address lacks status');
+  await shot(page, 'musterland-wide-filter');
   await page.keyboard.press('Escape');
-  check(!(await page.isVisible('#detail')), `${label}: Escape closes the detail`);
+  check((await dimmedRows(page)) === 0, 'filter status: Escape does not clear');
+
+  await page.selectOption('#holder-filter', 'archive');
+  const archive = e.parts.filter((p) => p.source.holder === 'archive').length;
+  check((await dimmedRows(page)) === e.total - archive, 'filter holder: wrong rows dimmed');
+  await page.keyboard.press('Escape');
+
+  await page.locator('#samples .producer[data-producer="person"]').click();
+  const person = e.parts.filter((p) => p.row.proof.producerKind === 'person').length;
+  check((await dimmedRows(page)) === e.total - person, 'filter producer: wrong rows dimmed');
+  await page.keyboard.press('Escape');
+
+  const item = page.locator('#matrix .m-item').first();
+  const source = await item.getAttribute('data-source');
+  const kind = await item.getAttribute('data-kind');
+  await item.click();
+  const hit = e.parts.filter((p) => p.source.key === source && p.row.notKnowing === kind).length;
+  check((await dimmedRows(page)) === e.total - hit, 'filter matrix: wrong rows dimmed');
+  check((await item.getAttribute('aria-pressed')) === 'true', 'filter matrix: item not pressed');
+  await page.keyboard.press('Escape');
+  check((await dimmedRows(page)) === 0, 'filter matrix: Escape does not clear');
+  await page.done('filters');
+}
+
+// Old address keys still resolve, a dropped view key is ignored.
+{
+  const page = await open('#verwahrer=archive&ansicht=tabelle', WIDE);
+  check((await page.inputValue('#holder-filter')) === 'archive', 'address: old holder key does not resolve');
+  check(!page.url().includes('ansicht') && !page.url().includes('view='), 'address: view key is written back');
+  await page.done('address');
+}
+
+// Keyboard paths: the bar is one tab stop with arrow keys, a key and a cell filter, focus shows the tooltip.
+{
+  const page = await open('', WIDE);
+  const cells = page.locator('#bar .cell[data-k]');
+  await cells.first().focus();
   await page.keyboard.press('ArrowRight');
+  const second = await cells.nth(1).evaluate((c) => c === document.activeElement);
+  check(second, 'keyboard: ArrowRight does not move along the bar');
   await page.keyboard.press('Enter');
-  check(await page.isVisible('#detail h2'), `${label}: arrow and Enter open a source`);
-  check((await page.textContent('#live')).length > 0, `${label}: the cursor is announced`);
+  check((await dimmedRows(page)) > 0, 'keyboard: Enter on a cell does not filter');
+  await page.keyboard.press('Escape');
+  await page.locator('#bar .key[data-status="proposal"]').focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  check(await page.locator('#tip').isVisible(), 'keyboard: focus does not show the tooltip of a key');
+  await page.keyboard.press('Space');
+  check(
+    (await page.locator('#bar .key[data-status="proposal"]').getAttribute('aria-pressed')) === 'true',
+    'keyboard: Space on a key',
+  );
+  await page.keyboard.press('Escape');
 
-  // The fragment keys of the Depot view still resolve and are written back in the new keys.
-  await load(`${BASE}#verwahrer=_none&zustand=nicht-angesehen&ansicht=tabelle`);
+  // A row opens its detail directly below itself with Enter; Escape closes it and returns the focus.
+  const row = page.locator('#list tr.part').first();
+  await row.focus();
+  await page.keyboard.press('Enter');
+  const k = await row.getAttribute('data-k');
+  const detail = page.locator(`#detail-${k}`);
+  check(await detail.isVisible(), 'detail: Enter does not open the detail');
   check(
-    (await page.evaluate(() => location.hash)) === '#view=table&holder=_none&state=notChecked',
-    `${label}: old fragment keys resolve`,
+    await page.evaluate((key) => {
+      const r = document.querySelector(`tr.part[data-k="${key}"]`);
+      return r?.nextElementSibling?.matches('[data-detail]') ?? false;
+    }, k),
+    'detail: not directly below its row',
   );
-  check(await page.isVisible('#table'), `${label}: ansicht=tabelle opens the table`);
-  const muted = await page.$$eval('#table tr[data-source]', (trs) =>
-    trs.filter((t) => !t.classList.contains('muted')).map((t) => t.dataset.key ?? `source:${t.dataset.source}`),
-  );
-  const hit = ({ src, row }) => src.holder === '_none' && row.state === 'notChecked' && row.proof.status !== 'rejected';
-  const want = projection.sources.flatMap((src) => [
-    ...(src.rows.some((r) => r.whole) ? [] : src.rows.some((row) => hit({ src, row })) ? [`source:${src.key}`] : []),
-    ...src.rows.filter((row) => hit({ src, row })).map((row) => row.key),
-  ]);
-  check(want.length >= 2, `${label}: the fragment test covers a whole source and a part`);
+  await shot(page, 'musterland-wide-detail');
+  await page.keyboard.press('Escape');
+  check(!(await detail.isVisible().catch(() => false)), 'detail: Escape does not close');
   check(
-    JSON.stringify(muted) === JSON.stringify(want),
-    `${label}: the table mutes all but ${want.join(', ') || 'nothing'}, got ${muted.join(', ')}`,
+    await page.evaluate((key) => document.activeElement?.matches(`tr.part[data-k="${key}"]`) ?? false, k),
+    'detail: focus does not return to the row',
   );
-  // The head of the origin column names the producer most rows share; only rows that differ carry a sign.
-  const head = await page.textContent('#table thead th.origin');
-  check(/^Herkunft:/.test(head ?? ''), `${label}: the table names the origin in its head (${head})`);
-  const produced = projection.sources.flatMap((x) => x.rows).filter((row) => !row.restricted && row.proof.producerKind);
-  const tally = {};
-  for (const row of produced) tally[row.proof.producerKind] = (tally[row.proof.producerKind] ?? 0) + 1;
-  const dominant = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0];
-  const marked = (await page.$$('#table tbody td.origin .mark')).length;
-  check(
-    marked === produced.filter((row) => row.proof.producerKind !== dominant).length,
-    `${label}: ${marked} rows name an origin that differs from ${dominant}`,
-  );
-  await shot(page, `${label}-table`);
+  await page.done('keyboard');
+}
 
-  // The language switch rebuilds the page in English, keeps the view and enters the address.
-  await page.click('#lang');
-  await page.waitForFunction(() => document.documentElement.lang === 'en' && document.body.dataset.ready);
-  check(/lang=en/.test(await page.evaluate(() => location.hash)), `${label}: the language enters the address`);
-  check(/view=table/.test(await page.evaluate(() => location.hash)), `${label}: the language switch keeps the view`);
-  check(
-    (await page.textContent('#table thead th.origin'))?.startsWith('Origin:'),
-    `${label}: the table speaks English`,
-  );
-  check((await page.textContent('#lang')) === 'Deutsch', `${label}: the switch offers German`);
-  check((await page.evaluate(() => document.activeElement?.id)) === 'lang', `${label}: focus stays on the switch`);
-  await shot(page, `${label}-table-en`);
-  await load(`${BASE}#lang=en`);
-  check(
-    (await page.textContent('#legend button[data-value="llmAgent"]')) === 'AI' &&
-      (await page.textContent('#legend')).includes('Doubted'),
-    `${label}: the English legend uses the model words`,
-  );
-  await shot(page, `${label}-landscape-en`);
-  await load(`${BASE}#lang=en&source=v-union`);
-  check((await page.textContent('#detail')).includes('Doubted on'), `${label}: the English detail`);
-  await shot(page, `${label}-detail-en`);
+// At 360 px the detail opens below its row and the row stays in view.
+{
+  const page = await open('', NARROW);
+  const row = page.locator('#list tr.part').nth(1);
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  const k = await row.getAttribute('data-k');
+  const box = await row.boundingBox();
+  check(box && box.y >= 0 && box.y + box.height <= NARROW.height, 'narrow detail: the row leaves the view');
+  check(await page.locator(`#detail-${k}`).isVisible(), 'narrow detail: detail not shown');
+  check(await noSideways(page), 'narrow detail: sideways scroll');
+  await shot(page, 'musterland-narrow-detail');
+  await page.done('narrow detail');
+}
 
-  // Search dims what does not match and never enters the address.
-  await load(BASE);
-  await page.fill('#search', 'Gesamtverzeichnis');
-  const q = await summary(page);
-  check(
-    Object.values(q.columns)
-      .filter((c) => !c.dimmed && !c.hidden)
-      .every((c) => c.source === 'v-union'),
-    `${label}: search dims other sources`,
-  );
-  check(
-    !(await page.evaluate(() => location.hash)).includes('Gesamt'),
-    `${label}: the search stays out of the address`,
-  );
+// The language switch re-renders the page in the other language and keeps the filter.
+{
+  const page = await open('#status=doubted', WIDE);
+  await page.locator('#lang').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 }).catch(() => {});
+  check((await page.getAttribute('html', 'lang')) === 'en', 'language: html lang not switched');
+  check(flat(await page.locator('#lead').innerText()).includes('of 18'), 'language: lead not in English');
+  check((await dimmedRows(page)) > 0, 'language: filter lost');
+  check(await page.locator('#lang').evaluate((b) => b === document.activeElement), 'language: focus lost');
+  await page.done('language');
+}
 
-  // Without WebGL 2 the table is the view, with one line saying why.
-  const plain = await browser.newPage({ viewport });
-  await plain.addInitScript(() => {
-    const get = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
-      return kind === 'webgl2' ? null : get.call(this, kind, ...rest);
-    };
-  });
-  await plain.goto(BASE);
-  await ready(plain);
-  check(
-    (await plain.evaluate(() => document.body.dataset.ready)) === 'table',
-    `${label}: without WebGL the page keeps the table`,
-  );
-  check(await plain.isVisible('#table'), `${label}: without WebGL the table shows`);
-  check((await plain.textContent('#error')).includes('WebGL 2'), `${label}: without WebGL one line says why`);
-  check(!(await plain.isVisible('#views')), `${label}: without WebGL no dead view switch`);
-  await shot(plain, `${label}-no-webgl`);
-  await plain.close();
-
-  // An empty case, a projection of another contract version, and the case switch.
-  await page.goto(`${BASE}?data=/test/empty.json`);
-  await ready(page);
-  check(await page.isVisible('#empty'), `${label}: an empty case says so`);
-  await shot(page, `${label}-empty`);
-  await page.goto(`${BASE}?data=/test/bad.json`);
-  await page.waitForSelector('#error:not([hidden])');
-  check(
-    (await page.textContent('#error')).includes('Fassung des Viewers'),
-    `${label}: another contract version is refused`,
-  );
-  check(
-    !(await page.isVisible('#views')) && !(await page.isVisible('#search')) && !(await page.isVisible('#lang')),
-    `${label}: a refused projection leaves no dead control`,
-  );
-  await shot(page, `${label}-error`);
-  await page.goto(`${BASE}?cases=/test/two.json`);
-  await ready(page);
-  check(await page.isVisible('#case'), `${label}: two cases show the case switch`);
+// Two cases offer a case switch.
+{
+  const page = await open('?cases=/test/two.json', WIDE);
+  check(await page.locator('#case').isVisible(), 'cases: no case switch');
   await page.selectOption('#case', 'second');
-  await page.waitForFunction(() => document.title === 'Zweiter Fall');
-  check(/case=second/.test(await page.evaluate(() => location.hash)), `${label}: the case enters the address`);
+  await page.waitForFunction(() => document.getElementById('title')?.textContent === 'Zweiter Fall');
+  check(page.url().includes('case=second'), 'cases: address lacks the case');
+  await page.done('cases');
+}
 
-  check(errors.length === 0, `${label}: no page errors (${errors.join('; ')})`);
-  await page.close();
+// Empty and error states.
+for (const [vpName, vp] of [
+  ['wide', WIDE],
+  ['narrow', NARROW],
+]) {
+  const empty = await open('?data=/test/empty.json', vp);
+  check((await empty.evaluate(() => document.body.dataset.ready)) === 'empty', `empty ${vpName}: state`);
+  check((await empty.locator('#lead').innerText()).length > 0, `empty ${vpName}: no sentence`);
+  check((await empty.locator('#list tr').count()) === 0, `empty ${vpName}: list rows`);
+  await shot(empty, `empty-${vpName}`);
+  await empty.done(`empty ${vpName}`);
+
+  const bad = await open('?data=/test/bad.json', vp, { expectErrors: true });
+  check((await bad.evaluate(() => document.body.dataset.ready)) === 'error', `contract ${vpName}: state`);
+  check(await bad.locator('#error').isVisible(), `contract ${vpName}: no message`);
+  check(!(await bad.locator('#work').isVisible()), `contract ${vpName}: work page still shown`);
+  await shot(bad, `error-contract-${vpName}`);
+  await bad.done(`contract ${vpName}`);
+
+  const missing = await open('?data=/test/missing.json', vp, { expectErrors: true });
+  check((await missing.evaluate(() => document.body.dataset.ready)) === 'error', `missing ${vpName}: state`);
+  check(await missing.locator('#error').isVisible(), `missing ${vpName}: no message`);
+  await shot(missing, `error-missing-${vpName}`);
+  await missing.done(`missing ${vpName}`);
 }
 
 await browser.close();
