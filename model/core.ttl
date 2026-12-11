@@ -566,7 +566,7 @@ findbuch:precision-lowerBound  a skos:Concept ; skos:inScheme findbuch:precision
 findbuch:precision-upperBound  a skos:Concept ; skos:inScheme findbuch:precisionList ; rdfs:isDefinedBy <https://chpollin.github.io/findbuch> ; skos:topConceptOf findbuch:precisionList ; skos:prefLabel "at most"@en, "höchstens"@de ;
     skos:scopeNote "Only on a quantity."@en, "Nur an einer Mengenangabe."@de .
 findbuch:precision-uncertain   a skos:Concept ; skos:inScheme findbuch:precisionList ; rdfs:isDefinedBy <https://chpollin.github.io/findbuch> ; skos:topConceptOf findbuch:precisionList ; skos:prefLabel "questioned by the source"@en, "von der Quelle angezweifelt"@de ;
-    skos:altLabel "questioned"@en, "angezweifelt"@de ;
+    skos:altLabel "queried"@en, "fraglich"@de ;
     skos:definition "A date the source itself questions, as a question mark does."@en, "Ein Datum, das die Quelle selbst anzweifelt, wie es ein Fragezeichen tut."@de ;
     skos:scopeNote "Only on a dating."@en, "Nur an einer Datierung."@de .
 

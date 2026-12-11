@@ -4,7 +4,7 @@ No draft in this log has been tagged or released, and earlier drafts were applie
 
 ## Model draft 0.9.5, in work
 
-The model itself is unchanged so far. No class, property, value list, value or rule differs from draft 0.9.1.
+The model is bilingual for interfaces since 11 December 2026. Every English definition and scope note has a German one, and values whose label is too long for a legend carry a short `skos:altLabel` per language, which interfaces use as their word. No class, property, value list or rule differs from draft 0.9.1. `tests/check_definitions.py` checks both languages and the short labels.
 
 Reference code. `tools/` holds three single-file scripts that every case needs, with the standard library, `rdflib` and `pyshacl` only, which a case runs, imports or copies into its `scripts/`.
 
