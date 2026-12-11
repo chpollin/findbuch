@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-05
 updated: 2026-12-11
 language: en
-version: "0.6.0"
+version: "0.6.1"
 model-version: "0.9.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
@@ -657,7 +657,7 @@ A connection names its local node with `findbuch:entity`, exactly one role with 
 
 > The claim that a local person, family, body, place or subject node corresponds to an entry in an authority file or to another local node, as the same entity or as a part of it.
 
-It names one candidate. Several candidates are several reconciliations of the same node, which stand side by side until a person confirms one and rejects the others. There is one reconciliation per local node and candidate, however many records connect with the node. A confirmed reconciliation is still a claim and no identity statement in the logical sense.
+It names one candidate. Several candidates are several reconciliations of the same node, which stand side by side. The node counts as identified once a person has confirmed one of them, and the other candidates that are not rejected stay beside it without keeping the node open, as two authority files for one person are two confirmed reconciliations. There is one reconciliation per local node and candidate, however many records connect with the node. A confirmed reconciliation is still a claim and no identity statement in the logical sense.
 
 It names the local node with `findbuch:entity`, exactly one authority entry or other local node with `findbuch:candidate` and how closely they match with `findbuch:matchKind`. The candidate is never the local node itself and never a record, and a local node that stands as candidate has a type and a label like every local node. Two authority files for one person are two reconciliations. The source asserts it when the source gives the identifier, and the survey asserts it when it found the candidate itself, and then it may stand without a record. As a claim about a local node it may name with `findbuch:ofRecord` several records as the entries it rests on.
 
