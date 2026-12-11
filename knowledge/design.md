@@ -33,6 +33,31 @@ The viewer uses Vite with TypeScript, as the researcher decided on 10 December 2
 
 Every colour, type size, spacing step and motion value comes from `design/tokens.css`, and every word of a survey state, status or producer kind comes from `design/labels.json`. Both live outside `viewer/`, `main.ts` imports them, and `vite.config.ts` allows the dev server to serve that folder. The build inlines both, so `dist/` stays self-contained. The stylesheet of the viewer names roles and component tokens only and holds no colour value of its own.
 
+## Work page
+
+The researcher accepted the work page D of the design book on 11 December 2026 as the main view of the viewer, together with the changes to the mark language it brings. It replaces the landscape, whose mark language below applies until the viewer carries the work page. The reasons and the reader rounds stand under [figure variants for the main view](#figure-variants-for-the-main-view-11-december-2026).
+
+The page has a fixed reading order:
+
+1. A head sentence that names the open source parts and breaks them down, „15 von 18 Quellenteilen offen: 14 ungeprüft, 1 bezweifelt“.
+2. A work bar with one cell per source part, ordered doubted, proposal, confirmed, confirmed by rule and rejected. It is legend and filter at once. With many holders it becomes one small bar per holder, sorted by open parts, and only there the holder takes position.
+3. A work list with one row per source part, sorted by status, with columns for source and part, holder, producer, judgement and completeness.
+4. A matrix of sources against the kinds of not-knowing.
+5. A sentence on the parties the data do not yet name.
+
+Its marks follow these rules.
+
+- Open is always broken down into unreviewed and doubted, so that a doubted part never reads as decided.
+- The review state of every row is pencil or ink. An unreviewed proposal stands in graphite with a light weight, and what a person judged stands in ink. The state has two values and is never a confidence scale. Graphite keeps the contrast of body text.
+- Solid black belongs to doubted alone, as an inverse label with a question mark, and it is the only strong mark of the page. Confirmed is a frame with a filled lower third, and proposal stays hatched.
+- Rejected parts stay visible and are struck through in ink, because a rejected search finding matters for source criticism.
+- Every row names its producer. The sparkle stands alone in rows an LLM produced, and a rule program or a person stands with sign and word. This follows the house rule that review and trust states are marked in every row, since a page that marks only deviations makes the unmarked look reviewed.
+- The judgement column names the verb and the person, as in „bezweifelt von …, 23. Jan. 2026, klärt sich noch“.
+- Completeness is a dot at the entries taken and a back wall at the size of the source on one axis in decade steps, labelled once, with a labelled place for zero and the number beside it. An unknown size ends in a break line and keeps its full row. The page draws no area and no percent bar.
+- The kinds of not-knowing are grouped by who speaks: „unsere Erhebung“ over not counted, not checked and no result, „laut Quelle“ over stated absence. The page writes „laut Quelle: fehlt“, and a search without result quotes its query. The short label Fehlanzeige stays in the model and in tooltips.
+- At 360 px legend, bar and key wrap and never scroll sideways, and the small multiples show the holders with the most open parts as one line each.
+- A case of invented data says so beside the case select.
+
 ## Mark language
 
 The landscape shows one plate per holder on the floor and one plot per source on its plate. Each row of a source, the whole source or one of its parts, stands as one column. Three attributes have one channel each, so that no attribute shares a channel with another.
@@ -89,8 +114,8 @@ The researcher decided the token set on 11 December 2026, and the viewer has use
 The set is shown in `design-book/`, a local review page that is not part of the published site. `design/tokens.py` writes `tokens.json`, `measurements.json` and `labels.json` beside it. `labels.json` holds for every role its word, definition, the name of its sign and its tooltip in both languages, and as page roles the two survey states the model does not define. A definition becomes a tooltip only up to 150 characters and without a code identifier, so the long definitions of confirmed, confirmed by rule, doubted and rejected have no tooltip yet. The general reasoning is the vault note „Designsystem mit semantischen Tokens“. The researcher decided four further points the same day.
 
 - German interfaces name the provenance role KI-erzeugt, English ones AI-generated. The sign word is KI or AI.
-- The word KI stands once per screen in the legend. In the figure the sparkle stands alone, in the table the column head names it and only deviating rows carry sign and word.
-- The check mark for human verification is dropped from the Findbuch, because the full tile of confirmed already records that a person decided.
+- The word KI stands once per screen in the legend. On the work page every row carries its producer sign, as the rules of the work page above say, which replaces the earlier decision that only deviating rows carry a sign.
+- The check mark for human verification is dropped from the Findbuch, because ink and the sign of confirmed already record that a person decided.
 - Role words and tooltip definitions come from the SKOS labels and definitions of `model/core.ttl` in both languages. Where a preferred label is too long for a legend, an alternative label is the interface word everywhere.
 
 ## Operator feedback
@@ -185,7 +210,7 @@ Variant D, `design-book/figures/d-arbeitsseite/`, is the work page that followed
 
 In three rounds fresh readers saw only screenshots. In the last round the reader answered all four task questions as computed and named the head sentence and the doubted part in the five-second test. The reader also explained why doubted stays open. The density check passes on both cases at both widths in both languages without loosening the layout limits.
 
-D changes the mark language in ways that are not decided. They wait for the researcher's acceptance of D:
+The researcher accepted D with these changes to the mark language on 11 December 2026. The rules of the [work page](#work-page) state them as they now hold:
 
 - Rejected parts stay visible and are struck through, instead of appearing only under a filter, because a rejected search finding matters for source criticism.
 - Pencil and ink become the channel of the review state of every row: graphite for an unreviewed proposal, ink for what a person judged. The status is two-valued and never a confidence scale.
