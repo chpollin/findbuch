@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-11
 language: en
 version: "0.4.2"
 model-version: "0.9.1"
@@ -83,6 +83,18 @@ Each statement names the standard and the basis of the reading, read in full or 
 - Web Annotation, summarising fetch. The selector of an `oa:SpecificResource` is optional, so a place of evidence without a selector stays close to it.
 - EDM 5.2.8, read in full. An export into EDM needs an `edm:rights` address from the list of rights statements Europeana accepts, an `edm:type` of TEXT, IMAGE, SOUND, VIDEO or 3D, and a provider and data provider. These are requirements of an export and no terms of the model.
 
+## Checked against RiC-O 1.1 on 2026-12-11
+
+RiC-O 1.1 of 22 May 2025 was read in full through summarising fetches of the whole file, and the schema.org types through summarising fetches of their pages. Most correspondences in the table below hold, with these findings.
+
+- RiC-O knows four record set types, fonds, collection, series and file. A group of holdings has no counterpart, and a single item takes no record set type, since `rico:hasRecordSetType` applies to record sets only.
+- `rico:Relation` with `rico:isEvidencedBy` fits a connection, and the evidence must be a record resource, so an export gives a Findbuch record as `rico:RecordResource`.
+- `rico:hasOrHadHolder` and `schema:holdingArchive` need an agent node in place of a holder text, and `schema:holdingArchive` expects an archive organization, so it does not cover libraries and museums.
+- `rico:hasCreator` covers every contribution to the intellectual content and is wider than the role of the creator of a holding.
+- `rico:FunctionalEquivalenceRelation` connects instantiations with the same intellectual content, so it fits the kind same text only for one record on different carriers and not for a draft and its sent letter.
+- RiC-O defines a class for units of measurement and only two vocabularies, documentary form types and record set types, so it gives no units to align with.
+- `schema:reviewRating` expects a rating node and `schema:unitCode` a UN/CEFACT code, a URL or a prefixed code. A verdict needs a rating node in an export, and a unit in the words of the source goes into `schema:unitText`.
+
 ## Unchecked correspondences
 
 These correspondences come from the earlier audits and were not re-read in the checks above, except where the section above says so. Each entry names the term, the candidate in the standard and the difference as the audit saw it. Two of them need more than a table cell, since the names suggest a closer match than the meanings give.
@@ -99,7 +111,7 @@ Classes.
 | `findbuch:Representation` | `edm:WebResource`, named by `rdfs:seeAlso`, and `rico:hasOrHadDigitalInstantiation`. A claim with status that a resource exists, attached to a record. |
 | `findbuch:PlaceOfEvidence` | `oa:SpecificResource`, named by `rdfs:seeAlso`. The locator is free text, and no selector model is used. |
 | `findbuch:Claim` | `schema:Claim`, the assertion graph of a nanopublication. Every claim carries asserter, producer and status. |
-| `findbuch:Link` | `rico:FunctionalEquivalenceRelation` for the kind same text. The kind copy is checked above. EDM expresses the kind same thing only structurally, through proxies of one object, and the kind part of comes near `dcterms:isPartOf` between records of different sources. |
+| `findbuch:Link` | `rico:FunctionalEquivalenceRelation` for the kind same text where both records are one record on different carriers. The kind copy is checked above. EDM expresses the kind same thing only structurally, through proxies of one object, and the kind part of comes near `dcterms:isPartOf` between records of different sources. |
 | `findbuch:Quantity` | `schema:QuantitativeValue`, and `rico:Extent` as checked above. Read from a record, asserted by the source, with optional precision, and never added across units. |
 | `findbuch:Dating` | `dcterms:PeriodOfTime`, `edm:TimeSpan`, `rico:Date`. Derived from the words of a record, and one bound may be missing. |
 | `findbuch:Reconciliation` | An SSSOM mapping. One candidate per reconciliation, with a kind of match that says whether the local node is the entity or a part of it. |
@@ -134,7 +146,7 @@ Properties.
 | `findbuch:address` | `edm:isShownBy`, `edm:isShownAt`, `dcat:accessURL`. |
 | `findbuch:rights` | `edm:rights`, `dcterms:license`. |
 | `findbuch:value` | `rico:quantity`, `schema:value`. |
-| `findbuch:unit` | `rico:hasUnitOfMeasurement`, `schema:unitCode`. |
+| `findbuch:unit` | `rico:hasUnitOfMeasurement`, `schema:unitCode` where a UN/CEFACT code exists, otherwise `schema:unitText`. |
 | `findbuch:earliest`, `findbuch:latest` | `dcat:startDate` and `dcat:endDate`, `edm:begin` and `edm:end`. |
 | `findbuch:entity` | The SSSOM subject, `oa:hasBody`. |
 | `findbuch:candidate` | The SSSOM object. |
@@ -144,7 +156,7 @@ Properties.
 | `findbuch:role` | The relation types of RiC-O, such as the holder and the creator relation, `rico:hasCreator`. |
 | `findbuch:ruleText` | The SSSOM curation rule text. |
 | `findbuch:decides` | `oa:hasTarget`, `schema:itemReviewed`. |
-| `findbuch:verdict` | `schema:reviewRating`, `earl:outcome`. |
+| `findbuch:verdict` | `schema:reviewRating` through a rating node, `earl:outcome`. |
 | `findbuch:answer` | `oa:hasBody` with the value of a textual body. |
 
 Value lists.
@@ -154,7 +166,7 @@ Value lists.
 | `findbuch:asserterList` | The distinction of extracted and conclusion in GEDCOM X. |
 | `findbuch:formList` | Media types. |
 | `findbuch:gapKindList` | The outcome values of EARL, to which it adds searched without result and absence stated by the source. |
-| `findbuch:unitList` | The units of measurement of RiC-O, UN/CEFACT unit codes. |
+| `findbuch:unitList` | UN/CEFACT unit codes. RiC-O 1.1 has a class for units and no list of them. |
 | `findbuch:levelList` | The record set types of RiC-O, as discussed above. |
 | `findbuch:roleList` | The relation types of RiC-O. |
 
