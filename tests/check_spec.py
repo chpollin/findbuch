@@ -15,7 +15,8 @@ Seven conditions must hold.
 - core.ttl, core-shapes.ttl, findbuch.context.jsonld and every query file are copied byte for byte, and the site
   holds no other file than these copies and index.html, so nothing from knowledge/ is published.
 - The scope note of every value list starts with Open for a list the shapes let a case extend, and with Closed
-  for every other list, since the page derives the kind of list from the shapes and shows the scope note beside it.
+  for every other list, and its German scope note with Offen or Geschlossen, since the page derives the kind of
+  list from the shapes and shows both scope notes beside it.
 - The page has no middle dot.
 - The page names no stylesheet, script or font from another address.
 
@@ -84,10 +85,21 @@ def _list_kinds(core: Graph, shapes: Graph) -> list[str]:
     for scheme in core.subjects(RDF.type, SKOS.ConceptScheme):
         if not str(scheme).startswith(NS):
             continue
-        notes = [str(n) for n in core.objects(scheme, SKOS.scopeNote)]
-        expected = "Open" if scheme in extendable else "Closed"
-        if not any(n.startswith(expected) for n in notes):
-            errors.append(f"the scope note of {scheme} does not start with {expected}")
+        words = (
+            {"en": "Open", "de": "Offen"}
+            if scheme in extendable
+            else {"en": "Closed", "de": "Geschlossen"}
+        )
+        for language, expected in words.items():
+            notes = [
+                str(n)
+                for n in core.objects(scheme, SKOS.scopeNote)
+                if (n.language or "en") == language
+            ]
+            if not any(n.startswith(expected) for n in notes):
+                errors.append(
+                    f"the {language} scope note of {scheme} does not start with {expected}"
+                )
     return errors
 
 

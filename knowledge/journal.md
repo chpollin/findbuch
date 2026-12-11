@@ -8,9 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: active
 created: 2026-12-05
-updated: 2026-12-10
+updated: 2026-12-11
 language: en
-version: "0.2.3"
+version: "0.2.4"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Journal template
@@ -36,13 +36,26 @@ This journal records what is open in the template and how it reached its state. 
 - Labels of the fixture that the viewer shows in a German page come in English only, among them the kind of object newspaper clipping and the unit decorative units, because the fixture gives them no German label.
 - Candidate scenario for a later draft, completeness. Completeness as users ask for it in US-08 is not modelled. The model records how deep a source describes a holding as the deepest level of a reach, and how completely it describes the holding goes into `skos:note` and cannot be filtered.
 - To weigh by the researcher: a core field for the shelfmark as the source gives it, which the fixture keeps as a field of the case; a core role author beside the roles of letters, which the fixture keeps as a case role; the order of records under one parent, which the model does not record.
-- To decide by the maintainer, listed in [model-method.md](model-method.md#versions-and-publication): the creator as an address and German definitions.
+- To decide by the maintainer, listed in [model-method.md](model-method.md#versions-and-publication): the creator as an address.
+- The projection build `tools/build_projection.py` labels concepts with the preferred label and does not yet use the short labels the model now gives for interfaces, so the viewer still shows the long words. Adopting them changes the projection of the fixture and its expected file in `viewer/public/cases/`.
+- The German definitions and scope notes and the short labels of 11 December 2026 were written by an agent and wait for the researcher's reading, in particular the archival terms Unterlage for a record in the archival sense, Sachbegriff for a subject as a local node, Arbeitsanweisung for the brief of an LLM agent, and the short labels Fehlanzeige, Mensch and Ansetzung.
 - The first release tag is set with 1.0, and the ontology header gets its version address then. Drafts have no tag and no version address.
 - The two reference cases migrate to draft 0.9.1 in their own repositories, with the namespace `https://chpollin.github.io/findbuch#` in place of the placeholder address under example.org and the renames and rule changes of the CHANGELOG for drafts 0.8.5 and 0.9, among them the status confirmed by rule, one role per connection and one candidate per reconciliation, holder connections inherited from the nearest record, counts of entries and hits on reaches, decisions as UTC times with Z, licences as addresses and rights in words, and their tests reading the model from a pinned state.
 - The researcher decided the terms, their names and the shape of the model in the course of drafts 0.7 to 0.9.1, including the claim structure, the status logic and the namespace. The wording of the individual definitions and scope notes, among them those of record, claim, reading, dating, gap, the statuses per carrier, the role holder with its inheritance, the levels and the kinds of match, was written by agents and has not been accepted sentence by sentence. LLM agent and rule program stand as `prov:SoftwareAgent` although each names a configuration and not one run.
 - The alignment beyond PROV-O and the SKOS documentation properties rests on ISAD(G) and EDM 5.2.8 read in full, on summaries of the other standards fetched at their sources and on older partial readings, and no person with knowledge of these vocabularies has checked it. No export into them exists.
 
 ## Entries
+
+### 2026-12-11 German definitions and short labels for interfaces
+
+- Trigger: the researcher decided on 11 December 2026 that the model becomes fully bilingual for interfaces.
+- Decided: every English `skos:definition` and `skos:scopeNote` in `model/core.ttl` has a German one, written with the German labels of the model as terms. The English text is unchanged.
+- Decided: the German text stands only in the model. The knowledge documents stay English and quote the English text, and the specification page shows both languages.
+- Decided: a value whose preferred label in a language is longer than 18 characters has a short label, `skos:altLabel`, in that language, which an interface shows as the word for the term. A short label is unique among all labels of its language and never the word for a kind of local node. `findbuch:PersonProducer` has one as well, Human and Mensch, so that the producer kind never reads as the entity kind person.
+- Decided: the definitions of `findbuch:gapKind-notChecked` say in plain words what `findbuch:refersTo` named, since interfaces show them as tooltips, and `findbuch:status-confirmedByRule` has the English short label rule-confirmed beside the German regelbestätigt.
+- Rejected: a short label in both languages for every such value, since SKOS forbids a short label equal to the preferred label and some values are short in one language.
+- Changed: model/core.ttl, model/README.md, tests/check_definitions.py, tests/check_spec.py, tests/README.md, tools/build_spec.py, knowledge/model.md, knowledge/model-method.md, knowledge/specification.md.
+- Evidence: `tests/check_definitions.py` passes and fails when a German definition is removed, a short label repeats another term's label or the word person, a long label has no short label, or a short label is not shorter than its label. `tests/check_spec.py` passes on the page that now shows both languages.
 
 ### 2026-12-10 Viewer contract and first slice of the viewer
 

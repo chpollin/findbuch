@@ -8,9 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-10
+updated: 2026-12-11
 language: en
-version: "0.5.2"
+version: "0.5.3"
 model-version: "0.9.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
@@ -85,7 +85,7 @@ The requirements state what the model must allow. Every class and property is al
 - FR-22. Records belong together only through a `findbuch:Link`, whose `findbuch:linkKind` says whether they describe one thing or one text, whether one is a copy of the other, or whether one is part of the other across sources. Contradicting links stay side by side, but records confirmed as the same thing are not also confirmed as the same text on different carriers.
 - FR-23. A case can add its own values for kinds of source, selection states, units, object kinds, roles, asserting parties and bases without changing the model, in a scheme that names with `findbuch:extends` the one open core scheme it extends. Values of one list cannot stand in for values of another, and a case value does not enter a core scheme. The level list is closed. A case file states nothing about a term of the `findbuch:` namespace and declares no subclass of a class of the model. A field of the case lies in the case namespace, outside every namespace the model uses, and a case adds fields to records only. A value lies in one scheme.
 - FR-25. A local person, family, body, place or subject node is typed with a class outside the model, of schema.org, RiC-O or SKOS, and has a label, so that a connection, reconciliation or gap always points to something a person can recognise. The model declares no class of its own for such nodes.
-- NFR-01. The model reuses Dublin Core terms for the text fields of a record and SKOS and RDFS terms for notes and further addresses. All classes, properties and value lists share one namespace in one vocabulary file, and the model states its correspondences with established vocabularies as alignment, by subclass and sub-property axioms to PROV-O and Dublin Core where they hold and otherwise by `rdfs:seeAlso`, as [model-alignment.md](model-alignment.md) lists them, so that an export can be built from them. It states no axioms beyond domain, range, subclass and sub-property statements and is validated without inference. Every class, property, scheme and value carries an English and a German label and `rdfs:isDefinedBy`, and every class and property a definition.
+- NFR-01. The model reuses Dublin Core terms for the text fields of a record and SKOS and RDFS terms for notes and further addresses. All classes, properties and value lists share one namespace in one vocabulary file, and the model states its correspondences with established vocabularies as alignment, by subclass and sub-property axioms to PROV-O and Dublin Core where they hold and otherwise by `rdfs:seeAlso`, as [model-alignment.md](model-alignment.md) lists them, so that an export can be built from them. It states no axioms beyond domain, range, subclass and sub-property statements and is validated without inference. Every class, property, scheme and value carries an English and a German label and `rdfs:isDefinedBy`, and every class and property a definition. Every definition and scope note stands in English and German, and a value whose label is too long for a legend has a short label for interfaces in that language.
 
 ## Epics and user stories
 

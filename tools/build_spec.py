@@ -290,13 +290,14 @@ class Rules:
                 self.used_by[listed].add(path)
 
 
-def _field(name: str, values: list[str]) -> str:
+def _field(name: str, values: list[str], language: str = "") -> str:
     if not values:
         return ""
+    lang = f' lang="{language}"' if language else ""
     if len(values) == 1:
-        return f"<dt>{name}</dt><dd>{values[0]}</dd>"
+        return f"<dt>{name}</dt><dd{lang}>{values[0]}</dd>"
     items = "".join(f"<li>{v}</li>" for v in values)
-    return f'<dt>{name}</dt><dd><ul class="rules">{items}</ul></dd>'
+    return f'<dt>{name}</dt><dd{lang}><ul class="rules">{items}</ul></dd>'
 
 
 def _common(page: Page, node: URIRef) -> list[str]:
@@ -314,17 +315,40 @@ def _common(page: Page, node: URIRef) -> list[str]:
         _field("Label", [html.escape(t) for t in english]),
     ]
     if german:
-        fields.append(
-            f'<dt>German label</dt><dd lang="de">{html.escape(german[0])}</dd>'
+        fields.append(_field("German label", [html.escape(german[0])], "de"))
+    fields.append(
+        _field(
+            "Short label",
+            [html.escape(t) for t in _texts(core, node, SKOS.altLabel, "en")],
         )
+    )
+    fields.append(
+        _field(
+            "German short label",
+            [html.escape(t) for t in _texts(core, node, SKOS.altLabel, "de")],
+            "de",
+        )
+    )
+    # The English text leads, and its German counterpart follows it, as the model gives both.
     for prop, name in (
         (SKOS.definition, "Definition"),
         (SKOS.scopeNote, "Scope note"),
-        (RDFS.comment, "Comment"),
     ):
         fields.append(
             _field(name, [page.prose(t) for t in _texts(core, node, prop, "en")])
         )
+        fields.append(
+            _field(
+                f"German {name.lower()}",
+                [page.prose(t) for t in _texts(core, node, prop, "de")],
+                "de",
+            )
+        )
+    fields.append(
+        _field(
+            "Comment", [page.prose(t) for t in _texts(core, node, RDFS.comment, "en")]
+        )
+    )
     return fields
 
 

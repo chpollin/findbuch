@@ -8,9 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-11
 language: en
-version: "0.3.2"
+version: "0.4.0"
 model-version: "0.9.1"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
@@ -25,7 +25,7 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 
 ## Where each part lives
 
-- The motivating scenarios and the glossary are merged in [model.md](model.md), one section per pattern with its terms. Labels, definitions and scope notes in `model/core.ttl` are canonical, and the documents quote them.
+- The motivating scenarios and the glossary are merged in [model.md](model.md), one section per pattern with its terms. Labels, definitions and scope notes in `model/core.ttl` are canonical, in English and in German, and the documents quote the English text. The German text stands only in the model, since the documents are English, and the specification page shows both.
 - The competency questions are the user stories of [specification.md](specification.md). Their expected outcomes are the expected rows in `tests/check_questions.py`, and every class and property is named by a question or a user story.
 - The model is the one vocabulary file `model/core.ttl` with its shapes in `model/core-shapes.ttl`. Its terms group into a core every case needs and building blocks a case adds.
 - The exemplar data are `tests/fixtures/example.ttl`, whose cases are summarised in [tests/README.md](../tests/README.md#the-fixture).
@@ -39,7 +39,7 @@ Each test is a script that exits with 0 only if all its checks pass, and [tests/
 - The data test is the rest of `check_example.py`. Each planted error is applied to a fresh copy of the fixture and counts as caught only if the shape named for it reports a violation whose focus node is the node the entry names and whose message contains the fragment the entry names, so that an error caught for another reason counts as missed. Each correct variation must conform. The node an entry names shows the pattern it tests. Last, every class and property must be used by the fixture or by an accepted variation, since the data of a planted error are wrong, and an abstract class counts as used through its subclasses.
 - The query test is `check_questions.py`. Each competency question runs as its query file over the fixture, once without parameters and once for each set of parameters the check binds, and each run must return exactly its expected rows, with repeated rows counted. A parameter the check binds must be declared in the header of the query and occur in its body, and a bound run must return other rows than the unbound one, so that a misnamed parameter, which SPARQL ignores, cannot pass. Every class and property must be named in a query or a user story.
 
-`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, and `check_definitions.py` also tests the naming rule that every class and property has an English and a German label and a definition and is named in the model documents, and that every class, property, list and value has `rdfs:isDefinedBy`. `check_spec.py` checks that the specification page gives every term exactly one target and publishes nothing but the model files. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
+`check_context.py` checks the delivery format and belongs to none of the three. `check_snippets.py` and `check_definitions.py` keep the model documents in step with the model files, and `check_definitions.py` also tests the naming rule that every class and property has an English and a German label and a definition and is named in the model documents, and that every class, property, list and value has `rdfs:isDefinedBy`. It requires a German definition and scope note beside every English one and checks the short labels, as [model.md](model.md#how-the-model-is-built) defines them. `check_spec.py` checks that the specification page gives every term exactly one target and publishes nothing but the model files. The counts of planted errors, accepted variations and answered questions are printed by the scripts.
 
 ## Deviations from SAMOD
 
@@ -83,7 +83,7 @@ The ontology header of `model/core.ttl` states the version and the prior version
 
 While the model is an unpublished draft, a renamed term is renamed in place, and [CHANGELOG.md](../CHANGELOG.md) lists every rename. Once the model is published at its permanent address, a renamed term stays in the vocabulary, marked with `owl:deprecated`, and its definition names the term that replaces it, so that data written against an earlier version still resolve.
 
-Two decisions of the maintainer are open and stay with the draft. They are the creator as an address instead of words and German definitions beside the English ones.
+One decision of the maintainer is open and stays with the draft, the creator as an address instead of words. The maintainer decided on 11 December 2026 that the model is fully bilingual for interfaces, so every definition and scope note stands in German beside the English text.
 
 ## Adding a scenario
 

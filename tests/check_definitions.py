@@ -9,10 +9,16 @@ entry in a document is a line that starts with a compact IRI in backticks, such 
 blockquote directly below it, if any, is its quoted definition. A value is a list item that starts with
 its compact IRI in backticks.
 
-Nine conditions must hold.
+Eleven conditions must hold.
 - Every class and property of the findbuch: namespace has an English rdfs:label and a skos:definition, and
   every class, property, scheme and value of the namespace has rdfs:isDefinedBy naming the ontology.
 - Every class and property has a German rdfs:label, and every scheme and value a German skos:prefLabel.
+- Every term of the namespace has as many German definitions and scope notes as English ones, so that each
+  English text has its German counterpart. The documents are English and quote only the English text.
+- A short label, skos:altLabel, stands at most once per language, is shorter than the label of its
+  language, and equals no label or short label of another term and no word for a kind of local node in that
+  language, since an interface shows it as the word for the term. Every value whose preferred label in a
+  language is longer than LEGEND_LENGTH characters has one in that language.
 - Every class of the findbuch: namespace has a term entry whose blockquote equals its skos:definition, and
   the documents contain its English scope notes word for word.
 - Every property of the findbuch: namespace is named in the model documents, so that no term is defined
@@ -26,7 +32,7 @@ Nine conditions must hold.
   and a property lowerCamel, neither with a hyphen nor ending in List. A scheme is its stem followed by
   List, and a value is the stem of its scheme, a hyphen and a name.
 
-Usage: python tests/check_definitions.py. The exit code is 0 only if all nine conditions hold.
+Usage: python tests/check_definitions.py. The exit code is 0 only if all eleven conditions hold.
 """
 
 import re
@@ -48,6 +54,14 @@ CLASS_NAME = re.compile(r"^findbuch:[A-Z][A-Za-z]*$")
 PROPERTY_NAME = re.compile(r"^findbuch:[a-z][A-Za-z]*$")
 SCHEME_NAME = re.compile(r"^findbuch:(?P<stem>[a-z][A-Za-z]*)List$")
 VALUE_NAME = re.compile(r"^findbuch:(?P<stem>[a-z][A-Za-z]*)-[A-Za-z]+$")
+LANGUAGES = ("en", "de")
+# The longest preferred label a legend entry shows in full. A longer one needs a short label.
+LEGEND_LENGTH = 18
+# The kinds of local node the definitions name, which an interface shows as words of their own.
+NODE_KINDS = {
+    "en": {"person", "family", "body", "place", "subject"},
+    "de": {"person", "familie", "körperschaft", "ort", "sachbegriff"},
+}
 
 
 def _entries() -> tuple[
@@ -100,6 +114,79 @@ def _german(graph: Graph, node: URIRef, prop: URIRef) -> list[str]:
         for o in graph.objects(node, prop)
         if getattr(o, "language", None) == "de"
     ]
+
+
+def _languages(graph: Graph, terms: dict[str, URIRef]) -> list[str]:
+    """Return a message for every English definition or scope note without its German counterpart."""
+    errors = []
+    for name, node in sorted(terms.items()):
+        for prop, label in (
+            (SKOS.definition, "skos:definition"),
+            (SKOS.scopeNote, "skos:scopeNote"),
+        ):
+            english, german = _english(graph, node, prop), _german(graph, node, prop)
+            if len(german) != len(english):
+                errors.append(
+                    f"{name} has {len(english)} English and {len(german)} German {label}"
+                )
+    return errors
+
+
+def _short_labels(
+    graph: Graph, terms: dict[str, URIRef], values: Iterable[str]
+) -> list[str]:
+    """Return a message for every short label that is missing, too long or not unique in its language."""
+    errors = []
+    for language in LANGUAGES:
+        labels: dict[str, set[str]] = {}
+        for name, node in terms.items():
+            for prop in (RDFS.label, SKOS.prefLabel, SKOS.altLabel):
+                for o in graph.objects(node, prop):
+                    if getattr(o, "language", None) == language:
+                        labels.setdefault(str(o).casefold(), set()).add(name)
+        for name, node in sorted(terms.items()):
+            label = [
+                str(o)
+                for prop in (RDFS.label, SKOS.prefLabel)
+                for o in graph.objects(node, prop)
+                if getattr(o, "language", None) == language
+            ]
+            short = [
+                str(o)
+                for o in graph.objects(node, SKOS.altLabel)
+                if getattr(o, "language", None) == language
+            ]
+            if len(short) > 1:
+                errors.append(f"{name} has {len(short)} short labels in {language}")
+            for word in short:
+                if not label or len(word) >= min(len(w) for w in label):
+                    errors.append(
+                        f"the short label {word!r} of {name} is not shorter than its label"
+                    )
+                if labels[word.casefold()] != {name}:
+                    others = ", ".join(sorted(labels[word.casefold()] - {name}))
+                    errors.append(
+                        f"the short label {word!r} of {name} is also a label of {others}"
+                    )
+                if word.casefold() in NODE_KINDS[language]:
+                    errors.append(
+                        f"the short label {word!r} of {name} is the word for a kind of local node"
+                    )
+            if (
+                name in values
+                and not short
+                and any(len(w) > LEGEND_LENGTH for w in label)
+            ):
+                errors.append(
+                    f"{name} has a label longer than {LEGEND_LENGTH} characters in {language} and no short label"
+                )
+    for name, node in sorted(terms.items()):
+        for o in graph.objects(node, SKOS.altLabel):
+            if getattr(o, "language", None) not in LANGUAGES:
+                errors.append(
+                    f"the short label {str(o)!r} of {name} has no language of the model"
+                )
+    return errors
 
 
 def _naming(
@@ -216,6 +303,9 @@ def main() -> int:
     for name, node in sorted({**schemes, **concepts}.items()):
         if not _german(graph, node, SKOS.prefLabel):
             errors.append(f"{name} has no German skos:prefLabel")
+    every = {**classes, **properties, **schemes, **concepts}
+    errors += _languages(graph, every)
+    errors += _short_labels(graph, every, concepts.keys())
     errors += _naming(classes.keys(), properties, schemes, concepts, graph, curie)
     known = classes.keys() | schemes.keys() | concepts.keys()
     for name, (place, _) in sorted({**terms, **items}.items()):
@@ -229,6 +319,9 @@ def main() -> int:
     print(
         f"classes {len(classes)}, properties {len(properties)}, value lists {len(schemes)}, "
         f"values {len(concepts)}, "
+        f"German definitions {sum(1 for n in every.values() for _ in _german(graph, n, SKOS.definition))}, "
+        f"German scope notes {sum(1 for n in every.values() for _ in _german(graph, n, SKOS.scopeNote))}, "
+        f"short labels {sum(1 for n in every.values() for _ in graph.objects(n, SKOS.altLabel))}, "
         f"term entries {len(terms)}, list items {len(items)}, errors {len(errors)}"
     )
     return 0 if not errors else 1
