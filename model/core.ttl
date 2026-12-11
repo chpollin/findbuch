@@ -526,7 +526,8 @@ findbuch:level-holding a skos:Concept ; skos:inScheme findbuch:levelList ; rdfs:
     skos:prefLabel "fonds or collection"@en, "Bestand"@de ;
     skos:altLabel "holding"@en .
 findbuch:level-part    a skos:Concept ; skos:inScheme findbuch:levelList ; rdfs:isDefinedBy <https://chpollin.github.io/findbuch> ; skos:broader findbuch:level-holding ;
-    skos:prefLabel "part of a holding"@en, "Teilbestand"@de ;
+    skos:prefLabel "part of a holding"@en, "Teil eines Bestands"@de ;
+    skos:altLabel "Bestandsteil"@de ;
     skos:definition "A group within a holding, such as a series, a section or the letters of one correspondent."@en, "Eine Gruppe innerhalb eines Bestands, etwa eine Serie, eine Abteilung oder die Briefe eines Korrespondenten."@de .
 findbuch:level-file    a skos:Concept ; skos:inScheme findbuch:levelList ; rdfs:isDefinedBy <https://chpollin.github.io/findbuch> ; skos:broader findbuch:level-part ;
     skos:prefLabel "file, volume or folder"@en, "Akte, Band oder Mappe"@de ;
@@ -606,7 +607,7 @@ findbuch:identityControl-authority  a skos:Concept ; skos:inScheme findbuch:iden
     skos:scopeNote "Only on a connection the source asserts, since the source gives the identifier."@en, "Nur an einer Verbindung, die die Quelle behauptet, da die Quelle die Kennung angibt."@de .
 findbuch:identityControl-sourceTerm a skos:Concept ; skos:inScheme findbuch:identityControlList ; rdfs:isDefinedBy <https://chpollin.github.io/findbuch> ; skos:topConceptOf findbuch:identityControlList ;
     skos:prefLabel "controlled term of the source"@en, "kontrollierter Begriff der Quelle"@de ;
-    skos:altLabel "controlled term"@en, "Ansetzung"@de ;
+    skos:altLabel "controlled term"@en, "Registerbegriff der Quelle"@de ;
     skos:definition "The source names the person, family, body, place or subject with a term it controls, such as a register heading."@en, "Die Quelle benennt die Person, Familie, Körperschaft, den Ort oder den Sachbegriff mit einem Begriff, den sie kontrolliert, etwa einem Registerschlagwort."@de ;
     skos:scopeNote "A source that names the institution keeping the material it describes, as a finding aid names its own holder, names it with a controlled term."@en, "Eine Quelle, die die Einrichtung nennt, die das von ihr beschriebene Material verwahrt, wie ein Findmittel seinen eigenen Verwahrer nennt, nennt sie mit einem kontrollierten Begriff."@de .
 findbuch:identityControl-nameMatch  a skos:Concept ; skos:inScheme findbuch:identityControlList ; rdfs:isDefinedBy <https://chpollin.github.io/findbuch> ; skos:topConceptOf findbuch:identityControlList ;
