@@ -10,37 +10,38 @@ status: draft
 created: 2026-12-10
 updated: 2026-12-11
 language: en
-version: "0.1.0"
+version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [interface-plan, viewer-contract, specification, journal]
 ---
 # Design of the viewer
 
-This document records how the first slice of the viewer in `viewer/` is built, which budgets its views keep and what the researcher has said about its interfaces. The views and their tasks are proposed in the [interface plan](interface-plan.md), and the data the viewer reads is fixed by the [viewer contract](viewer-contract.md). The researcher has not yet confirmed the pattern of the slice, so every design statement here is a proposal.
+This document records how the viewer in `viewer/` is built, which budgets its views keep and what the researcher has said about its interfaces. The views and their tasks are proposed in the [interface plan](interface-plan.md), and the data the viewer reads is fixed by the [viewer contract](viewer-contract.md). The researcher has not yet confirmed the pattern of the slice, so every design statement here is a proposal.
 
 ## Regime and structure
 
-The viewer uses Vite with TypeScript, as the researcher decided on 10 December 2026. Three.js is installed and bundled, and the page loads no script, font or style from another host. It reads prebuilt projection JSON from `viewer/public/cases/` and computes no relation, status or holder.
+The viewer uses Vite with TypeScript, as the researcher decided on 10 December 2026. It has no runtime dependency, and the page loads no script, font or style from another host. It reads prebuilt projection JSON from `viewer/public/cases/` and computes no relation, status or holder.
 
 - `src/contract.ts` holds the types of the projection and a check of its contract version and keys at load.
-- `src/marks.ts` holds the mark language and its scaling as pure functions.
-- `src/layout.ts` computes the floor plan without a 3D library.
-- `src/scene.ts` draws the landscape.
-- `src/table.ts` and `src/detail.ts` draw the table and the detail.
+- `src/marks.ts` turns the rows of a projection into source parts and holds their order, breakdown, filters and the decade axis as pure functions.
+- `src/context.ts` derives what every part of the page reads from one projection in one language.
+- `src/bar.ts` draws the head sentence, the work bar, the samples of pencil and ink with the producer and holder filters, and the small multiples.
+- `src/list.ts` and `src/detail.ts` draw the work list and the detail of one source part.
+- `src/matrix.ts` draws the matrix of not-knowing.
 - `src/state.ts` reads and writes the address fragment.
 - `src/labels.ts` builds every interface word in German and English, the role words from `design/labels.json`.
-- `src/main.ts` wires them together.
+- `src/main.ts` wires them together, with filters, tooltips, keyboard paths and the language switch.
 
-Every colour, type size, spacing step and motion value comes from `design/tokens.css`, and every word of a survey state, status or producer kind comes from `design/labels.json`. Both live outside `viewer/`, `main.ts` imports them, and `vite.config.ts` allows the dev server to serve that folder. The build inlines both, so `dist/` stays self-contained. The stylesheet of the viewer names roles and component tokens only and holds no colour value of its own.
+Every colour, type size, spacing step and motion value comes from `design/tokens.css`, and every word of a survey state, status or producer kind comes from `design/labels.json`. Both live outside `viewer/`, `main.ts` imports them, and `vite.config.ts` allows the dev server to serve that folder. The build inlines both, so `dist/` stays self-contained. The stylesheet of the viewer names roles and component tokens only and holds no colour value of its own. The words the work page adds, such as ungeprüft, Urteil, laut Quelle, unsere Erhebung, klärt sich noch, Bleistift, Tinte and erfundene Daten, live in `src/labels.ts` alone.
 
 ## Work page
 
-The researcher accepted the work page D of the design book on 11 December 2026 as the main view of the viewer, together with the changes to the mark language it brings. It replaces the landscape, whose mark language below applies until the viewer carries the work page. The reasons and the reader rounds stand under [figure variants for the main view](#figure-variants-for-the-main-view-11-december-2026).
+The researcher accepted the work page D of the design book on 11 December 2026 as the main view of the viewer, together with the changes to the mark language it brings. The viewer has carried it since that day in place of the landscape. The reasons and the reader rounds stand under [figure variants for the main view](#figure-variants-for-the-main-view-11-december-2026).
 
 The page has a fixed reading order:
 
 1. A head sentence that names the open source parts and breaks them down, „15 von 18 Quellenteilen offen: 14 ungeprüft, 1 bezweifelt“.
-2. A work bar with one cell per source part, ordered doubted, proposal, confirmed, confirmed by rule and rejected. It is legend and filter at once. With many holders it becomes one small bar per holder, sorted by open parts, and only there the holder takes position.
+2. A work bar with one cell per source part, ordered doubted, proposal, confirmed, confirmed by rule and rejected. It is legend and filter at once. From 100 source parts it becomes one small bar per holder, sorted by open parts, and only there the holder takes position.
 3. A work list with one row per source part, sorted by status, with columns for source and part, holder, producer, judgement and completeness.
 4. A matrix of sources against the kinds of not-knowing.
 5. A sentence on the parties the data do not yet name.
@@ -53,62 +54,38 @@ Its marks follow these rules.
 - Rejected parts stay visible and are struck through in ink, because a rejected search finding matters for source criticism.
 - Every row names its producer. The sparkle stands alone in rows an LLM produced, and a rule program or a person stands with sign and word. This follows the house rule that review and trust states are marked in every row, since a page that marks only deviations makes the unmarked look reviewed.
 - The judgement column names the verb and the person, as in „bezweifelt von …, 23. Jan. 2026, klärt sich noch“.
-- Completeness is a dot at the entries taken and a back wall at the size of the source on one axis in decade steps, labelled once, with a labelled place for zero and the number beside it. An unknown size ends in a break line and keeps its full row. The page draws no area and no percent bar.
+- Completeness is a dot at the entries taken and a back wall at the size of the source on one axis in decade steps, labelled once, with a labelled place for zero and the number beside it. An unknown size ends in a break line and keeps its full row. The head of the column keys dot, wall and break once. The page draws no area and no percent bar.
 - The kinds of not-knowing are grouped by who speaks: „unsere Erhebung“ over not counted, not checked and no result, „laut Quelle“ over stated absence. The page writes „laut Quelle: fehlt“, and a search without result quotes its query. The short label Fehlanzeige stays in the model and in tooltips.
-- At 360 px legend, bar and key wrap and never scroll sideways, and the small multiples show the holders with the most open parts as one line each.
-- A case of invented data says so beside the case select.
+- At 360 px legend, bar and key wrap and never scroll sideways, and the small multiples show the four holders with the most open parts as one line each with their doubted cells, followed by one sentence for the rest. A row stacks into three lines, and its last line reads „erzeugt von Mensch, bestätigt von …“, so that producer and judgement stand as two parallel verbs and no word reads as a name. The scale of the axis is hidden there, since the row states its counts in words.
+- A case of invented data says so beside the language switch.
 
 ## Mark language
 
-The landscape shows one plate per holder on the floor and one plot per source on its plate. Each row of a source, the whole source or one of its parts, stands as one column. Three attributes have one channel each, so that no attribute shares a channel with another.
-
-| Attribute | Channel | Values |
-|---|---|---|
-| Survey state | form of the marks | solid box for entries taken, hollow box for entries only in the source, dotted cap without height for a count nobody made, wireframe of nominal height for a source or part nobody checked, floor slot with a cross for a search without result, floor slot with a dash for an absence the source states |
-| Status | texture of the solid marks and of the plate under every column | solid for confirmed, hatched for proposal, light hatching with a question mark on the glyph for doubted, dashed outline for rejected |
-| Producer kind | glyph above the column | outlined circle for a person, outlined square for a rule program, filled violet four-point sparkle for content an LLM produced |
-
-The marks follow these rules.
-
-- A rejected row is drawn only while the reader filters for rejected rows, and its column keeps its place.
-- Confirmed by rule occurs only on quantities and datings, so it appears in the detail and never in the scene. Its sign is the solid plate of confirmed with a notch, so it never reads as a person's decision.
-- Dates in the detail say approximate and inferred in words instead of the signs ≈ and [ ].
-- No status uses colour. The accent colour marks only what can be operated or is selected, and violet belongs to the sparkle alone.
-- Holder plates are tonal floors without a frame line. Only the group without a holder keeps its dashed edge, because that edge says it has no floor.
-- One mark stands for `step` entries. The step is the smallest power of ten that keeps a column at 100 marks or fewer.
-- The volume of a mark is proportional to its entries, and a remainder below the step is one smaller mark.
-- A count nobody made never gets a height of its own.
-- The landscape draws only listed sources, so not listed stays a sentence in the footer.
-- The holder groups for several holders and no holder stand as plates of their own. The group without a holder has no floor and only a dashed edge.
-
-The floor plan depends on the data. When a holder has a place, placed holders stand at their position, north to the back, and are pushed apart until no plate overlaps another. Holders without a place and the two holder groups stand in a block to the right of the map, so that a tall tower hides only empty floor. Without any place, the plates are packed in rows.
+The mark language of the 3D landscape, which the viewer showed until 11 December 2026, stands in the Git history of this document and of `viewer/src/scene.ts`. The work page above replaces it.
 
 ## Views and states
 
-- The header holds the case name, the count unit, the switch between landscape and table, the search, and a case select when the index lists at least two cases.
-- Legend and filter are one control in two aligned rows with the group names Erhebung, Herkunft, Status and Verwahrer in a column of their own: survey and origin in the first row, status and the holder group without a holder in the second. KI leads the origin group. Each entry shows a sign and its word, and pressing it dims everything that does not match. The count of the pressed entry stands in a band below the legend, so pressing moves nothing. At 1280 px the legend floats over the top of the scene; at 360 px it stands above the scene, one row per group that scrolls sideways.
-- The table has seven columns. State and status each show sign and word. The head of the origin column names the producer most rows share, „Herkunft: ✦ KI, wo nicht anders vermerkt“, and only rows with another producer carry sign and word.
-- The detail names the producer of every row with sign and word, the sparkle always with KI or AI, followed by the name of the producer.
-- A tooltip is one line. Legend entries and words in the table show the definition the model gives, where that definition is short enough for one line and names no code identifier; otherwise a legend entry shows its word and the name of its sign. The legend tooltip stands in the band below the legend. The status sign of a record in the detail names its status in a tooltip. Tooltips open at once on keyboard focus, on hover after a pause, and close on leaving, a mouse click and Escape. On touch the first tap explains an entry and the second filters.
-- Linked highlighting: hovering or focusing a legend entry brings its columns forward in the landscape after about 80 ms and fades the rest over 120 ms; hovering a source in the landscape brings its legend entries forward. Filter dimming always wins, a click previews nothing, and with reduced motion the change is immediate.
-- A German and English switch in the header rebuilds the page in the other language and keeps every other part of the state. Names from the projection keep the language of the case. Dates and numbers follow the language through `Intl`.
-- The detail stands in a column to the right at 1280 px and as a sheet over the lower half at 360 px. Beside the table it leaves out the rows, which the table already states.
-- Without WebGL 2 the table is the view, with one line saying why, and the view switch is absent.
-- An empty case shows the floor and one sentence. A projection of another contract version shows one sentence in the language of the page, writes the problems to the console and hides the controls that would have nothing to act on.
-- Filters, the search and the case switch dim and never remove, in the scene and in the table alike.
-- The address fragment holds case, view, holder, state, status, producer, source and the interface language. The search text never enters the address.
-- The fragment keys of the regional Depot view still resolve, and the page writes the new keys back.
+- The header holds the case title, the note on invented data, a case select when the index lists at least two cases, and the language switch.
+- The work bar and its keys filter by status, the producer signs beside pencil and ink filter by producer kind, the holder select filters by holder, and an item of the matrix filters by source and kind of not-knowing. Every filter dims and never removes, a live region states how many parts are highlighted, and Escape clears all filters. A cell of the bar filters by its status, in the small multiples by its status and holder.
+- The bar is one tab stop whose cells move with the arrow keys, Home and End. Hovering or focusing a cell lights its row and its matrix item, and the other way round.
+- The work list has five columns, source and part, holder, producer, judgement and completeness, under group rows per status. Its rows are in the tab order. Enter, Space or a click opens the detail of a part as a row directly below it, and Escape on the row or in the detail closes it and returns the focus to the row. The row stays in view on every screen.
+- The detail gives what the row cannot: the kinds and all holders of the source with its address, the producer by name and version, who asserts the part, the deepest level the survey describes, and the records of the source with status, level and dating.
+- A tooltip is one line. Keys, producer signs, the axis key, the column heads of the matrix and the status of a record show the definition the model gives, where it is short enough and names no code identifier, otherwise the word. Tooltips open at once on keyboard focus, on hover after a pause, and close on leaving, a mouse click and Escape. On touch a tap shows the tooltip.
+- The language switch rebuilds the page in the other language and keeps every other part of the state. Names, part labels and units from the projection keep the language of the case. Dates follow the language through `Intl`, and numbers are grouped with a narrow space in both languages.
+- An empty case shows its header and one sentence. A projection that cannot be loaded or follows another contract version shows one sentence in the language of the page, writes the problems to the console and hides the controls.
+- The address fragment holds case, holder, state, status, producer, source, the open part and the interface language. The keys of the regional Depot view still resolve, and the page writes the new keys back. The key of the former view switch is read and dropped.
+- A projection on the same host opens through `?data=` and an index through `?cases=` on a local development host only, as the README describes. The stress case of the design book opens that way and never enters `viewer/public/cases/`.
 
 ## Budgets
 
-The density check of the repository `pruefansicht` runs with the profile `work`. `viewer/tests/layout.json` holds the row and figure limits: at 1280 px at most one row before the figure, the figure top at 70 px or higher, at least 95 percent width and 640 px height; at 360 px at most nine rows, the figure top at 300 px or higher, at least 95 percent width and 400 px height. The landscape, the open detail, the pressed filter, the table and the table with the detail were each within the limits at both widths and in both languages on 11 December 2026. Two cuts kept the open detail at 360 px within its limits: the lead-in before the producer left the detail, and the plate names hide while the sheet covers them.
+The density check of the repository `pruefansicht` runs with the profile `work`. `viewer/tests/layout.json` holds the row and figure limits taken from the work page D: at 1280 px at most two rows before the figure, the figure top at 110 px or higher, at least 90 percent width and 560 px height; at 360 px at most six rows, the figure top at 230 px or higher, at least 85 percent width and 400 px height. The figure is the cells of the bar, the small multiples and the body of the work list. Musterland and the stress case, each with no filter, a pressed filter and in English, and Musterland with an open detail, were within the limits at both widths on 11 December 2026, as were the empty case and the refused contract. Three cuts kept the narrow page within its limits. The holder filter moved from the head of the list into the row of filters, the scale of the axis hides at 360 px, and the spacing between header, sentence and list tightened. The narrow figure height keeps only a few pixels of reserve above its limit, and the stress case reaches the wide limit on text elements exactly.
 
 ## Shared token set
 
-The researcher decided the token set on 11 December 2026, and the viewer has used it since that day. The three cases are meant to show the same attributes in the same way. The set keeps the mark language above and adds three things.
+The researcher decided the token set on 11 December 2026, and the viewer has used it since that day. The three cases are meant to show the same attributes in the same way. The set kept the mark language of the landscape and added three things.
 
 - One file `design/tokens.css` holds every value in three tiers, primitive values, semantic roles named after the value lists of the model, and component tokens. A script generates `tokens.json` in the Design Tokens Community Group format 2025.10 and stops when a value falls below its contrast or distance threshold.
-- The entity kinds person, family, body, place and subject get a hue each, always with their own sign and word, in the detail, the table and network views, and never on the marks of the landscape.
+- The entity kinds person, family, body, place and subject get a hue each, always with their own sign and word, in the detail, tables and network views, and never on the marks of the main figure.
 - Content an LLM produced gets a filled violet four-point sparkle with the fixed word KI, or AI in English. The sparkle replaces the triangle, because the triangle was distinct from circle and square but meant nothing. It marks content only and never a button that starts an AI action.
 
 The set is shown in `design-book/`, a local review page that is not part of the published site. `design/tokens.py` writes `tokens.json`, `measurements.json` and `labels.json` beside it. `labels.json` holds for every role its word, definition, the name of its sign and its tooltip in both languages, and as page roles the two survey states the model does not define. A definition becomes a tooltip only up to 150 characters and without a code identifier, so the long definitions of confirmed, confirmed by rule, doubted and rejected have no tooltip yet. The general reasoning is the vault note „Designsystem mit semantischen Tokens“. The researcher decided four further points the same day.
@@ -126,7 +103,7 @@ This list is carried over from the design document of the regional case. That re
 
 | Date | Feedback | Yardstick rule | Status |
 |---|---|---|---|
-| 2026-12-09 | „das ist keine echte Info-Vis, viel zu viel Text, das passt so gar nicht. Ich will so was Cooles wie den Cube.“ | 41, main figure uses the full width; legend in the control | addressed by the landscape as main figure with the legend in the filter; open until the researcher has seen the slice |
+| 2026-12-09 | „das ist keine echte Info-Vis, viel zu viel Text, das passt so gar nicht. Ich will so was Cooles wie den Cube.“ | 41, main figure uses the full width; legend in the control | addressed by the landscape as main figure with the legend in the filter; superseded by the work page D, accepted on 11 December 2026 |
 | 2026-12-09 | Columns overlapped in a narrow window (paraphrase) | none | fixed in the Depot view; the template viewer fits the floor plan to the window width and has no fixed column widths |
 | 2026-12-09 | The texture language of the proof state was liked (paraphrase) | none | kept: status by texture, survey state by form |
 
@@ -220,12 +197,13 @@ The researcher accepted D with these changes to the mark language on 11 December
 - The page says „laut Quelle: fehlt“ where the model's short label is Fehlanzeige.
 - At 360 px legend and bar wrap instead of scrolling sideways. Rule 43 of the house rules says the opposite, and readers in all four variants took sideways scrolling for clipping.
 
-Still open on D:
+Still open on D after it entered the viewer:
 
-- Read without its legend, pencil looks deactivated rather than provisional. It cannot be lighter, since its contrast of about 4.7 to 1 is near the limit for body text.
-- At 360 px a reader took „Mensch, bestätigt von Archivist …“ for a name, and the dot and wall of the axis are explained only by tooltips.
-- The narrow density keeps little reserve.
-- D reads the projection and keeps its own copies of drawing rules, as A to C did, and the design book keeps its own words. Carrying D into the viewer replaces both.
+- Read without its legend, pencil looks deactivated rather than provisional. It cannot be lighter, since its contrast of about 4.7 to 1 is near the limit for body text. The fresh reader of the viewer said the same of the grey word Bleistift.
+- The producer signs of a rule program and a person, an outlined square and circle, read to a fresh reader like a checkbox and a radio button.
+- The narrow density keeps little reserve, as the budgets above say.
+
+The viewer fixes three weaknesses of D. At 360 px the judgement and the producer no longer read as a name, the dot, wall and break of the axis have a visible key, and the doubted key is the inverse label with its word, as in the list, in place of a lone question mark that readers took for a help button.
 
 ## Sources
 

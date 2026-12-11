@@ -10,7 +10,7 @@ status: active
 created: 2026-12-05
 updated: 2026-12-11
 language: en
-version: "0.2.4"
+version: "0.2.5"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Journal template
@@ -30,7 +30,7 @@ This journal records what is open in the template and how it reached its state. 
 - Candidate scenario for a later draft, times. The shapes test the written form of a time, UTC with Z, and compare times as strings, which forces every consumer to switch off literal normalisation in rdflib. A comparison by value would remove that.
 - Candidate scenario for a later draft, properties whose meaning depends on the class. `findbuch:refersTo`, `findbuch:ofRecord`, `findbuch:checksum` and `findbuch:byRule` mean different things on different classes, and most corrections of the last drafts lay there.
 - Candidate scenario for a later draft, reference code for search. The template now ships a projection build (`tools/build_projection.py`) and a viewer (`viewer/`), and no search on the graph, which every case still writes anew. Neither reference case has yet run the code in `tools/` on its own data.
-- The researcher accepted the work page D in `design-book/figures/d-arbeitsseite/` on 11 December 2026 as the main view of the viewer, with the rules in [design.md](design.md#work-page). The viewer does not carry it yet. Once it does, the landscape and its open points in design.md lapse. Local preview of the design book: `python -m http.server 8765` in the repository root, then `/design-book/figures/d-arbeitsseite/`.
+- The researcher has not yet seen the work page in the viewer. Local preview: `npm run dev` in `viewer/`. The figure page D in `design-book/figures/d-arbeitsseite/` now duplicates the viewer, except for its generator of the stress case, which `npm run accept` uses. Removing the rest of the page is a decision of the researcher.
 - The projection carries no parties, so no view can show which persons, corporate bodies and places occur in which sources, although the model records them as connections. Adding them to the viewer contract is a decision of the researcher.
 - To decide by the researcher: whether the talk on 28 January 2027 shows the museums case or the invented fixture ([interface plan](interface-plan.md#decisions-and-open-questions)), and whether and where the viewer is published, since the Pages workflow builds only the specification.
 - Labels of the fixture that the viewer shows in a German page come in English only, among them the kind of object newspaper clipping and the unit decorative units, because the fixture gives them no German label.
@@ -45,6 +45,16 @@ This journal records what is open in the template and how it reached its state. 
 - The alignment beyond PROV-O and the SKOS documentation properties rests on ISAD(G) and EDM 5.2.8 read in full, on summaries of the other standards fetched at their sources and on older partial readings, and no person with knowledge of these vocabularies has checked it. No export into them exists.
 
 ## Entries
+
+### 2026-12-11 The work page as the viewer's main view
+
+- Trigger: the researcher's acceptance of the work page D as the main view of the viewer.
+- Decided: the viewer carries the work page in its own TypeScript modules with the contract types and loads nothing from the design book. The landscape, its scene code and three.js left the viewer and stand in the Git history.
+- Decided: the old table gives way to the work list. The detail stays, as a row directly below its source part, because it gives what the list cannot, the kinds and all holders of the source, the producer by name and version, who asserts the part, the deepest level and the records of the source.
+- Decided: the address keeps case, holder, state, status, producer, source and language and adds the open part, and the view key is read and dropped. The search of the landscape was retired, since it was never in the address and the work page has no place for it.
+- Decided: three weaknesses of D were fixed in the viewer. At 360 px the last line of a row reads „erzeugt von Mensch, bestätigt von …“, the head of the completeness column keys dot, wall and break once, and the doubted key is the inverse label with its word in place of a lone question mark.
+- Changed: viewer/, design-book/figures/d-arbeitsseite/make_stress.cjs, .gitignore, knowledge/design.md, viewer/README.md.
+- Evidence: typecheck, lint, the unit checks and the build pass. `npm run accept` passes on Musterland and the stress case in both languages and at both widths, covering the task answers, one bar cell and one list row per source part, dimming filters and Escape, keyboard paths, focus tooltips, the language switch, the detail at 360 px, the empty and error states and the absence of console errors. The density check passes in every state with the limits of D. A fresh reader answered all four task questions from screenshots as computed, and the axis key and the holder filter changed on its findings.
 
 ### 2026-12-11 Figure variants for the main view
 
