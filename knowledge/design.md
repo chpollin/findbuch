@@ -70,13 +70,18 @@ The density check of the repository `pruefansicht` runs with the profile `work`.
 
 ## Shared token set
 
-Status: proposal under review since 11 December 2026. The three cases are meant to show the same attributes in the same way. The proposal keeps the mark language above and adds three things.
+Status: decided on 11 December 2026, the review page is still under acceptance. The three cases are meant to show the same attributes in the same way. The proposal keeps the mark language above and adds three things.
 
 - One file `tokens.css` holds every value in three tiers, primitive values, semantic roles named after the value lists of the model, and component tokens. A script generates `tokens.json` in the Design Tokens Community Group format 2025.10 and stops when a value falls below its contrast or distance threshold.
 - The entity kinds person, family, body, place and subject get a hue each, always with their own sign and word, in the detail, the table and network views, and never on the marks of the landscape.
 - Content an LLM produced gets a filled violet four-point sparkle with the fixed word KI, or AI in English. The sparkle replaces the triangle, because the triangle was distinct from circle and square but meant nothing. It marks content only and never a button that starts an AI action.
 
-The proposal is shown in `design-book/`, a local review page that is not part of the published site. The general reasoning is the vault note „Designsystem mit semantischen Tokens“. Open decisions are whether interfaces say KI-erzeugt or keep the vault label AI-erzeugt, whether the check mark for human verification stays beside the status texture that already records a person's decision, and whether role words and definitions are generated from the SKOS labels of `model/core.ttl`.
+The proposal is shown in `design-book/`, a local review page that is not part of the published site. The general reasoning is the vault note „Designsystem mit semantischen Tokens“. The researcher decided four further points the same day.
+
+- German interfaces name the provenance role KI-erzeugt, English ones AI-generated. The sign word is KI or AI.
+- The word KI stands once per screen in the legend. In the figure the sparkle stands alone, in the table the column head names it and only deviating rows carry sign and word.
+- The check mark for human verification is dropped from the Findbuch, because the full tile of confirmed already records that a person decided.
+- Role words and tooltip definitions come from the SKOS labels and definitions of `model/core.ttl` in both languages. Where a preferred label is too long for a legend, an alternative label is the interface word everywhere.
 
 ## Operator feedback
 
