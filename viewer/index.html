@@ -8,110 +8,47 @@
   <script type="module" src="/src/main.ts"></script>
 </head>
 <body>
-  <!-- The marks of the landscape, drawn once and used by legend, table and detail, so that all three show what the
-       scene draws. Survey forms first, then the status textures, then the producer glyphs. -->
+  <!-- The producer signs on the 16-unit grid of the design book, drawn once and used in the legend, the list and the
+       detail: an outlined circle for a person, an outlined square for a rule program, and the filled violet
+       four-point sparkle for content an LLM produced. -->
   <svg class="defs" aria-hidden="true">
-    <defs>
-      <pattern id="p-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="1.3" height="3" class="ink-fill"/>
-      </pattern>
-      <pattern id="p-light" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="1" height="5" class="mid-fill"/>
-      </pattern>
-    </defs>
-    <symbol id="m-taken" viewBox="0 0 20 20">
-      <path class="face-top" d="M10 2 18 6 10 10 2 6Z"/>
-      <path class="face-left" d="M2 6 10 10 10 18 2 14Z"/>
-      <path class="face-right" d="M10 10 18 6 18 14 10 18Z"/>
-    </symbol>
-    <symbol id="m-inSource" viewBox="0 0 20 20">
-      <path class="edge" d="M6 9 10 7 14 9 10 11ZM6 9V13L10 15 14 13V9M10 11V15M6 3 10 1 14 3 10 5ZM6 3V7M14 3V7M10 5V7"/>
-    </symbol>
-    <symbol id="m-notCounted" viewBox="0 0 20 20">
-      <g class="dots">
-        <circle cx="10" cy="4.5" r="1.1"/><circle cx="6" cy="6.2" r="1.1"/><circle cx="14" cy="6.2" r="1.1"/>
-        <circle cx="4.5" cy="10.5" r="0.9"/><circle cx="7.5" cy="12" r="0.9"/><circle cx="4.5" cy="14" r="0.7"/>
-        <circle cx="15.5" cy="10.5" r="0.9"/><circle cx="12.5" cy="12" r="0.9"/><circle cx="15.5" cy="14" r="0.7"/>
-      </g>
-    </symbol>
-    <symbol id="m-notChecked" viewBox="0 0 20 20">
-      <path class="edge thin" d="M10 1 17 4.5 10 8 3 4.5ZM3 4.5V15.5L10 19 17 15.5V4.5M10 8V19"/>
-    </symbol>
-    <symbol id="m-noResult" viewBox="0 0 20 20">
-      <path class="edge" d="M10 5 19 10 10 15 1 10Z"/><path class="edge bold" d="M6.5 8 13.5 12M13.5 8 6.5 12"/>
-    </symbol>
-    <symbol id="m-absenceStated" viewBox="0 0 20 20">
-      <path class="edge" d="M10 5 19 10 10 15 1 10Z"/><path class="edge bold" d="M6 10H14"/>
-    </symbol>
-    <symbol id="m-confirmed" viewBox="0 0 20 20">
-      <path class="ink-fill" d="M10 6 18 10 10 14 2 10Z"/>
-    </symbol>
-    <symbol id="m-proposal" viewBox="0 0 20 20">
-      <path class="edge hatch" d="M10 6 18 10 10 14 2 10Z"/>
-    </symbol>
-    <!-- Confirmed by a validated rule: the solid plate of confirmed with a notch, so it never reads as a person's decision. -->
-    <symbol id="m-confirmedByRule" viewBox="0 0 20 20">
-      <path class="ink-fill" d="M10 6 18 10 10 14 2 10ZM10 8.2 6.4 10 10 11.8 13.6 10Z" fill-rule="evenodd"/>
-    </symbol>
-    <symbol id="m-doubted" viewBox="0 0 20 20">
-      <path class="edge light" d="M8 6 15 10 8 14 1 10Z"/>
-      <text class="ask" x="16.5" y="9">?</text>
-    </symbol>
-    <symbol id="m-rejected" viewBox="0 0 20 20">
-      <path class="edge dashed" d="M10 6 18 10 10 14 2 10Z"/>
-    </symbol>
-    <!-- Producer signs on the 16-unit grid of the design book: an outlined circle for a person, an outlined square for
-         a rule program, and the filled violet four-point sparkle for content an LLM produced. The scene draws its
-         glyphs from these same paths. -->
-    <symbol id="m-person" viewBox="0 0 16 16"><circle class="line" cx="8" cy="8" r="5.6"/></symbol>
+    <symbol id="m-person" viewBox="0 0 16 16"><circle class="line" cx="8" cy="8" r="5"/></symbol>
     <symbol id="m-ruleProgram" viewBox="0 0 16 16"><rect class="line" x="3" y="3" width="10" height="10"/></symbol>
     <symbol id="m-llmAgent" viewBox="0 0 16 16"><path class="ai" d="M8 1.8C8.5 5.6 10.4 7.5 14.2 8 10.4 8.5 8.5 10.4 8 14.2 7.5 10.4 5.6 8.5 1.8 8 5.6 7.5 7.5 5.6 8 1.8Z"/></symbol>
-    <symbol id="m-loose" viewBox="0 0 20 20"><path class="edge-plate" d="M1 6H19V14H1Z"/></symbol>
-    <symbol id="m-close" viewBox="0 0 16 16"><path class="line" d="M4 4 12 12M12 4 4 12"/></symbol>
   </svg>
 
   <header class="top">
     <h1 id="title">Findbuch</h1>
-    <p id="unit" class="unit"></p>
-    <div id="case-label" class="case" hidden><label for="case" class="sr-only" id="case-word">Fall</label><select id="case"></select></div>
-    <fieldset class="switch" id="views">
-      <legend class="sr-only" id="views-word"></legend>
-      <button type="button" id="to-landscape" aria-pressed="true"></button>
-      <button type="button" id="to-table" aria-pressed="false"></button>
-    </fieldset>
-    <div class="find"><label for="search" class="sr-only" id="search-word">Suche</label><input id="search" type="search" autocomplete="off"></div>
-    <button type="button" id="lang" class="toggle" lang="en">English</button>
+    <div class="switches" id="switches">
+      <span id="invented" class="invented"></span>
+      <div id="case-label" class="case" hidden><label for="case" class="sr-only" id="case-word">Fall</label><select id="case"></select></div>
+      <button type="button" id="lang" class="toggle" lang="en">English</button>
+    </div>
   </header>
 
   <main id="main">
     <p id="error" class="error" role="alert" hidden></p>
-    <!-- Two elements take focus without being controls, on purpose, so biome.json lifts noNoninteractiveTabindex for
-         this file: the scene, which answers the arrow keys, and the scroll box of the table, which a keyboard user
-         must be able to scroll on a narrow screen. -->
-    <section id="landscape" class="landscape">
-      <!-- Legend and filter in one control. The band below it holds the count of the pressed entry and the one-line
-           tooltip of an entry, so that neither covers the figure. -->
-      <div class="legend-host" id="legend-host">
-        <div id="legend" class="legend"></div>
-        <p id="legend-count" class="legend-count" role="status" hidden></p>
-        <p id="legend-tip" class="legend-tip" role="tooltip" hidden></p>
-      </div>
-      <div id="scene" class="scene" tabindex="0" role="application" aria-roledescription="3D" aria-describedby="keys"></div>
-      <div id="labels" class="labels" aria-hidden="true"></div>
-      <p id="keys" class="sr-only"></p>
-      <p id="hover" class="hover" aria-hidden="true" hidden></p>
-      <p id="live" class="sr-only" aria-live="polite"></p>
-      <p id="empty" class="empty" hidden></p>
+    <noscript><p class="error">Ohne JavaScript bleibt diese Seite leer. Without JavaScript this page stays empty.</p></noscript>
+    <!-- The reading order is fixed: the sentence with the work bar, the work list, the matrix of not-knowing and the
+         parties. -->
+    <section class="work" id="work">
+      <p class="lead" id="lead"></p>
+      <div class="bar" id="bar"></div>
+      <div class="samples" id="samples"></div>
+      <div class="multiples" id="multiples" hidden></div>
     </section>
-    <section id="lookup" class="lookup" hidden>
-      <section class="scroll" aria-labelledby="caption" tabindex="0">
-        <table id="table">
-          <caption id="caption" class="sr-only"></caption>
-          <thead><tr></tr></thead>
-        </table>
-      </section>
+    <section class="list" id="list-section">
+      <table class="worklist" id="list"></table>
     </section>
-    <aside id="detail" class="detail" hidden></aside>
+    <section class="nk-section" id="nk-section" aria-labelledby="nk-heading">
+      <h2 id="nk-heading">Nichtwissen je Quelle</h2>
+      <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+    </section>
+    <section class="parties" id="parties" aria-labelledby="parties-heading">
+      <h2 id="parties-heading">Beteiligte</h2>
+      <p id="parties-text"></p>
+    </section>
+    <p id="live" class="sr-only" aria-live="polite"></p>
   </main>
 
   <footer class="foot"><p id="foot"></p></footer>

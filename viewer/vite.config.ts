@@ -9,5 +9,5 @@ export default defineConfig({
   server: {
     fs: { allow: [searchForWorkspaceRoot(process.cwd()), fileURLToPath(new URL('../design', import.meta.url))] },
   },
-  build: { target: 'es2022', chunkSizeWarningLimit: 900 },
+  build: { target: 'es2022' },
 });

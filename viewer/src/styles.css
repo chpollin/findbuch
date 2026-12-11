@@ -1,10 +1,10 @@
 @layer reset, base, tokens, layout, components, utilities;
 
 /* Every colour, type size, spacing step and motion value is a token of design/tokens.css, which main.ts imports
-   before this file; this sheet names roles and component tokens only and holds no colour value of its own. Status
-   and survey state never use colour, only form and texture; violet belongs to content an LLM produced alone. Lines
-   appear only where they carry meaning or separate a control (yardstick rule 12): the head rule of the table, the
-   edges of form controls, the dashed edge of the group without a holder, and the marks. */
+   before this file; this sheet names roles and component values and holds no colour value of its own. Status and
+   review state never use colour: status by the form of its cell, review state by pencil and ink. Violet belongs to
+   content an LLM produced alone. Lines appear only where they carry meaning or separate a control (yardstick rule
+   12): the head rules of the work list and the matrix, and the marks. */
 
 @layer reset {
   *,
@@ -15,7 +15,6 @@
   body,
   h1,
   h2,
-  h3,
   p,
   ul {
     margin: 0;
@@ -33,30 +32,42 @@
 }
 
 @layer base {
-  html {
-    block-size: 100%;
+  :root {
+    /* Pencil and ink, the two-valued review state of every row. Graphite is the muted text role lightened towards
+       the ground and keeps the contrast of body text; it is never a confidence scale. */
+    --pencil: color-mix(in oklch, var(--text-muted) 87%, var(--surface-ground));
+    --ink: var(--text-ink);
+    --stroke-pencil: 1px;
+    --stroke-ink: 1.75px;
+    --cell-w: 12px;
+    --cell-h: 18px;
+    --axis-w: 11.5rem;
+    --gap-section: var(--p-space-32);
   }
   body {
-    min-block-size: 100%;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
     font-family: var(--font-text);
     font-size: var(--type-text);
     line-height: var(--leading-text);
-    color: var(--text-ink);
+    color: var(--ink);
     background: var(--surface-ground);
+    font-variant-numeric: tabular-nums;
   }
   a {
-    color: inherit;
-    text-decoration-color: var(--surface-plate-edge);
-    text-underline-offset: 0.18em;
-  }
-  a:hover {
     color: var(--interaction-accent);
+    text-underline-offset: 0.18em;
   }
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+  h1 {
+    font-size: var(--type-title);
+    font-weight: var(--weight-strong);
+  }
+  h2 {
+    margin-block-end: var(--p-space-12);
+    font-size: var(--type-heading);
+    font-weight: var(--weight-strong);
   }
 }
 
@@ -65,106 +76,26 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--p-space-6) var(--p-space-16);
-    padding-block: var(--p-space-12) var(--p-space-6);
-    padding-inline: var(--p-space-16);
+    justify-content: space-between;
+    gap: var(--p-space-8) var(--p-space-24);
+    padding: var(--p-space-16) var(--p-space-24) 0;
   }
-  .top h1 {
-    font-size: var(--type-title);
-    font-weight: var(--weight-strong);
-  }
-  .unit {
-    color: var(--text-muted);
-  }
-  .switch {
-    margin-inline-start: auto;
+  .switches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--p-space-4) var(--p-space-12);
   }
   main {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-block-size: 0;
+    padding: 0 var(--p-space-24) var(--p-space-32);
   }
-  main.has-detail {
-    grid-template-columns: minmax(0, 1fr) var(--detail-width);
-  }
-  .landscape {
-    position: relative;
-    min-block-size: 32rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .scene {
-    position: relative;
-    inline-size: 100%;
-    block-size: 100%;
-    min-block-size: 32rem;
-    outline-offset: -3px;
-  }
-  .scene canvas {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    touch-action: none;
-  }
-  .labels {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .lookup {
-    min-inline-size: 0;
-    padding: var(--p-space-16);
-  }
-  .detail {
-    padding-block: var(--p-space-16);
-    padding-inline: var(--p-space-24) var(--p-space-16);
-    overflow-y: auto;
-    max-block-size: calc(100dvh - 7rem);
-    position: sticky;
-    inset-block-start: 0;
-    background: var(--surface-ground);
+  main > section + section {
+    margin-block-start: var(--gap-section);
   }
   .foot {
-    padding-block: var(--p-space-8);
-    padding-inline: var(--p-space-16);
+    padding: 0 var(--p-space-24) var(--p-space-24);
     color: var(--text-muted);
-  }
-  @media (width < 48rem) {
-    .switch {
-      margin-inline-start: 0;
-    }
-    .find {
-      flex-basis: 100%;
-    }
-    .landscape {
-      min-block-size: 0;
-      grid-template-rows: auto minmax(26rem, 60dvh);
-    }
-    .scene {
-      min-block-size: 26rem;
-    }
-    main.has-detail {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    /* The detail becomes a sheet over the lower half, so the selected tower stays in view above it; its shadow is
-       what lifts the sheet off the figure. */
-    .detail {
-      position: fixed;
-      inset-inline: 0;
-      inset-block: auto 0;
-      max-block-size: 50dvh;
-      padding-inline: var(--p-space-16);
-      box-shadow: 0 -0.5rem 1.5rem oklch(from var(--text-ink) l c h / 0.12);
-      z-index: 3;
-    }
-    /* The names of the plates stand along the front edge of the figure, which the sheet covers; the detail names the
-       holder of the open source instead. */
-    main.has-detail .labels {
-      visibility: hidden;
-    }
+    font-size: var(--type-small);
   }
 }
 
@@ -175,496 +106,721 @@
     block-size: 0;
     overflow: hidden;
   }
-  .mark {
-    inline-size: var(--legend-sign);
-    block-size: var(--legend-sign);
+  .invented {
+    color: var(--text-muted);
+    font-size: var(--type-small);
+  }
+  .toggle,
+  .case select {
+    border: 0;
+    background: none;
+    padding: var(--p-space-4) var(--p-space-6);
+    border-radius: var(--chip-radius);
+    color: var(--interaction-accent);
+    cursor: pointer;
+  }
+  .error {
+    margin-block: var(--p-space-16);
+    color: var(--feedback-error);
+  }
+
+  /* Head of the work: the sentence, then the bar, whose groups are legend and filter at once. */
+  .work {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--p-space-12) var(--p-space-32);
+    padding-block-start: var(--p-space-16);
+  }
+  .lead {
+    font-size: var(--type-heading);
+    font-weight: var(--weight-strong);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--p-space-8) var(--p-space-16);
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p-space-4);
+  }
+  .group.first-decided {
+    margin-inline-start: var(--p-space-24);
+  }
+  .doubted-label {
+    background: var(--ink);
+    color: var(--surface-ground);
+    padding: 0 var(--p-space-6);
+    border-radius: 2px;
+  }
+  .doubted-label::before {
+    content: "? ";
+    font-weight: var(--weight-strong);
+  }
+
+  .key,
+  .producer {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--p-space-6);
+    border: 0;
+    background: none;
+    padding: var(--p-space-2) var(--p-space-4);
+    margin-inline-start: calc(-1 * var(--p-space-4));
+    border-radius: var(--chip-radius);
+    cursor: pointer;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .key:hover .key-word,
+  .key:hover .doubted-label,
+  .producer:hover span {
+    text-decoration: underline;
+  }
+  .key[aria-pressed="true"],
+  .producer[aria-pressed="true"] {
+    background: var(--interaction-accent-soft);
+  }
+  .key-count {
+    color: var(--text-muted);
+    font-size: var(--type-small);
+  }
+  .cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  /* The second legend row: pencil and ink as samples of themselves, then the producer kinds. It follows the cells,
+     so that the figure keeps its place on the first screen. */
+  .samples {
+    order: 1;
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p-space-4) var(--p-space-24);
+  }
+  .producer {
+    margin-inline-start: 0;
+  }
+  .multiples {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--p-space-6) var(--p-space-32);
+  }
+  .mult {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: var(--p-space-8);
+    align-items: center;
+  }
+  .mult-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--type-small);
+  }
+  .mult-line,
+  .mult-rest {
+    display: none;
+  }
+  .mult-rest {
+    color: var(--text-muted);
+    font-size: var(--type-small);
+  }
+
+  /* Status cells. One cell per source part; the same sign marks the row in the list. Filled black is doubted alone,
+     confirmed is a frame with its lower third inked, proposal is hatched in pencil. */
+  .cell {
+    display: inline-block;
     flex: none;
-    vertical-align: -0.2em;
+    inline-size: var(--cell-w);
+    block-size: var(--cell-h);
+    position: relative;
+    vertical-align: middle;
   }
-  .face-top {
-    fill: var(--status-light);
+  .cell[data-k] {
+    cursor: pointer;
   }
-  .face-left {
-    fill: var(--survey-mark);
+  .cell[data-k]:focus-visible {
+    outline-offset: 1px;
   }
-  .face-right {
-    fill: oklch(from var(--survey-mark) calc(l + 0.12) c h);
+  .cell.s-proposal {
+    border: var(--stroke-pencil) solid var(--pencil);
+    background: repeating-linear-gradient(135deg, var(--pencil) 0 1px, transparent 1px 4px);
   }
-  .ink-fill {
-    fill: var(--status-mark);
+  .cell.s-doubted {
+    background: var(--ink);
   }
-  .mid-fill {
-    fill: var(--status-light);
+  .cell.s-doubted::after {
+    content: "?";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--surface-ground);
+    font-size: 11px;
+    font-weight: var(--weight-strong);
+    line-height: 1;
   }
-  .edge {
-    fill: none;
-    stroke: var(--survey-mark);
-    stroke-width: 1.3;
-    stroke-linejoin: round;
+  .cell.s-confirmed {
+    border: 2px solid var(--ink);
+    background: linear-gradient(to top, var(--ink) 0 35%, transparent 35%);
   }
-  .edge.thin {
-    stroke: var(--survey-hollow);
-    stroke-width: 1;
+  .cell.s-confirmedByRule {
+    border: 2px solid var(--ink);
+    clip-path: polygon(0 0, 55% 0, 55% 30%, 100% 30%, 100% 100%, 0 100%);
   }
-  .edge.hatch {
-    fill: url(#p-hatch);
-    stroke: var(--status-mark);
+  .cell.s-rejected {
+    border: 1.5px solid var(--ink);
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 0.75px),
+      var(--ink) calc(50% - 0.75px),
+      var(--ink) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
   }
-  .edge.light {
-    fill: url(#p-light);
-    stroke: var(--status-light);
+  .multiples .cells {
+    gap: 1px;
   }
-  .edge.dashed {
-    stroke: var(--status-mark);
-    stroke-dasharray: 2.5 2;
+  .multiples .cell {
+    --cell-w: 8px;
+    --cell-h: 14px;
   }
-  .edge.bold {
-    stroke-width: 2;
+  .multiples .cell.s-doubted::after {
+    font-size: 9px;
   }
-  .edge-plate {
-    fill: none;
-    stroke: var(--surface-plate-edge);
-    stroke-width: 1.3;
-    stroke-dasharray: 1 2.5;
-    stroke-linecap: round;
+  .cell.is-lit {
+    outline: 2px solid var(--interaction-accent);
+    outline-offset: 1px;
   }
-  .dots {
-    fill: var(--survey-mark);
+  .cell.is-dim,
+  .mult.is-dim .mult-name {
+    opacity: var(--figure-dimmed);
   }
-  .ask {
-    font: 700 11px var(--font-text);
-    fill: var(--status-mark);
-    text-anchor: middle;
+  /* Producer signs. */
+  .sign {
+    inline-size: 14px;
+    block-size: 14px;
+    vertical-align: middle;
+    flex: none;
+    --sign-stroke: 1.5;
   }
-  /* Producer signs: outlined circle and square in ink, the sparkle filled in the violet of content an LLM produced. */
-  .line {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
-  .mark-person {
-    color: var(--producer-person);
-  }
-  .mark-ruleProgram {
-    color: var(--producer-rule);
-  }
+  /* Bare class selectors, since the signs are clones of the symbols in index.html and no ancestor selector reaches
+     into a clone. */
   .ai {
     fill: var(--producer-llm-agent);
   }
-  .ki,
-  .signed {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--p-space-4);
-    white-space: nowrap;
+  .line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--sign-stroke);
   }
-  .ki-word {
-    color: var(--legend-ki-word);
-    font-weight: var(--weight-strong);
-  }
-  /* A word with a tooltip shows the help cursor and no underline, so the table carries no line in every cell. */
-  .tipped,
-  .status-sign {
-    cursor: help;
+  .pencil .sign {
+    --sign-stroke: 1;
   }
 
-  .switch {
-    display: inline-flex;
-    margin: 0;
-    padding: 0;
-    min-inline-size: 0;
-    border: 1px solid var(--surface-plate-edge);
-    border-radius: var(--chip-radius);
-    overflow: hidden;
+  /* Work list. Holder is a column and a filter; the status is the group row, sorted doubted first. */
+  .worklist {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
   }
-  .switch button,
-  .toggle {
+  .worklist thead th {
+    text-align: start;
+    font-weight: 400;
+    font-size: var(--type-small);
+    color: var(--text-muted);
+    padding: 0 var(--p-space-12) var(--p-space-4) 0;
+    vertical-align: bottom;
+    border-block-end: 1px solid var(--surface-hairline);
+  }
+  .holder-filter {
+    /* The arrow stays beside the chosen holder where the browser can size the select to its content. */
+    field-sizing: content;
     border: 0;
     background: none;
-    padding-block: var(--p-space-4);
-    padding-inline: var(--p-space-12);
+    padding: var(--p-space-2) 0;
+    color: var(--interaction-accent);
     cursor: pointer;
+    max-inline-size: 100%;
   }
-  .switch button[aria-pressed="true"] {
-    background: var(--interaction-accent-soft);
-    color: var(--interaction-accent);
+  .worklist col.c-holder {
+    inline-size: 10.5rem;
+  }
+  .worklist col.c-producer {
+    inline-size: 7.5rem;
+  }
+  .worklist col.c-decided {
+    inline-size: 16rem;
+  }
+  .worklist col.c-complete {
+    inline-size: 23rem;
+  }
+  .worklist .status-row th {
+    text-align: start;
     font-weight: var(--weight-strong);
+    padding: var(--p-space-12) 0 var(--p-space-2);
   }
-  .toggle {
-    color: var(--interaction-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-    padding-inline: var(--p-space-4);
-  }
-  .find input,
-  .case select {
-    border: 1px solid var(--surface-plate-edge);
-    border-radius: var(--chip-radius);
-    padding-block: var(--p-space-4);
-    padding-inline: var(--p-space-8);
-    background: var(--surface-ground);
-    min-inline-size: 15rem;
-  }
-  @media (width < 48rem) {
-    .find {
-      flex-basis: auto;
-      flex-grow: 1;
-    }
-    .find input {
-      inline-size: 100%;
-      min-inline-size: 0;
-    }
-  }
-
-  /* Legend and filter in one control over the top of the scene. Two rows with the group names in a column of their
-     own, the band below holds the count of the pressed entry and the tooltip of an entry. On a narrow screen it
-     stands above the scene, one row per group that scrolls sideways (yardstick rule 43). */
-  .legend-host {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline: 0;
-    z-index: 2;
-    padding-block-end: 1.6rem;
-    pointer-events: none;
-  }
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--p-space-2) var(--p-space-24);
-    padding-block: var(--p-space-6) var(--p-space-2);
-    padding-inline: var(--p-space-16);
-    background: oklch(from var(--surface-ground) l c h / 0.92);
-    pointer-events: auto;
-  }
-  .legend-break {
-    flex-basis: 100%;
-    block-size: 0;
-  }
-  .legend-group {
-    display: flex;
-    align-items: center;
-    gap: var(--p-space-2);
-  }
-  .legend-name {
-    inline-size: 5.5rem;
-    flex: none;
-    color: var(--text-muted);
-    font-size: var(--type-small);
-  }
-  .legend-producer .legend-name {
-    inline-size: auto;
+  .worklist .status-row th .cell {
     margin-inline-end: var(--p-space-6);
   }
-  .legend .entry {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--p-space-4);
-    border: 1px solid transparent;
-    border-radius: var(--chip-radius);
-    background: none;
-    padding-block: var(--p-space-2);
-    padding-inline: var(--p-space-6);
+  .worklist td {
+    padding: var(--p-space-6) var(--p-space-12) var(--p-space-6) 0;
+    vertical-align: middle;
+  }
+  /* Pencil is thin and light, ink is full and dark; the pair reads without the legend. */
+  .pencil,
+  tr.part {
+    color: var(--pencil);
+    font-weight: 300;
+  }
+  .ink,
+  tr.part.ink {
+    color: var(--ink);
+    font-weight: 400;
+  }
+  tr.part {
     cursor: pointer;
-    white-space: nowrap;
-    transition: opacity var(--motion-fade);
   }
-  .legend .entry:hover {
-    background: var(--surface-plate);
-  }
-  .legend .entry[aria-pressed="true"] {
-    border-color: var(--interaction-accent);
+  tr.part:hover,
+  tr.part:focus-visible,
+  tr.part.is-lit,
+  tr.part[aria-expanded="true"] {
     background: var(--interaction-accent-soft);
   }
-  .legend .key {
-    transition: opacity var(--motion-fade);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--p-space-4);
-    color: var(--text-muted);
-    padding-inline: var(--p-space-6);
+  tr.part:focus-visible {
+    outline-offset: -2px;
   }
-  .legend.previewing .entry:not(.is-lit),
-  .legend.previewing .key {
+  tr.part.is-dim,
+  .status-row.is-dim {
     opacity: var(--table-dimmed);
   }
-  .legend .chip button {
-    border: 1px solid var(--interaction-accent);
-    border-radius: var(--chip-radius);
-    background: none;
-    color: var(--interaction-accent);
-    padding-inline: var(--p-space-6);
-    cursor: pointer;
-  }
-  .legend-count,
-  .legend-tip {
-    position: absolute;
-    padding-block: var(--p-space-2);
-    padding-inline: var(--p-space-6);
-    font-size: var(--type-small);
-    white-space: nowrap;
-  }
-  .legend-count {
-    color: var(--interaction-accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .legend-tip,
-  .tip {
-    background: var(--tooltip-ground);
-    color: var(--tooltip-ink);
-    border-radius: var(--chip-radius);
-    z-index: 4;
-  }
-  .tip {
-    position: fixed;
-    max-inline-size: calc(100vw - 1rem);
-    padding-block: var(--p-space-2);
-    padding-inline: var(--p-space-6);
-    font-size: var(--type-small);
-    white-space: nowrap;
-    pointer-events: none;
-  }
-  @media (width < 48rem) {
-    .legend-host {
-      position: relative;
-      padding-block-end: 1.5rem;
-    }
-    .legend {
-      flex-direction: column;
-      /* A wrapping column would size each line to its content and push the page wider than the screen. */
-      flex-wrap: nowrap;
-      align-items: stretch;
-      gap: 0;
-      padding-inline: var(--p-space-12);
-      background: none;
-    }
-    .legend-break {
-      display: none;
-    }
-    .legend-group {
-      min-inline-size: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-      /* The fading right edge says that the row goes on sideways. */
-      mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
-      padding-inline-end: 2rem;
-    }
-    .legend-producer .legend-name,
-    .legend-plain .legend-name {
-      inline-size: 5.5rem;
-      margin-inline-end: 0;
-    }
-    /* On a phone a long definition may break into a second line rather than lose its end or leave the screen. */
-    .tip,
-    .legend-tip {
-      white-space: normal;
-      max-inline-size: calc(100vw - 1.5rem);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .legend .entry,
-    .legend .key {
-      transition: none;
-    }
-  }
-
-  .plate-label {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    max-inline-size: 16rem;
-    font-size: var(--type-small);
-    color: var(--text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .hover {
-    position: absolute;
-    inset-block-end: var(--p-space-12);
-    inset-inline-start: var(--p-space-16);
-    z-index: 2;
-    max-inline-size: calc(100% - 2rem);
-    padding-block: var(--p-space-2);
-    padding-inline: var(--p-space-8);
-    background: oklch(from var(--surface-ground) l c h / 0.92);
-    pointer-events: none;
-  }
-  .empty {
-    position: absolute;
-    inset-block-start: 45%;
-    inline-size: 100%;
-    text-align: center;
-    color: var(--text-muted);
-  }
-  .error {
-    padding-block: var(--p-space-8);
-    padding-inline: var(--p-space-16);
-    color: var(--feedback-error);
-    grid-column: 1 / -1;
-  }
-
-  .detail-head {
+  td.c-source > .in {
     display: flex;
-    align-items: start;
+    align-items: center;
     gap: var(--p-space-8);
   }
-  .detail h2 {
-    font-size: var(--type-heading);
-    font-weight: var(--weight-strong);
-    flex: 1;
+  td.c-source {
+    --cell-h: 16px;
   }
-  .detail .list-head {
-    margin-block-start: var(--p-space-16);
-    font-weight: var(--weight-strong);
+  .st-rejected .t,
+  .m-item.st-rejected .nk {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--ink);
   }
-  .detail .meta {
-    color: var(--text-muted);
-    margin-block: var(--p-space-2) var(--p-space-12);
+  td.c-producer {
+    white-space: nowrap;
   }
-  .close {
-    border: 0;
-    background: none;
-    padding: var(--p-space-2);
-    cursor: pointer;
-    color: var(--text-muted);
-    line-height: 0;
+  .pword {
+    margin-inline-start: var(--p-space-4);
   }
-  .rows > li {
-    padding-block: var(--p-space-6);
-    display: grid;
-    gap: var(--p-space-2);
+  .pword-narrow {
+    display: none;
   }
-  .rows .what {
+  td.c-decided {
+    font-size: var(--type-small);
+  }
+  td.c-complete > .in {
     display: flex;
     align-items: center;
-    gap: var(--p-space-4);
-    font-weight: var(--weight-strong);
+    gap: var(--p-space-8);
   }
-  .rows .step {
-    color: var(--text-muted);
+  th.c-complete {
+    cursor: help;
   }
-  .proof {
-    display: inline-flex;
+  .count-short {
+    display: none;
+  }
+
+  /* Completeness: a dot at the entries taken and a back wall at the extent of the source, on one axis of decade
+     steps. The key above the axis names both once. */
+  .axis-key {
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--p-space-2) var(--p-space-6);
+    gap: 0 var(--p-space-4);
+    color: var(--ink);
   }
-  /* A decision with date and person may be longer than the detail is wide, and state and status cells are narrow
-     beside the detail, so all seven columns fit; such a pair breaks after its sign. */
-  td .signed,
-  .proof .signed {
-    white-space: normal;
-    align-items: start;
+  .key-mark {
+    inline-size: 10px;
+    block-size: 16px;
+    flex: none;
   }
-  td .signed .mark,
-  .proof .signed .mark {
-    margin-block-start: 0.15em;
+  .key-mark + * {
+    margin-inline-end: var(--p-space-8);
+  }
+  .axis-row,
+  .axis-head {
+    inline-size: var(--axis-w);
+    flex: none;
+    overflow: visible;
+  }
+  .axis-row {
+    block-size: 16px;
+  }
+  .axis-head {
+    block-size: 18px;
+    display: block;
+    margin-block-start: var(--p-space-2);
+  }
+  .axis-head text {
+    font-size: 11px;
+    fill: var(--text-muted);
+  }
+  .axis-head .tick {
+    stroke: var(--text-muted);
+    stroke-width: 1;
+  }
+  .dot {
+    fill: currentColor;
+  }
+  .wall {
+    stroke: currentColor;
+    stroke-width: var(--stroke-ink);
+  }
+  .break {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--stroke-ink);
+  }
+  .pencil .wall,
+  .pencil .break {
+    stroke-width: var(--stroke-pencil);
+  }
+
+  /* Kinds of not-knowing, told apart by who speaks rather than by a glyph. */
+  .nk-notCounted {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--p-space-4);
+  }
+  .break-sign {
+    inline-size: 6px;
+    block-size: 16px;
+    overflow: visible;
+    flex: none;
+    vertical-align: middle;
+  }
+
+  /* The detail of one part, directly below its row, indented to the title. */
+  .detail-row td {
+    padding: 0 var(--p-space-12) var(--p-space-12) calc(var(--cell-w) + var(--p-space-8));
+    background: var(--interaction-accent-soft);
+  }
+  .detail {
+    display: grid;
+    gap: var(--p-space-4);
+    font-size: var(--type-small);
+    color: var(--ink);
+    font-weight: 400;
+    max-inline-size: 80ch;
+  }
+  .detail .made .sign {
+    margin-inline: var(--p-space-2);
+  }
+  .records-head {
+    margin-block-start: var(--p-space-4);
+    color: var(--text-muted);
   }
   .records li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: var(--p-space-6);
-    padding-block: var(--p-space-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--p-space-8);
+  }
+  .record-status {
+    --cell-w: 9px;
+    --cell-h: 12px;
   }
   .records .when {
-    grid-column: 2;
     color: var(--text-muted);
   }
 
-  .scroll {
+  /* Matrix of not-knowing. A wider gap separates the three survey states from the source's own statement. */
+  .matrix-wrap {
     overflow-x: auto;
   }
-  thead th.origin {
-    white-space: normal;
-    min-inline-size: 8rem;
-  }
-  @media (width < 48rem) {
-    /* On a narrow screen the table scrolls sideways with one line per cell instead of growing tall. */
-    #table td,
-    #table tbody th,
-    #table td .signed,
-    thead th.origin {
-      white-space: nowrap;
-    }
-  }
-  table {
+  .matrix {
     border-collapse: collapse;
     inline-size: 100%;
-    font-variant-numeric: tabular-nums;
   }
-  thead th {
-    text-align: start;
-    font-weight: var(--weight-strong);
-    color: var(--text-muted);
-    padding-block: var(--p-space-4);
-    padding-inline: var(--p-space-8);
-    border-block-end: 1px solid var(--surface-hairline);
-    white-space: nowrap;
-  }
-  thead th.num {
-    text-align: end;
-  }
-  thead .ki {
-    vertical-align: -0.2em;
-  }
-  td,
-  tbody th {
-    padding-block: var(--p-space-4);
-    padding-inline: var(--p-space-8);
+  .matrix-wrap .matrix th,
+  .matrix-wrap .matrix td {
     text-align: start;
     vertical-align: top;
+    padding: var(--p-space-4) var(--p-space-16) var(--p-space-4) 0;
+  }
+  .matrix-wrap .matrix thead th {
     font-weight: 400;
-  }
-  tr.group th {
-    padding-block-start: var(--p-space-16);
-    font-weight: var(--weight-strong);
-  }
-  tr.group .group-count {
-    margin-inline-start: var(--p-space-8);
+    font-size: var(--type-small);
     color: var(--text-muted);
+    border-block-end: 1px solid var(--surface-hairline);
+    cursor: help;
+  }
+  .matrix-wrap .matrix thead th.m-source,
+  .matrix-wrap .matrix .m-groups th {
+    cursor: default;
+  }
+  .matrix-wrap .matrix .m-groups th {
+    color: var(--ink);
+    border-block-end-color: transparent;
+    padding-block-end: 0;
+  }
+  .matrix-wrap .matrix thead th.m-source {
+    vertical-align: bottom;
+  }
+  .matrix-wrap .matrix tbody .m-source {
     font-weight: 400;
+    inline-size: 26%;
   }
-  tr.source th {
-    font-weight: 500;
+  .matrix .m-kind {
+    inline-size: 17%;
   }
-  tr.part th {
-    padding-inline-start: var(--p-space-24);
-    color: var(--text-muted);
+  .matrix .m-material {
+    padding-inline-start: var(--p-space-32);
   }
-  tr.selected {
+  .m-item {
+    display: block;
+    cursor: pointer;
+    border-radius: 2px;
+    padding: 0 var(--p-space-2);
+    margin-inline-start: calc(-1 * var(--p-space-2));
+  }
+  .m-item.pencil {
+    color: var(--pencil);
+    font-weight: 300;
+  }
+  .m-item[aria-pressed="true"],
+  .matrix tbody tr.is-lit {
     background: var(--interaction-accent-soft);
   }
-  tr.muted > * {
+  .matrix tbody tr.is-dim {
     opacity: var(--table-dimmed);
   }
-  .num {
-    text-align: end;
-  }
-  .hint {
-    display: block;
+
+  .parties p {
+    max-inline-size: 80ch;
     color: var(--text-muted);
+  }
+
+  .tip {
+    position: fixed;
+    z-index: 10;
+    max-inline-size: min(40rem, calc(100vw - 16px));
+    padding: var(--p-space-4) var(--p-space-8);
+    background: var(--tooltip-ground);
+    color: var(--tooltip-ink);
+    font-size: var(--type-small);
     font-weight: 400;
-  }
-  .empty-row td {
-    padding-block: var(--p-space-16);
-  }
-  .reset {
-    border: 1px solid var(--interaction-accent);
-    background: none;
-    color: var(--interaction-accent);
     border-radius: var(--chip-radius);
-    padding-inline: var(--p-space-8);
-    cursor: pointer;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    tr.part,
+    .cell,
+    .m-item,
+    .matrix tbody tr {
+      transition:
+        opacity var(--motion-fade),
+        background-color var(--motion-fade);
+    }
+  }
+
+  /* Narrow: each part in three short lines, and the bar and its legend wrap instead of scrolling sideways. */
+  @media (max-width: 40rem) {
+    :root {
+      --axis-w: 10rem;
+    }
+    .top {
+      padding: var(--p-space-12) var(--p-space-16) 0;
+      row-gap: var(--p-space-4);
+    }
+    main {
+      padding: 0 var(--p-space-16) var(--p-space-24);
+    }
+    .foot {
+      padding-inline: var(--p-space-16);
+    }
+    .work {
+      gap: var(--p-space-4) var(--p-space-16);
+      padding-block-start: var(--p-space-8);
+    }
+    .samples {
+      gap: 0 var(--p-space-12);
+    }
+    .lead {
+      flex-basis: 100%;
+    }
+    main > .work + .list {
+      margin-block-start: var(--p-space-4);
+    }
+    .group.first-decided {
+      margin-inline-start: var(--p-space-8);
+    }
+    /* The holders with the most open parts as one line each with their doubted cells, and one sentence for the
+       rest. */
+    .multiples {
+      grid-template-columns: 1fr;
+      gap: var(--p-space-2);
+    }
+    .mult {
+      grid-template-columns: auto 1fr;
+    }
+    .mult.beyond,
+    .mult-name,
+    .multiples .cell:not(.s-doubted) {
+      display: none;
+    }
+    .mult-line {
+      display: inline;
+      font-size: var(--type-small);
+    }
+    .mult-rest {
+      display: block;
+    }
+
+    .worklist,
+    .worklist thead,
+    .worklist tbody {
+      display: block;
+    }
+    .worklist tr {
+      display: grid;
+    }
+    .worklist thead tr {
+      grid-template-columns: 1.5rem 1fr;
+      gap: var(--p-space-2) var(--p-space-8);
+      border-block-end: 1px solid var(--surface-hairline);
+      padding-block-end: var(--p-space-4);
+    }
+    .worklist thead th {
+      border: 0;
+      padding: 0;
+    }
+    .worklist thead th.c-source,
+    .worklist thead th.c-holder,
+    .worklist thead th.c-decided,
+    .worklist thead th.c-producer {
+      display: none;
+    }
+    .worklist thead th.c-complete {
+      grid-column: 2;
+      line-height: 1.2;
+    }
+    tr.part {
+      grid-template-columns: 1.5rem 1fr;
+      grid-template-areas: "source source" "producer complete" ". decided";
+      gap: 0 var(--p-space-8);
+      padding: var(--p-space-8) 0 var(--p-space-6);
+    }
+    .worklist td {
+      padding: 0;
+    }
+    tr.part td.c-source {
+      grid-area: source;
+    }
+    tr.part td.c-holder {
+      display: none;
+    }
+    tr.part td.c-producer {
+      grid-area: producer;
+    }
+    tr.part td.c-decided {
+      grid-area: decided;
+      font-size: inherit;
+    }
+    tr.part td.c-decided.is-empty {
+      display: none;
+    }
+    tr.part td.c-complete {
+      grid-area: complete;
+      min-inline-size: 0;
+    }
+    /* The producer word moves to the line of the judgement as a clause of its own; the word in the producer cell
+       stays for assistive technology. */
+    .pword {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .pword-narrow {
+      display: inline;
+    }
+    /* The narrow axis is too short for a readable scale; the row states its counts in words, and the key above
+       keeps dot and wall. */
+    .axis-head {
+      display: none;
+    }
+    .count {
+      white-space: normal;
+    }
+    .dense .count-long {
+      display: none;
+    }
+    .dense .count-short {
+      display: inline;
+    }
+    .worklist .status-row th {
+      display: block;
+      padding-block-start: var(--p-space-12);
+    }
+    .detail-row {
+      display: block;
+    }
+    .detail-row td {
+      display: block;
+      padding-inline-start: 0;
+    }
+
+    /* The matrix stacks per source instead of scrolling sideways; each kind keeps its word beside its items. */
+    .matrix,
+    .matrix tbody {
+      display: block;
+    }
+    .matrix thead {
+      display: none;
+    }
+    .matrix tbody tr {
+      display: grid;
+      grid-template-columns: 7.5rem 1fr;
+      gap: 0 var(--p-space-8);
+      padding-block: var(--p-space-6);
+    }
+    .matrix-wrap .matrix tbody .m-source {
+      inline-size: auto;
+      grid-column: 1 / -1;
+      padding: 0;
+    }
+    .matrix td {
+      display: contents;
+    }
+    .matrix td:empty {
+      display: none;
+    }
+    .matrix td::before {
+      content: attr(data-word);
+      grid-column: 1;
+      color: var(--text-muted);
+      font-size: var(--type-small);
+    }
+    .matrix .m-item {
+      grid-column: 2;
+    }
   }
 }
 
 @layer utilities {
-  /* Last layer, so that the hidden attribute wins over every display a layout or component rule sets. */
-  [hidden] {
-    display: none;
-  }
   .sr-only {
     position: absolute;
     inline-size: 1px;
@@ -672,5 +828,10 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  .switches[hidden],
+  .multiples[hidden],
+  .work[hidden] {
+    display: none;
   }
 }
