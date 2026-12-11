@@ -1,0 +1,365 @@
+/* Figure variant D, a work page. Colours, type and spacing come only from the imported token set; this file names
+   roles and component values and defines no colour of its own. */
+
+@layer tokens, page;
+
+@layer page {
+  :root {
+    /* Pencil and ink: the two-valued review state of every row. */
+    /* Graphite: the muted text role lightened towards the ground, still above 4.5:1; measured in the report. */
+    --pencil: color-mix(in oklch, var(--text-muted) 87%, var(--surface-ground));
+    --ink: var(--text-ink);
+    --stroke-pencil: 1px;
+    --stroke-ink: 1.75px;
+    --cell-w: 12px;
+    --cell-h: 18px;
+    --axis-w: 11.5rem;
+    --gap-section: var(--p-space-32);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--surface-ground);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: var(--type-text);
+    line-height: var(--leading-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--p-space-8) var(--p-space-24);
+    padding: var(--p-space-16) var(--p-space-24) 0;
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--type-title);
+    font-weight: var(--weight-strong);
+  }
+  h2 {
+    margin: 0 0 var(--p-space-12);
+    font-size: var(--type-heading);
+    font-weight: var(--weight-strong);
+  }
+
+  .switches { display: flex; flex-wrap: wrap; gap: var(--p-space-4); }
+  button, select {
+    font: inherit;
+    color: inherit;
+  }
+  .toggle {
+    border: 0;
+    background: none;
+    padding: var(--p-space-4) var(--p-space-8);
+    border-radius: var(--chip-radius);
+    color: var(--interaction-accent);
+    cursor: pointer;
+  }
+  .case {
+    border: 0;
+    background: none;
+    color: var(--interaction-accent);
+    padding: var(--p-space-4) var(--p-space-2);
+    cursor: pointer;
+  }
+
+  main { padding: 0 var(--p-space-24) var(--p-space-32); }
+  main > section + section { margin-top: var(--gap-section); }
+  main > .work + .list { margin-top: var(--p-space-32); }
+
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  /* Head of the work: the sentence, then the bar, whose groups are legend and filter at once. */
+  .work {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--p-space-12) var(--p-space-32);
+    padding-top: var(--p-space-16);
+  }
+  .lead {
+    margin: 0;
+    font-size: var(--type-heading);
+    font-weight: var(--weight-strong);
+  }
+  /* One reading instruction for the unfamiliar encoding, set in pencil itself. */
+  /* The second legend row: pencil and ink as samples of themselves, then the sparkle. */
+  /* After the bar cells or the multiples, so that the figure keeps its place on the first screen. */
+  .samples { order: 1; flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--p-space-4) var(--p-space-24); }
+  .sample.ki { display: inline-flex; align-items: center; gap: var(--p-space-4); cursor: help; }
+  .invented { align-self: center; margin: 0 var(--p-space-12) 0 var(--p-space-4); color: var(--text-muted); font-size: var(--type-small); }
+  .bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--p-space-8) var(--p-space-16); }
+  .group { display: flex; flex-direction: column; gap: var(--p-space-4); }
+  .group.first-decided { margin-left: var(--p-space-24); }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--p-space-6);
+    border: 0;
+    background: none;
+    padding: var(--p-space-2) var(--p-space-4);
+    margin-left: calc(-1 * var(--p-space-4));
+    border-radius: var(--chip-radius);
+    cursor: pointer;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .key:hover .key-word { text-decoration: underline; }
+  .key[aria-pressed="true"] { background: var(--interaction-accent-soft); }
+  .cells { display: flex; flex-wrap: wrap; gap: 2px; }
+  .multiples {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--p-space-6) var(--p-space-32);
+  }
+  .mult { display: grid; grid-template-columns: 10rem 1fr; gap: var(--p-space-8); align-items: center; }
+  .multiples .cells { gap: 1px; }
+  .mult-line, .mult-rest { display: none; }
+  .mult-rest { margin: 0; color: var(--text-muted); font-size: var(--type-small); }
+  .cell[data-k] { cursor: pointer; }
+  .cell[data-k]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  .mult-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-small); }
+  .multiples .cell { --cell-w: 8px; --cell-h: 14px; }
+  .multiples .cell.s-doubted::after { font-size: 9px; }
+
+  /* Status cells. One cell per source part; the same sign marks the row in the list. Filled black is doubted alone. */
+  .cell {
+    display: inline-block;
+    flex: none;
+    width: var(--cell-w);
+    height: var(--cell-h);
+    position: relative;
+    vertical-align: middle;
+  }
+  .cell.s-proposal {
+    border: var(--stroke-pencil) solid var(--pencil);
+    background: repeating-linear-gradient(135deg, var(--pencil) 0 1px, transparent 1px 4px);
+  }
+  .cell.s-doubted { background: var(--ink); }
+  .cell.s-doubted::after {
+    content: "?";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--surface-ground);
+    font-size: 11px;
+    font-weight: var(--weight-strong);
+    line-height: 1;
+  }
+  /* Confirmed: an ink frame with its lower third inked, apart from the empty square of the rule program. */
+  .cell.s-confirmed { border: 2px solid var(--ink); background: linear-gradient(to top, var(--ink) 0 35%, transparent 35%); }
+  .cell.s-confirmedByRule {
+    border: 2px solid var(--ink);
+    clip-path: polygon(0 0, 55% 0, 55% 30%, 100% 30%, 100% 100%, 0 100%);
+  }
+  .cell.s-rejected {
+    border: 1.5px solid var(--ink);
+    background: linear-gradient(to top right, transparent calc(50% - 0.75px), var(--ink) calc(50% - 0.75px), var(--ink) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+  }
+  .cell.is-lit { outline: 2px solid var(--interaction-accent); outline-offset: 1px; }
+  .cell.is-dim, .mult.is-dim .mult-name { opacity: var(--figure-dimmed); }
+
+  /* Work list. Holder is a column and a filter; the status is the group row, sorted doubted first. */
+  .worklist { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .worklist thead th {
+    text-align: left;
+    font-weight: 400;
+    font-size: var(--type-small);
+    color: var(--text-muted);
+    padding: 0 var(--p-space-12) var(--p-space-4) 0;
+    vertical-align: bottom;
+    border-bottom: 1px solid var(--surface-hairline);
+  }
+  .worklist select {
+    font-size: var(--type-small);
+    color: var(--text-muted);
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    max-width: 100%;
+  }
+  .status-row th {
+    text-align: left;
+    font-weight: var(--weight-strong);
+    padding: var(--p-space-12) 0 var(--p-space-2);
+  }
+  .status-row th .cell { margin-right: var(--p-space-6); }
+  .worklist td { padding: var(--p-space-6) var(--p-space-12) var(--p-space-6) 0; vertical-align: middle; }
+  /* Pencil is thin and light, ink is full and dark; the pair reads without the legend. */
+  .pencil, tr.part { color: var(--pencil); font-weight: 300; }
+  .ink, tr.part.ink { color: var(--ink); font-weight: 400; }
+  tr.part:hover, tr.part:focus-visible { background: var(--interaction-accent-soft); }
+  tr.part.is-dim, .status-row.is-dim { opacity: var(--table-dimmed); }
+  
+  td.c-source > .in { display: flex; align-items: center; gap: var(--p-space-8); }
+  td.c-source .cell { --cell-h: 16px; }
+  .doubted-label {
+    background: var(--ink);
+    color: var(--surface-ground);
+    padding: 0 var(--p-space-6);
+    border-radius: 2px;
+  }
+  .doubted-label::before { content: "? "; font-weight: var(--weight-strong); }
+  .st-rejected .t, .m-item.st-rejected .nk { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--ink); }
+  .worklist col.c-holder { width: 10.5rem; }
+  .worklist col.c-producer { width: 7.5rem; }
+  .worklist col.c-decided { width: 16rem; }
+  .worklist col.c-complete { width: 23rem; }
+  td.c-producer { white-space: nowrap; }
+  .pword { margin-left: var(--p-space-4); }
+  .pword-narrow { display: none; }
+  td.c-decided { font-size: var(--type-small); }
+  td.c-complete > .in { display: flex; align-items: center; gap: var(--p-space-8); }
+  th.c-complete { cursor: help; }
+  .complete-word { display: block; }
+
+  .sign { width: 14px; height: 14px; vertical-align: middle; flex: none; }
+  .sign.p-llmAgent path { fill: var(--producer-llm-agent); }
+  .sign.p-ruleProgram rect, .sign.p-person circle { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .pencil .sign.p-ruleProgram rect, .pencil .sign.p-person circle { stroke-width: 1; }
+
+  /* Completeness: dot at entries taken, back wall at the size of the source, on one axis of decade steps. */
+  .axis-row, .axis-head { width: var(--axis-w); flex: none; overflow: visible; }
+  .axis-row { height: 16px; }
+  .axis-head { height: 18px; display: block; margin-top: var(--p-space-2); }
+  .axis-head text { font-size: 11px; fill: var(--text-muted); }
+  .axis-head .tick { stroke: var(--text-muted); stroke-width: 1; }
+  .dot { fill: currentColor; }
+  .wall { stroke: currentColor; stroke-width: var(--stroke-ink); }
+  .pencil .wall { stroke-width: var(--stroke-pencil); }
+  .break { fill: none; stroke: currentColor; stroke-width: var(--stroke-ink); }
+  .pencil .break { stroke-width: var(--stroke-pencil); }
+  .count { min-width: 0; }
+
+  /* Kinds of not-knowing, told apart by who speaks rather than by a glyph. */
+  .nk { white-space: normal; }
+  .nk-notCounted { display: inline-flex; align-items: center; gap: var(--p-space-4); }
+  .break-sign { width: 6px; height: 16px; overflow: visible; flex: none; }
+  .nk-absenceStated i { font-style: italic; }
+
+  /* Matrix of not-knowing. A wider gap separates the three survey states from stated absence. */
+  .matrix-wrap { overflow-x: auto; }
+  .matrix { border-collapse: collapse; width: 100%; }
+  .matrix th, .matrix td { text-align: left; vertical-align: top; padding: var(--p-space-4) var(--p-space-16) var(--p-space-4) 0; }
+  .matrix thead th {
+    font-weight: 400;
+    font-size: var(--type-small);
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--surface-hairline);
+    cursor: help;
+  }
+  .matrix thead th.m-source, .matrix .m-groups th { cursor: default; }
+  .matrix .m-groups th { color: var(--text-ink); border-bottom-color: transparent; padding-bottom: 0; }
+  .matrix thead th.m-source { vertical-align: bottom; }
+  .matrix thead .break-sign { vertical-align: middle; }
+  .narrow-key, .count-short { display: none; }
+  .matrix tbody th { font-weight: 400; width: 26%; }
+  .matrix .m-kind { width: 17%; }
+  .matrix .m-material { padding-left: var(--p-space-32); }
+  .m-item { display: block; cursor: pointer; border-radius: 2px; padding: 0 var(--p-space-2); margin-left: calc(-1 * var(--p-space-2)); }
+  .m-item.pencil { color: var(--pencil); font-weight: 300; }
+  .m-item.ink { color: var(--ink); }
+  .m-item[aria-pressed="true"] { background: var(--interaction-accent-soft); }
+  .matrix tbody tr.is-dim { opacity: var(--table-dimmed); }
+  .matrix tbody tr.is-lit { background: var(--interaction-accent-soft); }
+
+  .parties p { margin: 0; max-width: 80ch; color: var(--text-muted); }
+
+  .load-error { color: var(--feedback-error); margin: var(--p-space-16) 0; }
+
+  .tip {
+    position: fixed;
+    z-index: 10;
+    max-width: min(40rem, calc(100vw - 16px));
+    padding: var(--p-space-4) var(--p-space-8);
+    background: var(--tooltip-ground);
+    color: var(--tooltip-ink);
+    font-size: var(--type-small);
+    border-radius: var(--chip-radius);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    tr.part, .cell, .m-item, .matrix tbody tr { transition: opacity var(--motion-fade), background-color var(--motion-fade); }
+  }
+
+  /* Narrow: each part in two lines, the bar and its legend wrap instead of scrolling sideways. */
+  @media (max-width: 40rem) {
+    :root { --axis-w: 10rem; }
+    .head { padding: var(--p-space-12) var(--p-space-16) 0; }
+    main { padding: 0 var(--p-space-16) var(--p-space-24); }
+    .work { gap: var(--p-space-4); }
+    .samples { row-gap: 0; }
+    .lead { flex-basis: 100%; }
+    main > .work + .list { margin-top: var(--p-space-8); }
+    .group.first-decided { margin-left: var(--p-space-8); }
+    /* Forty bars would push the list out of the first screen: the four holders with the most open parts stand as
+       one line each with their doubted cells, and one sentence names the rest. */
+    .multiples { grid-template-columns: 1fr; gap: var(--p-space-2); }
+    .mult { grid-template-columns: auto 1fr; }
+    .mult.beyond, .mult-name, .multiples .cell:not(.s-doubted) { display: none; }
+    .mult-line { display: inline; font-size: var(--type-small); }
+    .mult-rest { display: block; }
+
+    .worklist, .worklist thead, .worklist tbody { display: block; }
+    .worklist tr { display: grid; }
+    .worklist thead tr { grid-template-columns: 1.5rem 1fr; gap: var(--p-space-4) var(--p-space-12); border-bottom: 1px solid var(--surface-hairline); padding-bottom: var(--p-space-4); }
+    .worklist thead th { border: 0; padding: 0; width: auto; }
+    .worklist thead th.c-source, .worklist thead th.c-decided, .worklist thead th.c-producer { display: none; }
+    .worklist thead th.c-holder { grid-column: 1 / -1; }
+    .worklist thead th.c-complete { grid-column: 2; }
+    tr.part {
+      grid-template-columns: 1.5rem 1fr;
+      grid-template-areas: "source source" "producer complete" ". decided";
+      gap: 0 var(--p-space-8);
+      padding: var(--p-space-12) 0 var(--p-space-8);
+    }
+    .worklist td { padding: 0; width: auto; }
+    tr.part td.c-source { grid-area: source; }
+    tr.part td.c-holder { display: none; }
+    tr.part td.c-producer { grid-area: producer; }
+    tr.part td.c-decided { grid-area: decided; }
+    tr.part td.c-decided.is-empty { display: none; }
+    td.c-decided { font-size: inherit; }
+    /* The stacked rows have no column heads, so one key line names their three lines. */
+    .narrow-key { display: block; margin: 0 0 var(--p-space-4); color: var(--text-muted); font-size: var(--type-small); }
+    .complete-word { display: none; }
+    .is-stress .count-long { display: none; }
+    .is-stress .count-short { display: inline; }
+    .axis-head .l-tenthousand { display: none; }
+    .pword { display: none; }
+    .pword-narrow { display: inline; margin-right: var(--p-space-4); }
+    tr.part td.c-complete { grid-area: complete; min-width: 0; }
+    .count { white-space: normal; }
+    .status-row th { display: block; padding-top: var(--p-space-16); }
+
+    /* The matrix stacks per source instead of scrolling sideways; each kind keeps its word beside its items. */
+    .matrix, .matrix tbody { display: block; }
+    .matrix thead { display: none; }
+    .matrix tbody tr { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0 var(--p-space-8); padding: var(--p-space-6) 0; }
+    .matrix tbody th { width: auto; grid-column: 1 / -1; padding: 0; }
+    .matrix td { display: contents; }
+    .matrix td:empty { display: none; }
+    .matrix td::before { content: attr(data-word); grid-column: 1; color: var(--text-muted); font-size: var(--type-small); }
+    .matrix .m-item { grid-column: 2; }
+    .matrix .m-material::before { font-style: normal; }
+  }
+}

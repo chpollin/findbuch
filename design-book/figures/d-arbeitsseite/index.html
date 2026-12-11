@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>Erfassungsstand der Erhebung</title>
+    <!-- The token set is imported, never copied. -->
+    <link rel="stylesheet" href="../../../design/tokens.css" />
+    <link rel="stylesheet" href="arbeitsseite.css" />
+    <script defer src="arbeitsseite.js"></script>
+  </head>
+  <body>
+    <!-- Figure variant D of the design book, a work page. Local review artefact, never served on a public site.
+         Every text in an element with data-t comes from the dictionary in arbeitsseite.js. -->
+    <header class="head">
+      <h1 data-t="title">Erfassungsstand der Erhebung</h1>
+      <div class="switches" role="group" data-t-label="display" aria-label="Darstellung">
+        <span class="invented" id="invented"></span>
+        <select id="case" class="case" data-t-label="caseLabel" aria-label="Fall">
+          <option value="musterland" data-t="caseMusterland">Musterland</option>
+          <option value="stress" data-t="caseStress">Belastungsprobe</option>
+        </select>
+        <button type="button" class="toggle" id="toggle-lang" lang="en" data-t="otherLanguage">English</button>
+      </div>
+    </header>
+
+    <main>
+      <p class="load-error" id="load-error" role="alert" hidden></p>
+      <noscript><p class="load-error">Ohne JavaScript bleibt diese Seite leer.</p></noscript>
+
+      <section class="work" id="work" data-t-label="work" aria-label="Arbeitsleiste">
+        <p class="lead" id="lead"></p>
+        <div class="bar" id="bar" role="group" data-t-label="barLabel" aria-label="Arbeitsleiste, Legende und Filter"></div>
+        <div class="samples" id="samples"></div>
+        <div class="multiples" id="multiples" hidden></div>
+      </section>
+
+      <section class="list" id="list-section" data-t-label="listLabel" aria-label="Arbeitsliste">
+        <p class="narrow-key" id="narrow-key"></p>
+        <table class="worklist" id="list"></table>
+      </section>
+
+      <section class="nk-section" aria-labelledby="nk-heading">
+        <h2 id="nk-heading" data-t="nkHeading">Nichtwissen je Quelle</h2>
+        <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+      </section>
+
+      <section class="parties" aria-labelledby="parties-heading">
+        <h2 id="parties-heading" data-t="partiesHeading">Beteiligte</h2>
+        <p id="parties-text"></p>
+      </section>
+    </main>
+
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+  </body>
+</html>

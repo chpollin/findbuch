@@ -162,7 +162,48 @@ Still open after this round:
 - Spacing uses primitives directly, because the token set has no semantic spacing tier, and a few sizes such as the scene height stay literal in the stylesheet.
 - Survey terms such as Erhebung, Übernommene Einträge and Fehlanzeige were not self-explaining to the fresh reader without tooltips.
 
+### Figure variants for the main view, 11 December 2026
+
+The researcher found the landscape of the viewer and the first three figure variants unsuitable and asked for a critical review, a check against the research literature and a work page in the manner of a dashboard. The round worked from four task questions with answers computed from the data. `design-book/figures/questions.py` computes the expected answer to each question from a projection and fails when a row lacks the fields an answer needs. The four questions ask where a person still has to decide, how completely each source is taken and where that is unknown, who produced and who judged an entry, and which parties occur in which sources. The fourth question cannot be answered from the projection, which carries no parties.
+
+Variants A, a shelf section, B, a plot map, and C, a depot plan, were built on Musterland and on an invented stress case. They stand in the commit history of 11 December 2026 and were removed from the design book after this round. Two critical reviewers, one for design and Digital Humanities and one for task and perception, rendered them and read their code. A third agent searched the literature. Their findings, as far as they bear on the next views:
+
+- All three variants gave the strongest channel, position, to the holder, which no task question asks about.
+- B and C left the most frequent open state, the proposal, without a mark, so that open work was encoded by the absence of a sign. In visual search a target is found without scanning only when it carries a feature of its own, and a target that differs by absence is found worst (Healey, web page).
+- All three left LLM provenance unmarked as the normal case. The house rules exempt review and trust states from marking only deviations, because an unmarked state looks reviewed. In one study annotators who reviewed LLM suggestions adopted them largely, and a label „from AI“ did not change that (Schroeder et al., 2025, preprint).
+- B drew magnitude as square area in log steps and gave sources of unknown size a substitute size. Area is the least accurately read of the tested channels (Heer & Bostock, 2010), log axes are often misread (Romano et al., 2020), and encoding the order of magnitude and the value within it separately performs better than a log axis (Batziakoudi et al., 2025).
+- C encoded the filled length of a shelf as share times size and framed every holder with a line, against the decision on frame lines above.
+- All three showed invented parties as if they were data.
+- A tile dashboard was rejected by both reviewers, because all questions concern the same source part and tiles give the eye no entry point. The workshop findings on dashboard design patterns name too much information, unclear focus and single numbers without comparison as the common faults (Bach et al., 2023).
+
+Variant D, `design-book/figures/d-arbeitsseite/`, is the work page that followed from this. It has a fixed reading order:
+
+1. A head sentence, „15 von 18 Quellenteilen offen: 14 ungeprüft, 1 bezweifelt“, with a work bar of one cell per source part that is legend and filter at once. In the stress case the bar becomes one small bar per holder, sorted by open parts, and only there the holder gets position.
+2. A work list of one row per source part, sorted by status, with columns for source, holder, producer, judgement and completeness. Completeness is a dot at the entries taken and a back wall at the size of the source, on one axis in decade steps with a labelled place for zero, and the number beside it. Unknown size ends in a break line and keeps its full row.
+3. A matrix of sources against the kinds of not-knowing, grouped by who speaks: „unsere Erhebung“ over not counted, not checked and no result, „laut Quelle“ over stated absence.
+4. A sentence saying that the data do not yet name the persons, corporate bodies and places in the sources.
+
+In three rounds fresh readers saw only screenshots. In the last round the reader answered all four task questions as computed and named the head sentence and the doubted part in the five-second test. The reader also explained why doubted stays open. The density check passes on both cases at both widths in both languages without loosening the layout limits.
+
+D changes the mark language in ways that are not decided. They wait for the researcher's acceptance of D:
+
+- Rejected parts stay visible and are struck through, instead of appearing only under a filter, because a rejected search finding matters for source criticism.
+- Pencil and ink become the channel of the review state of every row: graphite for an unreviewed proposal, ink for what a person judged. The status is two-valued and never a confidence scale.
+- The producer sign stands in every row, with its word where the producer is not an LLM, instead of naming KI once per screen.
+- Solid black belongs to doubted alone, and confirmed becomes a frame with a filled lower third.
+- „Offen“ is always broken down into unreviewed and doubted, and the judgement column names the verb, as in „bezweifelt von …, klärt sich noch“.
+- The page says „laut Quelle: fehlt“ where the model's short label is Fehlanzeige.
+- At 360 px legend and bar wrap instead of scrolling sideways. Rule 43 of the house rules says the opposite, and readers in all four variants took sideways scrolling for clipping.
+
+Still open on D:
+
+- Read without its legend, pencil looks deactivated rather than provisional. It cannot be lighter, since its contrast of about 4.7 to 1 is near the limit for body text.
+- At 360 px a reader took „Mensch, bestätigt von Archivist …“ for a name, and the dot and wall of the axis are explained only by tooltips.
+- The narrow density keeps little reserve.
+- D reads the projection and keeps its own copies of drawing rules, as A to C did, and the design book keeps its own words. Carrying D into the viewer replaces both.
+
 ## Sources
 
 - Interface yardstick of the house rules, `Coding/Webentwicklung/UI-Praxis für agentisch erzeugte Frontends.md` in the vault, read in full on 10 December 2026.
 - Design document and code of the regional Depot view, read for their structure only.
+- Literature on the figure variants, read on 11 December 2026 through a summarising fetch and not in the raw text, so quotations need checking against the originals: Healey, Perception in Visualization (web page, NC State University); Gratzl et al. (2013), LineUp, IEEE TVCG 19(12); Romano et al. (2020), Health Economics 29(11); Batziakoudi et al. (2025), Lost in Magnitudes, CHI '25, arXiv:2404.15150; Sun et al. (2022), Toward Systematic Considerations of Missingness in Visual Analytics, arXiv:2108.04931; Schroeder et al. (2025), arXiv:2507.15821, preprint; Bach et al. (2023), Dashboard Design Patterns, IEEE TVCG 29(1). Heer & Bostock (2010) as summarised in the vault document on graphical perception.

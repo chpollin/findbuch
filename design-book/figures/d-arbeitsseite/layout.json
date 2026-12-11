@@ -1,0 +1,19 @@
+{
+  "scope": "body",
+  "rows": ".head h1, .head .switches, #lead, #bar .key, #pencil-note, #list thead th",
+  "figure": "#bar .cells, #multiples, #list tbody",
+  "limits": {
+    "wide": {
+      "maxRowsBeforeFigure": 2,
+      "maxFigureTopPx": 110,
+      "minFigureWidthPercent": 90,
+      "minFigureHeightPx": 560
+    },
+    "narrow": {
+      "maxRowsBeforeFigure": 6,
+      "maxFigureTopPx": 230,
+      "minFigureWidthPercent": 85,
+      "minFigureHeightPx": 400
+    }
+  }
+}

@@ -1,9 +1,0 @@
-{
-  "scope": "body",
-  "rows": ".head h1, .head .switches, #bar .bar-row, #bar .origin-key",
-  "figure": ".shelf, #bar:not([hidden])",
-  "limits": {
-    "wide": { "maxRowsBeforeFigure": 1, "maxFigureTopPx": 110, "minFigureWidthPercent": 90, "minFigureHeightPx": 600 },
-    "narrow": { "maxRowsBeforeFigure": 3, "maxFigureTopPx": 160, "minFigureWidthPercent": 90, "minFigureHeightPx": 450 }
-  }
-}

@@ -1,8 +1,8 @@
 'use strict';
-// Writes stress.json, an invented stress case for the plot map: about 300 sources across about 40 holders, one source
+// Writes stress.json, an invented stress case for the work page: about 300 sources across about 40 holders, one source
 // of 211,000 entries and many of unknown size. Every name and number is invented. The shape follows the projection
 // the viewer reads (viewer/public/cases/musterland.json) for holders, sources, rows and proofs; the parties sit in an
-// extra block "illustration", because the projection carries no participant roles.
+// extra block "illustration", because the projection carries no participant roles. The work page ignores that block.
 //
 // Usage: node make_stress.cjs   (deterministic, the seed is fixed)
 const fs = require('node:fs');
