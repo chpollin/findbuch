@@ -29,7 +29,7 @@ The model lets a case record what metadata sources say about archival, library a
 
 In scope are sources, the records captured from them, the claims derived from records, the links between records, digital representations, and everything the survey says about its own work, meaning who produced an entry, which rule selected it, who decided it, what was not checked and how much of a source was taken. Out of scope are the originals themselves, the internal structure of an image manifest or a container file, facts about persons such as dates of life, and the editing of texts.
 
-The template also holds a general viewer in `viewer/`, which draws the projection of a case graph as a landscape, a table and a detail. Its data is fixed in the [viewer contract](viewer-contract.md), its views in the [interface plan](interface-plan.md) and its marks in the [design document](design.md).
+The template also holds a general viewer in `viewer/`, which draws the projection of a case graph as a work page, with a head sentence, a work bar, a work list with a detail per row and a matrix of not-knowing. Its data is fixed in the [viewer contract](viewer-contract.md), its users and tasks in the [interface plan](interface-plan.md) and its views and marks in the [design document](design.md#work-page).
 
 The users are researchers who look for material on a person, subject or place, archivists, librarians and curators who check entries against their own finding aids, LLM agents and programs that build, check and extend a case, and people who build a search or a view on top of the graph.
 

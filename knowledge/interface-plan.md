@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 language: en
 version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -16,7 +16,7 @@ related: [project, model, specification, procedure/explore, procedure/release, j
 ---
 # Interface plan
 
-This plan describes a general Findbuch viewer, a static page that reads the projection of any case graph written in the [model](model.md) and turns it into a coordinated set of views. Every part of it is a proposal of an LLM (Large Language Model) agent for the researcher's acceptance. Nothing here is decided until the researcher accepts it. The decisions taken so far stand under [Decisions and open questions](#decisions-and-open-questions), and the first slice is built for the researcher's review. The plan follows the nested model (Munzner, 2009), the what-why-how abstraction (Munzner, 2014), the task typology of Brehmer and Munzner (2013) and the design study methodology (Sedlmair et al., 2012). Its form follows the interface plan of the house rules for frontend work.
+This plan describes a general Findbuch viewer, a static page that reads the projection of any case graph written in the [model](model.md) and turns it into a coordinated set of views. Every part of it is a proposal of an LLM (Large Language Model) agent for the researcher's acceptance. Nothing here is decided until the researcher accepts it. The decisions taken so far stand under [Decisions and open questions](#decisions-and-open-questions). On 11 December 2026 the researcher replaced the landscape with the work page as the main view, so the sections on candidate views, coordinated views, semantic zoom, encoding, layout, states and technique describe the landscape slice and are superseded by the [work page](design.md#work-page) where they differ. Users, data abstraction, tasks and stories still hold. The plan follows the nested model (Munzner, 2009), the what-why-how abstraction (Munzner, 2014), the task typology of Brehmer and Munzner (2013) and the design study methodology (Sedlmair et al., 2012). Its form follows the interface plan of the house rules for frontend work.
 
 The viewer has two uses. It is the reading surface of every case, as [explore](procedure/explore.md) requires, and it opens an online talk on 28 January 2027 to staff of Austrian museums, many from small houses, as a demonstration of what LLM agents in an AI harness can build. The second use raises the visual ambition. It does not change which tasks the views serve, because a demonstration that misstates what the graph knows would contradict the talk's own argument about labelled machine output.
 
@@ -290,7 +290,7 @@ The regime is Vite with TypeScript. Three thresholds of the house rules hold. Se
 - A build step in the case writes a projection JSON from the graph. It holds every aggregate per level and per proof state, so that the page counts nothing. A JSON Schema in the template defines the projection and is checked by the build and by the viewer at load.
 - An acceptance script compares the rendered instance buffers and SVG marks with the projection, as the regional view already does for its scene.
 - Search fields are normalised at build time with diacritics stripped and umlauts folded, and the page matches substrings.
-- The local and public projections are built from grant files with positive selection, as [release](procedure/release.md) describes. A public build of the archive and letters case runs on the invented fixture only.
+- The local and public projections follow grant files with positive selection, from which the case derives the keys the build withholds, as [release](procedure/release.md) describes. A public build of the archive and letters case runs on the invented fixture only.
 
 ## First worked slice
 

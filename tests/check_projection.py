@@ -7,7 +7,7 @@
 Data flow: tests/fixtures/example.ttl and tests/fixtures/viewer-extension.ttl are read as one graph, validated against
 the shapes and given their statuses again by tools/compute_status.py, which must return the statuses the files
 state. build() projects the graph, and the projection must conform to the schema, equal the committed projection of
-the viewer, carry every status, producer kind and kind of not-knowing the graph can hold on what the landscape
+the viewer, carry every status, producer kind and kind of not-knowing the graph can hold on what the work page
 draws, and derive the holders FR-27 names. Variations show that the build refuses an unbuilt graph, that a rejected
 holder connection and a link of the kind part of act as FR-27 says, that a withheld source loses its words and its
 records, and that the schema rejects planted faults. The last check runs the command line.

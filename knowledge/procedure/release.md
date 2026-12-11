@@ -16,7 +16,7 @@ related: [overview, case-files, human-decisions, explore]
 ---
 # Release
 
-The agent of the build role prepares which records, fields and claims reach which audience for which purpose, builds the projection the researcher grants, and proves that nothing withheld can be read or inferred from what is delivered. It decides nothing in this step. The template ships no code for this step, and the case writes it in `scripts/`. No reference case has yet run this step on a graph in the model, and the public projection of the regional reference case has been tested with invented data only.
+The agent of the build role prepares which records, fields and claims reach which audience for which purpose, builds the projection the researcher grants, and proves that nothing withheld can be read or inferred from what is delivered. It decides nothing in this step. The template ships `tools/build_projection.py`, which writes the projection the viewer reads and strips the words of the keys it is told to withhold. Which keys those are follows from the grant files, and that selection is code the case writes in `scripts/`. No reference case has yet run this step on a graph in the model, and the public projection of the regional reference case has been tested with invented data only.
 
 ## Keep the audiences apart
 

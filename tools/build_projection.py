@@ -604,7 +604,7 @@ def build(
 
 
 def _holders(p: _Projector, sources: list[dict]) -> list[dict]:
-    """Every holder a source stands under, with its place and the counts the viewer shows at its floor."""
+    """Every holder a source stands under, with its place and the counts a view can show for it."""
     out = []
     keys = sorted(
         {s["holder"] for s in sources},

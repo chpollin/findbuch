@@ -16,7 +16,7 @@ related: [interface-plan, viewer-contract, specification, journal]
 ---
 # Design of the viewer
 
-This document records how the viewer in `viewer/` is built, which budgets its views keep and what the researcher has said about its interfaces. The views and their tasks are proposed in the [interface plan](interface-plan.md), and the data the viewer reads is fixed by the [viewer contract](viewer-contract.md). The researcher has not yet confirmed the pattern of the slice, so every design statement here is a proposal.
+This document records how the viewer in `viewer/` is built, which budgets its views keep and what the researcher has said about its interfaces. The users and tasks of the viewer stand in the [interface plan](interface-plan.md), and the data it reads is fixed by the [viewer contract](viewer-contract.md). The researcher accepted the work page and the token set on 11 December 2026. Statements not recorded as accepted are proposals.
 
 ## Regime and structure
 
@@ -40,7 +40,7 @@ The researcher accepted the work page D of the design book on 11 December 2026 a
 
 The page has a fixed reading order:
 
-1. A head sentence that names the open source parts and breaks them down, „15 von 18 Quellenteilen offen: 14 ungeprüft, 1 bezweifelt“.
+1. A head sentence that names the open source parts and breaks them down, in Musterland „15 von 18 Quellenteilen offen: 14 ungeprüft, 1 bezweifelt“.
 2. A work bar with one cell per source part, ordered doubted, proposal, confirmed, confirmed by rule and rejected. It is legend and filter at once. From 100 source parts it becomes one small bar per holder, sorted by open parts, and only there the holder takes position.
 3. A work list with one row per source part, sorted by status, with columns for source and part, holder, producer, judgement and completeness.
 4. A matrix of sources against the kinds of not-knowing.
@@ -82,7 +82,7 @@ The density check of the repository `pruefansicht` runs with the profile `work`.
 
 ## Shared token set
 
-The researcher decided the token set on 11 December 2026, and the viewer has used it since that day. The three cases are meant to show the same attributes in the same way. The set kept the mark language of the landscape and added three things.
+The researcher decided the token set on 11 December 2026, and the viewer has used it since that day. The three cases are meant to show the same attributes in the same way. The set kept the mark language of the earlier landscape and added three things.
 
 - One file `design/tokens.css` holds every value in three tiers, primitive values, semantic roles named after the value lists of the model, and component tokens. A script generates `tokens.json` in the Design Tokens Community Group format 2025.10 and stops when a value falls below its contrast or distance threshold.
 - The entity kinds person, family, body, place and subject get a hue each, always with their own sign and word, in the detail, tables and network views, and never on the marks of the main figure.
@@ -104,7 +104,7 @@ This list is carried over from the design document of the regional case. That re
 | Date | Feedback | Yardstick rule | Status |
 |---|---|---|---|
 | 2026-12-09 | „das ist keine echte Info-Vis, viel zu viel Text, das passt so gar nicht. Ich will so was Cooles wie den Cube.“ | 41, main figure uses the full width; legend in the control | addressed by the landscape as main figure with the legend in the filter; superseded by the work page D, accepted on 11 December 2026 |
-| 2026-12-09 | Columns overlapped in a narrow window (paraphrase) | none | fixed in the Depot view; the template viewer fits the floor plan to the window width and has no fixed column widths |
+| 2026-12-09 | Columns overlapped in a narrow window (paraphrase) | none | fixed in the Depot view; the landscape of the template viewer fitted its floor plan to the window width, and the work page has no fixed column widths |
 | 2026-12-09 | The texture language of the proof state was liked (paraphrase) | none | kept: status by texture, survey state by form |
 
 ### Fresh-reader findings on the first slice, 10 December 2026
@@ -117,7 +117,7 @@ Two fresh readers saw screenshots of the landscape, the open detail, the table a
 - Proof lines name the producer and the person who decided with a verb.
 - The phone legend fades at its right edge to show that it scrolls.
 
-The second reader read the coverage correctly from the table but not from the landscape. These points remain open.
+The second reader read the coverage correctly from the table but not from the landscape. These points stayed open until the work page replaced the landscape and the table on 11 December 2026.
 
 - **One source sets the scale.** The image database of the fixture states 211,000 entries. Its hollow tower fills most of the figure, and the other plates shrink to about 30 px.
 - **The labels of small plates crowd.** They overlap one another and the marks, and the label of the large plate stands at its far front corner instead of near the tower.
@@ -136,7 +136,7 @@ Three variants of a design book were built independently and then merged. The re
 | 2026-12-11 | Colours and icons go in the right direction and can be refined (paraphrase) | none | addressed: lightness spread and one pictogram family on a 16-unit grid |
 | 2026-12-11 | Think the interface bilingual, use hover and tooltips where they make sense (paraphrase) | none | addressed in the viewer: words from the model, language switch, one-line tooltips, linked highlighting between legend and landscape |
 
-All three variants failed to fit the legend with all groups into one row at 1280 px. The merged page sets it in two aligned rows and lets each group scroll sideways at 360 px, with KI first.
+All three variants failed to fit the legend with all groups into one row at 1280 px. The merged page set it in two aligned rows and let each group scroll sideways at 360 px, with KI first. The work page wraps instead.
 
 ### Fresh reader and review of the applied token set, 11 December 2026
 
@@ -152,7 +152,7 @@ A fresh reader saw five screenshots without plan or code, and a read-only review
 - The narrow legend widened the page past the screen; a regression check guards it.
 - A mouse click now closes every tooltip, a pressed entry previews nothing until focus moves on, the group without a holder dims with the other entries during a preview, and an empty or refused case hides the controls that have nothing to act on.
 
-Still open after this round:
+Open after this round. The points on towers, plates, the detail sheet and the table lapsed with the landscape, and the last three still hold for the work page.
 
 - **One source sets the scale** and **the labels of small plates crowd**, as above. The reader could not assign towers to holders in the landscape.
 - **The plate textures look alike.** The reader again saw the four status signs as one family.
@@ -172,18 +172,13 @@ Variants A, a shelf section, B, a plot map, and C, a depot plan, were built on M
 
 - All three variants gave the strongest channel, position, to the holder, which no task question asks about.
 - B and C left the most frequent open state, the proposal, without a mark, so that open work was encoded by the absence of a sign. In visual search a target is found without scanning only when it carries a feature of its own, and a target that differs by absence is found worst (Healey, web page).
-- All three left LLM provenance unmarked as the normal case. The house rules exempt review and trust states from marking only deviations, because an unmarked state looks reviewed. In one study annotators who reviewed LLM suggestions adopted them largely, and a label „from AI“ did not change that (Schroeder et al., 2025, preprint).
-- B drew magnitude as square area in log steps and gave sources of unknown size a substitute size. Area is the least accurately read of the tested channels (Heer & Bostock, 2010), log axes are often misread (Romano et al., 2020), and encoding the order of magnitude and the value within it separately performs better than a log axis (Batziakoudi et al., 2025).
+- All three left LLM provenance unmarked as the normal case. The house rules exempt review and trust states from marking only deviations, because an unmarked state looks reviewed. In one study annotators who reviewed LLM suggestions moved their labels towards the LLM baseline, and introducing the suggestions as „from AI“ made no notable difference to how helpful they were rated (Schroeder et al., 2025, preprint).
+- B drew magnitude as square area in log steps and gave sources of unknown size a substitute size. Area is the least accurately read of the tested channels (Heer & Bostock, 2010), lay readers understood growth comparisons on a log axis far worse than on a linear one (Romano et al., 2020), and encoding the order of magnitude and the value within it separately was more accurate than a log axis for ratios across all magnitudes and for differences within equal or adjacent magnitudes (Batziakoudi et al., 2025).
 - C encoded the filled length of a shelf as share times size and framed every holder with a line, against the decision on frame lines above.
 - All three showed invented parties as if they were data.
-- A tile dashboard was rejected by both reviewers, because all questions concern the same source part and tiles give the eye no entry point. The workshop findings on dashboard design patterns name too much information, unclear focus and single numbers without comparison as the common faults (Bach et al., 2023).
+- A tile dashboard was rejected by both reviewers, because all questions concern the same source part and tiles give the eye no entry point. The workshop findings on dashboard design patterns name too much information, colour without a clear function and single numbers without comparison as the common faults, and the authors call their patterns purely descriptive (Bach et al., 2023).
 
-Variant D, `design-book/figures/d-arbeitsseite/`, is the work page that followed from this. It has a fixed reading order:
-
-1. A head sentence, „15 von 18 Quellenteilen offen: 14 ungeprüft, 1 bezweifelt“, with a work bar of one cell per source part that is legend and filter at once. In the stress case the bar becomes one small bar per holder, sorted by open parts, and only there the holder gets position.
-2. A work list of one row per source part, sorted by status, with columns for source, holder, producer, judgement and completeness. Completeness is a dot at the entries taken and a back wall at the size of the source, on one axis in decade steps with a labelled place for zero, and the number beside it. Unknown size ends in a break line and keeps its full row.
-3. A matrix of sources against the kinds of not-knowing, grouped by who speaks: „unsere Erhebung“ over not counted, not checked and no result, „laut Quelle“ over stated absence.
-4. A sentence saying that the data do not yet name the persons, corporate bodies and places in the sources.
+Variant D, `design-book/figures/d-arbeitsseite/`, is the work page that followed from this. Its reading order and marks stand under [work page](#work-page) as they now hold.
 
 In three rounds fresh readers saw only screenshots. In the last round the reader answered all four task questions as computed and named the head sentence and the doubted part in the five-second test. The reader also explained why doubted stays open. The density check passes on both cases at both widths in both languages without loosening the layout limits.
 
@@ -195,18 +190,21 @@ The researcher accepted D with these changes to the mark language on 11 December
 - Solid black belongs to doubted alone, and confirmed becomes a frame with a filled lower third.
 - „Offen“ is always broken down into unreviewed and doubted, and the judgement column names the verb, as in „bezweifelt von …, klärt sich noch“.
 - The page says „laut Quelle: fehlt“ where the model's short label is Fehlanzeige.
-- At 360 px legend and bar wrap instead of scrolling sideways. Rule 43 of the house rules says the opposite, and readers in all four variants took sideways scrolling for clipping.
+- At 360 px legend and bar wrap instead of scrolling sideways. Readers in all four variants took sideways scrolling for clipping, and rule 43 of the house rules, which had said the opposite, was changed the same day.
 
 Still open on D after it entered the viewer:
 
 - Read without its legend, pencil looks deactivated rather than provisional. It cannot be lighter, since its contrast of about 4.7 to 1 is near the limit for body text. The fresh reader of the viewer said the same of the grey word Bleistift.
 - The producer signs of a rule program and a person, an outlined square and circle, read to a fresh reader like a checkbox and a radio button.
 - The narrow density keeps little reserve, as the budgets above say.
+- A role the data give to the person who judged, such as Archivist, reads as a name, and in the fixture it comes in English.
+- Holder names are cut in the wide small bars, and the sentence on the further holders cannot be opened.
+- In the matrix a rejected entry, struck through, reads as deleted.
 
-The viewer fixes three weaknesses of D. At 360 px the judgement and the producer no longer read as a name, the dot, wall and break of the axis have a visible key, and the doubted key is the inverse label with its word, as in the list, in place of a lone question mark that readers took for a help button.
+The viewer fixes three weaknesses of D. At 360 px the producer no longer reads as the name of the person who judged, the dot, wall and break of the axis have a visible key, and the doubted key is the inverse label with its word, as in the list, in place of a lone question mark that readers took for a help button.
 
 ## Sources
 
 - Interface yardstick of the house rules, `Coding/Webentwicklung/UI-Praxis für agentisch erzeugte Frontends.md` in the vault, read in full on 10 December 2026.
 - Design document and code of the regional Depot view, read for their structure only.
-- Literature on the figure variants, read on 11 December 2026 through a summarising fetch and not in the raw text, so quotations need checking against the originals: Healey, Perception in Visualization (web page, NC State University); Gratzl et al. (2013), LineUp, IEEE TVCG 19(12); Romano et al. (2020), Health Economics 29(11); Batziakoudi et al. (2025), Lost in Magnitudes, CHI '25, arXiv:2404.15150; Sun et al. (2022), Toward Systematic Considerations of Missingness in Visual Analytics, arXiv:2108.04931; Schroeder et al. (2025), arXiv:2507.15821, preprint; Bach et al. (2023), Dashboard Design Patterns, IEEE TVCG 29(1). Heer & Bostock (2010) as summarised in the vault document on graphical perception.
+- Literature on the figure variants. Read in full text on 11 December 2026: Sun et al. (2022), Toward Systematic Considerations of Missingness in Visual Analytics, arXiv:2108.04931; Batziakoudi et al. (2025), Lost in Magnitudes, CHI '25, arXiv:2404.15150; Schroeder et al. (2025), Just Put a Human in the Loop?, arXiv:2507.15821, preprint; Bach et al. (2023), Dashboard Design Patterns, IEEE TVCG 29(1); Wittenberg et al. (2025), Labeling AI-generated media online, PNAS Nexus 4(6), which found that a label „AI-generated“ did not significantly lower the intention to share misleading posts. Read only through a summarising fetch: Healey, Perception in Visualization (web page, NC State University); Gratzl et al. (2013), LineUp, IEEE TVCG 19(12); Romano et al. (2020), Health Economics 29(11), whose table values were checked verbatim. Heer & Bostock (2010) as summarised in the vault document on graphical perception.

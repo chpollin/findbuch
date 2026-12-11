@@ -16,7 +16,7 @@ related: [overview, release, checks, human-decisions]
 ---
 # Explore
 
-The agent of the build role builds the views and the search from a released projection, so that a person with a research question and no shelfmark can find records, judge how deeply and how reliably each source documents them, and follow a record to its place of evidence. The template ships no view or search code, and the case writes it in `scripts/`. No reference case has yet run this step on a graph in the model, so the rules below come from views built on earlier data structures.
+The agent of the build role builds the views and the search from a released projection, so that a person with a research question and no shelfmark can find records, judge how deeply and how reliably each source documents them, and follow a record to its place of evidence. The template ships a general viewer in `viewer/`, which draws the projection as a work page, and no search code, which the case writes in `scripts/`. No reference case has yet run this step on a graph in the model, so the rules below come from views built on earlier data structures.
 
 ## Build a static page with a fixed search
 

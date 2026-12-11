@@ -29,7 +29,7 @@ A researcher looking for material on a person, a holding or a region needs to kn
 
 ## Scope
 
-The template covers two kinds of case, a regional or material-bound case that asks what the institutions of a region hold of a kind of material, and a person- or subject-bound case that asks which records connect with a person, body, place or subject wherever they are kept. It covers the model with its core and building blocks, the procedure from scope to views, and checks of the model on invented data. The scripts and views of a case are written in the case and are no part of the template.
+The template covers two kinds of case, a regional or material-bound case that asks what the institutions of a region hold of a kind of material, and a person- or subject-bound case that asks which records connect with a person, body, place or subject wherever they are kept. It covers the model with its core and building blocks, the procedure from scope to views, and checks of the model on invented data. The template ships a general viewer and the build of its projection. The scripts of a case and any view of its own are written in the case.
 
 ## Decided
 

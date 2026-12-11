@@ -16,7 +16,7 @@ related: [interface-plan, model, specification, procedure/explore, procedure/rel
 ---
 # Viewer data contract
 
-The viewer reads one JSON file per case, the projection, and never the register or the graph. A case build writes it from its built graph with `tools/build_projection.py`, which validates it against [model/viewer.schema.json](../model/viewer.schema.json) before writing. The schema is canonical for the shape of every field. This document says what each part means, where the build takes it from in the [model](model.md), and which decisions the build takes so that the viewer computes no relation, status or count, as [explore](procedure/explore.md) requires. The contract is version `findbuch-viewer/0.1`, written in the field `contract`. It is a proposal of an LLM agent and serves the first slice of the [interface plan](interface-plan.md).
+The viewer reads one JSON file per case, the projection, and never the register or the graph. A case build writes it from its built graph with `tools/build_projection.py`, which validates it against [model/viewer.schema.json](../model/viewer.schema.json) before writing. The schema is canonical for the shape of every field. This document says what each part means, where the build takes it from in the [model](model.md), and which decisions the build takes so that the viewer computes no relation, status or count, as [explore](procedure/explore.md) requires. The contract is version `findbuch-viewer/0.1`, written in the field `contract`. It is a proposal of an LLM agent and serves the [work page](design.md#work-page).
 
 ## Parts of a projection
 
@@ -35,7 +35,7 @@ Keys are the local names of the nodes where they are unique in the graph and the
 
 ## Holders
 
-A record takes its holders as FR-27 of the [specification](specification.md) defines them, from the holder connection that is not rejected at the record itself or at the nearest record above it on its path of `findbuch:within`, and through a link of the kind part of that is not rejected, from the whole. A holder text without a connection derives no holder. A source stands under its one holder, under the group `_several` when its records name more than one, and under the group `_none` when they name none, which includes every source without records. Each group carries the number of its sources, of its sources per statement and of its reaches and gaps per status, so that the floor of a holder can name them without counting.
+A record takes its holders as FR-27 of the [specification](specification.md) defines them, from the holder connection that is not rejected at the record itself or at the nearest record above it on its path of `findbuch:within`, and through a link of the kind part of that is not rejected, from the whole. A holder text without a connection derives no holder. A source stands under its one holder, under the group `_several` when its records name more than one, and under the group `_none` when they name none, which includes every source without records. Each group carries the number of its sources, of its sources per statement and of its reaches and gaps per status, so that a view can name them without counting.
 
 A place is a pair of latitude and longitude on the local node of the holder. The model leaves it to the case, because a local node is typed outside the model (FR-25). A holder without a place carries the kind of not-knowing `unplaced`.
 
@@ -82,15 +82,15 @@ The kinds form a closed list, which the schema names. Each kind the graph holds 
 
 ## Counts and units
 
-Every count names what it counts. The case names its count unit, and every reach names its own. Counts in different units are never added, by the build or by the viewer. Holder counts count sources and rows, and the viewer labels them so.
+Every count names what it counts. The case names its count unit, and every reach names its own. Counts in different units are never added, by the build or by the viewer. Holder counts count sources and rows, and a view that shows them labels them so.
 
 ## Withheld entries
 
-A source or row whose key the build is given with `--withhold` keeps its key, counts, state and proof state and loses its title, address, query and part label, and the records of a withheld source are left out. This is where a case applies the protection rules of its [release](procedure/release.md). The counts of a withheld entry still shape the figure, which is a known effect of keeping them. The template defines no protection rules of its own.
+A source or row whose key the build is given with `--withhold` keeps its key, counts, state and proof state and loses its title, address, query and part label. The rows of a withheld source are withheld with it, and its records are left out. The list of keys is a negative selection, so a case derives it from the positive selection of its grant files, as its [release](procedure/release.md) requires. The counts of a withheld entry still shape the figure, which is a known effect of keeping them. The template defines no protection rules of its own.
 
 ## Search fields
 
-Holders, sources and records carry a search field in lower case, with German umlauts folded and other diacritics stripped, so that the viewer matches substrings without a search library.
+Holders, sources and records carry a search field in lower case, with German umlauts folded and other diacritics stripped, so that a view can match substrings without a search library. The work page has no search.
 
 ## Checks
 

@@ -18,7 +18,7 @@ The template addresses researchers, archivists and librarians who want to survey
 
 ### Captured and derived layer
 
-The captured layer takes each record in the words of its source and adds the survey's mapping of level, object kind and selection state. The record keeps its text fields as the source words them, names its source and points to the exact place where it stands. This layer is what a search is built on. The template ships no view or search code, and a case builds them in the step Explore. At present neither reference case has a search over a graph in the model. The regional case had views on an earlier data structure and is rebuilding them on the graph, and the person case has an atlas that does not read the export.
+The captured layer takes each record in the words of its source and adds the survey's mapping of level, object kind and selection state. The record keeps its text fields as the source words them, names its source and points to the exact place where it stands. This layer is what a search is built on. The template ships a projection build in `tools/build_projection.py` and a general viewer in `viewer/`, and no search code, so a case builds its search in the step Explore. At present neither reference case has a search over a graph in the model. The regional case had views on an earlier data structure and is rebuilding them on the graph, and the person case has an atlas that does not read the export.
 
 <!-- fixture: ex:catalogue ex:agent -->
 ```turtle
@@ -78,7 +78,7 @@ Several agents work on a case in separate roles. One surveys the sources, one de
 
 ## Usage
 
-Clone the repository, open it in the harness and give the agent the start prompt in [SETUP.md](SETUP.md). The agent reads the knowledge base, clarifies the case with you and carries one source through the steps up to a validated graph. A view and a search are built by the case in the steps Release and Explore, for which the template gives instructions and no code.
+Clone the repository, open it in the harness and give the agent the start prompt in [SETUP.md](SETUP.md). The agent reads the knowledge base, clarifies the case with you and carries one source through the steps up to a validated graph. For the steps Release and Explore the template ships a projection build and a general viewer, and the case writes its search.
 
 Four parts every case needs come as reference code in `tools/`, standard library, `rdflib` and `pyshacl` only. A case runs them, imports their functions or copies them into its `scripts/` and adapts them there.
 
@@ -102,6 +102,8 @@ The checks of the model, the documents and the reference code run from a fresh c
     python -X utf8 tests/check_status.py
     python -X utf8 tests/check_snapshot.py
     python -X utf8 tests/check_validate.py
+    python -X utf8 tests/check_acquire.py
+    python -X utf8 tests/check_projection.py
 
 ## Repository structure
 
@@ -113,7 +115,10 @@ The checks of the model, the documents and the reference code run from a fresh c
 | [knowledge/procedure/](knowledge/procedure/overview.md) | the steps of the procedure, each an instruction to the agent |
 | [model/](model/README.md) | the model files in Turtle and the JSON-LD context |
 | [tests/](tests/README.md) | the checks of the model, the documents and the reference code, with invented test data |
-| `tools/` | the reference code for snapshot, status and validation, and the build of the specification page, `tools/build_spec.py` |
+| `tools/` | the reference code for snapshot, status and validation, the build of the viewer's projection, `tools/build_projection.py`, and the build of the specification page, `tools/build_spec.py` |
+| [viewer/](viewer/README.md) | the general viewer, which draws the projection of a case as a work page |
+| `design/` | the shared token set and the labels the viewer takes from the model |
+| `design-book/` | a local review page of the token set and the figure variants, not part of the published site |
 
 `model/`, `tests/`, `tools/` and the template's own documents in `knowledge/` stay unchanged in a case, which copies a file of `tools/` into its `scripts/` before it adapts it. A case writes its own knowledge to `knowledge/case/` and its data in a format the agent proposes and the researcher accepts.
 
@@ -164,7 +169,7 @@ The model follows SAMOD, the Simplified Agile Methodology for Ontology Developme
 
 - The model is a draft, version 0.9.1. It has been tested on invented test data, and earlier drafts were applied to the real data of the two reference cases.
 - LLM agents wrote the knowledge base and the model, and a researcher decided their terms and shape. No person with archival or library subject knowledge has reviewed them, and no such review is planned.
-- The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end. The reference code for snapshot, status and validation is distilled from the two reference cases and tested on invented data, and neither case has run it yet. Release and Explore are instructions without shipped code, and neither has yet been run in a reference case on a graph in the model.
+- The procedure has been tried twice by a fresh agent on an invented case and revised from the findings each time. It has not yet carried a case of another person to the end. The reference code for snapshot, status and validation is distilled from the two reference cases and tested on invented data, and neither case has run it yet. For Release and Explore the template ships a projection build and a viewer, tested on the invented fixture, and no search. Neither step has yet been run in a reference case on a graph in the model.
 - Validating the graphs of the two reference cases against the shapes shows that they do not yet conform. The remaining violations are missing producer details, locators, days of reading and reach figures in the data. The validation does not show how often a record was captured wrongly, since no rate of capture errors against the sources has been measured, and every entry in both cases is a proposal.
 - The rules catch typical errors of agents. Whether a quoted wording really stands in the source, whether a place of evidence is exact, whether an agent's answer is correct and whether the questions are the right ones remain judgements for people. [knowledge/model-method.md](knowledge/model-method.md#limits-of-the-rules) lists these limits.
 - The alignment with established vocabularies rests in part on the PROV-O and SKOS definitions, on ISAD(G) and EDM read in full and on summaries of other specifications fetched at their sources, and for the rest on a partial reading. No person with knowledge of these vocabularies has checked it.

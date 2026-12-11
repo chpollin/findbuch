@@ -2,7 +2,7 @@
 
 Clone the repository, open it in an AI harness that can read and write files and run commands, such as Claude Code, and give it the start prompt below. The agent reads the procedure, clarifies your case with you and sets it up. You decide, the agent prepares.
 
-This prompt is a draft. A fresh agent has tried the procedure twice on an invented case, and it has not yet carried a real case to the end. The first pass ends with a validated graph of one source. For the snapshot, the statuses and the validation the template ships reference code in `tools/`, which the case runs, imports or copies into its `scripts/`, and the mapping of the register to the model is code the case writes. The steps Release and Explore, which build a projection and a view, are instructions without shipped code, and neither has yet been run in a reference case on a graph in the model.
+This prompt is a draft. A fresh agent has tried the procedure twice on an invented case, and it has not yet carried a real case to the end. The first pass ends with a validated graph of one source. For the snapshot, the statuses and the validation the template ships reference code in `tools/`, which the case runs, imports or copies into its `scripts/`, and the mapping of the register to the model is code the case writes. For the steps Release and Explore, which build a projection and a view, the template ships a projection build in `tools/` and a general viewer in `viewer/`, and neither step has yet been run in a reference case on a graph in the model.
 
 ## What the agent creates
 
@@ -56,9 +56,9 @@ report them.
    This ends the first pass.
 7. Ask me whether to build a first view. If I say yes, prepare a local
    projection as knowledge/procedure/release.md describes and a view from it
-   as knowledge/procedure/explore.md describes. The template gives
-   instructions for these steps and no code, so write the code in scripts/
-   of the case, serve the view locally and give me the address.
+   as knowledge/procedure/explore.md describes. Build the projection with
+   tools/build_projection.py, write the grant selection in scripts/ of the
+   case, serve the viewer in viewer/ locally and give me the address.
 
 Rules that hold throughout:
 - Work in the roles of the procedure overview. Run the check role and the
@@ -83,4 +83,4 @@ Rules that hold throughout:
 
 ## After the first pass
 
-The first pass ends with one source captured, a snapshot, a graph validated against the model and a list of what a subject expert has to check. A view is built by the case in the step Explore, for which the template gives instructions and no code. Further sources repeat steps 3 to 5. The derived layer, with quantities, datings, connections, reconciliations and links between records, follows in a later pass as `knowledge/procedure/derive.md` describes. A journal entry on where the procedure did not fit your case helps to improve this template.
+The first pass ends with one source captured, a snapshot, a graph validated against the model and a list of what a subject expert has to check. A view comes in the step Explore, where the general viewer in `viewer/` reads the projection of the case. Further sources repeat steps 3 to 5. The derived layer, with quantities, datings, connections, reconciliations and links between records, follows in a later pass as `knowledge/procedure/derive.md` describes. A journal entry on where the procedure did not fit your case helps to improve this template.
