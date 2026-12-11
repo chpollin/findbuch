@@ -552,6 +552,18 @@ ROLE_CONCEPTS = {
     "producer.person": "PersonProducer",
     "producer.rule": "RuleProgram",
     "provenance.ai-generated": "LLMAgent",
+    # Words of the parties of the work page: the roles of the model, how the identity of a node is controlled and
+    # the kind of a match. They have no sign of their own and stand as words.
+    "role.holder": "role-holder",
+    "role.creator": "role-creator",
+    "role.sender": "role-sender",
+    "role.addressee": "role-addressee",
+    "role.subject": "role-subject",
+    "identity.authority": "identityControl-authority",
+    "identity.source-term": "identityControl-sourceTerm",
+    "identity.name-match": "identityControl-nameMatch",
+    "match.same": "matchKind-same",
+    "match.part-of": "matchKind-partOf",
 }
 NOT_IN_MODEL = {
     "survey.in-source": {
@@ -660,7 +672,8 @@ def labels() -> tuple[dict, list[str]]:
         definition = by_lang(iri, SKOS.definition, RDFS.comment)
         if set(label) != set(LANGS):
             problems.append(f"labels: findbuch:{local} lacks a label in {sorted(set(LANGS) - set(label))}")
-        if "en" not in definition:
+        # A word without a sign of its own may stand without a definition, as the roles sender and addressee do.
+        if "en" not in definition and role in SIGN_NAMES:
             problems.append(f"labels: findbuch:{local} has no English definition")
         if "de" not in definition:
             missing_de.append(role)
@@ -678,7 +691,7 @@ def labels() -> tuple[dict, list[str]]:
         }
     page_roles = {role: dict(page) for role, page in PAGE_ROLES.items()}
     for role, entry in [*roles.items(), *page_roles.items()]:
-        entry["sign"] = SIGN_NAMES[role]
+        entry["sign"] = SIGN_NAMES.get(role)
         entry["tip"] = {
             lang: text if len(text) <= TIP_LIMIT and not IDENTIFIER.search(text) else None
             for lang, text in entry["definition"].items()

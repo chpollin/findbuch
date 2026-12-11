@@ -10,7 +10,7 @@ status: draft
 created: 2026-12-10
 updated: 2026-12-11
 language: en
-version: "0.2.0"
+version: "0.3.0"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [interface-plan, viewer-contract, specification, journal]
 ---
@@ -44,7 +44,7 @@ The page has a fixed reading order:
 2. A work bar with one cell per source part, ordered doubted, proposal, confirmed, confirmed by rule and rejected. It is legend and filter at once. From 100 source parts it becomes one small bar per holder, sorted by open parts, and only there the holder takes position.
 3. A work list with one row per source part, sorted by status, with columns for source and part, holder, producer, judgement and completeness.
 4. A matrix of sources against the kinds of not-knowing.
-5. A sentence on the parties the data do not yet name.
+5. A list of the parties per source, one row per person, family, body, place or subject the case names.
 
 Its marks follow these rules.
 
@@ -58,6 +58,15 @@ Its marks follow these rules.
 - The kinds of not-knowing are grouped by who speaks: „unsere Erhebung“ over not counted, not checked and no result, „laut Quelle“ over stated absence. The page writes „laut Quelle: fehlt“, and a search without result quotes its query. The short label Fehlanzeige stays in the model and in tooltips.
 - At 360 px legend, bar and key wrap and never scroll sideways, and the small multiples show the four holders with the most open parts as one line each with their doubted cells, followed by one sentence for the rest. A row stacks into three lines, and its last line reads „erzeugt von Mensch, bestätigt von …“, so that producer and judgement stand as two parallel verbs and no word reads as a name. The scale of the axis is hidden there, since the row states its counts in words.
 - A case of invented data says so beside the language switch.
+
+The list of parties follows the same marks, as the researcher decided on 11 December 2026.
+
+- The parties stand in the order the build gives: doubted, open, not reconciled, identified, and last the rejected, whose identity is struck through.
+- Each row names the kind of the node with its sign and word on the tint of its hue. The hues of the kinds come from the token set and are used for nothing else on the page.
+- Each row names its producer as the work list does, how firmly the node is identified and, in the judgement column, the verb and the person of the latest decision. The identity reads „2 Kandidaten offen“ in graphite, „ohne Abgleich“ and „identifiziert, daneben 1 Kandidat offen“ in ink, and a doubted node takes the black label. A candidate the source itself asserts adds „laut Quelle“.
+- Each source has one cell in the fixed order of the sources. The cell holds the number of records that name the node there, in graphite while one is unreviewed, in ink when all are judged and as the black label with a question mark when one is doubted. „Rolle offen“ and „nur Name“ beside the number are properties of the records and always stand in ink. A gap of the survey about the node takes the words of the matrix, and a rejected one is struck through. An empty cell means nothing is recorded.
+- Role words and their counts, which overlap and are never summed, stand in the tooltip and the accessible name of a cell, together with the source title.
+- Up to twelve sources the source titles stand turned at the head of the columns at 1280 px. At 360 px, and with more sources, each party lists only the sources where something is recorded, and with more than twelve sources it groups their cells under the holder, so that nothing scrolls sideways. The page draws no network of parties, which the researcher considered and rejected.
 
 ## Mark language
 
@@ -73,12 +82,13 @@ The mark language of the 3D landscape, which the viewer showed until 11 December
 - A tooltip is one line. Keys, producer signs, the axis key, the column heads of the matrix and the status of a record show the definition the model gives, where it is short enough and names no code identifier, otherwise the word. Tooltips open at once on keyboard focus, on hover after a pause, and close on leaving, a mouse click and Escape. On touch a tap shows the tooltip.
 - The language switch rebuilds the page in the other language and keeps every other part of the state. Names, part labels and units from the projection keep the language of the case. Dates follow the language through `Intl`, and numbers are grouped with a narrow space in both languages.
 - An empty case shows its header and one sentence. A projection that cannot be loaded or follows another contract version shows one sentence in the language of the page, writes the problems to the console and hides the controls.
+- Each party is one tab stop. The arrow keys move left and right along its identity and its source cells, up and down to the party before or after, and Home and End to its ends. A focused cell shows its tooltip.
 - The address fragment holds case, holder, state, status, producer, source, the open part and the interface language. The keys of the regional Depot view still resolve, and the page writes the new keys back. The key of the former view switch is read and dropped.
 - A projection on the same host opens through `?data=` and an index through `?cases=` on a local development host only, as the README describes. The stress case of the design book opens that way and never enters `viewer/public/cases/`.
 
 ## Budgets
 
-The density check of the repository `pruefansicht` runs with the profile `work`. `viewer/tests/layout.json` holds the row and figure limits taken from the work page D: at 1280 px at most two rows before the figure, the figure top at 110 px or higher, at least 90 percent width and 560 px height; at 360 px at most six rows, the figure top at 230 px or higher, at least 85 percent width and 400 px height. The figure is the cells of the bar, the small multiples and the body of the work list. Musterland and the stress case, each with no filter, a pressed filter and in English, and Musterland with an open detail, were within the limits at both widths on 11 December 2026, as were the empty case and the refused contract. Three cuts kept the narrow page within its limits. The holder filter moved from the head of the list into the row of filters, the scale of the axis hides at 360 px, and the spacing between header, sentence and list tightened. The narrow figure height keeps only a few pixels of reserve above its limit, and the stress case reaches the wide limit on text elements exactly.
+The density check of the repository `pruefansicht` runs with the profile `work`. `viewer/tests/layout.json` holds the row and figure limits taken from the work page D: at 1280 px at most two rows before the figure, the figure top at 110 px or higher, at least 90 percent width and 560 px height; at 360 px at most six rows, the figure top at 230 px or higher, at least 85 percent width and 400 px height. The figure is the cells of the bar, the small multiples and the body of the work list. Musterland and the stress case, each with no filter, a pressed filter and in English, and Musterland with an open detail, were within the limits at both widths on 11 December 2026, as were the empty case and the refused contract. Three cuts kept the narrow page within its limits. The holder filter moved from the head of the list into the row of filters, the scale of the axis hides at 360 px, and the spacing between header, sentence and list tightened. The narrow figure height keeps only a few pixels of reserve above its limit, and the stress case reaches the wide limit on text elements exactly. The list of parties stands below the first viewport, so the density check, which measures that viewport, does not measure it. Musterland and the stress case stayed within the limits with it on 11 December 2026, and the acceptance script checks it for rows, cells, states, keyboard and sideways scrolling at both widths and in both languages.
 
 ## Shared token set
 

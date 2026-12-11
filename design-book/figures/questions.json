@@ -1,5 +1,11 @@
 {
   "case": "musterland",
+  "units": {
+    "decide": "source part",
+    "completeness": "source part",
+    "producers": "source part",
+    "parties": "record per party and source"
+  },
   "unit": "source part (a reach or gap row of a source)",
   "parts": 18,
   "sources": 10,
@@ -133,9 +139,217 @@
       ]
     },
     "parties": {
-      "question": "Which parties occur in which sources?",
-      "answer": "not answerable from the projection, which lists no parties",
-      "answerable": false
+      "question": "Which parties occur in which sources, and how firmly are they identified?",
+      "answer": "8 parties; 6 open and 1 doubted reconciliations",
+      "openReconciliations": 6,
+      "doubtedReconciliations": 1,
+      "parties": [
+        {
+          "party": "Museum Musterstadt",
+          "kind": "body",
+          "identity": "doubted",
+          "openReconciliations": 0,
+          "doubtedReconciliations": 1,
+          "candidatesAssertedBySource": 0,
+          "sources": [
+            {
+              "source": "Gesamtverzeichnis der Briefe in Musterland",
+              "records": 1,
+              "doubted": 1,
+              "unreviewed": 0,
+              "roleOpen": 0,
+              "nameMatchOnly": 0
+            },
+            {
+              "source": "Jahresbericht des Museums Musterstadt",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 1,
+              "roleOpen": 0,
+              "nameMatchOnly": 0
+            }
+          ],
+          "gaps": []
+        },
+        {
+          "party": "Herzog Mustermund von Musterland",
+          "kind": "person",
+          "identity": "open",
+          "openReconciliations": 2,
+          "doubtedReconciliations": 0,
+          "candidatesAssertedBySource": 0,
+          "sources": [
+            {
+              "source": "Bilddatenbank der Musterbibliothek",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 1,
+              "roleOpen": 0,
+              "nameMatchOnly": 0
+            },
+            {
+              "source": "Forschungsdatenrepositorium",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 1,
+              "roleOpen": 0,
+              "nameMatchOnly": 1
+            },
+            {
+              "source": "Verzeichnis erzählender Quellen",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 1,
+              "roleOpen": 1,
+              "nameMatchOnly": 0
+            }
+          ],
+          "gaps": [
+            {
+              "source": "Bilddatenbank der Musterbibliothek",
+              "kind": "notChecked",
+              "status": "proposal"
+            }
+          ]
+        },
+        {
+          "party": "Anna Beispiel",
+          "kind": "person",
+          "identity": "open",
+          "openReconciliations": 1,
+          "doubtedReconciliations": 0,
+          "candidatesAssertedBySource": 0,
+          "sources": [
+            {
+              "source": "Briefwechsel Beispiel und Muster. Edition",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 1,
+              "roleOpen": 0,
+              "nameMatchOnly": 1
+            },
+            {
+              "source": "Katalog Nachlass Anna Beispiel",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 1,
+              "roleOpen": 0,
+              "nameMatchOnly": 1
+            }
+          ],
+          "gaps": [
+            {
+              "source": "Bilddatenbank der Musterbibliothek",
+              "kind": "notChecked",
+              "status": "proposal"
+            },
+            {
+              "source": "Kulturportal Musterland",
+              "kind": "noResult",
+              "status": "proposal"
+            }
+          ]
+        },
+        {
+          "party": "Carl Muster",
+          "kind": "person",
+          "identity": "open",
+          "openReconciliations": 1,
+          "doubtedReconciliations": 0,
+          "candidatesAssertedBySource": 1,
+          "sources": [],
+          "gaps": [
+            {
+              "source": "Gesamtverzeichnis der Briefe in Musterland",
+              "kind": "noResult",
+              "status": "rejected"
+            }
+          ]
+        },
+        {
+          "party": "Stadtarchiv Musterstadt",
+          "kind": "body",
+          "identity": "open",
+          "openReconciliations": 1,
+          "doubtedReconciliations": 0,
+          "candidatesAssertedBySource": 0,
+          "sources": [
+            {
+              "source": "Katalog Nachlass Anna Beispiel",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 1,
+              "roleOpen": 0,
+              "nameMatchOnly": 0
+            },
+            {
+              "source": "Kulturportal Musterland",
+              "records": 2,
+              "doubted": 0,
+              "unreviewed": 2,
+              "roleOpen": 0,
+              "nameMatchOnly": 0
+            }
+          ],
+          "gaps": []
+        },
+        {
+          "party": "Familie Beispiel",
+          "kind": "family",
+          "identity": "none",
+          "openReconciliations": 0,
+          "doubtedReconciliations": 0,
+          "candidatesAssertedBySource": 0,
+          "sources": [
+            {
+              "source": "Katalog Nachlass Anna Beispiel",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 1,
+              "roleOpen": 0,
+              "nameMatchOnly": 1
+            }
+          ],
+          "gaps": []
+        },
+        {
+          "party": "Musterbibliothek",
+          "kind": "body",
+          "identity": "confirmed",
+          "openReconciliations": 1,
+          "doubtedReconciliations": 0,
+          "candidatesAssertedBySource": 0,
+          "sources": [
+            {
+              "source": "Bilddatenbank der Musterbibliothek",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 1,
+              "roleOpen": 0,
+              "nameMatchOnly": 0
+            },
+            {
+              "source": "Gesamtverzeichnis der Briefe in Musterland",
+              "records": 1,
+              "doubted": 0,
+              "unreviewed": 0,
+              "roleOpen": 0,
+              "nameMatchOnly": 0
+            }
+          ],
+          "gaps": []
+        },
+        {
+          "party": "Musterdorf",
+          "kind": "place",
+          "identity": "rejectedOnly",
+          "openReconciliations": 0,
+          "doubtedReconciliations": 0,
+          "candidatesAssertedBySource": 0,
+          "sources": [],
+          "gaps": []
+        }
+      ]
     }
   }
 }

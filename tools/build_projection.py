@@ -28,9 +28,23 @@ Every relation, state and count the viewer shows is computed here, so that the p
 - A proof state names the asserter, the producer, its kind, the status and the latest decision of a person, whose
   function stands in place of a name (FR-12). The status is read from the built graph and never computed here; a
   record or claim without one stops the build, since only tools/compute_status.py sets a status.
-- A source or row named in the file given by --withhold keeps its key, counts and state and loses its title, address,
-  query and part label, and its records are left out. This is where a case applies the protection rules of its
-  release; the template defines none.
+- Every record carries its connections with role, basis, control of identity and proof state.
+- The parties are the local nodes of the case, every object of findbuch:entity, with the kind read from their type
+  outside the model (FR-25). The identity state of a node follows from its reconciliations (FR-28): none without one,
+  confirmed once one is confirmed, doubted while one is doubted and none confirmed, open while candidates stand of which
+  none is confirmed or doubted, and rejectedOnly when all are rejected. Per source a party counts the records with a
+  connection of their own to the node that is not rejected, by the most open state of those connections (doubted
+  before proposal before judged), the records with more than one role that is not rejected, the records whose
+  connections rest on a name match alone, and per role the records in that role, which overlap and are never summed.
+  A holder is a party like every node and counts only its own holder connections, without the inheritance of FR-27.
+  A reconciliation that rests on a record names its source as evidence of the identity and adds no occurrence. The
+  parties stand in the order of the work page: doubted, open, none, confirmed, rejected only, then by open candidates
+  and by label.
+- A source, row or party named in the file given by --withhold keeps its key, counts and state and loses its words: a
+  source its title and address, and its records are left out; a row its query and part label, also every row of a
+  withheld source and every row about a withheld party; a party its label, search field, candidate addresses and
+  labels, and the holder group of a withheld node its label. Occurrences in a withheld source lose their role words.
+  This is where a case applies the protection rules of its release; the template defines none.
 
 The build fails fast at its trust boundaries: an unreadable graph, a missing status, an unknown case language or a
 projection the schema rejects stops it with a message, and nothing is written.
@@ -64,7 +78,7 @@ MODEL_FILE = ROOT / "model" / "core.ttl"
 SCHEMA_FILE = ROOT / "model" / "viewer.schema.json"
 FB = Namespace("https://chpollin.github.io/findbuch#")
 SCHEMA = Namespace("https://schema.org/")
-CONTRACT = "findbuch-viewer/0.1"
+CONTRACT = "findbuch-viewer/0.2"
 FORMATS = {".ttl": "turtle", ".jsonld": "json-ld", ".json": "json-ld", ".nt": "nt"}
 UTC_TIME = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 SEVERAL = "_several"
@@ -73,6 +87,21 @@ GROUP_LABELS = {
     "de": {SEVERAL: "mehrere Verwahrer", NONE: "ohne Verwahrer"},
     "en": {SEVERAL: "several holders", NONE: "no holder"},
 }
+RICO = Namespace("https://www.ica.org/standards/RiC/ontology#")
+# The kind of a local node by its type outside the model, in this order where a node has several types (FR-25).
+ENTITY_KINDS = (
+    (SCHEMA.Person, "person"),
+    (RICO.Person, "person"),
+    (RICO.Family, "family"),
+    (SCHEMA.Organization, "body"),
+    (RICO.CorporateBody, "body"),
+    (SCHEMA.Place, "place"),
+    (RICO.Place, "place"),
+    (SKOS.Concept, "subject"),
+    (SCHEMA.CreativeWork, "subject"),
+)
+IDENTITY_ORDER = ("doubted", "open", "none", "confirmed", "rejectedOnly")
+STATUS_ORDER = ("confirmed", "doubted", "proposal", "confirmedByRule", "rejected")
 PRODUCER_KINDS = {
     FB.LLMAgent: "llmAgent",
     FB.RuleProgram: "ruleProgram",
@@ -310,8 +339,14 @@ def _row(p: _Projector, node: Node, withheld: set[str], source_withheld: bool) -
     is_reach = (node, RDF.type, FB.Reach) in p.g
     part = _part(p, node)
     key = p.key(node)
-    # A row of a withheld source is withheld too, since its part label names records of that source.
-    restricted = source_withheld or key in withheld
+    entity = p.one(node, FB.entity)
+    # A row of a withheld source is withheld too, since its part label names records of that source, and so is a row
+    # about a withheld party, whose part label and query name the party.
+    restricted = (
+        source_withheld
+        or key in withheld
+        or (entity is not None and p.key(entity) in withheld)
+    )
     if restricted and part is not None:
         part = {"by": part["by"], "label": key}
     row = {
@@ -398,6 +433,216 @@ def _by_record(p: _Projector, cls: URIRef) -> dict[Node, list[Node]]:
         for record in p.g.objects(node, FB.ofRecord):
             out.setdefault(record, []).append(node)
     return out
+
+
+def _connection(p: _Projector, node: Node) -> dict:
+    role = p.one(node, FB.role)
+    basis = p.one(node, FB.basis)
+    entity = p.one(node, FB.entity)
+    return {
+        "key": p.key(node),
+        "entity": p.key(entity) if entity is not None else "",
+        "role": p.term(role) if role is not None else {"key": "unknown", "label": "?"},
+        "basis": p.term(basis) if basis is not None else None,
+        "identityControl": p.value_key(p.one(node, FB.identityControl)),
+        "proof": p.proof(node),
+    }
+
+
+def _entity_kind(p: _Projector, node: Node) -> str | None:
+    for cls, kind in ENTITY_KINDS:
+        if (node, RDF.type, cls) in p.g:
+            return kind
+    return None
+
+
+def _identity_state(statuses: list[str]) -> str:
+    """FR-28: one confirmed reconciliation identifies the node; the others that are not rejected stay beside it."""
+    if not statuses:
+        return "none"
+    if "confirmed" in statuses:
+        return "confirmed"
+    if "doubted" in statuses:
+        return "doubted"
+    if any(s != "rejected" for s in statuses):
+        return "open"
+    return "rejectedOnly"
+
+
+def _record_state(statuses: list[str]) -> str:
+    """The most open state of the connections of one record to one node: doubted before proposal before judged."""
+    if "doubted" in statuses:
+        return "doubted"
+    if "proposal" in statuses:
+        return "proposal"
+    return "judged"
+
+
+def _parties(
+    p: _Projector,
+    sources: list[dict],
+    source_of: dict[Node, str],
+    withheld: set[str],
+) -> list[dict]:
+    """One entry per local node with its identity and its occurrences per source, in the order of the work page."""
+    g = p.g
+    source_order = [s["key"] for s in sources]
+    hidden = {s["key"] for s in sources if s["restricted"]}
+    gaps: dict[tuple[Node, str], list[str]] = {}
+    for gap in sorted(g.subjects(RDF.type, FB.Gap), key=p.key):
+        source = p.one(gap, FB.inSource)
+        for entity in g.objects(gap, FB.entity):
+            if source is not None:
+                gaps.setdefault((entity, p.key(source)), []).append(p.key(gap))
+    out = []
+    for node in sorted(set(g.objects(None, FB.entity)), key=p.key):
+        key = p.key(node)
+        restricted = key in withheld
+        connections = [
+            c for c in g.subjects(FB.entity, node) if (c, RDF.type, FB.Connection) in g
+        ]
+        reconciliations = sorted(
+            (
+                r
+                for r in g.subjects(FB.entity, node)
+                if (r, RDF.type, FB.Reconciliation) in g
+            ),
+            key=p.key,
+        )
+        # Per record, the connections of its own to the node, each as status, role and control of identity.
+        by_record: dict[Node, list[tuple[str, dict, str | None]]] = {}
+        for conn in connections:
+            proof = p.proof(conn)
+            role = p.one(conn, FB.role)
+            term = (
+                p.term(role) if role is not None else {"key": "unknown", "label": "?"}
+            )
+            control = p.value_key(p.one(conn, FB.identityControl))
+            for record in g.objects(conn, FB.ofRecord):
+                by_record.setdefault(record, []).append(
+                    (proof["status"], term, control)
+                )
+        occurrences = []
+        for source_key in source_order:
+            records = [
+                (r, claims)
+                for r, claims in by_record.items()
+                if source_of.get(r) == source_key
+            ]
+            live = {
+                r: [c for c in claims if c[0] != "rejected"] for r, claims in records
+            }
+            counted = {r: claims for r, claims in live.items() if claims}
+            gap_keys = gaps.get((node, source_key), [])
+            rejected = len(records) - len(counted)
+            if not counted and not rejected and not gap_keys:
+                continue
+            states = Counter(
+                _record_state([c[0] for c in claims]) for claims in counted.values()
+            )
+            roles: dict[str, dict] = {}
+            for claims in counted.values():
+                for term in {c[1]["key"]: c[1] for c in claims}.values():
+                    entry = roles.setdefault(term["key"], {**term, "records": 0})
+                    entry["records"] += 1
+            words_hidden = source_key in hidden
+            occurrences.append(
+                {
+                    "source": source_key,
+                    "records": len(counted),
+                    "byState": {
+                        s: states.get(s, 0) for s in ("doubted", "proposal", "judged")
+                    },
+                    "rejected": rejected,
+                    "roleOpen": sum(
+                        1
+                        for claims in counted.values()
+                        if len({c[1]["key"] for c in claims}) > 1
+                    ),
+                    "nameMatchOnly": sum(
+                        1
+                        for claims in counted.values()
+                        if all(c[2] == "nameMatch" for c in claims)
+                    ),
+                    "roles": [
+                        {
+                            "key": r["key"],
+                            "label": None if words_hidden else r["label"],
+                            "records": r["records"],
+                        }
+                        for r in sorted(
+                            roles.values(), key=lambda r: (-r["records"], r["key"])
+                        )
+                    ],
+                    "gaps": gap_keys,
+                }
+            )
+        candidates = []
+        for rec in reconciliations:
+            target = p.one(rec, FB.candidate)
+            local = target is not None and any(
+                True for _ in g.predicate_objects(target)
+            )
+            records = sorted(g.objects(rec, FB.ofRecord), key=p.key)
+            rest_on = [source_of[r] for r in records if r in source_of]
+            candidates.append(
+                {
+                    "key": p.key(rec),
+                    "target": None if restricted or target is None else str(target),
+                    "targetLabel": p.label(target)
+                    if local and not restricted and p.key(target) not in withheld
+                    else None,
+                    "matchKind": p.value_key(p.one(rec, FB.matchKind)) or "same",
+                    "records": [
+                        p.key(r) for r in records if source_of.get(r) not in hidden
+                    ],
+                    "sources": [s for s in source_order if s in rest_on],
+                    "proof": p.proof(rec),
+                }
+            )
+        candidates.sort(
+            key=lambda c: (STATUS_ORDER.index(c["proof"]["status"]), c["key"])
+        )
+        statuses = [c["proof"]["status"] for c in candidates]
+        decisions = [
+            c["proof"]["decision"] for c in candidates if c["proof"]["decision"]
+        ]
+        label = p.label(node)
+        kinds = {
+            p._producer_kind(prod)
+            for claim in (*connections, *reconciliations)
+            for prod in g.objects(claim, FB.producedBy)
+        }
+        out.append(
+            {
+                "key": key,
+                "label": None if restricted else label,
+                "kind": _entity_kind(p, node),
+                "restricted": restricted,
+                "search": "" if restricted else fold(label),
+                "producerKinds": [k for k in PRODUCER_KINDS.values() if k in kinds],
+                "identity": {
+                    "state": _identity_state(statuses),
+                    "byStatus": dict(sorted(Counter(statuses).items())),
+                    "decision": max(decisions, key=lambda d: d["on"])
+                    if decisions
+                    else None,
+                    "candidates": candidates,
+                },
+                "occurrences": occurrences,
+            }
+        )
+
+    def rank(party: dict) -> tuple:
+        by = party["identity"]["byStatus"]
+        return (
+            IDENTITY_ORDER.index(party["identity"]["state"]),
+            -(by.get("doubted", 0) + by.get("proposal", 0)),
+            fold(party["label"] or party["key"]),
+            party["key"],
+        )
+
+    return sorted(out, key=rank)
 
 
 def _check_statuses(p: _Projector) -> None:
@@ -490,9 +735,11 @@ def build(
         )
         source_holders[key] = held
 
-    holders = _holders(p, sources)
+    holders = _holders(p, sources, withheld)
     nodes = {p.key(n): n for n in g.objects(None, FB.entity)}
-    labels = {key: p.label(node) for key, node in nodes.items()}
+    labels = {
+        key: key if key in withheld else p.label(node) for key, node in nodes.items()
+    }
     for src in sources:
         src["search"] = fold(
             " ".join([src["search"], *(labels[h] for h in src["holders"])])
@@ -500,6 +747,7 @@ def build(
 
     datings = _by_record(p, FB.Dating)
     quantities = _by_record(p, FB.Quantity)
+    connections = _by_record(p, FB.Connection)
     hidden_sources = {s["key"] for s in sources if s["restricted"]}
     records = []
     for record in sorted(g.subjects(RDF.type, FB.Record), key=p.key):
@@ -523,6 +771,10 @@ def build(
                 "selection": p.value_key(p.one(record, FB.selectionState)),
                 "datings": dated,
                 "quantities": [_quantity(p, q) for q in quantities.get(record, [])],
+                "connections": [
+                    _connection(p, c)
+                    for c in sorted(connections.get(record, []), key=p.key)
+                ],
                 "notKnowing": []
                 if any(d["proof"]["status"] != "rejected" for d in dated)
                 else ["undated"],
@@ -530,6 +782,13 @@ def build(
                 "search": fold(" ".join(filter(None, [ident, label]))),
             }
         )
+
+    source_of = {
+        record: p.key(source)
+        for record in g.subjects(RDF.type, FB.Record)
+        if (source := p.one(record, FB.inSource)) is not None
+    }
+    parties = _parties(p, sources, source_of, withheld)
 
     links = []
     for link in sorted(g.subjects(RDF.type, FB.Link), key=p.key):
@@ -600,11 +859,13 @@ def build(
         "sources": sources,
         "records": records,
         "links": links,
+        "parties": parties,
     }
 
 
-def _holders(p: _Projector, sources: list[dict]) -> list[dict]:
-    """Every holder a source stands under, with its place and the counts a view can show for it."""
+def _holders(p: _Projector, sources: list[dict], withheld: set[str]) -> list[dict]:
+    """Every holder a source stands under, with its place and the counts a view can show for it. A withheld holder
+    node is named by its key, since it is a party."""
     out = []
     keys = sorted(
         {s["holder"] for s in sources},
@@ -621,7 +882,7 @@ def _holders(p: _Projector, sources: list[dict]) -> list[dict]:
             )
         else:
             node = nodes[key]
-            label, kind = p.label(node), "node"
+            label, kind = (key if key in withheld else p.label(node)), "node"
             lat, lon = p.one(node, SCHEMA.latitude), p.one(node, SCHEMA.longitude)
             place = (
                 {"lat": float(lat), "lon": float(lon)}
@@ -735,7 +996,8 @@ def main() -> int:
     temporary.replace(args.out)
     print(
         f"{args.out}: {len(projection['holders'])} holders, {len(projection['sources'])} sources, "
-        f"{len(projection['records'])} records, {len(projection['links'])} links"
+        f"{len(projection['records'])} records, {len(projection['links'])} links, "
+        f"{len(projection['parties'])} parties"
     )
     return 0
 

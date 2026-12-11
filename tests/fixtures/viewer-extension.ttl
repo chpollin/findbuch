@@ -5,12 +5,17 @@
 # - a reach of nothing taken from a counted source, produced and confirmed by a person,
 # - a source with records of two holders, whose reach is partly taken and doubted by a person,
 # - a gap absence stated confirmed by a person and a gap searched without result rejected by a person,
-# - a dated and an undated record, and holders with and without a place.
+# - a dated and an undated record, and holders with and without a place,
+# - a local node in every identity state the build derives (knowledge/viewer-contract.md, Parties): the library with
+#   one confirmed and one open candidate, the museum with a doubted one, Musterdorf with only a rejected one, the
+#   family Beispiel with none, and a connection doubted and one confirmed by a person.
 # The statuses are the built state, as in example.ttl, and follow from the decisions below.
 
 @prefix findbuch: <https://chpollin.github.io/findbuch#> .
 @prefix ex:      <https://example.org/case/> .
 @prefix schema:  <https://schema.org/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix auth:    <https://example.org/authority/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 
@@ -59,7 +64,7 @@ ex:d-union-14 a findbuch:Dating ; findbuch:ofRecord ex:r-union-14 ; findbuch:fro
 ex:st-union-14 a findbuch:Connection ; findbuch:ofRecord ex:r-union-14 ; findbuch:fromField findbuch:holderText ; findbuch:quote "Museum Musterstadt" ;
     findbuch:entity ex:museum ; findbuch:role findbuch:role-holder ;
     findbuch:basis findbuch:basis-field ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p-v1 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-doubted .
 
 ex:r-union-31 a findbuch:Record ; findbuch:inSource ex:v-union ; findbuch:selectionState findbuch:selectionState-selected ;
     dcterms:identifier "31" ; dcterms:title "Brief von Carl Muster an die Bibliothek" ;
@@ -69,7 +74,7 @@ ex:r-union-31 a findbuch:Record ; findbuch:inSource ex:v-union ; findbuch:select
 ex:st-union-31 a findbuch:Connection ; findbuch:ofRecord ex:r-union-31 ; findbuch:fromField findbuch:holderText ; findbuch:quote "Musterbibliothek" ;
     findbuch:entity ex:library ; findbuch:role findbuch:role-holder ;
     findbuch:basis findbuch:basis-field ; findbuch:identityControl findbuch:identityControl-sourceTerm ; findbuch:evidence ex:p-v2 ;
-    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+    findbuch:assertedBy findbuch:asserter-source ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-confirmed .
 
 ex:v-reach-union a findbuch:Reach ; findbuch:inSource ex:v-union ; findbuch:byRule ex:readAll ;
     findbuch:unit findbuch:unit-records ; findbuch:entriesInSource 40 ; findbuch:entriesTaken 2 ;
@@ -92,3 +97,51 @@ ex:v-gap-carl a findbuch:Gap ; findbuch:inSource ex:v-union ; findbuch:entity ex
 ex:v-dec5 a findbuch:Decision ; findbuch:decides ex:v-gap-carl ; findbuch:verdict findbuch:status-rejected ;
     findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-23T11:00:00Z"^^xsd:dateTime ;
     findbuch:answer "The list writes the name with a C, and record 31 names him." .
+
+# Identity of the holders. The library has entries in two authority files, and the archivist confirmed the first; the
+# second is still a proposal and stands beside it without keeping the library open. The archivist doubts the one
+# candidate for the museum, and rejected the only candidate for the village of the parish archive, which no record
+# names. The archivist also doubts that entry 14 of the union list names the museum as holder, and confirmed the
+# library as the holder of entry 31.
+
+ex:rec-library-a a findbuch:Reconciliation ; findbuch:entity ex:library ; findbuch:candidate auth:b-600 ; findbuch:matchKind findbuch:matchKind-same ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-confirmed .
+ex:v-dec6 a findbuch:Decision ; findbuch:decides ex:rec-library-a ; findbuch:verdict findbuch:status-confirmed ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-24T08:00:00Z"^^xsd:dateTime ;
+    findbuch:answer "The entry names the library with its seat in Musterstadt." .
+ex:rec-library-b a findbuch:Reconciliation ; findbuch:entity ex:library ; findbuch:candidate auth:w-601 ; findbuch:matchKind findbuch:matchKind-same ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-proposal .
+
+ex:rec-museum a findbuch:Reconciliation ; findbuch:entity ex:museum ; findbuch:candidate auth:b-700 ; findbuch:matchKind findbuch:matchKind-same ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-doubted .
+ex:v-dec7 a findbuch:Decision ; findbuch:decides ex:rec-museum ; findbuch:verdict findbuch:status-doubted ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-24T09:00:00Z"^^xsd:dateTime ;
+    findbuch:question "Is the museum of the entry the municipal museum or its predecessor?" ;
+    findbuch:answer "The entry gives no founding year." .
+
+ex:musterdorf a schema:Place ; schema:name "Musterdorf" .
+ex:rec-musterdorf a findbuch:Reconciliation ; findbuch:entity ex:musterdorf ; findbuch:candidate auth:g-800 ; findbuch:matchKind findbuch:matchKind-same ;
+    findbuch:assertedBy findbuch:asserter-survey ; findbuch:producedBy ex:agent ; findbuch:status findbuch:status-rejected .
+ex:v-dec8 a findbuch:Decision ; findbuch:decides ex:rec-musterdorf ; findbuch:verdict findbuch:status-rejected ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-24T10:00:00Z"^^xsd:dateTime ;
+    findbuch:answer "The entry is a village of the same name in another district." .
+
+ex:v-dec9 a findbuch:Decision ; findbuch:decides ex:st-union-14 ; findbuch:verdict findbuch:status-doubted ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-24T11:00:00Z"^^xsd:dateTime ;
+    findbuch:answer "Entry 14 may name the museum only as addressee." .
+ex:v-dec10 a findbuch:Decision ; findbuch:decides ex:st-union-31 ; findbuch:verdict findbuch:status-confirmed ;
+    findbuch:producedBy ex:expert ; findbuch:decidedOn "2026-01-24T11:30:00Z"^^xsd:dateTime ;
+    findbuch:answer "Entry 31 names the library as the holder of the letter." .
+
+# The family that formed the estate, which the survey connects with the holding record and has not reconciled.
+
+ex:family-beispiel a <https://www.ica.org/standards/RiC/ontology#Family> ;
+    rdfs:label "Familie Beispiel" .
+ex:st-estate-family a findbuch:Connection ;
+    findbuch:ofRecord ex:r-estate ;
+    findbuch:entity ex:family-beispiel ;
+    findbuch:role findbuch:role-creator ;
+    findbuch:identityControl findbuch:identityControl-nameMatch ;
+    findbuch:assertedBy findbuch:asserter-survey ;
+    findbuch:producedBy ex:agent ;
+    findbuch:status findbuch:status-proposal .

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contractProblems, type Projection } from '../src/contract.ts';
-import { type ModelLabels, ROLE_PATH, type RoleKey, wordsFor } from '../src/labels.ts';
+import { MODEL_WORD_PATH, type ModelLabels, ROLE_PATH, type RoleKey, wordsFor } from '../src/labels.ts';
 import {
   AXIS_ZERO,
   axisX,
@@ -29,7 +29,13 @@ const data = JSON.parse(
 ) as Projection;
 const questions = JSON.parse(
   readFileSync(new URL('../../design-book/figures/questions.json', import.meta.url), 'utf-8'),
-) as { parts: number; questions: { decide: { byStatus: Record<string, number> } } };
+) as {
+  parts: number;
+  questions: {
+    decide: { byStatus: Record<string, number> };
+    parties: { parties: { party: string; identity: string; sources: { records: number }[] }[] };
+  };
+};
 const LABELS = JSON.parse(readFileSync(new URL('../../design/labels.json', import.meta.url), 'utf-8')) as ModelLabels;
 const parts = partsOf(data);
 const none = { status: null, holder: null, producer: null, state: null, source: null };
@@ -155,6 +161,44 @@ test('the contract check accepts the projection and names faults', () => {
   assert.match(contractProblems(twice).join(), /twice/);
   const stray = { ...data, sources: [{ ...data.sources[0], holder: 'nobody' }] };
   assert.match(contractProblems(stray).join(), /unknown holder/);
+  const { parties: _, ...old } = data;
+  assert.match(contractProblems(old).join(), /parties/);
+  const lost = { ...data, parties: [{ ...data.parties[0], occurrences: [{ source: 'nowhere' }] }] };
+  assert.match(contractProblems(lost).join(), /unknown source/);
+});
+
+test('the parties stand in the order of the build and agree with the computed answer', () => {
+  const answer = questions.questions.parties.parties;
+  assert.deepEqual(
+    data.parties.map((p) => [p.label, p.identity.state]),
+    answer.map((a) => [a.party, a.identity]),
+  );
+  const rank = ['doubted', 'open', 'none', 'confirmed', 'rejectedOnly'];
+  const states = data.parties.map((p) => rank.indexOf(p.identity.state));
+  assert.deepEqual(
+    states,
+    [...states].sort((a, b) => a - b),
+  );
+  for (const [i, p] of data.parties.entries()) {
+    const records = p.occurrences.filter((o) => o.records).map((o) => o.records);
+    assert.deepEqual(records.sort(), (answer[i]?.sources ?? []).map((s) => s.records).sort(), p.key);
+  }
+});
+
+test('every model word of the parties comes from design/labels.json in both languages', () => {
+  for (const lang of ['de', 'en'] as const) {
+    const w = wordsFor(lang, LABELS);
+    for (const [local, path] of Object.entries(MODEL_WORD_PATH)) {
+      assert.equal(w.modelWord(local)?.word, LABELS.roles[path]?.word[lang], `${lang} ${local}`);
+    }
+    // Every role of the projection that the model defines has its word.
+    for (const role of data.parties.flatMap((p) => p.occurrences.flatMap((o) => o.roles))) {
+      const local = role.key.split('#').pop() ?? '';
+      if (role.key.startsWith('https://chpollin.github.io/findbuch#')) assert.ok(w.modelWord(local), local);
+    }
+    assert.equal(w.identity('confirmed', '1', '0', '0').includes(lang === 'de' ? 'identifiziert' : 'identified'), true);
+    assert.equal(w.identity('open', '2', '0', '0'), lang === 'de' ? '2 Kandidaten offen' : '2 candidates open');
+  }
 });
 
 test('every role word comes from design/labels.json and one state has one word', () => {

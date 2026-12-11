@@ -4,7 +4,7 @@
 // word everywhere on the page (yardstick rule 8). This file holds the words and sentences of the page itself, among
 // them the words of the work page that the model does not define, such as ungeprüft, Urteil, laut Quelle, unsere
 // Erhebung, klärt sich noch, Bleistift and Tinte.
-import type { ProducerKind, Status } from './contract.ts';
+import type { EntityKind, IdentityState, ProducerKind, Status } from './contract.ts';
 import type { SurveyKey } from './marks.ts';
 
 export type Lang = 'de' | 'en';
@@ -39,6 +39,21 @@ export const ROLE_PATH: Record<RoleKey, string> = {
   person: 'producer.person',
   ruleProgram: 'producer.rule',
   llmAgent: 'provenance.ai-generated',
+};
+
+/** The words of the parties that the model defines: the roles of a connection, the control of identity and the kind
+ * of a match, by the local name of their concept. A case role keeps the label the projection gives it. */
+export const MODEL_WORD_PATH: Record<string, string> = {
+  'role-holder': 'role.holder',
+  'role-creator': 'role.creator',
+  'role-sender': 'role.sender',
+  'role-addressee': 'role.addressee',
+  'role-subject': 'role.subject',
+  nameMatch: 'identity.name-match',
+  authority: 'identity.authority',
+  sourceTerm: 'identity.source-term',
+  same: 'match.same',
+  partOf: 'match.part-of',
 };
 
 /** A role as the page uses it: its word and the one-line definition for a tooltip. */
@@ -96,7 +111,21 @@ export interface Words {
   nkSource: string;
   nkEmpty: string;
   partiesHeading: string;
-  parties: string;
+  partiesEmpty: string;
+  colParty: string;
+  colIdentity: string;
+  kind: Record<EntityKind, string>;
+  /** A word of the model by the local name of its concept, or null where the model has none. */
+  modelWord: (local: string) => Role | null;
+  identity: (state: IdentityState, open: string, doubted: string, rejected: string) => string;
+  candidates: (n: string) => string;
+  sourceAsserts: string;
+  restsOn: (titles: string) => string;
+  roleOpen: string;
+  nameOnly: string;
+  recordsOf: (n: string) => string;
+  rejectedRecords: (n: string) => string;
+  moreSources: string;
   breakTip: string;
   axisTip: string;
   holders: { several: string; none: string };
@@ -206,11 +235,49 @@ export function wordsFor(lang: Lang, labels: ModelLabels): Words {
     nkHeading: L('Nichtwissen je Quelle', 'Not-knowing per source'),
     nkSource: L('Quelle', 'Source'),
     nkEmpty: L('Zu keiner Quelle ist ein Nichtwissen vermerkt.', 'No source carries a kind of not-knowing.'),
-    partiesHeading: L('Beteiligte', 'Parties'),
-    parties: L(
-      'Die Daten nennen noch nicht, welche Personen, Körperschaften und Orte in den Quellen vorkommen.',
-      'The data do not yet name the persons, corporate bodies and places that occur in the sources.',
+    partiesHeading: L('Beteiligte je Quelle', 'Parties per source'),
+    partiesEmpty: L(
+      'Die Daten nennen keine Personen, Körperschaften oder Orte.',
+      'The data name no persons, corporate bodies or places.',
     ),
+    colParty: L('Beteiligte', 'Party'),
+    colIdentity: L('Identität', 'Identity'),
+    // The words of the design book for the kinds of local nodes, which the model leaves to vocabularies outside it.
+    kind: {
+      person: L('Person', 'Person'),
+      family: L('Familie', 'Family'),
+      body: L('Körperschaft', 'Corporate body'),
+      place: L('Ort', 'Place'),
+      subject: L('Sache', 'Subject'),
+    },
+    modelWord: (local) => {
+      const path = MODEL_WORD_PATH[local];
+      const entry = path ? labels.roles[path] : undefined;
+      return entry ? { word: entry.word[lang], tip: entry.tip[lang] ?? null } : null;
+    },
+    // How firmly a node is identified, from its derived state. One confirmed candidate identifies it; candidates
+    // still open beside it are named, but the node is no longer open.
+    identity: (state, open, doubted, rejected) => {
+      const n = (x: string) => (x === '1' ? L('1 Kandidat', '1 candidate') : L(`${x} Kandidaten`, `${x} candidates`));
+      if (state === 'none') return L('ohne Abgleich', 'not reconciled');
+      if (state === 'rejectedOnly') return `${n(rejected)} ${L('verworfen', 'rejected')}`;
+      if (state === 'doubted') return L('bezweifelt', 'doubted');
+      const rest = open !== '0' ? `${n(open)} ${L('offen', 'open')}` : '';
+      if (state === 'confirmed')
+        return [L('identifiziert', 'identified'), rest ? L(`daneben ${rest}`, `${rest} beside it`) : '']
+          .filter(Boolean)
+          .join(', ');
+      return [rest, doubted !== '0' ? `${n(doubted)} ${L('bezweifelt', 'doubted')}` : ''].filter(Boolean).join(', ');
+    },
+    candidates: (n) => (n === '1' ? L('1 Kandidat', '1 candidate') : L(`${n} Kandidaten`, `${n} candidates`)),
+    sourceAsserts: L('laut Quelle', 'per the source'),
+    restsOn: (titles) => L(`gestützt auf ${titles}`, `resting on ${titles}`),
+    roleOpen: L('Rolle offen', 'role open'),
+    // The short form of the model's word for records that name the party by its name alone, which fits a column.
+    nameOnly: L('nur Name', 'name only'),
+    recordsOf: (n) => (n === '1' ? L('1 Nachweis', '1 record') : L(`${n} Nachweise`, `${n} records`)),
+    rejectedRecords: (n) => L(`${n} verworfen`, `${n} rejected`),
+    moreSources: L('weitere Quellen je Verwahrer', 'further sources by holder'),
     breakTip: L('Den Umfang der Quelle hat niemand gezählt.', 'Nobody counted the extent of the source.'),
     axisTip: L(
       'Punkt: übernommene Einträge, Wand: Umfang der Quelle, auf einer Achse in Zehnerstufen',

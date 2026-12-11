@@ -8,9 +8,12 @@ Data flow: tests/fixtures/example.ttl and tests/fixtures/viewer-extension.ttl ar
 the shapes and given their statuses again by tools/compute_status.py, which must return the statuses the files
 state. build() projects the graph, and the projection must conform to the schema, equal the committed projection of
 the viewer, carry every status, producer kind and kind of not-knowing the graph can hold on what the work page
-draws, and derive the holders FR-27 names. Variations show that the build refuses an unbuilt graph, that a rejected
-holder connection and a link of the kind part of act as FR-27 says, that a withheld source loses its words and its
-records, and that the schema rejects planted faults. The last check runs the command line.
+draws, derive the holders FR-27 names, and derive the parties: every identity state of FR-28, the occurrences per
+source that the fixture rows give, and holders counted on their own connections only. Variations show that the build
+refuses an unbuilt graph, that a rejected holder connection and a link of the kind part of act as FR-27 says, that
+one confirmed reconciliation identifies a node beside an open one, that a withheld source loses its words and its
+records, that a withheld party loses its words everywhere and keeps its counts, and that the schema rejects planted
+faults. The last check runs the command line.
 
 Usage: python -X utf8 tests/check_projection.py. The exit code is 0 only if every check passes.
 """
@@ -145,7 +148,111 @@ def check_projection() -> dict:
         sum(totals.values()) == len(projection["sources"]),
         "the holder counts do not add up to the sources",
     )
+    check_parties(projection)
     return projection
+
+
+def _occurrences(projection: dict, key: str) -> dict[str, dict]:
+    party = next((x for x in projection["parties"] if x["key"] == key), None)
+    return {o["source"]: o for o in party["occurrences"]} if party else {}
+
+
+def check_parties(projection: dict) -> None:
+    parties = {x["key"]: x for x in projection["parties"]}
+    states = [x["identity"]["state"] for x in projection["parties"]]
+    for state in ("none", "open", "doubted", "confirmed", "rejectedOnly"):
+        check(state in states, f"no party in the identity state {state}")
+    order = ["doubted", "open", "none", "confirmed", "rejectedOnly"]
+    check(
+        [order.index(s) for s in states] == sorted(order.index(s) for s in states),
+        "the parties do not stand in the order doubted, open, none, confirmed, rejected only",
+    )
+    check(
+        set(parties)
+        == {"anna", "archive", "carl", "family-beispiel", "library"}
+        | {"museum", "musterdorf", "mustermund"},
+        f"the parties are not the local nodes of the fixture: {sorted(parties)}",
+    )
+    # The rows of the fixture: the duke in three sources, one record of open role, two candidates the survey found.
+    duke = _occurrences(projection, "mustermund")
+    check(
+        {s for s, o in duke.items() if o["records"]}
+        == {"imageDb", "workIndex", "dataRepo"},
+        "the duke does not occur in the image database, the index of works and the repository",
+    )
+    check(
+        sum(o["roleOpen"] for o in duke.values()) == 1
+        and duke["workIndex"]["roleOpen"] == 1,
+        "the register entry of the duke is not the one record of open role",
+    )
+    check(
+        duke["dataRepo"]["nameMatchOnly"] == 1,
+        "the dataset is not counted as a name match alone",
+    )
+    check(
+        parties["mustermund"]["identity"]["byStatus"] == {"proposal": 2},
+        "the duke does not have two open candidates",
+    )
+    anna = _occurrences(projection, "anna")
+    check(
+        {s for s, o in anna.items() if o["records"]} == {"catalogue", "edition"},
+        "Anna Beispiel does not occur in the catalogue and the edition",
+    )
+    check(
+        anna.get("portal", {}).get("gaps") == ["empty-search"]
+        and anna.get("imageDb", {}).get("gaps") == ["empty-open"],
+        "the gaps that name Anna Beispiel are not in the portal and the image database",
+    )
+    carl = parties["carl"]
+    check(
+        not any(o["records"] for o in carl["occurrences"])
+        and carl["identity"]["state"] == "open"
+        and [c["proof"]["asserter"] for c in carl["identity"]["candidates"]]
+        == ["source"],
+        "Carl Muster is not a party without connection and with one reconciliation the source asserts",
+    )
+    check(
+        carl["identity"]["candidates"][0]["sources"] == ["edition"]
+        and "edition" not in _occurrences(projection, "carl"),
+        "the record a reconciliation rests on created an occurrence or named no source",
+    )
+    # A holder counts its own connections, never those FR-27 lets a record inherit.
+    check(
+        _occurrences(projection, "archive")["catalogue"]["records"] == 1,
+        "a holder counted records that inherit it through findbuch:within",
+    )
+    check(
+        parties["library"]["identity"]["state"] == "confirmed"
+        and parties["library"]["identity"]["byStatus"]
+        == {"confirmed": 1, "proposal": 1},
+        "the library is not identified by its confirmed candidate with the open one beside it",
+    )
+    for party in projection["parties"]:
+        for o in party["occurrences"]:
+            check(
+                sum(o["byState"].values()) == o["records"],
+                f"{party['key']} in {o['source']}: the states do not split the records",
+            )
+            check(
+                all(r["records"] <= o["records"] for r in o["roles"])
+                and o["roleOpen"] <= o["records"]
+                and o["nameMatchOnly"] <= o["records"],
+                f"{party['key']} in {o['source']}: an inclusive count exceeds the records",
+            )
+    gap_rows = {
+        r["key"]: s["key"]
+        for s in projection["sources"]
+        for r in s["rows"]
+        if r["kind"] == "gap"
+    }
+    for party in projection["parties"]:
+        for o in party["occurrences"]:
+            check(
+                all(gap_rows.get(k) == o["source"] for k in o["gaps"]),
+                f"{party['key']}: a gap key is no gap row of {o['source']}",
+            )
+    entities = {c["entity"] for r in projection["records"] for c in r["connections"]}
+    check(entities <= set(parties), "a connection names a node that is no party")
 
 
 def check_variations(projection: dict) -> None:
@@ -210,6 +317,31 @@ def check_variations(projection: dict) -> None:
         "a withheld row kept its words",
     )
 
+    # One confirmed reconciliation identifies the node, the open one beside it no longer keeps it open; without the
+    # confirmation the node is open again, and doubting the open one makes it doubted.
+    graph = _graph()
+    graph.set((EX["rec-library-a"], FB.status, FB["status-proposal"]))
+    graph.remove((EX["v-dec6"], None, None))
+    state = {
+        x["key"]: x["identity"]["state"]
+        for x in build(graph, model=MODEL, **ARGS)["parties"]
+    }
+    check(
+        state.get("library") == "open",
+        "a node with two open candidates is not open",
+    )
+    graph.set((EX["rec-library-b"], FB.status, FB["status-doubted"]))
+    state = {
+        x["key"]: x["identity"]["state"]
+        for x in build(graph, model=MODEL, **ARGS)["parties"]
+    }
+    check(
+        state.get("library") == "doubted",
+        "a node with a doubted candidate is not doubted",
+    )
+
+    check_withheld_parties(projection)
+
     planted = {
         "an unknown status": lambda p: p["sources"][0]["rows"][0]["proof"].update(
             status="maybe"
@@ -227,11 +359,105 @@ def check_variations(projection: dict) -> None:
             address="javascript:alert(1)"
         ),
         "another contract": lambda p: p.update(contract="findbuch-viewer/9"),
+        "a withheld party with its label": lambda p: p["parties"][0].update(
+            restricted=True, search=""
+        ),
+        "an unknown identity state": lambda p: p["parties"][0]["identity"].update(
+            state="maybe"
+        ),
+        "an occurrence without its split by state": lambda p: next(
+            x for x in p["parties"] if x["occurrences"]
+        )["occurrences"][0].pop("byState"),
     }
     for name, plant in planted.items():
         broken = copy.deepcopy(projection)
         plant(broken)
         check(bool(schema_errors(broken)), f"the schema accepts {name}")
+
+
+def check_withheld_parties(projection: dict) -> None:
+    """A withheld party keeps key, counts and states, and its words leave the party, the rows and the holders."""
+    withheld = build(
+        _graph(),
+        model=MODEL,
+        withheld={"anna", "archive", "v-union"},
+        **ARGS,
+    )
+    parties = {x["key"]: x for x in withheld["parties"]}
+    open_parties = {x["key"]: x for x in projection["parties"]}
+    anna = parties["anna"]
+    check(
+        anna["restricted"] and anna["label"] is None and anna["search"] == "",
+        "a withheld party kept its label or search words",
+    )
+    check(
+        all(
+            c["target"] is None and c["targetLabel"] is None
+            for c in anna["identity"]["candidates"]
+        ),
+        "a withheld party kept the address of a candidate",
+    )
+
+    def strip(party: dict) -> dict:
+        return {
+            k: v
+            for k, v in party.items()
+            if k not in ("label", "search", "restricted", "identity")
+        }
+
+    check(
+        strip(anna) == strip(open_parties["anna"])
+        and anna["identity"]["state"] == open_parties["anna"]["identity"]["state"]
+        and anna["identity"]["byStatus"]
+        == open_parties["anna"]["identity"]["byStatus"],
+        "a withheld party lost a count, a state or an occurrence",
+    )
+    # The words of a withheld party: its own entry, the rows about it and the holder group it names.
+    rows = {r["key"]: r for s in withheld["sources"] for r in s["rows"]}
+    about = [
+        rows[k]
+        for x in ("anna", "archive")
+        for o in parties[x]["occurrences"]
+        for k in o["gaps"]
+    ]
+    holder = next(h for h in withheld["holders"] if h["key"] == "archive")
+    words = json.dumps(
+        [parties["anna"], parties["archive"], about, holder], ensure_ascii=False
+    ).lower()
+    # Keys stay; the names and the authority addresses go.
+    for word in ("beispiel", "stadtarchiv", "authority/p-400", "authority/b-500"):
+        check(
+            word not in words,
+            f"the word {word!r} of a withheld party stayed in the projection",
+        )
+    check(
+        rows["empty-search"]["restricted"] and rows["empty-search"]["query"] is None,
+        "a row about a withheld party kept its query",
+    )
+    check(
+        all(
+            r["label"] is None
+            for x in withheld["parties"]
+            for o in x["occurrences"]
+            if o["source"] == "v-union"
+            for r in o["roles"]
+        )
+        and any(
+            o["source"] == "v-union" and o["roles"]
+            for x in withheld["parties"]
+            for o in x["occurrences"]
+        ),
+        "an occurrence in a withheld source kept its role words",
+    )
+    holder = next(h for h in withheld["holders"] if h["key"] == "archive")
+    check(
+        holder["label"] == "archive" and "stadtarchiv" not in holder["search"],
+        "the holder group of a withheld party kept its name",
+    )
+    check(
+        not schema_errors(withheld),
+        f"the withheld projection breaks the schema: {schema_errors(withheld)[:3]}",
+    )
 
 
 def check_command() -> None:

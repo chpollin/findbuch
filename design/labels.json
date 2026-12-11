@@ -313,6 +313,225 @@
         "en": "An LLM working under one brief for the survey, identified by the name of the LLM and the checksum of the brief.",
         "de": "Ein LLM, das unter einer Arbeitsanweisung für die Erhebung arbeitet, identifiziert durch den Namen des LLM und die Prüfsumme der Arbeitsanweisung."
       }
+    },
+    "role.holder": {
+      "concept": "https://chpollin.github.io/findbuch#role-holder",
+      "curie": "findbuch:role-holder",
+      "label": {
+        "en": "holder",
+        "de": "Verwahrer"
+      },
+      "short": {},
+      "word": {
+        "de": "Verwahrer",
+        "en": "holder"
+      },
+      "definition": {
+        "en": "The person, family or body that keeps the material according to the source.",
+        "de": "Die Person, Familie oder Körperschaft, die das Material laut Quelle verwahrt."
+      },
+      "sign": null,
+      "tip": {
+        "en": "The person, family or body that keeps the material according to the source.",
+        "de": "Die Person, Familie oder Körperschaft, die das Material laut Quelle verwahrt."
+      }
+    },
+    "role.creator": {
+      "concept": "https://chpollin.github.io/findbuch#role-creator",
+      "curie": "findbuch:role-creator",
+      "label": {
+        "en": "creator of the holding",
+        "de": "Bestandsbildner"
+      },
+      "short": {
+        "en": "creator"
+      },
+      "word": {
+        "de": "Bestandsbildner",
+        "en": "creator"
+      },
+      "definition": {
+        "en": "The person, family or body that formed a holding.",
+        "de": "Die Person, Familie oder Körperschaft, die einen Bestand gebildet hat."
+      },
+      "sign": null,
+      "tip": {
+        "en": "The person, family or body that formed a holding.",
+        "de": "Die Person, Familie oder Körperschaft, die einen Bestand gebildet hat."
+      }
+    },
+    "role.sender": {
+      "concept": "https://chpollin.github.io/findbuch#role-sender",
+      "curie": "findbuch:role-sender",
+      "label": {
+        "en": "sender",
+        "de": "Absender"
+      },
+      "short": {},
+      "word": {
+        "de": "Absender",
+        "en": "sender"
+      },
+      "definition": {},
+      "sign": null,
+      "tip": {}
+    },
+    "role.addressee": {
+      "concept": "https://chpollin.github.io/findbuch#role-addressee",
+      "curie": "findbuch:role-addressee",
+      "label": {
+        "en": "addressee",
+        "de": "Adressat"
+      },
+      "short": {},
+      "word": {
+        "de": "Adressat",
+        "en": "addressee"
+      },
+      "definition": {},
+      "sign": null,
+      "tip": {}
+    },
+    "role.subject": {
+      "concept": "https://chpollin.github.io/findbuch#role-subject",
+      "curie": "findbuch:role-subject",
+      "label": {
+        "en": "subject",
+        "de": "Thema"
+      },
+      "short": {},
+      "word": {
+        "de": "Thema",
+        "en": "subject"
+      },
+      "definition": {
+        "en": "What the record describes is about the person, family, body, place or subject.",
+        "de": "Was der Nachweis beschreibt, handelt von der Person, Familie, Körperschaft, dem Ort oder dem Sachbegriff."
+      },
+      "sign": null,
+      "tip": {
+        "en": "What the record describes is about the person, family, body, place or subject.",
+        "de": "Was der Nachweis beschreibt, handelt von der Person, Familie, Körperschaft, dem Ort oder dem Sachbegriff."
+      }
+    },
+    "identity.authority": {
+      "concept": "https://chpollin.github.io/findbuch#identityControl-authority",
+      "curie": "findbuch:identityControl-authority",
+      "label": {
+        "en": "authority identifier given by the source",
+        "de": "Normdatenkennung der Quelle"
+      },
+      "short": {
+        "en": "authority ID",
+        "de": "Normdatenkennung"
+      },
+      "word": {
+        "de": "Normdatenkennung",
+        "en": "authority ID"
+      },
+      "definition": {
+        "en": "The source gives an identifier of an authority file for the person, family, body, place or subject.",
+        "de": "Die Quelle gibt eine Kennung einer Normdatei für die Person, Familie, Körperschaft, den Ort oder den Sachbegriff an."
+      },
+      "sign": null,
+      "tip": {
+        "en": "The source gives an identifier of an authority file for the person, family, body, place or subject.",
+        "de": "Die Quelle gibt eine Kennung einer Normdatei für die Person, Familie, Körperschaft, den Ort oder den Sachbegriff an."
+      }
+    },
+    "identity.source-term": {
+      "concept": "https://chpollin.github.io/findbuch#identityControl-sourceTerm",
+      "curie": "findbuch:identityControl-sourceTerm",
+      "label": {
+        "en": "controlled term of the source",
+        "de": "kontrollierter Begriff der Quelle"
+      },
+      "short": {
+        "en": "controlled term",
+        "de": "Ansetzung"
+      },
+      "word": {
+        "de": "Ansetzung",
+        "en": "controlled term"
+      },
+      "definition": {
+        "en": "The source names the person, family, body, place or subject with a term it controls, such as a register heading.",
+        "de": "Die Quelle benennt die Person, Familie, Körperschaft, den Ort oder den Sachbegriff mit einem Begriff, den sie kontrolliert, etwa einem Registerschlagwort."
+      },
+      "sign": null,
+      "tip": {
+        "en": "The source names the person, family, body, place or subject with a term it controls, such as a register heading.",
+        "de": null
+      }
+    },
+    "identity.name-match": {
+      "concept": "https://chpollin.github.io/findbuch#identityControl-nameMatch",
+      "curie": "findbuch:identityControl-nameMatch",
+      "label": {
+        "en": "name match",
+        "de": "Namensgleichheit"
+      },
+      "short": {},
+      "word": {
+        "de": "Namensgleichheit",
+        "en": "name match"
+      },
+      "definition": {
+        "en": "Only the string agrees.",
+        "de": "Nur die Zeichenkette stimmt überein."
+      },
+      "sign": null,
+      "tip": {
+        "en": "Only the string agrees.",
+        "de": "Nur die Zeichenkette stimmt überein."
+      }
+    },
+    "match.same": {
+      "concept": "https://chpollin.github.io/findbuch#matchKind-same",
+      "curie": "findbuch:matchKind-same",
+      "label": {
+        "en": "same entity",
+        "de": "dieselbe Entität"
+      },
+      "short": {},
+      "word": {
+        "de": "dieselbe Entität",
+        "en": "same entity"
+      },
+      "definition": {
+        "en": "The local node and the candidate name the same entity.",
+        "de": "Der lokale Knoten und der Kandidat benennen dieselbe Entität."
+      },
+      "sign": null,
+      "tip": {
+        "en": "The local node and the candidate name the same entity.",
+        "de": "Der lokale Knoten und der Kandidat benennen dieselbe Entität."
+      }
+    },
+    "match.part-of": {
+      "concept": "https://chpollin.github.io/findbuch#matchKind-partOf",
+      "curie": "findbuch:matchKind-partOf",
+      "label": {
+        "en": "part of the candidate",
+        "de": "Teil des Kandidaten"
+      },
+      "short": {
+        "en": "part of entity",
+        "de": "Teil der Entität"
+      },
+      "word": {
+        "de": "Teil der Entität",
+        "en": "part of entity"
+      },
+      "definition": {
+        "en": "The local node is a part of the entity the candidate names, as the archive of an abbey is part of the abbey.",
+        "de": "Der lokale Knoten ist ein Teil der Entität, die der Kandidat benennt, wie das Archiv einer Abtei Teil der Abtei ist."
+      },
+      "sign": null,
+      "tip": {
+        "en": "The local node is a part of the entity the candidate names, as the archive of an abbey is part of the abbey.",
+        "de": "Der lokale Knoten ist ein Teil der Entität, die der Kandidat benennt, wie das Archiv einer Abtei Teil der Abtei ist."
+      }
     }
   },
   "pageRoles": {
@@ -401,5 +620,8 @@
       "de": "die Statusliste des Findbuchs hält die Entscheidung einer Person schon fest"
     }
   },
-  "missingGermanDefinitions": []
+  "missingGermanDefinitions": [
+    "role.sender",
+    "role.addressee"
+  ]
 }

@@ -1,8 +1,9 @@
 'use strict';
 // Writes stress.json, an invented stress case for the work page: about 300 sources across about 40 holders, one source
-// of 211,000 entries and many of unknown size. Every name and number is invented. The shape follows the projection
-// the viewer reads (viewer/public/cases/musterland.json) for holders, sources, rows and proofs; the parties sit in an
-// extra block "illustration", because the projection carries no participant roles. The work page ignores that block.
+// of 211,000 entries, many of unknown size, and sixteen invented parties in every identity state. Every name, number
+// and authority address is invented, and the authority addresses lie under example.org. The file follows contract
+// findbuch-viewer/0.2 (model/viewer.schema.json) for holders, sources, rows, proofs and parties. It lists no records,
+// so the counts of records per party and source stand without the records they count.
 //
 // Usage: node make_stress.cjs   (deterministic, the seed is fixed)
 const fs = require('node:fs');
@@ -77,6 +78,8 @@ function magnitude() {
 
 const sources = [];
 const parties = {};
+// [party, source, gap row] for every gap row about a party.
+const gapsOf = [];
 let n = 0;
 const SOURCE_COUNT = 300;
 // Holders get sources unevenly, a few large districts and many small ones.
@@ -116,6 +119,7 @@ while (sources.length < SOURCE_COUNT) {
   for (let g = 0; g < partGaps; g += 1) {
     const state = weighted([['notChecked', 45], ['noResult', 35], ['absenceStated', 20]]);
     const party = PARTIES[Math.floor(rand() * PARTIES.length)];
+    gapsOf.push([party[0], key, `${key}-gap${g + 1}`]);
     rows.push({
       key: `${key}-gap${g + 1}`, kind: 'gap', whole: false, part: { by: 'entity', label: party[1] }, unit: null, taken: null,
       inSource: null, deepestLevel: null, state, query: null, notKnowing: state, restricted: false, proof: proof(agent),
@@ -128,8 +132,84 @@ while (sources.length < SOURCE_COUNT) {
   sources.push({ key, title, kinds: [], address: null, holder, holders: [holder], restricted: false, rows });
 }
 
+// The parties, derived here as the build would derive them, after the sources so that the sources stay as before.
+// Every party with occurrences carries per source a number of records, split by the most open state, with inclusive
+// counts of open roles and name matches and one or two role words, which never add up to the records.
+const ROLES = [
+  ['https://chpollin.github.io/findbuch#role-holder', 'Verwahrer'],
+  ['https://chpollin.github.io/findbuch#role-creator', 'Bestandsbildner'],
+  ['https://chpollin.github.io/findbuch#role-sender', 'Absender'],
+  ['https://chpollin.github.io/findbuch#role-addressee', 'Adressat'],
+  ['https://chpollin.github.io/findbuch#role-subject', 'Thema'],
+];
+const STATES = ['doubted', 'open', 'none', 'confirmed', 'rejectedOnly'];
+const sourceOrder = sources.map((s) => s.key);
+const partyList = PARTIES.map(([pk, label, kind], i) => {
+  const occurrences = [];
+  for (const s of sourceOrder) {
+    const records = parties[s].includes(pk) ? 1 + Math.floor(rand() ** 2 * 6) : 0;
+    const gaps = gapsOf.filter(([g, src]) => g === pk && src === s).map((x) => x[2]);
+    if (!records && !gaps.length) continue;
+    const doubted = records && rand() < 0.06 ? 1 : 0;
+    const judged = Math.floor(rand() * 0.3 * (records - doubted));
+    const roles = [ROLES[i % ROLES.length]];
+    if (records > 1 && rand() < 0.3) roles.push(ROLES[(i + 2) % ROLES.length]);
+    occurrences.push({
+      source: s,
+      records,
+      byState: { doubted, proposal: records - doubted - judged, judged },
+      rejected: 0,
+      roleOpen: roles.length > 1 ? 1 : 0,
+      nameMatchOnly: records ? Math.floor(rand() * 0.5 * records) : 0,
+      roles: records
+        ? roles.map(([key, label], j) => ({ key, label, records: j === 0 ? records : 1 }))
+        : [],
+      gaps,
+    });
+  }
+  // Every identity state occurs: the first five parties take one state each, the rest a weighted one.
+  const state = i < STATES.length ? STATES[i] : weighted([['open', 50], ['none', 25], ['confirmed', 20], ['doubted', 5]]);
+  const statuses = {
+    none: [],
+    open: Array(1 + Math.floor(rand() * 3)).fill('proposal'),
+    doubted: ['doubted', 'proposal'],
+    confirmed: rand() < 0.5 ? ['confirmed'] : ['confirmed', 'proposal'],
+    rejectedOnly: ['rejected'],
+  }[state];
+  const candidates = statuses.map((status, j) => ({
+    key: `${pk}-rec${j + 1}`,
+    target: `https://example.org/authority/stress-${pk}-${j + 1}`,
+    targetLabel: null,
+    matchKind: 'same',
+    records: [],
+    sources: [],
+    proof: { ...agent, status, decision: status === 'proposal' ? null : { verdict: status, on: '2026-11-20T10:00:00Z', by: 'Archivarin, Landesarchiv Probstal' } },
+  }));
+  const byStatus = {};
+  for (const st of statuses) byStatus[st] = (byStatus[st] ?? 0) + 1;
+  const decisions = candidates.map((c) => c.proof.decision).filter(Boolean);
+  return {
+    key: pk,
+    label,
+    kind,
+    restricted: false,
+    search: label.toLowerCase(),
+    producerKinds: ['llmAgent'],
+    identity: { state, byStatus: Object.fromEntries(Object.entries(byStatus).sort()), decision: decisions[0] ?? null, candidates },
+    occurrences,
+  };
+});
+const openOf = (p) => (p.identity.byStatus.doubted ?? 0) + (p.identity.byStatus.proposal ?? 0);
+const collator = new Intl.Collator('de');
+partyList.sort(
+  (a, b) =>
+    STATES.indexOf(a.identity.state) - STATES.indexOf(b.identity.state) ||
+    openOf(b) - openOf(a) ||
+    collator.compare(a.label, b.label),
+);
+
 const out = {
-  contract: 'findbuch-viewer/0.1',
+  contract: 'findbuch-viewer/0.2',
   case: {
     key: 'stress', title: 'Belastungsprobe, erfunden', language: 'de', invented: true,
     countUnit: { key: 'https://chpollin.github.io/findbuch#unit-records', label: 'Nachweise' },
@@ -150,11 +230,10 @@ const out = {
   sources,
   records: [],
   links: [],
-  illustration: {
-    entities: Object.fromEntries(PARTIES.map(([k, label, kind]) => [k, { label, kind }])),
-    parties,
-  },
+  parties: partyList,
 };
 fs.writeFileSync(path.join(__dirname, 'stress.json'), `${JSON.stringify(out, null, 1)}\n`);
 const unknown = sources.filter((s) => s.rows.some((r) => r.kind === 'reach' && r.inSource === null) || s.rows.every((r) => r.kind === 'gap')).length;
-console.log(`stress.json: ${out.holders.length} holders, ${sources.length} sources, ${unknown} of unknown size`);
+console.log(
+  `stress.json: ${out.holders.length} holders, ${sources.length} sources, ${unknown} of unknown size, ${partyList.length} parties`,
+);

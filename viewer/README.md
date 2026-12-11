@@ -1,6 +1,6 @@
 # Findbuch viewer
 
-A static work page that draws the projection of a Findbuch case: a sentence and a work bar with one cell per source part, a work list with one row per source part and a detail below the row, a matrix of what the survey does not know per source, and a sentence on the parties. The page reads prebuilt JSON and computes nothing that the build has not stated. The [viewer contract](../knowledge/viewer-contract.md) defines the data and the [design document](../knowledge/design.md) defines the marks.
+A static work page that draws the projection of a Findbuch case: a sentence and a work bar with one cell per source part, a work list with one row per source part and a detail below the row, a matrix of what the survey does not know per source, and a list of the parties with one cell per source that counts the records naming them, how firmly each is identified and which gaps of the survey name them. The page reads prebuilt JSON and computes nothing that the build has not stated. The [viewer contract](../knowledge/viewer-contract.md) defines the data and the [design document](../knowledge/design.md) defines the marks.
 
 ## Build a projection
 

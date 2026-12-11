@@ -605,8 +605,219 @@
     opacity: var(--table-dimmed);
   }
 
-  .parties p {
-    max-inline-size: 80ch;
+  /* Parties per source. The kind of a node takes its hue from the token set, always on its tint, with its sign and
+     its word; nothing else on the page uses these hues. A cell holds the records in graphite or ink, or the black
+     label when one is doubted, and the gaps in the words of the matrix. */
+  .p-empty {
+    color: var(--text-muted);
+  }
+  .chip {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.2rem;
+    block-size: 1.2rem;
+    flex: none;
+    border-radius: var(--chip-radius);
+    background: var(--entity-tint);
+  }
+  .entity-sign {
+    inline-size: 0.85rem;
+    block-size: 0.85rem;
+    fill: var(--entity-colour);
+  }
+  .chip-person {
+    --entity-colour: var(--entity-person);
+    --entity-tint: var(--entity-person-tint);
+  }
+  .chip-family {
+    --entity-colour: var(--entity-family);
+    --entity-tint: var(--entity-family-tint);
+  }
+  .chip-body {
+    --entity-colour: var(--entity-body);
+    --entity-tint: var(--entity-body-tint);
+  }
+  .chip-place {
+    --entity-colour: var(--entity-place);
+    --entity-tint: var(--entity-place-tint);
+  }
+  .chip-subject {
+    --entity-colour: var(--entity-subject);
+    --entity-tint: var(--entity-subject-tint);
+  }
+  .p-head,
+  .p-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--p-space-6);
+  }
+  .p-head {
+    flex-wrap: wrap;
+    gap: var(--p-space-2) var(--p-space-8);
+  }
+  .p-kind-word {
+    font-size: var(--type-small);
+    color: var(--text-muted);
+  }
+  .p-name {
+    font-weight: var(--weight-strong);
+  }
+  .p-name.is-withheld {
+    font-weight: 400;
+    font-style: italic;
+  }
+  .p-producer {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p-space-2) var(--p-space-4);
+    font-size: var(--type-small);
+  }
+  .p-identity,
+  .pc {
+    border-radius: 2px;
+    cursor: help;
+  }
+  .p-identity.pencil,
+  .pc-n.pencil,
+  .p-gap.pencil {
+    color: var(--pencil);
+    font-weight: 300;
+  }
+  .p-identity.ink,
+  .pc-n.ink,
+  .p-gap.ink {
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .struck,
+  .p-gap.st-rejected {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--ink);
+  }
+  .pc {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    line-height: 1.25;
+  }
+  .pc-n.doubted-label::before {
+    content: "? ";
+  }
+  /* Words in a narrow source column break by syllable rather than run into the next column. */
+  .pc-note,
+  .p-gap {
+    font-size: var(--type-small);
+    hyphens: auto;
+  }
+  .pc-note {
+    color: var(--ink);
+  }
+
+  .parties-grid {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .parties-grid col.c-party {
+    inline-size: 13rem;
+  }
+  .parties-grid col.c-producer {
+    inline-size: 6.5rem;
+  }
+  .parties-grid col.c-identity {
+    inline-size: 9.5rem;
+  }
+  .parties-grid col.c-decided {
+    inline-size: 9.5rem;
+  }
+  .parties-grid .ph {
+    text-align: start;
+    font-weight: 400;
+    font-size: var(--type-small);
+    color: var(--text-muted);
+    padding: 0 var(--p-space-8) var(--p-space-4) 0;
+    vertical-align: bottom;
+    border-block-end: 1px solid var(--surface-hairline);
+  }
+  /* The titles of the sources stand turned, so that every source keeps a narrow column of its own. */
+  .parties-grid .ph.c-src {
+    color: var(--ink);
+  }
+  .src-title {
+    display: block;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    max-block-size: 4rem;
+    max-inline-size: 9rem;
+    line-height: 1.15;
+  }
+  .parties-grid .pg {
+    text-align: start;
+    font-weight: 400;
+    padding: var(--p-space-8) var(--p-space-8) var(--p-space-8) 0;
+    vertical-align: top;
+  }
+  .parties-grid .pg.c-decided {
+    font-size: var(--type-small);
+  }
+
+  .parties-list {
+    display: grid;
+    gap: var(--p-space-16);
+  }
+  .p-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--p-space-2) var(--p-space-12);
+  }
+  .p-id-line {
+    margin-block-start: var(--p-space-2);
+  }
+  .p-decided {
+    font-size: var(--type-small);
+  }
+  .p-occ {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--p-space-2) var(--p-space-12);
+    margin-block-start: var(--p-space-6);
+    max-inline-size: 40rem;
+  }
+  .p-src {
+    font-size: var(--type-small);
+  }
+  .p-occ .pc {
+    align-items: flex-end;
+    text-align: end;
+  }
+  .p-holders {
+    display: grid;
+    gap: var(--p-space-4);
+    margin-block-start: var(--p-space-6);
+  }
+  .p-holder {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--p-space-2) var(--p-space-8);
+  }
+  .p-holder-name {
+    font-size: var(--type-small);
+    color: var(--text-muted);
+  }
+  .by-holder .pc {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--p-space-4);
+  }
+  /* The cells of one holder stand in a run; a comma closes each, and its tooltip names the source. */
+  .by-holder .pc:not(:last-child)::after {
+    content: ",";
+    margin-inline-start: calc(-1 * var(--p-space-4));
     color: var(--text-muted);
   }
 

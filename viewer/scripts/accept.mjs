@@ -33,6 +33,7 @@ const emptyCase = {
   sources: [],
   records: [],
   links: [],
+  parties: [],
 };
 const secondCase = { ...musterland, case: { ...musterland.case, key: 'second', title: 'Zweiter Fall' } };
 // Test files exist only in this server, never in dist/.
@@ -202,9 +203,50 @@ async function workPage(name, url, data) {
         const text = flat(await row.innerText());
         check(text.includes(d.row.proof.decision.by), `${label}: ${d.row.key} lacks the person who judged it`);
       }
+      // Which parties occur in which sources: one row per party in the order of the build, one cell per source
+      // in the grid, or one per source with records or gaps in the stacked form.
+      const partyRows = page.locator('#parties-list .party');
+      const shownKeys = await partyRows.evaluateAll((rs) => rs.map((r) => r.dataset.party));
+      check(
+        JSON.stringify(shownKeys) === JSON.stringify(data.parties.map((p) => p.key)),
+        `${label}: parties ${shownKeys.join(',')} not in the order of the build`,
+      );
+      const asGrid = (await page.locator('#parties-list .parties-grid').count()) === 1;
+      check(asGrid === (vpName === 'wide' && data.sources.length <= 12), `${label}: parties grid ${asGrid}`);
+      // Per party only when the rows stand, so that a missing list fails as a check rather than a timeout.
+      for (const [i, party] of (shownKeys.length === data.parties.length ? data.parties : []).entries()) {
+        const row = partyRows.nth(i);
+        check(
+          (await row.getAttribute('class')).includes(`id-${party.identity.state}`),
+          `${label}: ${party.key} lacks its identity state`,
+        );
+        if (party.identity.state === 'doubted')
+          check((await row.locator('.p-identity .doubted-label').count()) === 1, `${label}: ${party.key} not marked`);
+        if (party.identity.state === 'rejectedOnly')
+          check((await row.locator('.p-identity .struck').count()) === 1, `${label}: ${party.key} not struck`);
+        if (asGrid) {
+          check(
+            (await row.locator('td.c-src').count()) === data.sources.length,
+            `${label}: ${party.key} lacks a cell per source`,
+          );
+        }
+        check(
+          (await row.locator('.pc').count()) === party.occurrences.length,
+          `${label}: ${party.key} shows ${await row.locator('.pc').count()} of ${party.occurrences.length} sources`,
+        );
+        for (const o of party.occurrences.filter((x) => x.byState.doubted).slice(0, 3)) {
+          const cell = row.locator(`.pc[data-source="${o.source}"] .doubted-label`);
+          check((await cell.count()) === 1, `${label}: ${party.key} in ${o.source} lacks the doubted label`);
+        }
+      }
       check(await noSideways(page), `${label}: sideways scroll`);
       if (lang === 'de') await shot(page, `${name}-${vpName}`);
       else await shot(page, `${name}-${vpName}-en`);
+      if (SHOTS) {
+        await page.locator('#parties').scrollIntoViewIfNeeded();
+        await page.evaluate(() => document.getElementById('parties').scrollIntoView());
+        await shot(page, `${name}-${vpName}-parties${lang === 'de' ? '' : '-en'}`);
+      }
       await page.done(label);
     }
   }
@@ -221,8 +263,54 @@ await workPage('stress', '?data=/test/stress.json', stress);
   check(text.includes('Gesamtverzeichnis der Briefe in Musterland'), 'task decide: first doubted source');
   check(text.includes('2 von 40') && text.includes('54 von 55'), 'task completeness: known shares');
   check(text.includes('bezweifelt von Archivist, Stadtarchiv Musterstadt'), 'task producers: who doubted');
-  check(text.includes('Beteiligte'), 'task parties: the parties section is present');
+  // Which parties occur in which sources and how firmly are they identified.
+  const partyText = async (key) => {
+    const row = page.locator(`#parties-list .party[data-party="${key}"]`);
+    return (await row.count()) ? flat(await row.innerText()) : '';
+  };
+  const duke = await partyText('mustermund');
+  check(duke.includes('Herzog Mustermund') && duke.includes('2 Kandidaten offen'), `task parties: duke "${duke}"`);
+  check(duke.includes('Rolle offen'), 'task parties: the open role of the duke');
+  const anna = await partyText('anna');
+  check(anna.includes('ohne Treffer') && anna.includes('nicht geprüft'), `task parties: Anna's gaps "${anna}"`);
+  const carl = await partyText('carl');
+  check(carl.includes('laut Quelle'), `task parties: Carl "${carl}"`);
+  const library = await partyText('library');
+  check(library.includes('identifiziert'), `task parties: the library "${library}"`);
   await page.done('tasks');
+}
+
+// The parties by keyboard: one tab stop per party, the arrows move along a party and between parties, and the
+// tooltip of a cell shows on focus.
+for (const vp of [WIDE, NARROW]) {
+  const label = `parties keyboard ${vp.width}`;
+  const page = await open('', vp);
+  const stops = page.locator('#parties-list [tabindex="0"]');
+  check((await stops.count()) === musterland.parties.length, `${label}: ${await stops.count()} tab stops`);
+  if ((await stops.count()) === 0) {
+    await page.done(label);
+    continue;
+  }
+  await stops.first().focus();
+  const at = () => page.evaluate(() => document.activeElement?.closest('.party')?.dataset.party);
+  const firstKey = musterland.parties[0].key;
+  check((await at()) === firstKey, `${label}: focus not in the first party`);
+  await page.keyboard.press('ArrowRight');
+  check(
+    await page.evaluate(() => document.activeElement?.classList.contains('pc')),
+    `${label}: ArrowRight does not reach a source cell`,
+  );
+  const tip = await page.evaluate(() => document.activeElement?.dataset.tip ?? '');
+  check(tip.length > 0, `${label}: the cell has no tooltip`);
+  await page.keyboard.press('ArrowDown');
+  check((await at()) === musterland.parties[1].key, `${label}: ArrowDown does not reach the next party`);
+  await page.keyboard.press('ArrowUp');
+  check((await at()) === firstKey, `${label}: ArrowUp does not return`);
+  check(
+    (await page.locator('#parties-list .party').first().locator('[tabindex="0"]').count()) === 1,
+    `${label}: a party keeps more or less than one tab stop`,
+  );
+  await page.done(label);
 }
 
 // Filters dim and never remove; Escape clears them.

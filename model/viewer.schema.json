@@ -5,9 +5,9 @@
   "description": "The JSON a case build writes from its graph and the viewer reads. Every relation, status, state and count is computed by the build, so that the viewer computes none. knowledge/viewer-contract.md explains each field.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["contract", "case", "release", "built", "snapshot", "modelVersion", "levels", "producers", "holders", "sources", "records", "links"],
+  "required": ["contract", "case", "release", "built", "snapshot", "modelVersion", "levels", "producers", "holders", "sources", "records", "links", "parties"],
   "properties": {
-    "contract": { "const": "findbuch-viewer/0.1" },
+    "contract": { "const": "findbuch-viewer/0.2" },
     "case": {
       "type": "object",
       "additionalProperties": false,
@@ -37,7 +37,8 @@
     "holders": { "type": "array", "items": { "$ref": "#/$defs/holder" } },
     "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
     "records": { "type": "array", "items": { "$ref": "#/$defs/record" } },
-    "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+    "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
+    "parties": { "type": "array", "items": { "$ref": "#/$defs/party" } }
   },
   "$defs": {
     "key": { "type": "string", "minLength": 1 },
@@ -228,7 +229,7 @@
     "record": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["key", "source", "label", "identifier", "level", "within", "holders", "selection", "datings", "quantities", "notKnowing", "proof", "search"],
+      "required": ["key", "source", "label", "identifier", "level", "within", "holders", "selection", "datings", "quantities", "connections", "notKnowing", "proof", "search"],
       "properties": {
         "key": { "$ref": "#/$defs/key" },
         "source": { "$ref": "#/$defs/key" },
@@ -240,9 +241,114 @@
         "selection": { "enum": ["selected", "considered", null] },
         "datings": { "type": "array", "items": { "$ref": "#/$defs/dating" } },
         "quantities": { "type": "array", "items": { "$ref": "#/$defs/quantity" } },
+        "connections": { "type": "array", "items": { "$ref": "#/$defs/connection" } },
         "notKnowing": { "type": "array", "items": { "const": "undated" }, "maxItems": 1 },
         "proof": { "$ref": "#/$defs/proof" },
         "search": { "type": "string" }
+      }
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "entity", "role", "basis", "identityControl", "proof"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "entity": { "$ref": "#/$defs/key" },
+        "role": { "$ref": "#/$defs/term" },
+        "basis": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/term" }] },
+        "identityControl": { "enum": ["authority", "sourceTerm", "nameMatch", null] },
+        "proof": { "$ref": "#/$defs/proof" }
+      }
+    },
+    "count": { "type": "integer", "minimum": 0 },
+    "party": {
+      "description": "A local node of the case. A withheld party keeps key, kind, counts and states and has no label, no search words and no candidate addresses or labels.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "kind", "restricted", "search", "producerKinds", "identity", "occurrences"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/text" }] },
+        "kind": { "enum": ["person", "family", "body", "place", "subject", null] },
+        "restricted": { "type": "boolean" },
+        "search": { "type": "string" },
+        "producerKinds": { "type": "array", "items": { "$ref": "#/$defs/producerKind" }, "uniqueItems": true },
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "byStatus", "decision", "candidates"],
+          "properties": {
+            "state": { "enum": ["none", "open", "doubted", "confirmed", "rejectedOnly"] },
+            "byStatus": { "type": "object", "propertyNames": { "$ref": "#/$defs/status" }, "additionalProperties": { "type": "integer", "minimum": 1 } },
+            "decision": { "$ref": "#/$defs/proof/properties/decision" },
+            "candidates": { "type": "array", "items": { "$ref": "#/$defs/candidate" } }
+          }
+        },
+        "occurrences": { "type": "array", "items": { "$ref": "#/$defs/occurrence" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "restricted": { "const": true } } },
+          "then": {
+            "properties": {
+              "label": { "type": "null" },
+              "search": { "const": "" },
+              "identity": { "properties": { "candidates": { "items": { "properties": { "target": { "type": "null" }, "targetLabel": { "type": "null" } } } } } }
+            }
+          },
+          "else": { "properties": { "label": { "$ref": "#/$defs/text" } } }
+        }
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "target", "targetLabel", "matchKind", "records", "sources", "proof"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "target": { "type": ["string", "null"] },
+        "targetLabel": { "type": ["string", "null"] },
+        "matchKind": { "enum": ["same", "partOf"] },
+        "records": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+        "proof": { "$ref": "#/$defs/proof" }
+      }
+    },
+    "occurrence": {
+      "description": "What one source records of one party. records counts records with a connection of their own to the node that is not rejected, and byState splits exactly those. roleOpen, nameMatchOnly and the records of each role are inclusive counts within records, never summed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "records", "byState", "rejected", "roleOpen", "nameMatchOnly", "roles", "gaps"],
+      "properties": {
+        "source": { "$ref": "#/$defs/key" },
+        "records": { "$ref": "#/$defs/count" },
+        "byState": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["doubted", "proposal", "judged"],
+          "properties": {
+            "doubted": { "$ref": "#/$defs/count" },
+            "proposal": { "$ref": "#/$defs/count" },
+            "judged": { "$ref": "#/$defs/count" }
+          }
+        },
+        "rejected": { "$ref": "#/$defs/count" },
+        "roleOpen": { "$ref": "#/$defs/count" },
+        "nameMatchOnly": { "$ref": "#/$defs/count" },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "label", "records"],
+            "properties": {
+              "key": { "$ref": "#/$defs/key" },
+              "label": { "type": ["string", "null"] },
+              "records": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "gaps": { "type": "array", "items": { "$ref": "#/$defs/key" } }
       }
     },
     "link": {

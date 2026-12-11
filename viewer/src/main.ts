@@ -1,5 +1,5 @@
 // The viewer of a Findbuch case, a work page in a fixed reading order: the sentence with the work bar, the work list,
-// the matrix of not-knowing and the parties (knowledge/design.md, Work page). It loads the list of cases and one
+// the matrix of not-knowing and the parties per source (knowledge/design.md, Work page). It loads the list of cases and one
 // prebuilt projection, keeps the shared state in the address fragment, and draws the page from it. Every relation,
 // status, state and count comes from the projection (knowledge/viewer-contract.md); the page counts, sorts and dims.
 // Every colour, type and spacing value comes from design/tokens.css, and every role word from design/labels.json,
@@ -15,6 +15,7 @@ import { dateWords, type Lang, type ModelLabels, wordsFor } from './labels.ts';
 import { renderList } from './list.ts';
 import { filterActive, matches, type Part } from './marks.ts';
 import { renderMatrix } from './matrix.ts';
+import { movePartyFocus, renderParties } from './parties.ts';
 import { readHash, type ViewState, writeHash } from './state.ts';
 
 const LABELS = modelLabels as unknown as ModelLabels;
@@ -174,7 +175,6 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   $('list-section').setAttribute('aria-label', w.listLabel);
   $('nk-heading').textContent = w.nkHeading;
   $('parties-heading').textContent = w.partiesHeading;
-  $('parties-text').textContent = w.parties;
   $('foot').textContent =
     `${[w.footerBuilt(dateWords(data.built, lang)), w.release[data.release]].join(', ')}. ${w.notListed}`;
   const empty = !data.sources.length;
@@ -191,6 +191,7 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     renderMultiples(ctx, $('multiples'));
     renderList(ctx, list, state.part);
     renderMatrix(ctx, $<HTMLTableElement>('matrix'));
+    renderParties(ctx, $('parties-list'));
     applyFilter();
     resetRoving();
   }
@@ -341,6 +342,7 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
       else clearFilter();
       return;
     }
+    if (movePartyFocus(e)) return;
     const cell = target.closest?.<HTMLElement>('.cell[data-k]');
     if (cell) {
       const cells = cellsInOrder();

@@ -2,8 +2,9 @@
 
 The figure variants are accepted against these answers. A fresh reader gets only a screenshot and the question,
 and the reader's words are compared with the computed answer, so that the five-second test is comparable across
-variants and versions. The unit of the answers is the row of a source as the projection lists it (a reach or a
-gap), which the design book calls a source part.
+variants and versions. The unit of the first three answers is the row of a source as the projection lists it (a
+reach or a gap), which the design book calls a source part. The fourth question has its own unit, the record per
+party and source, and reads the parties of contract findbuch-viewer/0.2.
 
 Usage: python -X utf8 design-book/figures/questions.py [projection.json] [out.json]. Defaults are the Musterland
 fixture and questions.json beside this script. The exit code is 1 when the projection lacks a field a question
@@ -32,6 +33,66 @@ def part_label(row: dict) -> str:
     return row["part"]["label"]
 
 
+def party_answer(projection: dict) -> dict:
+    """Which parties occur in which sources, how many records name them there, how firmly they are identified, and
+    which gaps of the survey name them. The build derives and counts all of it; this only reads and words it."""
+    titles = {s["key"]: s["title"] or s["key"] for s in projection["sources"]}
+    gaps = {r["key"]: r for s in projection["sources"] for r in s["rows"]}
+    out = []
+    for party in projection["parties"]:
+        identity = party["identity"]
+        by = identity["byStatus"]
+        entry = {
+            "party": party["label"] or party["key"],
+            "kind": party["kind"],
+            "identity": identity["state"],
+            "openReconciliations": by.get("proposal", 0),
+            "doubtedReconciliations": by.get("doubted", 0),
+            "candidatesAssertedBySource": sum(
+                1
+                for c in identity["candidates"]
+                if c["proof"]["asserter"] == "source"
+                and c["proof"]["status"] != "rejected"
+            ),
+            "sources": [],
+            "gaps": [],
+        }
+        for o in party["occurrences"]:
+            for field in ("records", "byState", "roleOpen", "nameMatchOnly", "gaps"):
+                if field not in o:
+                    raise KeyError(f"occurrence of {party['key']} lacks {field}")
+            if o["records"]:
+                entry["sources"].append(
+                    {
+                        "source": titles[o["source"]],
+                        "records": o["records"],
+                        "doubted": o["byState"]["doubted"],
+                        "unreviewed": o["byState"]["proposal"],
+                        "roleOpen": o["roleOpen"],
+                        "nameMatchOnly": o["nameMatchOnly"],
+                    }
+                )
+            for key in o["gaps"]:
+                row = gaps[key]
+                entry["gaps"].append(
+                    {
+                        "source": titles[o["source"]],
+                        "kind": row["state"],
+                        "status": row["proof"]["status"],
+                    }
+                )
+        out.append(entry)
+    open_total = sum(e["openReconciliations"] for e in out)
+    doubted_total = sum(e["doubtedReconciliations"] for e in out)
+    return {
+        "question": "Which parties occur in which sources, and how firmly are they identified?",
+        "answer": f"{len(out)} parties; {open_total} open and {doubted_total} doubted reconciliations",
+        "openReconciliations": open_total,
+        "doubtedReconciliations": doubted_total,
+        "parties": out,
+    }
+
+
 def answers(projection: dict) -> dict:
     sources = projection["sources"]
     rows = [(s, r) for s in sources for r in s["rows"]]
@@ -39,6 +100,8 @@ def answers(projection: dict) -> dict:
         for field in ("proof", "notKnowing", "kind", "whole"):
             if field not in r:
                 raise KeyError(f"row {r.get('key')} lacks {field}")
+    if "parties" not in projection:
+        raise KeyError("parties, which contract findbuch-viewer/0.2 adds")
 
     open_rows = [(s, r) for s, r in rows if r["proof"]["status"] in OPEN]
     open_rows.sort(
@@ -109,18 +172,16 @@ def answers(projection: dict) -> dict:
         ],
     }
 
-    # The projection has no parties per source. A figure that shows them invents them, which the variants must say.
-    has_parties = any("parties" in s or "entities" in s for s in sources)
-    parties = {
-        "question": "Which parties occur in which sources?",
-        "answer": "answerable"
-        if has_parties
-        else "not answerable from the projection, which lists no parties",
-        "answerable": has_parties,
-    }
+    parties = party_answer(projection)
 
     return {
         "case": projection["case"]["key"],
+        "units": {
+            "decide": "source part",
+            "completeness": "source part",
+            "producers": "source part",
+            "parties": "record per party and source",
+        },
         "unit": "source part (a reach or gap row of a source)",
         "parts": len(rows),
         "sources": len(sources),

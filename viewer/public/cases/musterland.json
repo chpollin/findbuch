@@ -1,5 +1,5 @@
 {
- "contract": "findbuch-viewer/0.1",
+ "contract": "findbuch-viewer/0.2",
  "case": {
   "key": "musterland",
   "title": "Musterland, Archiv und Briefe",
@@ -803,6 +803,7 @@
     }
    ],
    "quantities": [],
+   "connections": [],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -842,6 +843,7 @@
     }
    ],
    "quantities": [],
+   "connections": [],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -881,6 +883,7 @@
     }
    ],
    "quantities": [],
+   "connections": [],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -902,6 +905,28 @@
    "selection": "selected",
    "datings": [],
    "quantities": [],
+   "connections": [
+    {
+     "key": "st-match",
+     "entity": "mustermund",
+     "role": {
+      "key": "role-mentioned",
+      "label": "mentioned"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-text",
+      "label": "Fließtext"
+     },
+     "identityControl": "nameMatch",
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
    "notKnowing": [
     "undated"
    ],
@@ -943,6 +968,7 @@
     }
    ],
    "quantities": [],
+   "connections": [],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -964,6 +990,7 @@
    "selection": null,
    "datings": [],
    "quantities": [],
+   "connections": [],
    "notKnowing": [
     "undated"
    ],
@@ -1023,6 +1050,65 @@
      }
     }
    ],
+   "connections": [
+    {
+     "key": "st-creator",
+     "entity": "anna",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-creator",
+      "label": "Bestandsbildner"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-text",
+      "label": "Fließtext"
+     },
+     "identityControl": "nameMatch",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "st-estate-family",
+     "entity": "family-beispiel",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-creator",
+      "label": "Bestandsbildner"
+     },
+     "basis": null,
+     "identityControl": "nameMatch",
+     "proof": {
+      "asserter": "survey",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "st-holder",
+     "entity": "archive",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-holder",
+      "label": "Verwahrer"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-field",
+      "label": "strukturiertes Feld"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -1062,6 +1148,7 @@
      }
     }
    ],
+   "connections": [],
    "notKnowing": [
     "undated"
    ],
@@ -1087,6 +1174,28 @@
    "selection": "selected",
    "datings": [],
    "quantities": [],
+   "connections": [
+    {
+     "key": "st-holder-estate-portal",
+     "entity": "archive",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-holder",
+      "label": "Verwahrer"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-field",
+      "label": "strukturiertes Feld"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
    "notKnowing": [
     "undated"
    ],
@@ -1128,6 +1237,7 @@
     }
    ],
    "quantities": [],
+   "connections": [],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -1165,6 +1275,28 @@
     }
    ],
    "quantities": [],
+   "connections": [
+    {
+     "key": "st-sender",
+     "entity": "anna",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-sender",
+      "label": "Absender"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-text",
+      "label": "Fließtext"
+     },
+     "identityControl": "nameMatch",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -1188,6 +1320,28 @@
    "selection": "selected",
    "datings": [],
    "quantities": [],
+   "connections": [
+    {
+     "key": "st-holder-portal",
+     "entity": "archive",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-holder",
+      "label": "Verwahrer"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-field",
+      "label": "strukturiertes Feld"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
    "notKnowing": [
     "undated"
    ],
@@ -1213,6 +1367,48 @@
    "selection": "selected",
    "datings": [],
    "quantities": [],
+   "connections": [
+    {
+     "key": "st-depicted",
+     "entity": "mustermund",
+     "role": {
+      "key": "role-depicted",
+      "label": "depicted"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-index",
+      "label": "Register oder Schlagwort"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "parser",
+      "producerKind": "ruleProgram",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "st-holder-miniature",
+     "entity": "library",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-holder",
+      "label": "Verwahrer"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-field",
+      "label": "strukturiertes Feld"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
    "notKnowing": [
     "undated"
    ],
@@ -1236,6 +1432,7 @@
    "selection": null,
    "datings": [],
    "quantities": [],
+   "connections": [],
    "notKnowing": [
     "undated"
    ],
@@ -1277,6 +1474,28 @@
     }
    ],
    "quantities": [],
+   "connections": [
+    {
+     "key": "st-holder-report",
+     "entity": "museum",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-holder",
+      "label": "Verwahrer"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-field",
+      "label": "strukturiertes Feld"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -1316,6 +1535,32 @@
     }
    ],
    "quantities": [],
+   "connections": [
+    {
+     "key": "st-union-14",
+     "entity": "museum",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-holder",
+      "label": "Verwahrer"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-field",
+      "label": "strukturiertes Feld"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "doubted",
+      "decision": {
+       "verdict": "doubted",
+       "on": "2026-01-24T11:00:00Z",
+       "by": "Archivist, Stadtarchiv Musterstadt"
+      }
+     }
+    }
+   ],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -1339,6 +1584,32 @@
    "selection": "selected",
    "datings": [],
    "quantities": [],
+   "connections": [
+    {
+     "key": "st-union-31",
+     "entity": "library",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-holder",
+      "label": "Verwahrer"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-field",
+      "label": "strukturiertes Feld"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "agent",
+      "producerKind": "llmAgent",
+      "status": "confirmed",
+      "decision": {
+       "verdict": "confirmed",
+       "on": "2026-01-24T11:30:00Z",
+       "by": "Archivist, Stadtarchiv Musterstadt"
+      }
+     }
+    }
+   ],
    "notKnowing": [
     "undated"
    ],
@@ -1378,6 +1649,72 @@
     }
    ],
    "quantities": [],
+   "connections": [
+    {
+     "key": "st-register-author",
+     "entity": "mustermund",
+     "role": {
+      "key": "role-author",
+      "label": "author or issuer"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-index",
+      "label": "Register oder Schlagwort"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "parser",
+      "producerKind": "ruleProgram",
+      "status": "rejected",
+      "decision": {
+       "verdict": "rejected",
+       "on": "2026-01-22T08:00:00Z",
+       "by": "Archivist, Stadtarchiv Musterstadt"
+      }
+     }
+    },
+    {
+     "key": "st-register-mentioned",
+     "entity": "mustermund",
+     "role": {
+      "key": "role-mentioned",
+      "label": "mentioned"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-index",
+      "label": "Register oder Schlagwort"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "parser",
+      "producerKind": "ruleProgram",
+      "status": "proposal",
+      "decision": null
+     }
+    },
+    {
+     "key": "st-register-subject",
+     "entity": "mustermund",
+     "role": {
+      "key": "https://chpollin.github.io/findbuch#role-subject",
+      "label": "Thema"
+     },
+     "basis": {
+      "key": "https://chpollin.github.io/findbuch#basis-index",
+      "label": "Register oder Schlagwort"
+     },
+     "identityControl": "sourceTerm",
+     "proof": {
+      "asserter": "source",
+      "producer": "parser",
+      "producerKind": "ruleProgram",
+      "status": "proposal",
+      "decision": null
+     }
+    }
+   ],
    "notKnowing": [],
    "proof": {
     "asserter": null,
@@ -1504,6 +1841,644 @@
      "by": "Archivist, Stadtarchiv Musterstadt"
     }
    }
+  }
+ ],
+ "parties": [
+  {
+   "key": "museum",
+   "label": "Museum Musterstadt",
+   "kind": "body",
+   "restricted": false,
+   "search": "museum musterstadt",
+   "producerKinds": [
+    "llmAgent"
+   ],
+   "identity": {
+    "state": "doubted",
+    "byStatus": {
+     "doubted": 1
+    },
+    "decision": {
+     "verdict": "doubted",
+     "on": "2026-01-24T09:00:00Z",
+     "by": "Archivist, Stadtarchiv Musterstadt"
+    },
+    "candidates": [
+     {
+      "key": "rec-museum",
+      "target": "https://example.org/authority/b-700",
+      "targetLabel": null,
+      "matchKind": "same",
+      "records": [],
+      "sources": [],
+      "proof": {
+       "asserter": "survey",
+       "producer": "agent",
+       "producerKind": "llmAgent",
+       "status": "doubted",
+       "decision": {
+        "verdict": "doubted",
+        "on": "2026-01-24T09:00:00Z",
+        "by": "Archivist, Stadtarchiv Musterstadt"
+       }
+      }
+     }
+    ]
+   },
+   "occurrences": [
+    {
+     "source": "v-union",
+     "records": 1,
+     "byState": {
+      "doubted": 1,
+      "proposal": 0,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-holder",
+       "label": "Verwahrer",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    },
+    {
+     "source": "report",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 1,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-holder",
+       "label": "Verwahrer",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    }
+   ]
+  },
+  {
+   "key": "mustermund",
+   "label": "Herzog Mustermund von Musterland",
+   "kind": "person",
+   "restricted": false,
+   "search": "herzog mustermund von musterland",
+   "producerKinds": [
+    "llmAgent",
+    "ruleProgram"
+   ],
+   "identity": {
+    "state": "open",
+    "byStatus": {
+     "proposal": 2
+    },
+    "decision": null,
+    "candidates": [
+     {
+      "key": "rec-mustermund-100",
+      "target": "https://example.org/authority/p-100",
+      "targetLabel": null,
+      "matchKind": "same",
+      "records": [
+       "r-miniature",
+       "r-work"
+      ],
+      "sources": [
+       "imageDb",
+       "workIndex"
+      ],
+      "proof": {
+       "asserter": "survey",
+       "producer": "agent",
+       "producerKind": "llmAgent",
+       "status": "proposal",
+       "decision": null
+      }
+     },
+     {
+      "key": "rec-mustermund-200",
+      "target": "https://example.org/authority/p-200",
+      "targetLabel": null,
+      "matchKind": "same",
+      "records": [
+       "r-miniature",
+       "r-work"
+      ],
+      "sources": [
+       "imageDb",
+       "workIndex"
+      ],
+      "proof": {
+       "asserter": "survey",
+       "producer": "agent",
+       "producerKind": "llmAgent",
+       "status": "proposal",
+       "decision": null
+      }
+     }
+    ]
+   },
+   "occurrences": [
+    {
+     "source": "imageDb",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 1,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [
+      {
+       "key": "role-depicted",
+       "label": "depicted",
+       "records": 1
+      }
+     ],
+     "gaps": [
+      "gap-rest"
+     ]
+    },
+    {
+     "source": "dataRepo",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 1,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 1,
+     "roles": [
+      {
+       "key": "role-mentioned",
+       "label": "mentioned",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    },
+    {
+     "source": "workIndex",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 1,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 1,
+     "nameMatchOnly": 0,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-subject",
+       "label": "Thema",
+       "records": 1
+      },
+      {
+       "key": "role-mentioned",
+       "label": "mentioned",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    }
+   ]
+  },
+  {
+   "key": "anna",
+   "label": "Anna Beispiel",
+   "kind": "person",
+   "restricted": false,
+   "search": "anna beispiel",
+   "producerKinds": [
+    "llmAgent"
+   ],
+   "identity": {
+    "state": "open",
+    "byStatus": {
+     "proposal": 1
+    },
+    "decision": null,
+    "candidates": [
+     {
+      "key": "rec-anna",
+      "target": "https://example.org/authority/p-400",
+      "targetLabel": null,
+      "matchKind": "same",
+      "records": [],
+      "sources": [],
+      "proof": {
+       "asserter": "survey",
+       "producer": "agent",
+       "producerKind": "llmAgent",
+       "status": "proposal",
+       "decision": null
+      }
+     }
+    ]
+   },
+   "occurrences": [
+    {
+     "source": "imageDb",
+     "records": 0,
+     "byState": {
+      "doubted": 0,
+      "proposal": 0,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [],
+     "gaps": [
+      "empty-open"
+     ]
+    },
+    {
+     "source": "edition",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 1,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 1,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-sender",
+       "label": "Absender",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    },
+    {
+     "source": "catalogue",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 1,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 1,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-creator",
+       "label": "Bestandsbildner",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    },
+    {
+     "source": "portal",
+     "records": 0,
+     "byState": {
+      "doubted": 0,
+      "proposal": 0,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [],
+     "gaps": [
+      "empty-search"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "carl",
+   "label": "Carl Muster",
+   "kind": "person",
+   "restricted": false,
+   "search": "carl muster",
+   "producerKinds": [
+    "llmAgent"
+   ],
+   "identity": {
+    "state": "open",
+    "byStatus": {
+     "proposal": 1
+    },
+    "decision": null,
+    "candidates": [
+     {
+      "key": "rec-carl",
+      "target": "https://example.org/authority/p-300",
+      "targetLabel": null,
+      "matchKind": "same",
+      "records": [
+       "r-register-carl"
+      ],
+      "sources": [
+       "edition"
+      ],
+      "proof": {
+       "asserter": "source",
+       "producer": "agent",
+       "producerKind": "llmAgent",
+       "status": "proposal",
+       "decision": null
+      }
+     }
+    ]
+   },
+   "occurrences": [
+    {
+     "source": "v-union",
+     "records": 0,
+     "byState": {
+      "doubted": 0,
+      "proposal": 0,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [],
+     "gaps": [
+      "v-gap-carl"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "archive",
+   "label": "Stadtarchiv Musterstadt",
+   "kind": "body",
+   "restricted": false,
+   "search": "stadtarchiv musterstadt",
+   "producerKinds": [
+    "llmAgent"
+   ],
+   "identity": {
+    "state": "open",
+    "byStatus": {
+     "proposal": 1
+    },
+    "decision": null,
+    "candidates": [
+     {
+      "key": "rec-archive",
+      "target": "https://example.org/authority/b-500",
+      "targetLabel": null,
+      "matchKind": "partOf",
+      "records": [],
+      "sources": [],
+      "proof": {
+       "asserter": "survey",
+       "producer": "agent",
+       "producerKind": "llmAgent",
+       "status": "proposal",
+       "decision": null
+      }
+     }
+    ]
+   },
+   "occurrences": [
+    {
+     "source": "catalogue",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 1,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-holder",
+       "label": "Verwahrer",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    },
+    {
+     "source": "portal",
+     "records": 2,
+     "byState": {
+      "doubted": 0,
+      "proposal": 2,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-holder",
+       "label": "Verwahrer",
+       "records": 2
+      }
+     ],
+     "gaps": []
+    }
+   ]
+  },
+  {
+   "key": "family-beispiel",
+   "label": "Familie Beispiel",
+   "kind": "family",
+   "restricted": false,
+   "search": "familie beispiel",
+   "producerKinds": [
+    "llmAgent"
+   ],
+   "identity": {
+    "state": "none",
+    "byStatus": {},
+    "decision": null,
+    "candidates": []
+   },
+   "occurrences": [
+    {
+     "source": "catalogue",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 1,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 1,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-creator",
+       "label": "Bestandsbildner",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    }
+   ]
+  },
+  {
+   "key": "library",
+   "label": "Musterbibliothek",
+   "kind": "body",
+   "restricted": false,
+   "search": "musterbibliothek",
+   "producerKinds": [
+    "llmAgent"
+   ],
+   "identity": {
+    "state": "confirmed",
+    "byStatus": {
+     "confirmed": 1,
+     "proposal": 1
+    },
+    "decision": {
+     "verdict": "confirmed",
+     "on": "2026-01-24T08:00:00Z",
+     "by": "Archivist, Stadtarchiv Musterstadt"
+    },
+    "candidates": [
+     {
+      "key": "rec-library-a",
+      "target": "https://example.org/authority/b-600",
+      "targetLabel": null,
+      "matchKind": "same",
+      "records": [],
+      "sources": [],
+      "proof": {
+       "asserter": "survey",
+       "producer": "agent",
+       "producerKind": "llmAgent",
+       "status": "confirmed",
+       "decision": {
+        "verdict": "confirmed",
+        "on": "2026-01-24T08:00:00Z",
+        "by": "Archivist, Stadtarchiv Musterstadt"
+       }
+      }
+     },
+     {
+      "key": "rec-library-b",
+      "target": "https://example.org/authority/w-601",
+      "targetLabel": null,
+      "matchKind": "same",
+      "records": [],
+      "sources": [],
+      "proof": {
+       "asserter": "survey",
+       "producer": "agent",
+       "producerKind": "llmAgent",
+       "status": "proposal",
+       "decision": null
+      }
+     }
+    ]
+   },
+   "occurrences": [
+    {
+     "source": "imageDb",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 1,
+      "judged": 0
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-holder",
+       "label": "Verwahrer",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    },
+    {
+     "source": "v-union",
+     "records": 1,
+     "byState": {
+      "doubted": 0,
+      "proposal": 0,
+      "judged": 1
+     },
+     "rejected": 0,
+     "roleOpen": 0,
+     "nameMatchOnly": 0,
+     "roles": [
+      {
+       "key": "https://chpollin.github.io/findbuch#role-holder",
+       "label": "Verwahrer",
+       "records": 1
+      }
+     ],
+     "gaps": []
+    }
+   ]
+  },
+  {
+   "key": "musterdorf",
+   "label": "Musterdorf",
+   "kind": "place",
+   "restricted": false,
+   "search": "musterdorf",
+   "producerKinds": [
+    "llmAgent"
+   ],
+   "identity": {
+    "state": "rejectedOnly",
+    "byStatus": {
+     "rejected": 1
+    },
+    "decision": {
+     "verdict": "rejected",
+     "on": "2026-01-24T10:00:00Z",
+     "by": "Archivist, Stadtarchiv Musterstadt"
+    },
+    "candidates": [
+     {
+      "key": "rec-musterdorf",
+      "target": "https://example.org/authority/g-800",
+      "targetLabel": null,
+      "matchKind": "same",
+      "records": [],
+      "sources": [],
+      "proof": {
+       "asserter": "survey",
+       "producer": "agent",
+       "producerKind": "llmAgent",
+       "status": "rejected",
+       "decision": {
+        "verdict": "rejected",
+        "on": "2026-01-24T10:00:00Z",
+        "by": "Archivist, Stadtarchiv Musterstadt"
+       }
+      }
+     }
+    ]
+   },
+   "occurrences": []
   }
  ]
 }
