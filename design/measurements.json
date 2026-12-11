@@ -1,0 +1,1169 @@
+{
+  "source": "tokens.css",
+  "method": {
+    "contrast": "WCAG 2.2 relative luminance",
+    "simulation": "Machado, Oliveira and Fernandes (2009), severity 1.0, linear sRGB",
+    "distance": "Euclidean OKLab distance times 100",
+    "scored": [
+      "normal",
+      "protanopia",
+      "deuteranopia"
+    ],
+    "distanceFloor": 8.0,
+    "set": [
+      "entity.person",
+      "entity.family",
+      "entity.body",
+      "entity.place",
+      "entity.subject",
+      "provenance.ai-generated",
+      "feedback.error"
+    ]
+  },
+  "matrices": {
+    "protanopia": [
+      [
+        0.152286,
+        1.052583,
+        -0.204868
+      ],
+      [
+        0.114503,
+        0.786281,
+        0.099216
+      ],
+      [
+        -0.003882,
+        -0.048116,
+        1.051998
+      ]
+    ],
+    "deuteranopia": [
+      [
+        0.367322,
+        0.860646,
+        -0.227968
+      ],
+      [
+        0.280085,
+        0.672501,
+        0.047413
+      ],
+      [
+        -0.01182,
+        0.04294,
+        0.968881
+      ]
+    ],
+    "tritanopia": [
+      [
+        1.255528,
+        -0.076749,
+        -0.178779
+      ],
+      [
+        -0.078411,
+        0.930809,
+        0.147602
+      ],
+      [
+        0.004733,
+        0.691367,
+        0.3039
+      ]
+    ],
+    "greyscale": [
+      [
+        0.2126,
+        0.7152,
+        0.0722
+      ],
+      [
+        0.2126,
+        0.7152,
+        0.0722
+      ],
+      [
+        0.2126,
+        0.7152,
+        0.0722
+      ]
+    ]
+  },
+  "modes": {
+    "light": {
+      "roles": {
+        "surface.ground": {
+          "value": "oklch(98.6% 0.002 100)",
+          "hex": "#fbfaf9",
+          "chain": [
+            "primitive.neutral.986",
+            "surface.ground"
+          ],
+          "usedBy": [
+            "component.tooltip.ink"
+          ],
+          "against": {}
+        },
+        "surface.plate": {
+          "value": "oklch(95.5% 0.004 90)",
+          "hex": "#f1f0ed",
+          "chain": [
+            "primitive.neutral.955",
+            "surface.plate"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "surface.plate-edge": {
+          "value": "oklch(62% 0.008 255)",
+          "hex": "#83868b",
+          "chain": [
+            "primitive.slate.620",
+            "surface.plate-edge"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 3.5,
+              "needed": 3.0
+            }
+          }
+        },
+        "surface.hairline": {
+          "value": "oklch(87.5% 0.003 100)",
+          "hex": "#d6d6d4",
+          "chain": [
+            "primitive.neutral.875",
+            "surface.hairline"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "text.ink": {
+          "value": "oklch(25.6% 0.009 255)",
+          "hex": "#202327",
+          "chain": [
+            "primitive.slate.256",
+            "text.ink"
+          ],
+          "usedBy": [
+            "component.tooltip.ground"
+          ],
+          "against": {
+            "entity.person-tint": {
+              "ratio": 13.89,
+              "needed": 4.5
+            },
+            "entity.family-tint": {
+              "ratio": 13.78,
+              "needed": 4.5
+            },
+            "entity.body-tint": {
+              "ratio": 13.72,
+              "needed": 4.5
+            },
+            "entity.place-tint": {
+              "ratio": 13.89,
+              "needed": 4.5
+            },
+            "entity.subject-tint": {
+              "ratio": 13.69,
+              "needed": 4.5
+            },
+            "surface.ground": {
+              "ratio": 15.1,
+              "needed": 4.5
+            },
+            "surface.plate": {
+              "ratio": 13.79,
+              "needed": 4.5
+            },
+            "interaction.accent-soft": {
+              "ratio": 13.59,
+              "needed": 4.5
+            }
+          }
+        },
+        "text.muted": {
+          "value": "oklch(48% 0.008 255)",
+          "hex": "#5b5e62",
+          "chain": [
+            "primitive.slate.480",
+            "text.muted"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 6.28,
+              "needed": 4.5
+            },
+            "surface.plate": {
+              "ratio": 5.73,
+              "needed": 4.5
+            }
+          }
+        },
+        "entity.person": {
+          "value": "oklch(46% 0.08 184)",
+          "hex": "#05665d",
+          "chain": [
+            "primitive.teal.460",
+            "entity.person"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 6.56,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 5.99,
+              "needed": 3.0
+            },
+            "entity.person-tint": {
+              "ratio": 6.03,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.person-tint": {
+          "value": "oklch(95.5% 0.02 184)",
+          "hex": "#e2f5f1",
+          "chain": [
+            "primitive.teal.955",
+            "entity.person-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "entity.family": {
+          "value": "oklch(63% 0.12 82)",
+          "hex": "#ad811f",
+          "chain": [
+            "primitive.amber.630",
+            "entity.family"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 3.4,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 3.11,
+              "needed": 3.0
+            },
+            "entity.family-tint": {
+              "ratio": 3.11,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.family-tint": {
+          "value": "oklch(95.5% 0.02 82)",
+          "hex": "#f7efe1",
+          "chain": [
+            "primitive.amber.955",
+            "entity.family-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "entity.body": {
+          "value": "oklch(54% 0.14 46)",
+          "hex": "#ae4f17",
+          "chain": [
+            "primitive.coral.540",
+            "entity.body"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 5.15,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 4.7,
+              "needed": 3.0
+            },
+            "entity.body-tint": {
+              "ratio": 4.68,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.body-tint": {
+          "value": "oklch(95.5% 0.02 46)",
+          "hex": "#fcece5",
+          "chain": [
+            "primitive.coral.955",
+            "entity.body-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "entity.place": {
+          "value": "oklch(54% 0.1 164)",
+          "hex": "#26815f",
+          "chain": [
+            "primitive.green.540",
+            "entity.place"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 4.62,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 4.22,
+              "needed": 3.0
+            },
+            "entity.place-tint": {
+              "ratio": 4.25,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.place-tint": {
+          "value": "oklch(95.5% 0.02 164)",
+          "hex": "#e5f5ec",
+          "chain": [
+            "primitive.green.955",
+            "entity.place-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "entity.subject": {
+          "value": "oklch(55% 0.22 338)",
+          "hex": "#bb229d",
+          "chain": [
+            "primitive.pink.550",
+            "entity.subject"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 5.28,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 4.82,
+              "needed": 3.0
+            },
+            "entity.subject-tint": {
+              "ratio": 4.78,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.subject-tint": {
+          "value": "oklch(95.5% 0.02 338)",
+          "hex": "#faebf5",
+          "chain": [
+            "primitive.pink.955",
+            "entity.subject-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "provenance.ai-generated": {
+          "value": "oklch(62% 0.2 290)",
+          "hex": "#8968f4",
+          "chain": [
+            "primitive.violet.620",
+            "provenance.ai-generated"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 3.78,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 3.45,
+              "needed": 3.0
+            }
+          }
+        },
+        "provenance.ai-generated-text": {
+          "value": "oklch(57% 0.2 290)",
+          "hex": "#7a58e2",
+          "chain": [
+            "primitive.violet.570",
+            "provenance.ai-generated-text"
+          ],
+          "usedBy": [
+            "component.legend.ki-word"
+          ],
+          "against": {
+            "surface.ground": {
+              "ratio": 4.66,
+              "needed": 4.5
+            }
+          }
+        },
+        "interaction.accent": {
+          "value": "oklch(48% 0.13 255)",
+          "hex": "#215da5",
+          "chain": [
+            "primitive.blue.480",
+            "interaction.accent"
+          ],
+          "usedBy": [
+            "component.focus.ring"
+          ],
+          "against": {
+            "surface.ground": {
+              "ratio": 6.33,
+              "needed": 4.5
+            },
+            "interaction.accent-soft": {
+              "ratio": 5.7,
+              "needed": 4.5
+            }
+          }
+        },
+        "interaction.accent-soft": {
+          "value": "oklch(95% 0.017 255)",
+          "hex": "#e7effa",
+          "chain": [
+            "primitive.blue.950",
+            "interaction.accent-soft"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "feedback.error": {
+          "value": "oklch(45% 0.18 27)",
+          "hex": "#a20711",
+          "chain": [
+            "primitive.red.450",
+            "feedback.error"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 7.85,
+              "needed": 4.5
+            }
+          }
+        },
+        "producer.llm-agent": {
+          "value": "oklch(62% 0.2 290)",
+          "hex": "#8968f4",
+          "chain": [
+            "primitive.violet.620",
+            "provenance.ai-generated",
+            "producer.llm-agent"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "producer.person": {
+          "value": "oklch(25.6% 0.009 255)",
+          "hex": "#202327",
+          "chain": [
+            "primitive.slate.256",
+            "text.ink",
+            "producer.person"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "producer.rule": {
+          "value": "oklch(25.6% 0.009 255)",
+          "hex": "#202327",
+          "chain": [
+            "primitive.slate.256",
+            "text.ink",
+            "producer.rule"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "review.human-verified": {
+          "value": "oklch(25.6% 0.009 255)",
+          "hex": "#202327",
+          "chain": [
+            "primitive.slate.256",
+            "text.ink",
+            "review.human-verified"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "status.mark": {
+          "value": "oklch(25.6% 0.009 255)",
+          "hex": "#202327",
+          "chain": [
+            "primitive.slate.256",
+            "text.ink",
+            "status.mark"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "status.light": {
+          "value": "oklch(48% 0.008 255)",
+          "hex": "#5b5e62",
+          "chain": [
+            "primitive.slate.480",
+            "text.muted",
+            "status.light"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "survey.mark": {
+          "value": "oklch(25.6% 0.009 255)",
+          "hex": "#202327",
+          "chain": [
+            "primitive.slate.256",
+            "text.ink",
+            "survey.mark"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "survey.hollow": {
+          "value": "oklch(48% 0.008 255)",
+          "hex": "#5b5e62",
+          "chain": [
+            "primitive.slate.480",
+            "text.muted",
+            "survey.hollow"
+          ],
+          "usedBy": [],
+          "against": {}
+        }
+      },
+      "perception": {
+        "normal": {
+          "minDistance": 8.8,
+          "closestPair": [
+            "entity.person",
+            "entity.place"
+          ],
+          "accentToAi": 18.4,
+          "simulated": {
+            "entity.person": "#05665d",
+            "entity.family": "#ad811f",
+            "entity.body": "#ae4f17",
+            "entity.place": "#26815f",
+            "entity.subject": "#bb229d",
+            "provenance.ai-generated": "#8968f4",
+            "feedback.error": "#a20711"
+          }
+        },
+        "protanopia": {
+          "minDistance": 8.8,
+          "closestPair": [
+            "entity.person",
+            "entity.place"
+          ],
+          "accentToAi": 13.8,
+          "simulated": {
+            "entity.person": "#61605d",
+            "entity.family": "#938107",
+            "entity.body": "#6a5d0c",
+            "entity.place": "#7e775d",
+            "entity.subject": "#2a5aa0",
+            "provenance.ai-generated": "#0083f8",
+            "feedback.error": "#433b0e"
+          }
+        },
+        "deuteranopia": {
+          "minDistance": 8.8,
+          "closestPair": [
+            "entity.body",
+            "feedback.error"
+          ],
+          "accentToAi": 14.8,
+          "simulated": {
+            "entity.person": "#55575e",
+            "entity.family": "#9d8d24",
+            "entity.body": "#817313",
+            "entity.place": "#726f61",
+            "entity.subject": "#617199",
+            "provenance.ai-generated": "#107df1",
+            "feedback.error": "#665a04"
+          }
+        },
+        "tritanopia": {
+          "minDistance": 4.7,
+          "closestPair": [
+            "entity.body",
+            "entity.subject"
+          ],
+          "accentToAi": 13.1,
+          "simulated": {
+            "entity.person": "#006963",
+            "entity.family": "#bc736f",
+            "entity.body": "#bf3944",
+            "entity.place": "#008177",
+            "entity.subject": "#c62c5f",
+            "provenance.ai-generated": "#6987a4",
+            "feedback.error": "#b3000f"
+          }
+        },
+        "greyscale": {
+          "minDistance": 0.6,
+          "closestPair": [
+            "entity.body",
+            "entity.subject"
+          ],
+          "accentToAi": 12.3,
+          "simulated": {
+            "entity.person": "#5b5b5b",
+            "entity.family": "#888888",
+            "entity.body": "#6b6b6b",
+            "entity.place": "#727272",
+            "entity.subject": "#696969",
+            "provenance.ai-generated": "#808080",
+            "feedback.error": "#4f4f4f"
+          }
+        }
+      }
+    },
+    "dark": {
+      "roles": {
+        "surface.ground": {
+          "value": "oklch(20.5% 0.008 255)",
+          "hex": "#15171b",
+          "chain": [
+            "primitive.slate.205",
+            "surface.ground"
+          ],
+          "usedBy": [
+            "component.tooltip.ink"
+          ],
+          "against": {}
+        },
+        "surface.plate": {
+          "value": "oklch(25.5% 0.01 255)",
+          "hex": "#202328",
+          "chain": [
+            "primitive.slate.255",
+            "surface.plate"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "surface.plate-edge": {
+          "value": "oklch(60% 0.012 255)",
+          "hex": "#7b8187",
+          "chain": [
+            "primitive.slate.600",
+            "surface.plate-edge"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 4.54,
+              "needed": 3.0
+            }
+          }
+        },
+        "surface.hairline": {
+          "value": "oklch(36% 0.012 255)",
+          "hex": "#393e43",
+          "chain": [
+            "primitive.slate.360",
+            "surface.hairline"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "text.ink": {
+          "value": "oklch(93% 0.006 255)",
+          "hex": "#e5e8ec",
+          "chain": [
+            "primitive.slate.930",
+            "text.ink"
+          ],
+          "usedBy": [
+            "component.tooltip.ground"
+          ],
+          "against": {
+            "entity.person-tint": {
+              "ratio": 11.27,
+              "needed": 4.5
+            },
+            "entity.family-tint": {
+              "ratio": 11.56,
+              "needed": 4.5
+            },
+            "entity.body-tint": {
+              "ratio": 11.65,
+              "needed": 4.5
+            },
+            "entity.place-tint": {
+              "ratio": 11.27,
+              "needed": 4.5
+            },
+            "entity.subject-tint": {
+              "ratio": 11.71,
+              "needed": 4.5
+            },
+            "surface.ground": {
+              "ratio": 14.58,
+              "needed": 4.5
+            },
+            "surface.plate": {
+              "ratio": 12.83,
+              "needed": 4.5
+            },
+            "interaction.accent-soft": {
+              "ratio": 11.11,
+              "needed": 4.5
+            }
+          }
+        },
+        "text.muted": {
+          "value": "oklch(74% 0.01 255)",
+          "hex": "#a7abb1",
+          "chain": [
+            "primitive.slate.740",
+            "text.muted"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 7.77,
+              "needed": 4.5
+            },
+            "surface.plate": {
+              "ratio": 6.84,
+              "needed": 4.5
+            }
+          }
+        },
+        "entity.person": {
+          "value": "oklch(70% 0.08 184)",
+          "hex": "#60afa4",
+          "chain": [
+            "primitive.teal.700",
+            "entity.person"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 6.96,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 6.12,
+              "needed": 3.0
+            },
+            "entity.person-tint": {
+              "ratio": 5.38,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.person-tint": {
+          "value": "oklch(29% 0.045 184)",
+          "hex": "#09332e",
+          "chain": [
+            "primitive.teal.290",
+            "entity.person-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "entity.family": {
+          "value": "oklch(77% 0.16 74)",
+          "hex": "#f0a213",
+          "chain": [
+            "primitive.amber.770",
+            "entity.family"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 8.43,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 7.42,
+              "needed": 3.0
+            },
+            "entity.family-tint": {
+              "ratio": 6.68,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.family-tint": {
+          "value": "oklch(29% 0.045 74)",
+          "hex": "#392810",
+          "chain": [
+            "primitive.amber.290",
+            "entity.family-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "entity.body": {
+          "value": "oklch(62% 0.13 46)",
+          "hex": "#c56a3c",
+          "chain": [
+            "primitive.coral.620",
+            "entity.body"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 4.68,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 4.12,
+              "needed": 3.0
+            },
+            "entity.body-tint": {
+              "ratio": 3.74,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.body-tint": {
+          "value": "oklch(29% 0.045 46)",
+          "hex": "#3e2418",
+          "chain": [
+            "primitive.coral.290",
+            "entity.body-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "entity.place": {
+          "value": "oklch(79% 0.09 164)",
+          "hex": "#82cdab",
+          "chain": [
+            "primitive.green.790",
+            "entity.place"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 9.62,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 8.47,
+              "needed": 3.0
+            },
+            "entity.place-tint": {
+              "ratio": 7.44,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.place-tint": {
+          "value": "oklch(29% 0.045 164)",
+          "hex": "#133225",
+          "chain": [
+            "primitive.green.290",
+            "entity.place-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "entity.subject": {
+          "value": "oklch(62% 0.19 338)",
+          "hex": "#ca4ead",
+          "chain": [
+            "primitive.pink.620",
+            "entity.subject"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 4.45,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 3.92,
+              "needed": 3.0
+            },
+            "entity.subject-tint": {
+              "ratio": 3.57,
+              "needed": 3.0
+            }
+          }
+        },
+        "entity.subject-tint": {
+          "value": "oklch(29% 0.045 338)",
+          "hex": "#3a2233",
+          "chain": [
+            "primitive.pink.290",
+            "entity.subject-tint"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "provenance.ai-generated": {
+          "value": "oklch(64% 0.2 290)",
+          "hex": "#8e6ffb",
+          "chain": [
+            "primitive.violet.640",
+            "provenance.ai-generated"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 4.94,
+              "needed": 3.0
+            },
+            "surface.plate": {
+              "ratio": 4.35,
+              "needed": 3.0
+            }
+          }
+        },
+        "provenance.ai-generated-text": {
+          "value": "oklch(72% 0.14 290)",
+          "hex": "#a494f6",
+          "chain": [
+            "primitive.violet.720",
+            "provenance.ai-generated-text"
+          ],
+          "usedBy": [
+            "component.legend.ki-word"
+          ],
+          "against": {
+            "surface.ground": {
+              "ratio": 6.93,
+              "needed": 4.5
+            }
+          }
+        },
+        "interaction.accent": {
+          "value": "oklch(74% 0.12 255)",
+          "hex": "#75aef5",
+          "chain": [
+            "primitive.blue.740",
+            "interaction.accent"
+          ],
+          "usedBy": [
+            "component.focus.ring"
+          ],
+          "against": {
+            "surface.ground": {
+              "ratio": 7.77,
+              "needed": 4.5
+            },
+            "interaction.accent-soft": {
+              "ratio": 5.92,
+              "needed": 4.5
+            }
+          }
+        },
+        "interaction.accent-soft": {
+          "value": "oklch(30% 0.06 255)",
+          "hex": "#182e4b",
+          "chain": [
+            "primitive.blue.300",
+            "interaction.accent-soft"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "feedback.error": {
+          "value": "oklch(72% 0.16 27)",
+          "hex": "#f9786c",
+          "chain": [
+            "primitive.red.720",
+            "feedback.error"
+          ],
+          "usedBy": [],
+          "against": {
+            "surface.ground": {
+              "ratio": 6.74,
+              "needed": 4.5
+            }
+          }
+        },
+        "producer.llm-agent": {
+          "value": "oklch(64% 0.2 290)",
+          "hex": "#8e6ffb",
+          "chain": [
+            "primitive.violet.640",
+            "provenance.ai-generated",
+            "producer.llm-agent"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "producer.person": {
+          "value": "oklch(93% 0.006 255)",
+          "hex": "#e5e8ec",
+          "chain": [
+            "primitive.slate.930",
+            "text.ink",
+            "producer.person"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "producer.rule": {
+          "value": "oklch(93% 0.006 255)",
+          "hex": "#e5e8ec",
+          "chain": [
+            "primitive.slate.930",
+            "text.ink",
+            "producer.rule"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "review.human-verified": {
+          "value": "oklch(93% 0.006 255)",
+          "hex": "#e5e8ec",
+          "chain": [
+            "primitive.slate.930",
+            "text.ink",
+            "review.human-verified"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "status.mark": {
+          "value": "oklch(93% 0.006 255)",
+          "hex": "#e5e8ec",
+          "chain": [
+            "primitive.slate.930",
+            "text.ink",
+            "status.mark"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "status.light": {
+          "value": "oklch(74% 0.01 255)",
+          "hex": "#a7abb1",
+          "chain": [
+            "primitive.slate.740",
+            "text.muted",
+            "status.light"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "survey.mark": {
+          "value": "oklch(93% 0.006 255)",
+          "hex": "#e5e8ec",
+          "chain": [
+            "primitive.slate.930",
+            "text.ink",
+            "survey.mark"
+          ],
+          "usedBy": [],
+          "against": {}
+        },
+        "survey.hollow": {
+          "value": "oklch(74% 0.01 255)",
+          "hex": "#a7abb1",
+          "chain": [
+            "primitive.slate.740",
+            "text.muted",
+            "survey.hollow"
+          ],
+          "usedBy": [],
+          "against": {}
+        }
+      },
+      "perception": {
+        "normal": {
+          "minDistance": 9.5,
+          "closestPair": [
+            "entity.person",
+            "entity.place"
+          ],
+          "accentToAi": 15.8,
+          "simulated": {
+            "entity.person": "#60afa4",
+            "entity.family": "#f0a213",
+            "entity.body": "#c56a3c",
+            "entity.place": "#82cdab",
+            "entity.subject": "#ca4ead",
+            "provenance.ai-generated": "#8e6ffb",
+            "feedback.error": "#f9786c"
+          }
+        },
+        "protanopia": {
+          "minDistance": 8.7,
+          "closestPair": [
+            "entity.body",
+            "feedback.error"
+          ],
+          "accentToAi": 15.9,
+          "simulated": {
+            "entity.person": "#a8a7a4",
+            "entity.family": "#bea700",
+            "entity.body": "#837638",
+            "entity.place": "#cbc3a9",
+            "entity.subject": "#5272b0",
+            "provenance.ai-generated": "#1a89ff",
+            "feedback.error": "#978e6b"
+          }
+        },
+        "deuteranopia": {
+          "minDistance": 8.7,
+          "closestPair": [
+            "entity.place",
+            "feedback.error"
+          ],
+          "accentToAi": 13.2,
+          "simulated": {
+            "entity.person": "#9b9da5",
+            "entity.family": "#d0b91c",
+            "entity.body": "#998a3b",
+            "entity.place": "#bebaad",
+            "entity.subject": "#7886aa",
+            "provenance.ai-generated": "#2383f7",
+            "feedback.error": "#b7a969"
+          }
+        },
+        "tritanopia": {
+          "minDistance": 3.7,
+          "closestPair": [
+            "entity.body",
+            "entity.subject"
+          ],
+          "accentToAi": 13.3,
+          "simulated": {
+            "entity.person": "#3eb2ab",
+            "entity.family": "#ff8e8b",
+            "entity.body": "#d75860",
+            "entity.place": "#6fcdc3",
+            "entity.subject": "#d55376",
+            "provenance.ai-generated": "#6e8daa",
+            "feedback.error": "#ff6275"
+          }
+        },
+        "greyscale": {
+          "minDistance": 0.8,
+          "closestPair": [
+            "entity.person",
+            "feedback.error"
+          ],
+          "accentToAi": 11.9,
+          "simulated": {
+            "entity.person": "#a1a1a1",
+            "entity.family": "#b2b2b2",
+            "entity.body": "#828282",
+            "entity.place": "#bebebe",
+            "entity.subject": "#7f7f7f",
+            "provenance.ai-generated": "#868686",
+            "feedback.error": "#9f9f9f"
+          }
+        }
+      }
+    }
+  }
+}

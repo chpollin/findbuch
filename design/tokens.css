@@ -1,0 +1,173 @@
+/* Tokens of the Findbuch family, shared by every Findbuch interface: the design book in design-book/ links this file,
+   and the viewer in viewer/ imports it into its build. This file is the only place where a colour, type or spacing
+   value is defined. tokens.py beside it reads the blocks marked @tier, writes tokens.json (Design Tokens Format Module
+   2025.10), measurements.json and labels.json, and stops when a value falls below its threshold. Glyph and texture
+   roles have no type in that format; each interface draws them, and labels.json names them. */
+
+@layer tokens {
+  /* @tier primitive */
+  :root {
+    --p-neutral-986: oklch(98.6% 0.002 100);
+    --p-neutral-955: oklch(95.5% 0.004 90);
+    --p-neutral-875: oklch(87.5% 0.003 100);
+    --p-slate-256: oklch(25.6% 0.009 255);
+    --p-slate-480: oklch(48% 0.008 255);
+    --p-slate-620: oklch(62% 0.008 255);
+    --p-slate-205: oklch(20.5% 0.008 255);
+    --p-slate-255: oklch(25.5% 0.01 255);
+    --p-slate-360: oklch(36% 0.012 255);
+    --p-slate-600: oklch(60% 0.012 255);
+    --p-slate-740: oklch(74% 0.01 255);
+    --p-slate-930: oklch(93% 0.006 255);
+
+    --p-teal-460: oklch(46% 0.08 184);
+    --p-teal-955: oklch(95.5% 0.02 184);
+    --p-teal-700: oklch(70% 0.08 184);
+    --p-teal-290: oklch(29% 0.045 184);
+    --p-amber-630: oklch(63% 0.12 82);
+    --p-amber-955: oklch(95.5% 0.02 82);
+    --p-amber-770: oklch(77% 0.16 74);
+    --p-amber-290: oklch(29% 0.045 74);
+    --p-coral-540: oklch(54% 0.14 46);
+    --p-coral-955: oklch(95.5% 0.02 46);
+    --p-coral-620: oklch(62% 0.13 46);
+    --p-coral-290: oklch(29% 0.045 46);
+    --p-green-540: oklch(54% 0.1 164);
+    --p-green-955: oklch(95.5% 0.02 164);
+    --p-green-790: oklch(79% 0.09 164);
+    --p-green-290: oklch(29% 0.045 164);
+    --p-pink-550: oklch(55% 0.22 338);
+    --p-pink-955: oklch(95.5% 0.02 338);
+    --p-pink-620: oklch(62% 0.19 338);
+    --p-pink-290: oklch(29% 0.045 338);
+    --p-violet-620: oklch(62% 0.2 290);
+    --p-violet-570: oklch(57% 0.2 290);
+    --p-violet-640: oklch(64% 0.2 290);
+    --p-violet-720: oklch(72% 0.14 290);
+
+    --p-blue-480: oklch(48% 0.13 255);
+    --p-blue-950: oklch(95% 0.017 255);
+    --p-blue-740: oklch(74% 0.12 255);
+    --p-blue-300: oklch(30% 0.06 255);
+    --p-red-450: oklch(45% 0.18 27);
+    --p-red-720: oklch(72% 0.16 27);
+
+    --p-font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --p-font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+    /* Type sizes named by their value in thousandths of a rem, spacing by its value in pixels at a 16 px root, so
+       that a primitive name never claims a role. */
+    --p-size-750: 0.75rem;
+    --p-size-813: 0.8125rem;
+    --p-size-875: 0.875rem;
+    --p-size-1000: 1rem;
+    --p-size-1250: 1.25rem;
+    --p-space-2: 0.125rem;
+    --p-space-4: 0.25rem;
+    --p-space-6: 0.375rem;
+    --p-space-8: 0.5rem;
+    --p-space-12: 0.75rem;
+    --p-space-16: 1rem;
+    --p-space-24: 1.5rem;
+    --p-space-32: 2rem;
+  }
+
+  /* @tier semantic light */
+  :root,
+  [data-mode="light"] {
+    color-scheme: light;
+    --surface-ground: var(--p-neutral-986);
+    --surface-plate: var(--p-neutral-955);
+    --surface-plate-edge: var(--p-slate-620);
+    --surface-hairline: var(--p-neutral-875);
+    --text-ink: var(--p-slate-256);
+    --text-muted: var(--p-slate-480);
+
+    --entity-person: var(--p-teal-460);
+    --entity-person-tint: var(--p-teal-955);
+    --entity-family: var(--p-amber-630);
+    --entity-family-tint: var(--p-amber-955);
+    --entity-body: var(--p-coral-540);
+    --entity-body-tint: var(--p-coral-955);
+    --entity-place: var(--p-green-540);
+    --entity-place-tint: var(--p-green-955);
+    --entity-subject: var(--p-pink-550);
+    --entity-subject-tint: var(--p-pink-955);
+
+    --provenance-ai-generated: var(--p-violet-620);
+    --provenance-ai-generated-text: var(--p-violet-570);
+
+    --interaction-accent: var(--p-blue-480);
+    --interaction-accent-soft: var(--p-blue-950);
+    --feedback-error: var(--p-red-450);
+  }
+
+  /* @tier semantic dark */
+  [data-mode="dark"] {
+    color-scheme: dark;
+    --surface-ground: var(--p-slate-205);
+    --surface-plate: var(--p-slate-255);
+    --surface-plate-edge: var(--p-slate-600);
+    --surface-hairline: var(--p-slate-360);
+    --text-ink: var(--p-slate-930);
+    --text-muted: var(--p-slate-740);
+
+    --entity-person: var(--p-teal-700);
+    --entity-person-tint: var(--p-teal-290);
+    --entity-family: var(--p-amber-770);
+    --entity-family-tint: var(--p-amber-290);
+    --entity-body: var(--p-coral-620);
+    --entity-body-tint: var(--p-coral-290);
+    --entity-place: var(--p-green-790);
+    --entity-place-tint: var(--p-green-290);
+    --entity-subject: var(--p-pink-620);
+    --entity-subject-tint: var(--p-pink-290);
+
+    --provenance-ai-generated: var(--p-violet-640);
+    --provenance-ai-generated-text: var(--p-violet-720);
+
+    --interaction-accent: var(--p-blue-740);
+    --interaction-accent-soft: var(--p-blue-300);
+    --feedback-error: var(--p-red-720);
+  }
+
+  /* @tier semantic shared
+     Roles that alias other roles and keep that alias in both modes. Producer, review, status and survey signs carry
+     no hue of their own, so these aliases are their whole colour content. */
+  :root {
+    --producer-llm-agent: var(--provenance-ai-generated);
+    --producer-person: var(--text-ink);
+    --producer-rule: var(--text-ink);
+    --review-human-verified: var(--text-ink);
+    --status-mark: var(--text-ink);
+    --status-light: var(--text-muted);
+    --survey-mark: var(--text-ink);
+    --survey-hollow: var(--text-muted);
+  }
+
+  /* @tier component
+     Only values one element needs and no role covers. */
+  :root {
+    --font-text: var(--p-font-text);
+    --font-code: var(--p-font-code);
+    --legend-sign: 1rem;
+    --legend-ki-word: var(--provenance-ai-generated-text);
+    --chip-radius: 3px;
+    --tooltip-ground: var(--text-ink);
+    --tooltip-ink: var(--surface-ground);
+    --focus-ring: var(--interaction-accent);
+    --figure-cell: 8px;
+    --figure-dimmed: 0.16;
+    --table-dimmed: 0.38;
+    --specimen-sign: 3rem;
+    --type-text: var(--p-size-875);
+    --type-small: var(--p-size-813);
+    --type-note: var(--p-size-750);
+    --type-heading: var(--p-size-1000);
+    --type-title: var(--p-size-1250);
+    --weight-strong: 600;
+    --leading-text: 1.45;
+    --detail-width: 22rem;
+    --motion-fade: 120ms;
+  }
+}

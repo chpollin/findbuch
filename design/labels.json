@@ -1,0 +1,405 @@
+{
+  "$description": "Role words, definitions, tooltips and sign names of the Findbuch interfaces, read from ../model/core.ttl by design/tokens.py. pageRoles holds the roles the model does not define, with the words of the page.",
+  "source": "model/core.ttl",
+  "roles": {
+    "survey.taken": {
+      "concept": "https://chpollin.github.io/findbuch#entriesTaken",
+      "curie": "findbuch:entriesTaken",
+      "label": {
+        "en": "entries taken",
+        "de": "übernommene Einträge"
+      },
+      "short": {},
+      "word": {
+        "de": "übernommene Einträge",
+        "en": "entries taken"
+      },
+      "definition": {
+        "en": "How many entries the survey took from the source by the rules of the reach, counted in the unit of the reach.",
+        "de": "Wie viele Einträge die Erhebung nach den Regeln der Reichweite aus der Quelle übernommen hat, gezählt in der Einheit der Reichweite."
+      },
+      "sign": {
+        "de": "volle Marken",
+        "en": "solid marks"
+      },
+      "tip": {
+        "en": "How many entries the survey took from the source by the rules of the reach, counted in the unit of the reach.",
+        "de": "Wie viele Einträge die Erhebung nach den Regeln der Reichweite aus der Quelle übernommen hat, gezählt in der Einheit der Reichweite."
+      }
+    },
+    "survey.not-checked": {
+      "concept": "https://chpollin.github.io/findbuch#gapKind-notChecked",
+      "curie": "findbuch:gapKind-notChecked",
+      "label": {
+        "en": "not checked",
+        "de": "nicht geprüft"
+      },
+      "short": {},
+      "word": {
+        "de": "nicht geprüft",
+        "en": "not checked"
+      },
+      "definition": {
+        "en": "The survey did not look at the source, or at the part of it that the gap names in words, for it.",
+        "de": "Die Erhebung hat die Quelle oder den Teil von ihr, den die Erhebungslücke in Worten benennt, nicht daraufhin durchgesehen."
+      },
+      "sign": {
+        "de": "Drahtgitter",
+        "en": "wireframe"
+      },
+      "tip": {
+        "en": "The survey did not look at the source, or at the part of it that the gap names in words, for it.",
+        "de": "Die Erhebung hat die Quelle oder den Teil von ihr, den die Erhebungslücke in Worten benennt, nicht daraufhin durchgesehen."
+      }
+    },
+    "survey.no-result": {
+      "concept": "https://chpollin.github.io/findbuch#gapKind-noResult",
+      "curie": "findbuch:gapKind-noResult",
+      "label": {
+        "en": "searched without result",
+        "de": "ohne Treffer gesucht"
+      },
+      "short": {
+        "en": "no result",
+        "de": "ohne Treffer"
+      },
+      "word": {
+        "de": "ohne Treffer",
+        "en": "no result"
+      },
+      "definition": {
+        "en": "The survey searched the source for it and found nothing.",
+        "de": "Die Erhebung hat die Quelle danach durchsucht und nichts gefunden."
+      },
+      "sign": {
+        "de": "Bodenschlitz mit Kreuz",
+        "en": "floor slot with cross"
+      },
+      "tip": {
+        "en": "The survey searched the source for it and found nothing.",
+        "de": "Die Erhebung hat die Quelle danach durchsucht und nichts gefunden."
+      }
+    },
+    "survey.absence-stated": {
+      "concept": "https://chpollin.github.io/findbuch#gapKind-absenceStated",
+      "curie": "findbuch:gapKind-absenceStated",
+      "label": {
+        "en": "absence stated by the source",
+        "de": "Fehlen laut Quelle"
+      },
+      "short": {
+        "en": "stated absence",
+        "de": "Fehlanzeige"
+      },
+      "word": {
+        "de": "Fehlanzeige",
+        "en": "stated absence"
+      },
+      "definition": {
+        "en": "The source itself states that it does not hold it.",
+        "de": "Die Quelle stellt selbst fest, dass sie es nicht enthält."
+      },
+      "sign": {
+        "de": "Bodenschlitz mit Strich",
+        "en": "floor slot with dash"
+      },
+      "tip": {
+        "en": "The source itself states that it does not hold it.",
+        "de": "Die Quelle stellt selbst fest, dass sie es nicht enthält."
+      }
+    },
+    "status.confirmed": {
+      "concept": "https://chpollin.github.io/findbuch#status-confirmed",
+      "curie": "findbuch:status-confirmed",
+      "label": {
+        "en": "confirmed",
+        "de": "bestätigt"
+      },
+      "short": {},
+      "word": {
+        "de": "bestätigt",
+        "en": "confirmed"
+      },
+      "definition": {
+        "en": "A person decided that it holds, for a record that it was captured correctly from the source, for a claim the source asserts that it was read correctly from the source, for a claim the survey concluded that the conclusion is accepted, and for a rule that it may be applied.",
+        "de": "Eine Person hat entschieden, dass es gilt, bei einem Nachweis, dass er richtig aus der Quelle erfasst wurde, bei einer Angabe, die die Quelle behauptet, dass sie richtig aus der Quelle gelesen wurde, bei einer Angabe, die die Erhebung gefolgert hat, dass die Folgerung angenommen ist, und bei einer Regel, dass sie angewendet werden darf."
+      },
+      "sign": {
+        "de": "volle Platte",
+        "en": "solid plate"
+      },
+      "tip": {
+        "en": null,
+        "de": null
+      }
+    },
+    "status.confirmed-by-rule": {
+      "concept": "https://chpollin.github.io/findbuch#status-confirmedByRule",
+      "curie": "findbuch:status-confirmedByRule",
+      "label": {
+        "en": "confirmed by rule",
+        "de": "durch Regel bestätigt"
+      },
+      "short": {
+        "en": "rule-confirmed",
+        "de": "regelbestätigt"
+      },
+      "word": {
+        "de": "regelbestätigt",
+        "en": "rule-confirmed"
+      },
+      "definition": {
+        "en": "A rule program derived the quantity or dating under rules a person has all confirmed, and no person has decided on it. It says nothing about the record the claim is read from.",
+        "de": "Ein Regelprogramm hat die Mengenangabe oder Datierung nach Regeln abgeleitet, die eine Person sämtlich bestätigt hat, und keine Person hat darüber entschieden. Der Status sagt nichts über den Nachweis aus, aus dem die Angabe gelesen ist."
+      },
+      "sign": {
+        "de": "volle Platte mit Aussparung",
+        "en": "solid plate with notch"
+      },
+      "tip": {
+        "en": null,
+        "de": null
+      }
+    },
+    "status.proposal": {
+      "concept": "https://chpollin.github.io/findbuch#status-proposal",
+      "curie": "findbuch:status-proposal",
+      "label": {
+        "en": "proposal",
+        "de": "Vorschlag"
+      },
+      "short": {},
+      "word": {
+        "de": "Vorschlag",
+        "en": "proposal"
+      },
+      "definition": {
+        "en": "No person has decided on it, and it is not confirmed by rule.",
+        "de": "Keine Person hat darüber entschieden, und eine Bestätigung durch Regel liegt nicht vor."
+      },
+      "sign": {
+        "de": "schraffierte Platte",
+        "en": "hatched plate"
+      },
+      "tip": {
+        "en": "No person has decided on it, and it is not confirmed by rule.",
+        "de": "Keine Person hat darüber entschieden, und eine Bestätigung durch Regel liegt nicht vor."
+      }
+    },
+    "status.doubted": {
+      "concept": "https://chpollin.github.io/findbuch#status-doubted",
+      "curie": "findbuch:status-doubted",
+      "label": {
+        "en": "doubted",
+        "de": "bezweifelt"
+      },
+      "short": {},
+      "word": {
+        "de": "bezweifelt",
+        "en": "doubted"
+      },
+      "definition": {
+        "en": "A person decided that there is reason to question it without settling the question, for a record its capture, for a claim the source asserts its reading, for a claim the survey concluded the conclusion, and for a rule its application.",
+        "de": "Eine Person hat entschieden, dass Grund besteht, es in Frage zu stellen, ohne die Frage zu klären, bei einem Nachweis seine Erfassung, bei einer Angabe, die die Quelle behauptet, ihre Lesung, bei einer Angabe, die die Erhebung gefolgert hat, die Folgerung, und bei einer Regel ihre Anwendung."
+      },
+      "sign": {
+        "de": "licht schraffierte Platte mit Fragezeichen",
+        "en": "lightly hatched plate with question mark"
+      },
+      "tip": {
+        "en": null,
+        "de": null
+      }
+    },
+    "status.rejected": {
+      "concept": "https://chpollin.github.io/findbuch#status-rejected",
+      "curie": "findbuch:status-rejected",
+      "label": {
+        "en": "rejected",
+        "de": "verworfen"
+      },
+      "short": {},
+      "word": {
+        "de": "verworfen",
+        "en": "rejected"
+      },
+      "definition": {
+        "en": "A person decided that it does not hold, for a record that it was captured wrongly, for a claim the source asserts that it was read wrongly, for a claim the survey concluded that the conclusion is wrong, and for a rule that it must not be applied.",
+        "de": "Eine Person hat entschieden, dass es nicht gilt, bei einem Nachweis, dass er falsch erfasst wurde, bei einer Angabe, die die Quelle behauptet, dass sie falsch gelesen wurde, bei einer Angabe, die die Erhebung gefolgert hat, dass die Folgerung falsch ist, und bei einer Regel, dass sie nicht angewendet werden darf."
+      },
+      "sign": {
+        "de": "gestrichelte Platte",
+        "en": "dashed plate"
+      },
+      "tip": {
+        "en": null,
+        "de": null
+      }
+    },
+    "producer.person": {
+      "concept": "https://chpollin.github.io/findbuch#PersonProducer",
+      "curie": "findbuch:PersonProducer",
+      "label": {
+        "en": "Person working on the survey",
+        "de": "Bearbeitende Person"
+      },
+      "short": {
+        "en": "Human",
+        "de": "Mensch"
+      },
+      "word": {
+        "de": "Mensch",
+        "en": "Human"
+      },
+      "definition": {
+        "en": "A person who produces or decides in the survey, recorded by function.",
+        "de": "Eine Person, die in der Erhebung erzeugt oder entscheidet, erfasst nach ihrer Funktion."
+      },
+      "sign": {
+        "de": "Kreis",
+        "en": "circle"
+      },
+      "tip": {
+        "en": "A person who produces or decides in the survey, recorded by function.",
+        "de": "Eine Person, die in der Erhebung erzeugt oder entscheidet, erfasst nach ihrer Funktion."
+      }
+    },
+    "producer.rule": {
+      "concept": "https://chpollin.github.io/findbuch#RuleProgram",
+      "curie": "findbuch:RuleProgram",
+      "label": {
+        "en": "Rule program",
+        "de": "Regelprogramm"
+      },
+      "short": {},
+      "word": {
+        "de": "Regelprogramm",
+        "en": "Rule program"
+      },
+      "definition": {
+        "en": "A deterministic program of rules in a given version, identified by the checksum of that version.",
+        "de": "Ein deterministisches Programm aus Regeln in einer bestimmten Version, identifiziert durch die Prüfsumme dieser Version."
+      },
+      "sign": {
+        "de": "Quadrat",
+        "en": "square"
+      },
+      "tip": {
+        "en": "A deterministic program of rules in a given version, identified by the checksum of that version.",
+        "de": "Ein deterministisches Programm aus Regeln in einer bestimmten Version, identifiziert durch die Prüfsumme dieser Version."
+      }
+    },
+    "provenance.ai-generated": {
+      "concept": "https://chpollin.github.io/findbuch#LLMAgent",
+      "curie": "findbuch:LLMAgent",
+      "label": {
+        "en": "LLM agent",
+        "de": "LLM-Agent"
+      },
+      "short": {},
+      "word": {
+        "de": "KI-erzeugt",
+        "en": "AI-generated"
+      },
+      "definition": {
+        "en": "An LLM working under one brief for the survey, identified by the name of the LLM and the checksum of the brief.",
+        "de": "Ein LLM, das unter einer Arbeitsanweisung für die Erhebung arbeitet, identifiziert durch den Namen des LLM und die Prüfsumme der Arbeitsanweisung."
+      },
+      "sign": {
+        "de": "vierzackiger Funken",
+        "en": "four-pointed sparkle"
+      },
+      "tip": {
+        "en": "An LLM working under one brief for the survey, identified by the name of the LLM and the checksum of the brief.",
+        "de": "Ein LLM, das unter einer Arbeitsanweisung für die Erhebung arbeitet, identifiziert durch den Namen des LLM und die Prüfsumme der Arbeitsanweisung."
+      }
+    }
+  },
+  "pageRoles": {
+    "survey.in-source": {
+      "word": {
+        "de": "nur in der Quelle",
+        "en": "only in the source"
+      },
+      "definition": {
+        "de": "Einträge, die die Quelle zählt und die Erhebung nicht übernommen hat.",
+        "en": "Entries the source counts and the survey did not take."
+      },
+      "sign": {
+        "de": "hohle Marken",
+        "en": "hollow marks"
+      },
+      "tip": {
+        "de": "Einträge, die die Quelle zählt und die Erhebung nicht übernommen hat.",
+        "en": "Entries the source counts and the survey did not take."
+      }
+    },
+    "survey.not-counted": {
+      "word": {
+        "de": "nicht gezählt",
+        "en": "not counted"
+      },
+      "definition": {
+        "de": "Den Umfang der Quelle hat niemand gezählt.",
+        "en": "Nobody counted the extent of the source."
+      },
+      "sign": {
+        "de": "gepunktete Kappe",
+        "en": "dotted cap"
+      },
+      "tip": {
+        "de": "Den Umfang der Quelle hat niemand gezählt.",
+        "en": "Nobody counted the extent of the source."
+      }
+    }
+  },
+  "notInModel": {
+    "survey.in-source": {
+      "en": "derived on the page as entries in the source minus entries taken",
+      "de": "auf der Seite abgeleitet, Einträge der Quelle abzüglich der übernommenen"
+    },
+    "survey.not-counted": {
+      "en": "the model allows leaving the count of the source out, without a concept for it",
+      "de": "das Modell erlaubt, die Zahl der Quelle wegzulassen, ohne eigenen Begriff dafür"
+    },
+    "provenance.ai-generated.word": {
+      "en": "the fixed word AI beside the sparkle",
+      "de": "das feste Wort KI neben dem Funken"
+    },
+    "entity.person": {
+      "en": "local nodes are typed by schema.org classes outside the model",
+      "de": "lokale Knoten sind mit Klassen von schema.org außerhalb des Modells typisiert"
+    },
+    "entity.family": {
+      "en": "local nodes are typed by schema.org classes outside the model",
+      "de": "lokale Knoten sind mit Klassen von schema.org außerhalb des Modells typisiert"
+    },
+    "entity.body": {
+      "en": "local nodes are typed by schema.org classes outside the model",
+      "de": "lokale Knoten sind mit Klassen von schema.org außerhalb des Modells typisiert"
+    },
+    "entity.place": {
+      "en": "local nodes are typed by schema.org classes outside the model",
+      "de": "lokale Knoten sind mit Klassen von schema.org außerhalb des Modells typisiert"
+    },
+    "entity.subject": {
+      "en": "local nodes are typed by schema.org classes outside the model",
+      "de": "lokale Knoten sind mit Klassen von schema.org außerhalb des Modells typisiert"
+    },
+    "interaction.accent": {
+      "en": "a role of the interface",
+      "de": "eine Rolle der Bedienung"
+    },
+    "feedback.error": {
+      "en": "a role of feedback to the reader",
+      "de": "eine Rolle der Rückmeldung an die Lesenden"
+    }
+  },
+  "unused": {
+    "review.human-verified": {
+      "en": "the status list of the Findbuch already records the decision of a person",
+      "de": "die Statusliste des Findbuchs hält die Entscheidung einer Person schon fest"
+    }
+  },
+  "missingGermanDefinitions": []
+}
