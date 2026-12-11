@@ -1,30 +1,10 @@
 @layer reset, base, tokens, layout, components, utilities;
 
-/* Colour values carried from the Depot view of the regional case (knowledge/design.md): light ground, ink, one
-   accent for what is operable or selected. Status and survey state never use colour, only form and texture. */
-@layer tokens {
-  :root {
-    color-scheme: light;
-    --ink: oklch(25.6% 0.009 255);
-    --muted: oklch(48% 0.008 255);
-    --mid: oklch(62% 0.008 255);
-    --ground: oklch(98.6% 0.002 100);
-    --plate: oklch(94% 0.005 90);
-    --plate-line: oklch(84% 0.013 80);
-    --line: oklch(87.5% 0.003 100);
-    --line-quiet: oklch(63% 0.009 255);
-    --accent: oklch(48% 0.13 255);
-    --accent-soft: oklch(95% 0.017 255);
-    --error: oklch(45% 0.18 27);
-    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --step-0: 0.875rem;
-    --step-1: 1rem;
-    --step-2: 1.25rem;
-    --gap: 0.75rem;
-    --detail-width: 22rem;
-    --hairline: 1px solid var(--line);
-  }
-}
+/* Every colour, type size, spacing step and motion value is a token of design/tokens.css, which main.ts imports
+   before this file; this sheet names roles and component tokens only and holds no colour value of its own. Status
+   and survey state never use colour, only form and texture; violet belongs to content an LLM produced alone. Lines
+   appear only where they carry meaning or separate a control (yardstick rule 12): the head rule of the table, the
+   edges of form controls, the dashed edge of the group without a holder, and the marks. */
 
 @layer reset {
   *,
@@ -60,22 +40,22 @@
     min-block-size: 100%;
     display: grid;
     grid-template-rows: auto 1fr auto;
-    font-family: var(--font);
-    font-size: var(--step-0);
-    line-height: 1.45;
-    color: var(--ink);
-    background: var(--ground);
+    font-family: var(--font-text);
+    font-size: var(--type-text);
+    line-height: var(--leading-text);
+    color: var(--text-ink);
+    background: var(--surface-ground);
   }
   a {
     color: inherit;
-    text-decoration-color: var(--line-quiet);
+    text-decoration-color: var(--surface-plate-edge);
     text-underline-offset: 0.18em;
   }
   a:hover {
-    color: var(--accent);
+    color: var(--interaction-accent);
   }
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -85,17 +65,16 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.4rem 1.25rem;
-    padding-block: 0.7rem;
-    padding-inline: 1rem;
-    border-block-end: var(--hairline);
+    gap: var(--p-space-6) var(--p-space-16);
+    padding-block: var(--p-space-12) var(--p-space-6);
+    padding-inline: var(--p-space-16);
   }
   .top h1 {
-    font-size: var(--step-2);
-    font-weight: 600;
+    font-size: var(--type-title);
+    font-weight: var(--weight-strong);
   }
   .unit {
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .switch {
     margin-inline-start: auto;
@@ -137,22 +116,21 @@
   }
   .lookup {
     min-inline-size: 0;
-    padding: 1rem;
+    padding: var(--p-space-16);
   }
   .detail {
-    border-inline-start: var(--hairline);
-    padding: 1rem;
+    padding-block: var(--p-space-16);
+    padding-inline: var(--p-space-24) var(--p-space-16);
     overflow-y: auto;
     max-block-size: calc(100dvh - 7rem);
     position: sticky;
     inset-block-start: 0;
-    background: var(--ground);
+    background: var(--surface-ground);
   }
   .foot {
-    padding-block: 0.5rem;
-    padding-inline: 1rem;
-    color: var(--muted);
-    border-block-start: var(--hairline);
+    padding-block: var(--p-space-8);
+    padding-inline: var(--p-space-16);
+    color: var(--text-muted);
   }
   @media (width < 48rem) {
     .switch {
@@ -171,16 +149,21 @@
     main.has-detail {
       grid-template-columns: minmax(0, 1fr);
     }
-    /* The detail becomes a sheet over the lower half, so the selected tower stays in view above it. */
+    /* The detail becomes a sheet over the lower half, so the selected tower stays in view above it; its shadow is
+       what lifts the sheet off the figure. */
     .detail {
       position: fixed;
       inset-inline: 0;
       inset-block: auto 0;
       max-block-size: 50dvh;
-      border-inline-start: 0;
-      border-block-start: 1px solid var(--line-quiet);
-      box-shadow: 0 -0.5rem 1.5rem oklch(25% 0.01 255 / 0.12);
+      padding-inline: var(--p-space-16);
+      box-shadow: 0 -0.5rem 1.5rem oklch(from var(--text-ink) l c h / 0.12);
       z-index: 3;
+    }
+    /* The names of the plates stand along the front edge of the figure, which the sheet covers; the detail names the
+       holder of the open source instead. */
+    main.has-detail .labels {
+      visibility: hidden;
     }
   }
 }
@@ -193,59 +176,97 @@
     overflow: hidden;
   }
   .mark {
-    inline-size: 1.15rem;
-    block-size: 1.15rem;
+    inline-size: var(--legend-sign);
+    block-size: var(--legend-sign);
     flex: none;
-    vertical-align: -0.25em;
+    vertical-align: -0.2em;
   }
   .face-top {
-    fill: var(--mid);
+    fill: var(--status-light);
   }
   .face-left {
-    fill: var(--ink);
+    fill: var(--survey-mark);
   }
   .face-right {
-    fill: oklch(from var(--ink) calc(l + 0.12) c h);
+    fill: oklch(from var(--survey-mark) calc(l + 0.12) c h);
   }
   .ink-fill {
-    fill: var(--ink);
+    fill: var(--status-mark);
   }
   .mid-fill {
-    fill: var(--mid);
+    fill: var(--status-light);
   }
   .edge {
     fill: none;
-    stroke: var(--ink);
+    stroke: var(--survey-mark);
     stroke-width: 1.3;
     stroke-linejoin: round;
   }
   .edge.thin {
+    stroke: var(--survey-hollow);
     stroke-width: 1;
   }
   .edge.hatch {
     fill: url(#p-hatch);
+    stroke: var(--status-mark);
   }
   .edge.light {
     fill: url(#p-light);
-    stroke: var(--mid);
+    stroke: var(--status-light);
   }
   .edge.dashed {
+    stroke: var(--status-mark);
     stroke-dasharray: 2.5 2;
   }
   .edge.bold {
     stroke-width: 2;
   }
-  .edge.wide {
+  .edge-plate {
+    fill: none;
+    stroke: var(--surface-plate-edge);
+    stroke-width: 1.3;
     stroke-dasharray: 1 2.5;
     stroke-linecap: round;
   }
   .dots {
-    fill: var(--ink);
+    fill: var(--survey-mark);
   }
   .ask {
-    font: 700 11px var(--font);
-    fill: var(--ink);
+    font: 700 11px var(--font-text);
+    fill: var(--status-mark);
     text-anchor: middle;
+  }
+  /* Producer signs: outlined circle and square in ink, the sparkle filled in the violet of content an LLM produced. */
+  .line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .mark-person {
+    color: var(--producer-person);
+  }
+  .mark-ruleProgram {
+    color: var(--producer-rule);
+  }
+  .ai {
+    fill: var(--producer-llm-agent);
+  }
+  .ki,
+  .signed {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--p-space-4);
+    white-space: nowrap;
+  }
+  .ki-word {
+    color: var(--legend-ki-word);
+    font-weight: var(--weight-strong);
+  }
+  /* A word with a tooltip shows the help cursor and no underline, so the table carries no line in every cell. */
+  .tipped,
+  .status-sign {
+    cursor: help;
   }
 
   .switch {
@@ -253,110 +274,198 @@
     margin: 0;
     padding: 0;
     min-inline-size: 0;
-    border: 1px solid var(--line-quiet);
-    border-radius: 0.35rem;
+    border: 1px solid var(--surface-plate-edge);
+    border-radius: var(--chip-radius);
     overflow: hidden;
   }
-  .switch button {
+  .switch button,
+  .toggle {
     border: 0;
     background: none;
-    padding-block: 0.25rem;
-    padding-inline: 0.7rem;
+    padding-block: var(--p-space-4);
+    padding-inline: var(--p-space-12);
     cursor: pointer;
   }
   .switch button[aria-pressed="true"] {
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 600;
+    background: var(--interaction-accent-soft);
+    color: var(--interaction-accent);
+    font-weight: var(--weight-strong);
+  }
+  .toggle {
+    color: var(--interaction-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    padding-inline: var(--p-space-4);
   }
   .find input,
   .case select {
-    border: 1px solid var(--line-quiet);
-    border-radius: 0.35rem;
-    padding-block: 0.25rem;
-    padding-inline: 0.5rem;
-    background: var(--ground);
+    border: 1px solid var(--surface-plate-edge);
+    border-radius: var(--chip-radius);
+    padding-block: var(--p-space-4);
+    padding-inline: var(--p-space-8);
+    background: var(--surface-ground);
     min-inline-size: 15rem;
   }
   @media (width < 48rem) {
+    .find {
+      flex-basis: auto;
+      flex-grow: 1;
+    }
     .find input {
       inline-size: 100%;
       min-inline-size: 0;
     }
   }
 
-  /* Legend and filter in one strip over the top of the scene; on a narrow screen it stands above the scene. */
-  .legend {
+  /* Legend and filter in one control over the top of the scene. Two rows with the group names in a column of their
+     own, the band below holds the count of the pressed entry and the tooltip of an entry. On a narrow screen it
+     stands above the scene, one row per group that scrolls sideways (yardstick rule 43). */
+  .legend-host {
     position: absolute;
     inset-block-start: 0;
     inset-inline: 0;
     z-index: 2;
+    padding-block-end: 1.6rem;
+    pointer-events: none;
+  }
+  .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem 1.4rem;
-    padding-block: 0.5rem;
-    padding-inline: 1rem;
-    background: oklch(from var(--ground) l c h / 0.92);
+    align-items: center;
+    gap: var(--p-space-2) var(--p-space-24);
+    padding-block: var(--p-space-6) var(--p-space-2);
+    padding-inline: var(--p-space-16);
+    background: oklch(from var(--surface-ground) l c h / 0.92);
+    pointer-events: auto;
+  }
+  .legend-break {
+    flex-basis: 100%;
+    block-size: 0;
   }
   .legend-group {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem 0.15rem;
+    align-items: center;
+    gap: var(--p-space-2);
   }
-  .legend button {
+  .legend-name {
+    inline-size: 5.5rem;
+    flex: none;
+    color: var(--text-muted);
+    font-size: var(--type-small);
+  }
+  .legend-producer .legend-name {
+    inline-size: auto;
+    margin-inline-end: var(--p-space-6);
+  }
+  .legend .entry {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: var(--p-space-4);
     border: 1px solid transparent;
-    border-radius: 0.3rem;
+    border-radius: var(--chip-radius);
     background: none;
-    padding-block: 0.15rem;
-    padding-inline: 0.35rem;
+    padding-block: var(--p-space-2);
+    padding-inline: var(--p-space-6);
     cursor: pointer;
     white-space: nowrap;
+    transition: opacity var(--motion-fade);
   }
-  .legend button:hover {
-    border-color: var(--line);
+  .legend .entry:hover {
+    background: var(--surface-plate);
   }
-  .legend button[aria-pressed="true"] {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-  }
-  .legend .count:not(:empty) {
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
+  .legend .entry[aria-pressed="true"] {
+    border-color: var(--interaction-accent);
+    background: var(--interaction-accent-soft);
   }
   .legend .key {
+    transition: opacity var(--motion-fade);
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    color: var(--muted);
+    gap: var(--p-space-4);
+    color: var(--text-muted);
+    padding-inline: var(--p-space-6);
+  }
+  .legend.previewing .entry:not(.is-lit),
+  .legend.previewing .key {
+    opacity: var(--table-dimmed);
   }
   .legend .chip button {
-    border-color: var(--accent);
-    color: var(--accent);
+    border: 1px solid var(--interaction-accent);
+    border-radius: var(--chip-radius);
+    background: none;
+    color: var(--interaction-accent);
+    padding-inline: var(--p-space-6);
+    cursor: pointer;
+  }
+  .legend-count,
+  .legend-tip {
+    position: absolute;
+    padding-block: var(--p-space-2);
+    padding-inline: var(--p-space-6);
+    font-size: var(--type-small);
+    white-space: nowrap;
+  }
+  .legend-count {
+    color: var(--interaction-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .legend-tip,
+  .tip {
+    background: var(--tooltip-ground);
+    color: var(--tooltip-ink);
+    border-radius: var(--chip-radius);
+    z-index: 4;
+  }
+  .tip {
+    position: fixed;
+    max-inline-size: calc(100vw - 1rem);
+    padding-block: var(--p-space-2);
+    padding-inline: var(--p-space-6);
+    font-size: var(--type-small);
+    white-space: nowrap;
+    pointer-events: none;
   }
   @media (width < 48rem) {
-    /* One row per group that scrolls sideways, so that the legend keeps to four rows above the figure. */
-    .legend-group {
+    .legend-host {
+      position: relative;
+      padding-block-end: 1.5rem;
+    }
+    .legend {
+      flex-direction: column;
+      /* A wrapping column would size each line to its content and push the page wider than the screen. */
       flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 0;
+      padding-inline: var(--p-space-12);
+      background: none;
+    }
+    .legend-break {
+      display: none;
+    }
+    .legend-group {
+      min-inline-size: 0;
       overflow-x: auto;
       scrollbar-width: none;
       /* The fading right edge says that the row goes on sideways. */
       mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
       padding-inline-end: 2rem;
     }
-    .legend > li {
-      min-inline-size: 0;
-      max-inline-size: 100%;
+    .legend-producer .legend-name,
+    .legend-plain .legend-name {
+      inline-size: 5.5rem;
+      margin-inline-end: 0;
     }
-    .legend {
-      position: static;
-      flex-direction: column;
-      gap: 0.1rem;
-      padding-inline: 0.75rem;
-      background: none;
-      border-block-end: var(--hairline);
+    /* On a phone a long definition may break into a second line rather than lose its end or leave the screen. */
+    .tip,
+    .legend-tip {
+      white-space: normal;
+      max-inline-size: calc(100vw - 1.5rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .legend .entry,
+    .legend .key {
+      transition: none;
     }
   }
 
@@ -365,23 +474,21 @@
     inset-block-start: 0;
     inset-inline-start: 0;
     max-inline-size: 16rem;
-    font-size: 0.8125rem;
-    color: var(--muted);
+    font-size: var(--type-small);
+    color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .hover {
     position: absolute;
-    inset-block-end: 0.75rem;
-    inset-inline-start: 1rem;
+    inset-block-end: var(--p-space-12);
+    inset-inline-start: var(--p-space-16);
     z-index: 2;
     max-inline-size: calc(100% - 2rem);
-    padding-block: 0.2rem;
-    padding-inline: 0.5rem;
-    background: var(--ground);
-    border: var(--hairline);
-    border-radius: 0.3rem;
+    padding-block: var(--p-space-2);
+    padding-inline: var(--p-space-8);
+    background: oklch(from var(--surface-ground) l c h / 0.92);
     pointer-events: none;
   }
   .empty {
@@ -389,103 +496,97 @@
     inset-block-start: 45%;
     inline-size: 100%;
     text-align: center;
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .error {
-    padding-block: 0.6rem;
-    padding-inline: 1rem;
-    color: var(--error);
-    border-block-end: var(--hairline);
+    padding-block: var(--p-space-8);
+    padding-inline: var(--p-space-16);
+    color: var(--feedback-error);
     grid-column: 1 / -1;
   }
 
   .detail-head {
     display: flex;
     align-items: start;
-    gap: 0.5rem;
+    gap: var(--p-space-8);
   }
   .detail h2 {
-    font-size: var(--step-1);
-    font-weight: 600;
+    font-size: var(--type-heading);
+    font-weight: var(--weight-strong);
     flex: 1;
   }
   .detail .list-head {
-    margin-block-start: 1.1rem;
-    font-size: var(--step-0);
-    font-weight: 600;
+    margin-block-start: var(--p-space-16);
+    font-weight: var(--weight-strong);
   }
   .detail .meta {
-    color: var(--muted);
-    margin-block: 0.2rem 0.8rem;
+    color: var(--text-muted);
+    margin-block: var(--p-space-2) var(--p-space-12);
   }
   .close {
     border: 0;
     background: none;
-    font-size: 1.3rem;
-    line-height: 1;
-    padding-block: 0 0.2rem;
-    padding-inline: 0.3rem;
+    padding: var(--p-space-2);
     cursor: pointer;
-    color: var(--muted);
+    color: var(--text-muted);
+    line-height: 0;
   }
   .rows > li {
-    padding-block: 0.5rem;
-    border-block-start: var(--hairline);
+    padding-block: var(--p-space-6);
     display: grid;
-    gap: 0.15rem;
+    gap: var(--p-space-2);
   }
   .rows .what {
     display: flex;
     align-items: center;
-    gap: 0.3rem;
-    font-weight: 600;
+    gap: var(--p-space-4);
+    font-weight: var(--weight-strong);
   }
   .rows .step {
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .proof {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.2rem 0.35rem;
-    color: var(--muted);
+    gap: var(--p-space-2) var(--p-space-6);
+  }
+  /* A decision with date and person may be longer than the detail is wide, and state and status cells are narrow
+     beside the detail, so all seven columns fit; such a pair breaks after its sign. */
+  td .signed,
+  .proof .signed {
+    white-space: normal;
+    align-items: start;
+  }
+  td .signed .mark,
+  .proof .signed .mark {
+    margin-block-start: 0.15em;
   }
   .records li {
     display: grid;
     grid-template-columns: auto 1fr;
-    column-gap: 0.4rem;
-    padding-block: 0.25rem;
+    column-gap: var(--p-space-6);
+    padding-block: var(--p-space-4);
   }
   .records .when {
     grid-column: 2;
-    color: var(--muted);
-  }
-  .records .more {
-    display: block;
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   .scroll {
     overflow-x: auto;
   }
-  .c-state {
-    inline-size: 13rem;
-  }
-  .c-proof {
-    inline-size: 15rem;
+  thead th.origin {
+    white-space: normal;
+    min-inline-size: 8rem;
   }
   @media (width < 48rem) {
     /* On a narrow screen the table scrolls sideways with one line per cell instead of growing tall. */
-    .c-state,
-    .c-proof {
-      inline-size: auto;
-    }
     #table td,
-    #table tbody th {
+    #table tbody th,
+    #table td .signed,
+    thead th.origin {
       white-space: nowrap;
-    }
-    td.state {
-      flex-wrap: nowrap;
     }
   }
   table {
@@ -495,70 +596,66 @@
   }
   thead th {
     text-align: start;
-    font-weight: 600;
-    color: var(--muted);
-    padding-block: 0.3rem;
-    padding-inline: 0.5rem;
-    border-block-end: 1px solid var(--line-quiet);
+    font-weight: var(--weight-strong);
+    color: var(--text-muted);
+    padding-block: var(--p-space-4);
+    padding-inline: var(--p-space-8);
+    border-block-end: 1px solid var(--surface-hairline);
     white-space: nowrap;
+  }
+  thead th.num {
+    text-align: end;
+  }
+  thead .ki {
+    vertical-align: -0.2em;
   }
   td,
   tbody th {
-    padding-block: 0.3rem;
-    padding-inline: 0.5rem;
+    padding-block: var(--p-space-4);
+    padding-inline: var(--p-space-8);
     text-align: start;
     vertical-align: top;
     font-weight: 400;
   }
   tr.group th {
-    padding-block-start: 1rem;
-    font-weight: 600;
-    border-block-end: var(--hairline);
+    padding-block-start: var(--p-space-16);
+    font-weight: var(--weight-strong);
   }
   tr.group .group-count {
-    margin-inline-start: 0.6rem;
-    color: var(--muted);
+    margin-inline-start: var(--p-space-8);
+    color: var(--text-muted);
     font-weight: 400;
   }
   tr.source th {
     font-weight: 500;
   }
   tr.part th {
-    padding-inline-start: 1.5rem;
-    color: var(--muted);
+    padding-inline-start: var(--p-space-24);
+    color: var(--text-muted);
   }
   tr.selected {
-    background: var(--accent-soft);
+    background: var(--interaction-accent-soft);
   }
-  tr.muted {
-    color: var(--mid);
-  }
-  tr.muted .mark {
-    opacity: 0.4;
+  tr.muted > * {
+    opacity: var(--table-dimmed);
   }
   .num {
     text-align: end;
   }
-  td.state {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem;
-  }
   .hint {
     display: block;
-    color: var(--muted);
+    color: var(--text-muted);
     font-weight: 400;
   }
   .empty-row td {
-    padding-block: 1rem;
+    padding-block: var(--p-space-16);
   }
   .reset {
-    border: 1px solid var(--accent);
+    border: 1px solid var(--interaction-accent);
     background: none;
-    color: var(--accent);
-    border-radius: 0.3rem;
-    padding-inline: 0.5rem;
+    color: var(--interaction-accent);
+    border-radius: var(--chip-radius);
+    padding-inline: var(--p-space-8);
     cursor: pointer;
   }
 }

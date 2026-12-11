@@ -1,7 +1,11 @@
 // The viewer of a Findbuch case. It loads the list of cases and one prebuilt projection, keeps the shared state in
 // the address fragment, and draws the landscape, the table and the detail from it. Every relation, status, state and
 // count comes from the projection (knowledge/viewer-contract.md); the page filters, draws and counts filter matches.
+// Every colour, type and spacing value comes from design/tokens.css, and every role word from design/labels.json,
+// which both live outside viewer/ and enter the build through the imports below (vite.config.ts allows the folder).
+import '../../design/tokens.css';
 import './styles.css';
+import modelLabels from '../../design/labels.json';
 import {
   type CaseEntry,
   contractProblems,
@@ -11,15 +15,20 @@ import {
   type Source,
 } from './contract.ts';
 import { holderDetail, sourceDetail } from './detail.ts';
-import { el, icon, rowWords, sourceName } from './dom.ts';
-import { dateWords, WORDS, type Words } from './labels.ts';
+import { el, holderName, icon, rowWords, sourceName } from './dom.ts';
+import { cap, dateWords, type Lang, type ModelLabels, type RoleKey, type Words, wordsFor } from './labels.ts';
 import { type Column, columnsOf, fold, PRODUCER_KEYS, STATUS_KEYS, SURVEY_KEYS } from './marks.ts';
 import type { SceneApi } from './scene.ts';
 import { readHash, type ViewState, writeHash } from './state.ts';
 import { renderTable } from './table.ts';
 
+const LABELS = modelLabels as unknown as ModelLabels;
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
+// Linked highlighting follows the pointer after a short pause, and a tooltip on a legend entry waits longer, so that
+// one movement shows one effect (design book of 11 December 2026).
+const PREVIEW_DELAY = 80;
+const TIP_DELAY = 400;
 
 declare global {
   interface Window {
@@ -63,6 +72,74 @@ async function loadCases(): Promise<CaseEntry[]> {
   return Array.isArray(index.cases) ? index.cases : [];
 }
 
+// Tooltips. A legend entry explains itself in one line in the band below the legend; every other tooltip stands in
+// one line beside its target, inside the table or the detail, never over the figure. Both open at once on keyboard
+// focus and on hover (a legend entry after a pause), close on leave, blur, Escape and a mouse click, and hold nothing a
+// task needs (yardstick rule 30).
+let tipTimer = 0;
+function showTip(target: HTMLElement): void {
+  const text = target.dataset.tip;
+  if (!text) return;
+  const host = target.closest<HTMLElement>('#legend-host');
+  const tip = $(host ? 'legend-tip' : 'tip');
+  tip.textContent = text;
+  tip.hidden = false;
+  const r = target.getBoundingClientRect();
+  if (host) {
+    const h = host.getBoundingClientRect();
+    const bar = $('legend').getBoundingClientRect();
+    tip.style.left = `${Math.min(Math.max(0, r.left - h.left), Math.max(0, h.width - tip.offsetWidth))}px`;
+    tip.style.top = `${bar.bottom - h.top + 2}px`;
+  } else {
+    // A tooltip in the detail aligns its right edge with its target, so it stays inside the detail column.
+    const inDetail = Boolean(target.closest('#detail'));
+    const width = tip.offsetWidth;
+    const viewport = document.documentElement.clientWidth;
+    const x = inDetail ? r.right - width : r.left;
+    const below = r.bottom + 6 + tip.offsetHeight < innerHeight;
+    tip.style.left = `${Math.min(Math.max(8, x), viewport - width - 8)}px`;
+    tip.style.top = `${below ? r.bottom + 6 : r.top - tip.offsetHeight - 6}px`;
+  }
+  target.setAttribute('aria-describedby', tip.id);
+}
+function hideTips(target?: Element | null): void {
+  clearTimeout(tipTimer);
+  $('tip').hidden = true;
+  $('legend-tip').hidden = true;
+  if (target?.getAttribute('aria-describedby')?.includes('tip')) target.removeAttribute('aria-describedby');
+}
+function wireTips(): void {
+  const tipped = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>('[data-tip]') ?? null;
+  document.addEventListener('pointerover', (e) => {
+    const t = tipped(e);
+    if (!t) return;
+    clearTimeout(tipTimer);
+    if (t.closest('#legend')) tipTimer = window.setTimeout(() => showTip(t), TIP_DELAY);
+    else showTip(t);
+  });
+  document.addEventListener('pointerout', (e) => {
+    const t = tipped(e);
+    if (!t || t.contains(e.relatedTarget as Node | null)) return;
+    clearTimeout(tipTimer);
+    // A mouse click leaves focus on a button without :focus-visible, so the tooltip closes with the pointer.
+    if (!t.matches(':focus-visible')) hideTips(t);
+  });
+  document.addEventListener('focusin', (e) => {
+    const t = tipped(e);
+    if (t?.matches(':focus-visible')) showTip(t);
+  });
+  document.addEventListener('focusout', (e) => {
+    const t = tipped(e);
+    if (t) hideTips(t);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') hideTips(document.activeElement);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && (!$('tip').hidden || !$('legend-tip').hidden)) hideTips(document.activeElement);
+  });
+}
+
 let current: { dispose: () => void } | null = null;
 
 async function open(cases: CaseEntry[], state: ViewState): Promise<void> {
@@ -78,16 +155,31 @@ async function open(cases: CaseEntry[], state: ViewState): Promise<void> {
   current = null;
   $('error').hidden = true;
   if (problems.length) {
-    const lang = (data as { case?: { language?: string } })?.case?.language === 'en' ? 'en' : 'de';
-    showError(WORDS[lang].contractError(problems.join(', ')));
+    const lang = state.lang ?? ((data as { case?: { language?: string } })?.case?.language === 'en' ? 'en' : 'de');
+    // The reader gets one sentence in the language of the page; the problems name fields of the contract and go to
+    // the console for whoever builds the projection. Without a case the controls of the header have nothing to act
+    // on, so they leave the page instead of standing there dead.
+    console.warn('Projection refused:', problems.join(', '));
+    for (const id of ['views', 'lang']) $(id).hidden = true;
+    ($('search').parentElement as HTMLElement).hidden = true;
+    document.documentElement.lang = lang;
+    showError(wordsFor(lang, LABELS).contractError);
     return;
   }
   current = start(data as Projection, cases, entry.key, state);
 }
 
+type GroupName = 'state' | 'status' | 'producer';
+interface LegendGroup {
+  name: GroupName;
+  title: string;
+  keys: RoleKey[];
+  has: (c: Column, k: string) => boolean;
+}
+
 function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: ViewState) {
-  const w: Words = WORDS[data.case.language];
-  const lang = data.case.language;
+  const lang: Lang = initial.lang ?? data.case.language;
+  const w: Words = wordsFor(lang, LABELS);
   document.documentElement.lang = lang;
   document.title = data.case.title;
   const columns = new Map<string, Column[]>(data.sources.map((s) => [s.key, columnsOf(s)]));
@@ -107,9 +199,15 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     if (state.source && !bySource.has(state.source)) state.source = null;
   };
   sanitise();
+  // The address states the case and language at once, before the scene has loaded and the first update runs.
+  history.replaceState(null, '', writeHash(state) || location.pathname + location.search);
 
-  // Header and footer.
-  $('title').textContent = data.case.title;
+  // Header and footer. Names from the projection keep the language of the case.
+  for (const id of ['views', 'lang']) $(id).hidden = false;
+  ($('search').parentElement as HTMLElement).hidden = false;
+  const title = $('title');
+  title.textContent = data.case.title;
+  title.lang = data.case.language;
   $('unit').textContent = [data.case.invented ? w.invented : '', `${w.countUnit} ${data.case.countUnit.label}`]
     .filter(Boolean)
     .join(', ');
@@ -122,65 +220,88 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   $('to-table').textContent = w.views.table;
   $('search-word').textContent = w.search;
   $('views-word').textContent = w.viewsWord;
+  const langButton = $('lang');
+  langButton.textContent = w.otherLanguage;
+  langButton.lang = w.otherLang;
   const search = $<HTMLInputElement>('search');
   search.placeholder = w.search;
   search.value = '';
   $('keys').textContent = w.sceneKeys;
   $('scene').setAttribute('aria-label', w.sceneLabel);
+  $('labels').lang = data.case.language;
   $('caption').textContent = w.records;
-  $('table-head').replaceChildren(
-    ...[w.sourceCol, w.unitCol, w.takenCol, w.inSourceCol, w.stateCol, w.proofCol].map((t, i) =>
-      el('th', { scope: 'col', class: i === 2 || i === 3 ? 'num' : '', text: t }),
-    ),
-  );
   const built = [w.footerBuilt(dateWords(data.built, lang)), w.release[data.release]].join(', ');
   $('foot').textContent = `${built}. ${w.notListed}`;
   $('empty').textContent = w.empty;
   $('empty').hidden = data.sources.length > 0;
 
-  // Legend and filter in one: each entry is a mark with its word, pressing it mutes what does not match.
+  // Legend and filter in one: each entry is a sign with its word, pressing it mutes what does not match. Two rows at
+  // 1280 px with the group names in a column of their own, survey with origin and status with the holder group;
+  // at 360 px each group is one row that scrolls sideways (yardstick rule 43). KI leads its group.
   const legend = $('legend');
+  legend.setAttribute('role', 'group');
+  legend.setAttribute('aria-label', w.legend);
   legend.replaceChildren();
   const drawn = [...columns.values()].flat();
-  const groups: { name: 'state' | 'status' | 'producer'; keys: string[]; has: (c: Column, k: string) => boolean }[] = [
-    { name: 'state', keys: SURVEY_KEYS, has: (c, k) => c.survey.has(k as never) },
-    { name: 'status', keys: STATUS_KEYS, has: (c, k) => c.status === k },
-    { name: 'producer', keys: PRODUCER_KEYS, has: (c, k) => c.producer === k },
+  const groups: LegendGroup[] = [
+    { name: 'state', title: w.groups.survey, keys: SURVEY_KEYS, has: (c, k) => c.survey.has(k as never) },
+    {
+      name: 'producer',
+      title: w.groups.origin,
+      keys: ['llmAgent', ...PRODUCER_KEYS.filter((k) => k !== 'llmAgent')],
+      has: (c, k) => c.producer === k,
+    },
+    { name: 'status', title: w.groups.status, keys: STATUS_KEYS, has: (c, k) => c.status === k },
   ];
-  const buttons: { group: (typeof groups)[number]; key: string; button: HTMLButtonElement; count: HTMLElement }[] = [];
-  for (const group of groups) {
+  const buttons: { group: LegendGroup; key: RoleKey; button: HTMLButtonElement }[] = [];
+  groups.forEach((group, index) => {
     const present = group.keys.filter((k) => drawn.some((c) => group.has(c, k)));
-    if (!present.length) continue;
-    const list = el('ul', { class: `legend-group legend-${group.name}` });
+    if (!present.length) return;
+    const row = el(
+      'div',
+      { class: `legend-group legend-${group.name}`, role: 'group', 'aria-label': group.title },
+      el('span', { class: 'legend-name', 'aria-hidden': 'true', text: group.title }),
+    );
     for (const key of present) {
-      const word =
-        group.name === 'state'
-          ? w.survey[key as never]
-          : group.name === 'status'
-            ? w.status[key as never]
-            : w.producer[key as never];
-      const count = el('span', { class: 'count' });
-      const button = el(
-        'button',
-        { type: 'button', 'aria-pressed': 'false', 'data-filter': group.name, 'data-value': key },
-        icon(key),
-        el('span', { text: word }),
-        count,
-      );
-      button.addEventListener('click', () => {
-        state[group.name] = (state[group.name] === key ? null : key) as never;
-        update();
+      const role = w.role[key];
+      const button = el('button', {
+        type: 'button',
+        class: 'entry',
+        'aria-pressed': 'false',
+        'data-filter': group.name,
+        'data-value': key,
+        'data-tip': role.tip ?? `${cap(role.word)}: ${role.sign}`,
       });
-      buttons.push({ group, key, button, count });
-      list.append(el('li', {}, button));
+      if (key === 'llmAgent') {
+        button.setAttribute('aria-label', cap(role.word));
+        button.append(icon(key), el('span', { class: 'ki-word', text: w.ai }));
+      } else button.append(icon(key), el('span', { text: cap(role.word) }));
+      buttons.push({ group, key, button });
+      row.append(button);
     }
-    legend.append(el('li', {}, list));
+    legend.append(row);
+    if (index === 1) legend.append(el('span', { class: 'legend-break', 'aria-hidden': 'true' }));
+  });
+  const plain = el(
+    'div',
+    { class: 'legend-group legend-plain', role: 'group', 'aria-label': w.holderGroup },
+    el('span', { class: 'legend-name', 'aria-hidden': 'true', text: w.holderGroup }),
+  );
+  const loose = data.holders.find((h) => h.kind === 'none');
+  if (loose) {
+    plain.append(
+      el(
+        'span',
+        { class: 'key', tabindex: '0', 'data-tip': `${cap(w.holders.none)}: ${w.looseSign}` },
+        icon('loose'),
+        el('span', { text: cap(w.holders.none) }),
+      ),
+    );
   }
-  if (data.holders.some((h) => h.kind === 'none')) {
-    legend.append(el('li', { class: 'key' }, icon('loose'), el('span', { text: holders.get('_none')?.label ?? '' })));
-  }
-  const holderChip = el('li', { class: 'chip', hidden: '' });
-  legend.append(holderChip);
+  const holderChip = el('span', { class: 'chip', hidden: '' });
+  plain.append(holderChip);
+  legend.append(plain);
+  const count = $('legend-count');
 
   const searched = (src: Source) => {
     const words = fold(query).split(/\s+/).filter(Boolean);
@@ -197,6 +318,9 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   const srcMatches = (src: Source) =>
     (columns.get(src.key) ?? []).some((c) => colMatches(src, c)) ||
     (!(columns.get(src.key) ?? []).length && colMatches(src, null));
+  // What stands in full under the filter: matching and drawn, since a rejected row is drawn only under its filter.
+  const standsInFull = (src: Source, col: Column) =>
+    colMatches(src, col) && (col.status !== 'rejected' || state.status === 'rejected');
 
   const detail = $('detail');
   const live = $('live');
@@ -221,6 +345,52 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     },
   };
 
+  // Linked highlighting. Hover or keyboard focus on a legend entry brings its columns forward in the landscape; hover
+  // on a source in the landscape brings its legend entries forward. Only what stands in full under the filter takes
+  // part, so a preview never lifts anything above the filter state, and leaving restores that state exactly.
+  let previewTimer = 0;
+  const clearPreview = () => {
+    clearTimeout(previewTimer);
+    scene?.preview(null);
+    legend.classList.remove('previewing');
+    for (const b of buttons) b.button.classList.remove('is-lit');
+  };
+  const schedulePreview = (fn: () => void) => {
+    clearTimeout(previewTimer);
+    previewTimer = window.setTimeout(fn, PREVIEW_DELAY);
+  };
+  const previewEntry = (button: HTMLElement) => {
+    const entry = buttons.find((b) => b.button === button);
+    if (!entry) return;
+    const keys = new Set<string>();
+    for (const src of data.sources)
+      for (const c of columns.get(src.key) ?? [])
+        if (entry.group.has(c, entry.key) && standsInFull(src, c)) keys.add(c.key);
+    scene?.preview(keys.size ? keys : null);
+  };
+  const previewSource = (key: string | null) => {
+    legend.classList.remove('previewing');
+    for (const b of buttons) b.button.classList.remove('is-lit');
+    const src = key ? bySource.get(key) : undefined;
+    if (!src) return;
+    const cols = (columns.get(src.key) ?? []).filter((c) => standsInFull(src, c));
+    let lit = 0;
+    for (const b of buttons) {
+      if (cols.some((c) => b.group.has(c, b.key))) {
+        b.button.classList.add('is-lit');
+        lit += 1;
+      }
+    }
+    if (lit) legend.classList.add('previewing');
+  };
+  // After the pointer leaves the legend, the entry that holds keyboard focus keeps its preview.
+  let pressedEntry: HTMLElement | null = null;
+  const restoreFocusPreview = () => {
+    clearPreview();
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.matches('#legend .entry:focus-visible') && active !== pressedEntry) previewEntry(active);
+  };
+
   function showDetail() {
     const key = state.source;
     let nodes: Node[] = [];
@@ -234,11 +404,11 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     const hoverKey = pointer.key ?? cursor;
     if (hoverKey && bySource.has(hoverKey) && hoverKey !== key) {
       const src = bySource.get(hoverKey) as Source;
-      hover.textContent = `${sourceName(src)}, ${holders.get(src.holder)?.label ?? ''}`;
+      hover.textContent = `${sourceName(src)}, ${holderName(holders.get(src.holder), w)}`;
       hover.hidden = false;
     } else if (pointer.holder && !pointer.key) {
       const h = holders.get(pointer.holder);
-      hover.textContent = h ? `${h.label}, ${w.sources(h.counts.sources)}` : '';
+      hover.textContent = h ? `${holderName(h, w)}, ${w.sources(h.counts.sources)}` : '';
       hover.hidden = !h;
     } else hover.hidden = true;
     scene?.highlight([...new Set([pointer.key, cursor, state.source].filter((k): k is string => Boolean(k)))]);
@@ -256,17 +426,29 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   };
 
   function update() {
+    clearPreview();
+    let pressed: HTMLButtonElement | null = null;
     for (const b of buttons) {
       const active = state[b.group.name] === b.key;
       b.button.setAttribute('aria-pressed', String(active));
-      // The number of drawn rows a filter keeps, shown at the pressed entry only, with its unit.
-      const n = active ? drawn.filter((c) => b.group.has(c, b.key)).length : 0;
-      b.count.textContent = active ? w.claims(n) : '';
+      if (active) {
+        b.button.setAttribute('aria-describedby', 'legend-count');
+        pressed = b.button;
+      } else if (b.button.getAttribute('aria-describedby') === 'legend-count')
+        b.button.removeAttribute('aria-describedby');
+    }
+    // The number of drawn rows the pressed filter keeps stands in the band under its entry, so pressing moves nothing.
+    count.hidden = !pressed;
+    if (pressed) {
+      const entry = buttons.find((b) => b.button === pressed);
+      const n = entry ? drawn.filter((c) => entry.group.has(c, entry.key)).length : 0;
+      count.textContent = w.claims(n);
+      placeCount();
     }
     holderChip.replaceChildren();
     holderChip.hidden = !state.holder;
     if (state.holder) {
-      const clear = el('button', { type: 'button', text: w.allHolders(holders.get(state.holder)?.label ?? '') });
+      const clear = el('button', { type: 'button', text: w.allHolders(holderName(holders.get(state.holder), w)) });
       clear.addEventListener('click', () => {
         state.holder = null;
         update();
@@ -288,11 +470,10 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
       countUnit: data.case.countUnit.key,
       sources: data.sources,
       columns,
-      producerLabel,
       matches: colMatches,
       selected: state.source,
       words: w,
-      language: lang,
+      dataLang: data.case.language,
       onSource: (k) => {
         state.source = state.source === k ? null : k;
         update();
@@ -318,6 +499,15 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     history.replaceState(null, '', hash || location.pathname + location.search);
   }
 
+  function placeCount() {
+    const pressed = legend.querySelector<HTMLElement>('.entry[aria-pressed="true"]');
+    if (!pressed || count.hidden) return;
+    const h = $('legend-host').getBoundingClientRect();
+    const r = pressed.getBoundingClientRect();
+    count.style.left = `${Math.min(Math.max(0, r.left - h.left), Math.max(0, h.width - count.offsetWidth))}px`;
+    count.style.top = `${legend.getBoundingClientRect().bottom - h.top + 2}px`;
+  }
+
   const chooseHolder = (key: string) => {
     state.holder = state.holder === key ? null : key;
     state.source = null;
@@ -328,7 +518,7 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     const src = bySource.get(key) as Source;
     const first = columns.get(key)?.[0];
     const words = first ? rowWords(first.row, w) : w.statement[src.statement];
-    live.textContent = `${sourceName(src)}, ${holders.get(src.holder)?.label ?? ''}: ${w.statement[src.statement]}, ${words}`;
+    live.textContent = `${sourceName(src)}, ${holderName(holders.get(src.holder), w)}: ${w.statement[src.statement]}, ${words}`;
   }
 
   // The cursor walks the sources a filter keeps, in the order of the projection.
@@ -350,6 +540,39 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     node.addEventListener(type, fn as EventListener);
     cleanups.push(() => node.removeEventListener(type, fn as EventListener));
   };
+
+  // On touch the first tap on a legend entry explains it and the second filters.
+  let pointerKind = 'mouse';
+  let explained: string | null = null;
+  listen(legend, 'pointerdown', (e) => {
+    pointerKind = e.pointerType;
+  });
+  listen(legend, 'click', (e) => {
+    const target = (e.target as Element).closest<HTMLButtonElement>('.entry');
+    const entry = buttons.find((b) => b.button === target);
+    if (!target || !entry) return;
+    if (pointerKind === 'touch' && explained !== entry.key) {
+      explained = entry.key;
+      showTip(target);
+      return;
+    }
+    explained = null;
+    pressedEntry = target;
+    hideTips(target);
+    state[entry.group.name] = (state[entry.group.name] === entry.key ? null : entry.key) as never;
+    update();
+  });
+  listen(legend, 'pointerover', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('.entry');
+    if (b && b !== pressedEntry) schedulePreview(() => previewEntry(b));
+  });
+  listen(legend, 'pointerleave', restoreFocusPreview);
+  listen(legend, 'focusin', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('.entry');
+    if (b !== pressedEntry) pressedEntry = null;
+    if (b?.matches(':focus-visible') && b !== pressedEntry) schedulePreview(() => previewEntry(b));
+  });
+  listen(legend, 'focusout', clearPreview);
 
   listen(host, 'keydown', (e) => {
     const turn = (
@@ -397,20 +620,29 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   listen(caseSelect, 'change', () => {
     void open(cases, { ...state, case: caseSelect.value, holder: null, source: null });
   });
+  // The language switch rebuilds the page in the other language and keeps every other part of the state.
+  listen(langButton, 'click', () => {
+    void open(cases, { ...state, case: caseKey, lang: w.otherLang }).then(() => $('lang').focus());
+  });
   listen(window, 'hashchange', () => {
     const next = readHash(location.hash);
-    if (next.case && next.case !== caseKey && cases.some((c) => c.key === next.case)) {
+    if (
+      (next.case && next.case !== caseKey && cases.some((c) => c.key === next.case)) ||
+      (next.lang && next.lang !== lang)
+    ) {
       void open(cases, next);
       return;
     }
-    Object.assign(state, next, { case: state.case });
+    Object.assign(state, next, { case: state.case, lang: state.lang });
     sanitise();
     update();
   });
+  listen(window, 'resize', placeCount);
 
   const legendHeight = () => {
-    const overlay = getComputedStyle(legend).position === 'absolute';
-    host.style.setProperty('--scene-inset-top', overlay ? `${legend.offsetHeight + 8}px` : '0px');
+    const legendHost = $('legend-host');
+    const overlay = getComputedStyle(legendHost).position === 'absolute';
+    host.style.setProperty('--scene-inset-top', overlay ? `${legendHost.offsetHeight + 8}px` : '0px');
   };
   if (data.sources.length && webgl2()) {
     legendHeight();
@@ -422,10 +654,13 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
           columns,
           labelHost: $('labels'),
           holderLabel: (h) =>
-            [h.label, w.sources(h.counts.sources), h.notKnowing.length ? w.unplaced : ''].filter(Boolean).join(', '),
+            [holderName(h, w), w.sources(h.counts.sources), h.notKnowing.length ? w.unplaced : '']
+              .filter(Boolean)
+              .join(', '),
           onHover(hit) {
             Object.assign(pointer, hit);
             showDetail();
+            schedulePreview(() => previewSource(hit.key));
           },
           onPick(hit) {
             if (hit.key) {
@@ -462,6 +697,8 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     if (!data.sources.length) {
       $('landscape').hidden = false;
       $('lookup').hidden = true;
+      $('views').hidden = true;
+      ($('search').parentElement as HTMLElement).hidden = true;
     }
     document.body.dataset.ready = 'table';
     window.findbuchViewer = { scene: null, case: caseKey };
@@ -469,6 +706,8 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
 
   return {
     dispose() {
+      clearTimeout(previewTimer);
+      hideTips();
       for (const c of cleanups) c();
       scene?.dispose();
       document.body.dataset.ready = '';
@@ -476,8 +715,13 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   };
 }
 
+wireTips();
 loadCases()
   .then((cases) => open(cases, readHash(location.hash)))
   .catch((err: unknown) => {
-    showError(WORDS.de.loadError(err instanceof Error ? err.message : String(err)));
+    showError(
+      wordsFor(readHash(location.hash).lang ?? 'de', LABELS).loadError(
+        err instanceof Error ? err.message : String(err),
+      ),
+    );
   });

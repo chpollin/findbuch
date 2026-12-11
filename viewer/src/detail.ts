@@ -1,9 +1,10 @@
 // The detail beside the figure: what the selected source or holder states, with the proof state of every row and the
 // records of the source. Heading, the holder line and one line per row; the records follow as a list. Every sentence
-// stands here and nowhere else on the screen.
+// stands here and nowhere else on the screen. The producer of a row always stands with its word, the sparkle of
+// content an LLM produced with the word KI or AI.
 import type { Holder, Projection, RecordItem, Source } from './contract.ts';
-import { el, icon, proofLine, rowName, rowWords, sourceName, surveyIcons } from './dom.ts';
-import type { Words } from './labels.ts';
+import { el, holderName, icon, proofLine, rowName, rowWords, sourceName, surveyIcons } from './dom.ts';
+import { cap, type Words } from './labels.ts';
 import type { Column } from './marks.ts';
 
 export interface DetailContext {
@@ -17,8 +18,13 @@ export interface DetailContext {
 }
 
 function closeButton(ctx: DetailContext): HTMLButtonElement {
-  const close = el('button', { type: 'button', class: 'icon close', 'aria-label': ctx.words.close });
-  close.append(el('span', { 'aria-hidden': 'true', text: '×' }));
+  const close = el('button', {
+    type: 'button',
+    class: 'icon close',
+    'aria-label': ctx.words.close,
+    'data-tip': ctx.words.close,
+  });
+  close.append(icon('close'));
   close.addEventListener('click', ctx.onClose);
   return close;
 }
@@ -29,25 +35,34 @@ function datingWords(record: RecordItem, ctx: DetailContext): string {
   if (!dating) return w.undated;
   const span =
     dating.earliest === dating.latest ? (dating.earliest ?? '') : `${dating.earliest ?? '…'}–${dating.latest ?? '…'}`;
-  const marks = [dating.precision && dating.precision !== 'exact' ? '≈' : '', dating.inferredBySource ? '[ ]' : '']
+  // Words instead of the signs ≈ and [ ], which no legend explains.
+  const marks = [
+    dating.precision && dating.precision !== 'exact' ? w.approximate : '',
+    dating.inferredBySource ? w.inferred : '',
+  ]
     .filter(Boolean)
-    .join(' ');
-  return [span, marks].filter(Boolean).join(' ');
+    .join(', ');
+  return [span, marks].filter(Boolean).join(', ');
 }
 
 /** With `withRows` false the rows stay out, since the table beside the detail already states each of them. */
 export function sourceDetail(src: Source, ctx: DetailContext, withRows = true): Node[] {
   const w = ctx.words;
   const lang = ctx.data.case.language;
-  const heading = el('h2', {});
+  const heading = el('h2', { lang });
   heading.append(src.address ? el('a', { href: src.address, text: sourceName(src) }) : sourceName(src));
-  const holderNames = (src.holders.length ? src.holders : [src.holder]).map((k) => ctx.holders.get(k)?.label ?? k);
-  const meta = el('p', { class: 'meta', text: [holderNames.join(', '), ...src.kinds].join(', ') });
+  const holderNames = (src.holders.length ? src.holders : [src.holder]).map((k) => holderName(ctx.holders.get(k), w));
+  // Kind first, then the holders, so that a kind never reads as one more holder.
+  const kinds = src.kinds.join(', ');
+  const held = holderNames.filter(Boolean).join(', ');
+  const meta = el('p', { class: 'meta', text: kinds ? `${cap(kinds)} ${w.heldAt} ${held}` : held });
   const rows = el('ul', { class: 'rows' });
   for (const col of ctx.columns.get(src.key) ?? []) {
     const row = col.row;
-    const words =
-      row.kind === 'reach' && !row.restricted ? `${rowWords(row, w)}, ${row.unit?.label ?? ''}` : rowWords(row, w);
+    // The count unit of the case stands once in the header; a row names its unit only where it differs.
+    const otherUnit =
+      row.kind === 'reach' && !row.restricted && row.unit && row.unit.key !== ctx.data.case.countUnit.key;
+    const words = otherUnit ? `${rowWords(row, w)}, ${row.unit?.label}` : rowWords(row, w);
     rows.append(
       el(
         'li',
@@ -55,7 +70,7 @@ export function sourceDetail(src: Source, ctx: DetailContext, withRows = true): 
         el('span', { class: 'what' }, ...surveyIcons(col), el('span', { text: rowName(row, w) })),
         el('span', { class: 'words', text: words }),
         col.step > 1 ? el('span', { class: 'step', text: w.stepNote(col.step) }) : null,
-        proofLine(row.proof, ctx.producerLabel(row.proof.producer), w, lang),
+        proofLine(row.proof, ctx.producerLabel(row.proof.producer), w),
       ),
     );
   }
@@ -68,9 +83,21 @@ export function sourceDetail(src: Source, ctx: DetailContext, withRows = true): 
       el(
         'li',
         { 'data-key': record.key },
-        icon(status === 'confirmedByRule' ? 'confirmed' : status),
+        // The status sign of a record names itself in a tooltip, since the record list has no room for the word.
+        el(
+          'span',
+          {
+            class: 'status-sign',
+            tabindex: '0',
+            role: 'img',
+            'aria-label': cap(w.role[status].word),
+            'data-tip': cap(w.role[status].word),
+          },
+          icon(status),
+        ),
         el('span', {
           class: 'label',
+          lang,
           text: record.identifier ? `${record.identifier}, ${record.label}` : record.label,
         }),
         el('span', { class: 'when', text: [level, datingWords(record, ctx)].filter(Boolean).join(', ') }),
@@ -94,7 +121,10 @@ export function holderDetail(holder: Holder, ctx: DetailContext): Node[] {
       el(
         'li',
         {},
-        el('span', { class: 'words', text: `${w.statement[statement as Source['statement']]}, ${w.sources(n)}` }),
+        el('span', {
+          class: 'words',
+          text: `${cap(w.statement[statement as Source['statement']])}, ${w.sources(n)}`,
+        }),
       ),
     );
   }
@@ -102,7 +132,7 @@ export function holderDetail(holder: Holder, ctx: DetailContext): Node[] {
     .filter(Boolean)
     .join(', ');
   return [
-    el('div', { class: 'detail-head' }, el('h2', { text: holder.label }), closeButton(ctx)),
+    el('div', { class: 'detail-head' }, el('h2', { text: holderName(holder, w) }), closeButton(ctx)),
     el('p', { class: 'meta', text: meta }),
     list,
   ];

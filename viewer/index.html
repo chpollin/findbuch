@@ -49,6 +49,10 @@
     <symbol id="m-proposal" viewBox="0 0 20 20">
       <path class="edge hatch" d="M10 6 18 10 10 14 2 10Z"/>
     </symbol>
+    <!-- Confirmed by a validated rule: the solid plate of confirmed with a notch, so it never reads as a person's decision. -->
+    <symbol id="m-confirmedByRule" viewBox="0 0 20 20">
+      <path class="ink-fill" d="M10 6 18 10 10 14 2 10ZM10 8.2 6.4 10 10 11.8 13.6 10Z" fill-rule="evenodd"/>
+    </symbol>
     <symbol id="m-doubted" viewBox="0 0 20 20">
       <path class="edge light" d="M8 6 15 10 8 14 1 10Z"/>
       <text class="ask" x="16.5" y="9">?</text>
@@ -56,10 +60,14 @@
     <symbol id="m-rejected" viewBox="0 0 20 20">
       <path class="edge dashed" d="M10 6 18 10 10 14 2 10Z"/>
     </symbol>
-    <symbol id="m-person" viewBox="0 0 20 20"><circle class="ink-fill" cx="10" cy="10" r="5.5"/></symbol>
-    <symbol id="m-ruleProgram" viewBox="0 0 20 20"><path class="ink-fill" d="M5 5H15V15H5Z"/></symbol>
-    <symbol id="m-llmAgent" viewBox="0 0 20 20"><path class="ink-fill" d="M10 3.5 16.5 15.5H3.5Z"/></symbol>
-    <symbol id="m-loose" viewBox="0 0 20 20"><path class="edge dashed wide" d="M1 6H19V14H1Z"/></symbol>
+    <!-- Producer signs on the 16-unit grid of the design book: an outlined circle for a person, an outlined square for
+         a rule program, and the filled violet four-point sparkle for content an LLM produced. The scene draws its
+         glyphs from these same paths. -->
+    <symbol id="m-person" viewBox="0 0 16 16"><circle class="line" cx="8" cy="8" r="5.6"/></symbol>
+    <symbol id="m-ruleProgram" viewBox="0 0 16 16"><rect class="line" x="3" y="3" width="10" height="10"/></symbol>
+    <symbol id="m-llmAgent" viewBox="0 0 16 16"><path class="ai" d="M8 1.8C8.5 5.6 10.4 7.5 14.2 8 10.4 8.5 8.5 10.4 8 14.2 7.5 10.4 5.6 8.5 1.8 8 5.6 7.5 7.5 5.6 8 1.8Z"/></symbol>
+    <symbol id="m-loose" viewBox="0 0 20 20"><path class="edge-plate" d="M1 6H19V14H1Z"/></symbol>
+    <symbol id="m-close" viewBox="0 0 16 16"><path class="line" d="M4 4 12 12M12 4 4 12"/></symbol>
   </svg>
 
   <header class="top">
@@ -72,6 +80,7 @@
       <button type="button" id="to-table" aria-pressed="false"></button>
     </fieldset>
     <div class="find"><label for="search" class="sr-only" id="search-word">Suche</label><input id="search" type="search" autocomplete="off"></div>
+    <button type="button" id="lang" class="toggle" lang="en">English</button>
   </header>
 
   <main id="main">
@@ -80,7 +89,13 @@
          this file: the scene, which answers the arrow keys, and the scroll box of the table, which a keyboard user
          must be able to scroll on a narrow screen. -->
     <section id="landscape" class="landscape">
-      <ul id="legend" class="legend"></ul>
+      <!-- Legend and filter in one control. The band below it holds the count of the pressed entry and the one-line
+           tooltip of an entry, so that neither covers the figure. -->
+      <div class="legend-host" id="legend-host">
+        <div id="legend" class="legend"></div>
+        <p id="legend-count" class="legend-count" role="status" hidden></p>
+        <p id="legend-tip" class="legend-tip" role="tooltip" hidden></p>
+      </div>
       <div id="scene" class="scene" tabindex="0" role="application" aria-roledescription="3D" aria-describedby="keys"></div>
       <div id="labels" class="labels" aria-hidden="true"></div>
       <p id="keys" class="sr-only"></p>
@@ -92,10 +107,7 @@
       <section class="scroll" aria-labelledby="caption" tabindex="0">
         <table id="table">
           <caption id="caption" class="sr-only"></caption>
-          <colgroup>
-            <col class="c-source"><col class="c-unit"><col class="c-taken"><col class="c-in"><col class="c-state"><col class="c-proof">
-          </colgroup>
-          <thead><tr id="table-head"></tr></thead>
+          <thead><tr></tr></thead>
         </table>
       </section>
     </section>
@@ -103,5 +115,6 @@
   </main>
 
   <footer class="foot"><p id="foot"></p></footer>
+  <p class="tip" id="tip" role="tooltip" hidden></p>
 </body>
 </html>

@@ -1,5 +1,6 @@
 // The shared state of all views, kept in the address fragment so that a link or a slide can name an exact view.
-// Keys: case, view (landscape or table), holder, state, status, producer, source. The search text never enters the
+// Keys: case, view (landscape or table), holder, state, status, producer, source and lang (de or en, the language of
+// the interface, which the case's own language sets when the key is absent). The search text never enters the
 // address, since it may hold a personal name.
 //
 // The fragment keys of the Depot view of the regional case still resolve (knowledge/interface-plan.md, Coordinated
@@ -16,6 +17,7 @@ export interface ViewState {
   status: Status | null;
   producer: ProducerKind | null;
   source: string | null;
+  lang: 'de' | 'en' | null;
 }
 
 const OLD_STATE: Record<string, SurveyKey> = {
@@ -42,6 +44,7 @@ export function readHash(hash: string): ViewState {
     status: pick(p.get('status'), STATUS_KEYS),
     producer: pick(p.get('producer'), PRODUCER_KEYS),
     source: p.get('source') ?? p.get('quelle'),
+    lang: pick(p.get('lang'), ['de', 'en'] as const),
   };
 }
 
@@ -54,6 +57,7 @@ export function writeHash(state: ViewState): string {
   if (state.status) p.set('status', state.status);
   if (state.producer) p.set('producer', state.producer);
   if (state.source) p.set('source', state.source);
+  if (state.lang) p.set('lang', state.lang);
   const text = p.toString();
   return text ? `#${text}` : '';
 }

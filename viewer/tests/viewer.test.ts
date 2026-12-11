@@ -5,8 +5,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contractProblems, type Projection } from '../src/contract.ts';
+import { type ModelLabels, ROLE_PATH, type RoleKey, wordsFor } from '../src/labels.ts';
 import { layout, type Plate } from '../src/layout.ts';
-import { CAP, columnsOf, fold, marksOf, stepFor, textureOf } from '../src/marks.ts';
+import {
+  CAP,
+  columnsOf,
+  fold,
+  marksOf,
+  PRODUCER_KEYS,
+  STATUS_KEYS,
+  SURVEY_KEYS,
+  stepFor,
+  textureOf,
+} from '../src/marks.ts';
 import { readHash, writeHash } from '../src/state.ts';
 
 const data = JSON.parse(
@@ -118,4 +129,57 @@ test('the contract check accepts the projection and names faults', () => {
 test('search folding matches the build', () => {
   assert.equal(fold('Gesamtverzeichnis Ölbild Straße Éva'), 'gesamtverzeichnis oelbild strasse eva');
   for (const src of data.sources) assert.equal(src.search, fold(src.search), src.key);
+});
+
+const LABELS = JSON.parse(readFileSync(new URL('../../design/labels.json', import.meta.url), 'utf-8')) as ModelLabels;
+
+test('the interface language round-trips through the address and an unknown one is dropped', () => {
+  assert.equal(readHash('#lang=en').lang, 'en');
+  assert.equal(readHash('#lang=fr').lang, null);
+  assert.equal(writeHash(readHash('#view=table&lang=en')), '#view=table&lang=en');
+});
+
+test('every role word comes from design/labels.json and one state has one word', () => {
+  for (const lang of ['de', 'en'] as const) {
+    const w = wordsFor(lang, LABELS);
+    for (const [key, path] of Object.entries(ROLE_PATH) as [RoleKey, string][]) {
+      const entry = LABELS.roles[path] ?? LABELS.pageRoles[path];
+      assert.ok(entry, path);
+      assert.equal(w.role[key].word, entry.word[lang], `${lang} ${key}`);
+      assert.ok(w.role[key].sign, `${lang} ${key} has a sign name`);
+    }
+    // The gap states read the same in the legend, the table and the detail.
+    assert.equal(w.rowState.notChecked, w.role.notChecked.word);
+    assert.equal(w.rowState.noResult, w.role.noResult.word);
+    assert.equal(w.rowState.absenceStated, w.role.absenceStated.word);
+    for (const group of [SURVEY_KEYS, STATUS_KEYS, PRODUCER_KEYS] as RoleKey[][]) {
+      const words = group.map((k) => w.role[k].word);
+      assert.equal(new Set(words).size, words.length, `${lang} words of a group are distinct`);
+    }
+  }
+});
+
+test('the drifted words are gone and the AI role keeps its word', () => {
+  const de = wordsFor('de', LABELS);
+  const all = JSON.stringify(Object.values(de.role)) + JSON.stringify(de.rowState);
+  for (const old of ['angezweifelt', 'laut Quelle keine', 'nicht angesehen', 'LLM-Agent'])
+    assert.ok(!all.includes(old), old);
+  assert.equal(de.role.llmAgent.word, 'KI-erzeugt');
+  assert.equal(wordsFor('en', LABELS).role.llmAgent.word, 'AI-generated');
+});
+
+test('a tooltip is one short line without a code identifier', () => {
+  for (const lang of ['de', 'en'] as const)
+    for (const role of Object.values(wordsFor(lang, LABELS).role)) {
+      if (role.tip === null) continue;
+      assert.ok(role.tip.length <= 150, role.tip);
+      assert.ok(!/\b[a-z][\w-]*:[A-Za-z]/.test(role.tip), role.tip);
+      assert.ok(!role.tip.includes('\n'), role.tip);
+    }
+});
+
+test('numbers follow the language', () => {
+  // Austrian German groups thousands with a narrow space, English with a comma.
+  assert.match(wordsFor('de', LABELS).num(12345), /^12[\u202f\u00a0 .]345$/);
+  assert.equal(wordsFor('en', LABELS).num(12345), '12,345');
 });

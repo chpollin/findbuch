@@ -9,7 +9,7 @@
 //   status        the texture of every solid mark and of the plate under every column: solid confirmed, hatched
 //                 proposal, light hatched with a question mark doubted; rejected rows are not drawn unless the
 //                 reader filters for them, and then as a dashed outline
-//   producer      a glyph above the column: circle person, square rule program, triangle LLM agent
+//   producer      a glyph above the column: outlined circle person, outlined square rule program, violet sparkle LLM
 //
 // Scaling: one mark stands for `step` entries, the smallest power of ten that keeps a column at CAP marks or fewer. A
 // mark of ten entries has ten times the volume of a mark of one, so volume stays proportional to entries, and a

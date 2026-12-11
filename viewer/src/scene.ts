@@ -5,6 +5,9 @@
 // scene stays one draw call. Wireframes, slots and the floor edges are line segments, the producer glyphs one point
 // cloud. The camera is orthographic, so equal heights look equal wherever a column stands. The hatching is laid in
 // screen space, so its density stays the same at every zoom and a hatched mark never closes into a solid one.
+//
+// Every colour is a role of design/tokens.css, read from the computed style of the host: the survey marks, the status
+// textures, the surfaces, the accent, and the violet of content an LLM produced, which only the sparkle glyph carries.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Holder, ProducerKind, Source, Status } from './contract.ts';
@@ -23,33 +26,39 @@ attribute float aStyle;
 attribute float aTex;
 attribute float aFade;
 attribute float aDim;
+attribute float aPrev;
 varying vec2 vUv;
 varying vec3 vNormal;
 varying float vStyle;
 varying float vTex;
 varying float vFade;
 varying float vDim;
+varying float vPrev;
 void main() {
   vUv = uv;
   vStyle = aStyle;
   vTex = aTex;
   vFade = aFade;
   vDim = aDim;
+  vPrev = aPrev;
   vNormal = normal;
   gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
 }`;
 
 const FRAGMENT = `
 uniform vec3 uInk;
+uniform vec3 uHollow;
 uniform vec3 uGround;
 uniform vec3 uMid;
 uniform float uDim;
+uniform float uPrev;
 varying vec2 vUv;
 varying vec3 vNormal;
 varying float vStyle;
 varying float vTex;
 varying float vFade;
 varying float vDim;
+varying float vPrev;
 void main() {
   if (vDim > 1.5) discard;
   vec2 perPx = max(fwidth(vUv), vec2(1e-6));
@@ -58,8 +67,8 @@ void main() {
   float facePx = 1.0 / max(perPx.x, perPx.y);
   vec3 col = uInk;
   if (vStyle > 0.5 && vStyle < 1.5) {
-    // Hollow: an empty box, its faces the ground, its edges ink.
-    col = edge < 1.3 ? uInk : uGround;
+    // Hollow: an empty box, its faces the ground, its edges in the quieter ink of the hollow role.
+    col = edge < 1.3 ? uHollow : uGround;
   } else if (vStyle > 1.5 && vStyle < 2.5) {
     // Dotted cap: three dots a side that shrink upward; one dot where a face is too small for three.
     float n = facePx >= 12.0 ? 3.0 : 1.0;
@@ -83,38 +92,47 @@ void main() {
       col = uInk;
     }
   }
-  gl_FragColor = vec4(mix(col, uGround, vDim * uDim), 1.0);
+  // The filter dims first; a preview dims only what the filter leaves in full (filter dimming always wins).
+  float dim = vDim > 0.5 ? 1.0 : vPrev * uPrev;
+  gl_FragColor = vec4(mix(col, uGround, dim * uDim), 1.0);
 }`;
 
 const GLYPH_VERTEX = `
 attribute float aKind;
 attribute float aDim;
+attribute float aPrev;
 uniform float uSize;
 varying float vKind;
 varying float vDim;
+varying float vPrev;
 void main() {
   vKind = aKind;
   vDim = aDim;
+  vPrev = aPrev;
   gl_PointSize = uSize;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
-// Glyph atlas: six cells, circle, square, triangle, then the same three with a question mark for doubted.
+// Glyph atlas: six cells, circle, square, sparkle, then the same three with a question mark for doubted.
 const GLYPH_FRAGMENT = `
 uniform sampler2D uAtlas;
 uniform vec3 uGround;
 uniform float uDim;
+uniform float uPrev;
 varying float vKind;
 varying float vDim;
+varying float vPrev;
 void main() {
   if (vDim > 1.5) discard;
   vec2 uv = vec2((gl_PointCoord.x + vKind) / 6.0, 1.0 - gl_PointCoord.y);
   vec4 t = texture2D(uAtlas, uv);
   if (t.a < 0.5) discard;
-  gl_FragColor = vec4(mix(t.rgb, uGround, vDim * uDim), 1.0);
+  float dim = vDim > 0.5 ? 1.0 : vPrev * uPrev;
+  gl_FragColor = vec4(mix(t.rgb, uGround, dim * uDim), 1.0);
 }`;
 
-// The tokens are oklch(), which THREE.Color does not parse, so the browser resolves each to sRGB through one pixel.
+// The tokens are oklch(), which THREE.Color does not parse, so the browser resolves each to sRGB through one pixel. The
+// computed value of a custom property has its var() references substituted, so a role resolves to its primitive.
 const probe = document
   .createElement('canvas')
   .getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
@@ -126,39 +144,61 @@ function cssColor(node: Element, name: string): THREE.Color {
   return new THREE.Color(r / 255, g / 255, b / 255);
 }
 
-function glyphAtlas(ink: THREE.Color, ground: THREE.Color): THREE.CanvasTexture {
+interface GlyphColors {
+  ink: THREE.Color;
+  ground: THREE.Color;
+  ai: THREE.Color;
+}
+
+/**
+ * The producer glyphs, drawn from the symbols in index.html on their 16-unit grid: an outlined circle and square in
+ * ink on a ground disc, and the filled sparkle in the violet of content an LLM produced, each with a ground halo so it
+ * reads over the marks behind it. The doubted variant moves the glyph aside for a question mark.
+ */
+function glyphAtlas(c: GlyphColors): THREE.CanvasTexture {
   const cell = 64;
   const canvas = document.createElement('canvas');
   canvas.width = cell * 6;
   canvas.height = cell;
   const g = canvas.getContext('2d') as CanvasRenderingContext2D;
+  const hex = (col: THREE.Color) => `#${col.getHexString()}`;
+  const sparkle = new Path2D(document.querySelector('#m-llmAgent path')?.getAttribute('d') ?? '');
   const draw = (i: number, doubted: boolean) => {
-    const x0 = i * cell;
     const kind = i % 3;
-    const cx = x0 + (doubted ? cell * 0.34 : cell / 2);
-    const cy = cell / 2;
-    const r = cell * (doubted ? 0.24 : 0.32);
-    g.fillStyle = `#${ink.getHexString()}`;
-    g.strokeStyle = `#${ground.getHexString()}`;
-    g.lineWidth = cell * 0.06;
-    g.beginPath();
-    if (kind === 0) g.arc(cx, cy, r, 0, Math.PI * 2);
-    else if (kind === 1) g.rect(cx - r * 0.9, cy - r * 0.9, r * 1.8, r * 1.8);
-    else {
-      g.moveTo(cx, cy - r * 1.05);
-      g.lineTo(cx + r * 1.05, cy + r * 0.8);
-      g.lineTo(cx - r * 1.05, cy + r * 0.8);
-      g.closePath();
+    const scale = (cell / 16) * (doubted ? 0.72 : 0.95);
+    g.save();
+    g.translate(i * cell + (doubted ? cell * 0.34 : cell / 2), cell / 2);
+    g.scale(scale, scale);
+    g.translate(-8, -8);
+    g.lineJoin = 'round';
+    g.strokeStyle = hex(c.ground);
+    g.fillStyle = hex(c.ground);
+    if (kind === 2) {
+      g.lineWidth = 2.2;
+      g.stroke(sparkle);
+      g.fillStyle = hex(c.ai);
+      g.fill(sparkle);
+    } else {
+      const shape = new Path2D();
+      if (kind === 0) shape.arc(8, 8, 5.6, 0, Math.PI * 2);
+      else shape.rect(3, 3, 10, 10);
+      g.lineWidth = 4.5;
+      g.stroke(shape);
+      g.fill(shape);
+      g.strokeStyle = hex(c.ink);
+      g.lineWidth = 1.6;
+      g.stroke(shape);
     }
-    g.stroke();
-    g.fill();
+    g.restore();
     if (doubted) {
-      g.font = `bold ${cell * 0.62}px system-ui, sans-serif`;
+      g.font = `bold ${cell * 0.62}px ${getComputedStyle(document.body).fontFamily}`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.lineWidth = cell * 0.08;
-      g.strokeText('?', x0 + cell * 0.76, cy + cell * 0.02);
-      g.fillText('?', x0 + cell * 0.76, cy + cell * 0.02);
+      g.strokeStyle = hex(c.ground);
+      g.fillStyle = hex(c.ink);
+      g.strokeText('?', i * cell + cell * 0.76, cell / 2 + cell * 0.02);
+      g.fillText('?', i * cell + cell * 0.76, cell / 2 + cell * 0.02);
     }
   };
   for (let i = 0; i < 6; i += 1) draw(i, i >= 3);
@@ -254,6 +294,8 @@ interface Instance {
 
 export interface SceneApi {
   setFilter(filter: SceneFilter): void;
+  /** Brings the columns with these keys forward and dims the rest the filter leaves in full; null ends the preview. */
+  preview(keys: Set<string> | null): void;
   highlight(keys: string[]): void;
   orbit(dTheta: number, dPhi: number): void;
   zoom(factor: number): void;
@@ -277,14 +319,21 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneApi 
   const { holders, sources, columns, onHover, onPick } = options;
   THREE.ColorManagement.enabled = false;
   const colors = {
-    ink: cssColor(host, '--ink'),
-    ground: cssColor(host, '--ground'),
-    mid: cssColor(host, '--mid'),
-    plate: cssColor(host, '--plate'),
-    plateLine: cssColor(host, '--plate-line'),
-    quiet: cssColor(host, '--line-quiet'),
-    accent: cssColor(host, '--accent'),
+    ink: cssColor(host, '--survey-mark'),
+    hollow: cssColor(host, '--survey-hollow'),
+    status: cssColor(host, '--status-mark'),
+    light: cssColor(host, '--status-light'),
+    ground: cssColor(host, '--surface-ground'),
+    plate: cssColor(host, '--surface-plate'),
+    edge: cssColor(host, '--surface-plate-edge'),
+    accent: cssColor(host, '--interaction-accent'),
+    person: cssColor(host, '--producer-person'),
+    ai: cssColor(host, '--producer-llm-agent'),
   };
+  const style = getComputedStyle(host);
+  // How far a dimmed mark fades into the ground, and how long a preview takes to fade, from the component tokens.
+  const dimmedTo = Number.parseFloat(style.getPropertyValue('--figure-dimmed')) || 0.16;
+  const fadeMs = Number.parseFloat(style.getPropertyValue('--motion-fade')) || 120;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -378,15 +427,18 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneApi 
 
   const box = new THREE.BoxGeometry(1, 1, 1);
   const n = Math.max(inst.length, 1);
+  const marksUniforms = {
+    uInk: { value: colors.status },
+    uHollow: { value: colors.hollow },
+    uGround: { value: colors.ground },
+    uMid: { value: colors.light },
+    uDim: { value: 1 - dimmedTo },
+    uPrev: { value: 0 },
+  };
   const marksMesh = new THREE.InstancedMesh(
     box,
     new THREE.ShaderMaterial({
-      uniforms: {
-        uInk: { value: colors.ink },
-        uGround: { value: colors.ground },
-        uMid: { value: colors.mid },
-        uDim: { value: 0.85 },
-      },
+      uniforms: marksUniforms,
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
     }),
@@ -401,6 +453,7 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneApi 
   const texA = attr('aTex');
   const fadeA = attr('aFade');
   const dimA = attr('aDim');
+  const prevA = attr('aPrev');
   const m = new THREE.Matrix4();
   inst.forEach((it, i) => {
     m.makeScale(it.sx, it.sy, it.sz).setPosition(it.x, it.y, it.z);
@@ -440,13 +493,17 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneApi 
   );
   const glyphDim = new THREE.Float32BufferAttribute(new Float32Array(glyphs.length), 1);
   glyphGeo.setAttribute('aDim', glyphDim);
+  const glyphPrev = new THREE.Float32BufferAttribute(new Float32Array(glyphs.length), 1);
+  glyphGeo.setAttribute('aPrev', glyphPrev);
+  const glyphUniforms = {
+    uAtlas: { value: glyphAtlas({ ink: colors.person, ground: colors.ground, ai: colors.ai }) },
+    uGround: { value: colors.ground },
+    uDim: { value: 1 - dimmedTo },
+    uPrev: { value: 0 },
+    uSize: { value: 17 * renderer.getPixelRatio() },
+  };
   const glyphMaterial = new THREE.ShaderMaterial({
-    uniforms: {
-      uAtlas: { value: glyphAtlas(colors.ink, colors.ground) },
-      uGround: { value: colors.ground },
-      uDim: { value: 0.85 },
-      uSize: { value: 17 * renderer.getPixelRatio() },
-    },
+    uniforms: glyphUniforms,
     vertexShader: GLYPH_VERTEX,
     fragmentShader: GLYPH_FRAGMENT,
     depthTest: false,
@@ -456,7 +513,8 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneApi 
   glyphPoints.frustumCulled = false;
   scene.add(glyphPoints);
 
-  // Floor: a filled plate per holder; the group without a holder has no ground, only a dashed edge.
+  // Floor: a quiet tonal plate per holder without a frame; only the group without a holder, which has no floor, shows a
+  // dashed edge, because that boundary carries its meaning (yardstick rule 12).
   const pickPlates: THREE.Mesh[] = [];
   for (const plate of plates) {
     const loose = plate.holder.kind === 'none';
@@ -468,19 +526,18 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneApi 
       fill.rotation.x = -Math.PI / 2;
       fill.position.set(plate.x + plate.w / 2, -0.02, plate.z + plate.d / 2);
       scene.add(fill);
+    } else {
+      const edge: number[] = [];
+      rect(edge, plate.x, plate.z, plate.x + plate.w, plate.z + plate.d, 0);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(edge, 3));
+      const outline = new THREE.LineSegments(
+        geo,
+        new THREE.LineDashedMaterial({ color: colors.edge, dashSize: 0.8, gapSize: 0.6 }),
+      );
+      outline.computeLineDistances();
+      scene.add(outline);
     }
-    const edge: number[] = [];
-    rect(edge, plate.x, plate.z, plate.x + plate.w, plate.z + plate.d, 0);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(edge, 3));
-    const outline = new THREE.LineSegments(
-      geo,
-      loose
-        ? new THREE.LineDashedMaterial({ color: colors.quiet, dashSize: 0.8, gapSize: 0.6 })
-        : new THREE.LineBasicMaterial({ color: colors.plateLine }),
-    );
-    if (loose) outline.computeLineDistances();
-    scene.add(outline);
     const hit = new THREE.Mesh(new THREE.PlaneGeometry(plate.w, plate.d));
     hit.rotation.x = -Math.PI / 2;
     hit.position.set(plate.x + plate.w / 2, 0, plate.z + plate.d / 2);
@@ -581,14 +638,54 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneApi 
     }
   };
 
+  // The preview fades in and out over the motion token; with reduced motion it switches at once.
+  const fade = { from: 0, to: 0, start: 0 };
+  const amountAt = (now: number) => {
+    const t = reduced.matches ? 1 : Math.min(Math.max((now - fade.start) / fadeMs, 0), 1);
+    return fade.from + (fade.to - fade.from) * t;
+  };
+  const dimmedCols = new Set<string>();
+  const hiddenCols = new Set<string>();
+  let previewed: Set<string> | null = null;
+  const level = (col: Column) => (hiddenCols.has(col.key) ? 2 : dimmedCols.has(col.key) ? 1 : 0);
+  const prevFlag = (col: Column) => (previewed !== null && level(col) === 0 && !previewed.has(col.key) ? 1 : 0);
+  const paintLines = (amount: number) => {
+    lineSegs.forEach((s, i) => {
+      const base = s.col.frame ? colors.hollow : colors.ink;
+      const d = level(s.col) === 1 ? 1 : prevFlag(s.col) * amount;
+      const c = base.clone().lerp(colors.ground, d * (1 - dimmedTo));
+      for (let k = 0; k < 2; k += 1) lineCol.set([c.r, c.g, c.b], i * 6 + k * 3);
+    });
+    (lineGeo.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
+  };
+  const writePreview = () => {
+    inst.forEach((it, i) => {
+      prevA.setX(i, prevFlag(it.col));
+    });
+    prevA.needsUpdate = true;
+    glyphs.forEach((g, i) => {
+      glyphPrev.setX(i, prevFlag(g.col));
+    });
+    glyphPrev.needsUpdate = true;
+  };
+
   let raf = 0;
   let interacting = false;
-  const frame = () => {
+  const frame = (now: number) => {
     raf = 0;
     const moved = controls.update();
+    const amount = amountAt(now);
+    const settled = amount === fade.to;
+    marksUniforms.uPrev.value = amount;
+    glyphUniforms.uPrev.value = amount;
+    paintLines(amount);
+    if (settled && fade.to === 0 && previewed) {
+      previewed = null;
+      writePreview();
+    }
     renderer.render(scene, camera);
     placeLabels();
-    if (moved || interacting) request();
+    if (moved || interacting || !settled) request();
   };
   const request = () => {
     if (!raf) raf = requestAnimationFrame(frame);
@@ -669,8 +766,6 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneApi 
   });
   renderer.domElement.addEventListener('pointerleave', () => onHover({ key: null, holder: null }));
 
-  const dimmedCols = new Set<string>();
-  const hiddenCols = new Set<string>();
   const spherical = new THREE.Spherical();
   const offset = new THREE.Vector3();
   return {
@@ -690,20 +785,28 @@ export function createScene(host: HTMLElement, options: SceneOptions): SceneApi 
           else if (off(c.col, plot)) dimmedCols.add(c.col.key);
         }
       }
-      const level = (col: Column) => (hiddenCols.has(col.key) ? 2 : dimmedCols.has(col.key) ? 1 : 0);
       inst.forEach((it, i) => {
         dimA.setX(i, level(it.col));
       });
       dimA.needsUpdate = true;
-      lineSegs.forEach((s, i) => {
-        const c = level(s.col) === 1 ? colors.ink.clone().lerp(colors.ground, 0.85) : colors.ink;
-        for (let k = 0; k < 2; k += 1) lineCol.set([c.r, c.g, c.b], i * 6 + k * 3);
-      });
-      (lineGeo.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
       glyphs.forEach((g, i) => {
         glyphDim.setX(i, level(g.col));
       });
       glyphDim.needsUpdate = true;
+      // A changed filter ends any preview at once, so the new filter state shows without a fade.
+      previewed = null;
+      Object.assign(fade, { from: 0, to: 0, start: 0 });
+      writePreview();
+      request();
+    },
+    preview(keys) {
+      const now = performance.now();
+      if (keys) {
+        previewed = keys;
+        writePreview();
+      }
+      const to = keys ? 1 : 0;
+      if (to !== fade.to) Object.assign(fade, { from: amountAt(now), to, start: now });
       request();
     },
     highlight(keys) {

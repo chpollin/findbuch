@@ -149,6 +149,15 @@ for (const [label, viewport] of [
     check(legend.includes(`status:${k}`), `${label}: legend has status ${k}`);
   for (const k of ['person', 'ruleProgram', 'llmAgent'])
     check(legend.includes(`producer:${k}`), `${label}: legend has producer ${k}`);
+  // The AI sign is the violet sparkle with its word, and its entry leads the origin group.
+  const ki = await page.$eval('#legend button[data-value="llmAgent"]', (b) => ({
+    text: b.textContent,
+    name: b.getAttribute('aria-label'),
+    first: b === b.parentElement?.querySelector('button'),
+    use: b.querySelector('use')?.getAttribute('href'),
+  }));
+  check(ki.text === 'KI' && ki.name === 'KI-erzeugt' && ki.first && ki.use === '#m-llmAgent', `${label}: legend KI`);
+  check((await page.textContent('#legend')).includes('Bezweifelt'), `${label}: the doubted word is the model word`);
   await shot(page, `${label}-landscape`);
 
   // A filter dims and never removes: the doubted filter dims every other drawn row, the table keeps its length.
@@ -167,8 +176,12 @@ for (const [label, viewport] of [
   check((await page.$$('#table tr[data-source]')).length === tableRows, `${label}: the table keeps ${tableRows} rows`);
   check(/status=doubted/.test(await page.evaluate(() => location.hash)), `${label}: the filter enters the address`);
   check(
-    (await page.textContent('#legend button[data-value="doubted"] .count')) === '1 Angabe',
+    (await page.textContent('#legend-count')) === '1 Angabe' && (await page.isVisible('#legend-count')),
     `${label}: the pressed filter counts its rows`,
+  );
+  check(
+    await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    `${label}: the page never grows wider than the screen`,
   );
   await shot(page, `${label}-filter-doubted`);
 
@@ -224,7 +237,42 @@ for (const [label, viewport] of [
     JSON.stringify(muted) === JSON.stringify(want),
     `${label}: the table mutes all but ${want.join(', ') || 'nothing'}, got ${muted.join(', ')}`,
   );
+  // The head of the origin column names the producer most rows share; only rows that differ carry a sign.
+  const head = await page.textContent('#table thead th.origin');
+  check(/^Herkunft:/.test(head ?? ''), `${label}: the table names the origin in its head (${head})`);
+  const produced = projection.sources.flatMap((x) => x.rows).filter((row) => !row.restricted && row.proof.producerKind);
+  const tally = {};
+  for (const row of produced) tally[row.proof.producerKind] = (tally[row.proof.producerKind] ?? 0) + 1;
+  const dominant = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const marked = (await page.$$('#table tbody td.origin .mark')).length;
+  check(
+    marked === produced.filter((row) => row.proof.producerKind !== dominant).length,
+    `${label}: ${marked} rows name an origin that differs from ${dominant}`,
+  );
   await shot(page, `${label}-table`);
+
+  // The language switch rebuilds the page in English, keeps the view and enters the address.
+  await page.click('#lang');
+  await page.waitForFunction(() => document.documentElement.lang === 'en' && document.body.dataset.ready);
+  check(/lang=en/.test(await page.evaluate(() => location.hash)), `${label}: the language enters the address`);
+  check(/view=table/.test(await page.evaluate(() => location.hash)), `${label}: the language switch keeps the view`);
+  check(
+    (await page.textContent('#table thead th.origin'))?.startsWith('Origin:'),
+    `${label}: the table speaks English`,
+  );
+  check((await page.textContent('#lang')) === 'Deutsch', `${label}: the switch offers German`);
+  check((await page.evaluate(() => document.activeElement?.id)) === 'lang', `${label}: focus stays on the switch`);
+  await shot(page, `${label}-table-en`);
+  await load(`${BASE}#lang=en`);
+  check(
+    (await page.textContent('#legend button[data-value="llmAgent"]')) === 'AI' &&
+      (await page.textContent('#legend')).includes('Doubted'),
+    `${label}: the English legend uses the model words`,
+  );
+  await shot(page, `${label}-landscape-en`);
+  await load(`${BASE}#lang=en&source=v-union`);
+  check((await page.textContent('#detail')).includes('Doubted on'), `${label}: the English detail`);
+  await shot(page, `${label}-detail-en`);
 
   // Search dims what does not match and never enters the address.
   await load(BASE);
@@ -268,7 +316,14 @@ for (const [label, viewport] of [
   await shot(page, `${label}-empty`);
   await page.goto(`${BASE}?data=/test/bad.json`);
   await page.waitForSelector('#error:not([hidden])');
-  check((await page.textContent('#error')).includes('Vertrag'), `${label}: another contract version is refused`);
+  check(
+    (await page.textContent('#error')).includes('Fassung des Viewers'),
+    `${label}: another contract version is refused`,
+  );
+  check(
+    !(await page.isVisible('#views')) && !(await page.isVisible('#search')) && !(await page.isVisible('#lang')),
+    `${label}: a refused projection leaves no dead control`,
+  );
   await shot(page, `${label}-error`);
   await page.goto(`${BASE}?cases=/test/two.json`);
   await ready(page);
