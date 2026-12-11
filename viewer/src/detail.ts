@@ -16,7 +16,7 @@ function datingWords(record: RecordItem, ctx: PageContext): string {
     dating.earliest === dating.latest ? (dating.earliest ?? '') : `${dating.earliest ?? '…'}–${dating.latest ?? '…'}`;
   // Words instead of the signs ≈ and [ ], which no legend explains.
   const marks = [
-    dating.precision && dating.precision !== 'exact' ? w.approximate : '',
+    dating.precision === 'approximate' ? w.approximate : dating.precision === 'uncertain' ? w.queried : '',
     dating.inferredBySource ? w.inferred : '',
   ];
   return [span, ...marks].filter(Boolean).join(', ');

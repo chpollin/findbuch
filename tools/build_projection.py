@@ -306,11 +306,12 @@ def _reach_state(taken: int, in_source: int | None) -> str:
     return "nothingTaken" if taken == 0 else "partlyTaken"
 
 
-def _row(p: _Projector, node: Node, withheld: set[str]) -> dict:
+def _row(p: _Projector, node: Node, withheld: set[str], source_withheld: bool) -> dict:
     is_reach = (node, RDF.type, FB.Reach) in p.g
     part = _part(p, node)
     key = p.key(node)
-    restricted = key in withheld
+    # A row of a withheld source is withheld too, since its part label names records of that source.
+    restricted = source_withheld or key in withheld
     if restricted and part is not None:
         part = {"by": part["by"], "label": key}
     row = {
@@ -465,7 +466,7 @@ def build(
         )
         group = held[0] if len(held) == 1 else (SEVERAL if held else NONE)
         restricted = key in withheld
-        rows = [_row(p, node, withheld) for node in rows_of.get(source, [])]
+        rows = [_row(p, node, withheld, restricted) for node in rows_of.get(source, [])]
         # The whole source first, then its parts, each in the order of their keys.
         rows.sort(key=lambda r: (not r["whole"], r["key"]))
         title_text = None if restricted else p.text(source, DCTERMS.title)

@@ -105,6 +105,7 @@ export interface Words {
   deepest: (level: string) => string;
   records: (n: string) => string;
   approximate: string;
+  queried: string;
   inferred: string;
   undated: string;
   restricted: string;
@@ -221,6 +222,8 @@ export function wordsFor(lang: Lang, labels: ModelLabels): Words {
     deepest: (level) => L(`erfasst bis zur Ebene ${level}`, `described down to the level ${level}`),
     records: (n) => L(`Nachweise der Quelle, ${n}`, `Records of the source, ${n}`),
     approximate: L('ungefähr', 'approximate'),
+    // The short label the model gives the precision uncertain, questioned by the source.
+    queried: L('fraglich', 'queried'),
     inferred: L('erschlossen', 'inferred'),
     undated: L('undatiert', 'undated'),
     restricted: L('gesperrt, nur die Kennung ist freigegeben', 'restricted, only the key is released'),

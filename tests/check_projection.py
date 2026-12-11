@@ -193,6 +193,15 @@ def check_variations(projection: dict) -> None:
         all(r["source"] != "catalogue" for r in withheld["records"]),
         "a withheld source kept its records",
     )
+    check(
+        all(
+            r["restricted"]
+            and r["query"] is None
+            and (r["part"] is None or r["part"]["label"] == r["key"])
+            for r in source["rows"]
+        ),
+        "a row of a withheld source kept the words that name its records",
+    )
     gap = next(
         r for s in withheld["sources"] for r in s["rows"] if r["key"] == "empty-search"
     )
