@@ -33,6 +33,11 @@
   </header>
 
   <main id="main">
+    <section id="import" hidden aria-labelledby="import-title">
+      <h2 id="import-title">Findbuch öffnen</h2>
+      <p id="import-note">Wählen Sie eine lokale Findbuch-Projektion im JSON-Format. Die Datei bleibt in diesem Browser.</p>
+      <input id="projection" type="file" accept=".json,application/json" aria-labelledby="import-title" aria-describedby="import-note">
+    </section>
     <p id="error" class="error" role="alert" hidden></p>
     <noscript><p class="error">Ohne JavaScript bleibt diese Seite leer. Without JavaScript this page stays empty.</p></noscript>
     <!-- The reading order is fixed: the sentence with the work bar, the work list, the matrix of not-knowing and the
@@ -44,6 +49,10 @@
       <div class="multiples" id="multiples" hidden></div>
     </section>
     <section class="list" id="list-section">
+      <div id="find-parts" hidden>
+        <input type="search" id="part-query" autocomplete="off" aria-controls="list">
+        <span id="part-total" role="status"></span>
+      </div>
       <table class="worklist" id="list"></table>
     </section>
     <section class="nk-section" id="nk-section" aria-labelledby="nk-heading">

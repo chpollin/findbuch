@@ -30,10 +30,21 @@ export function partDetail(p: Part, ctx: PageContext): HTMLElement {
   // Kind first, then the holders, so that a kind never reads as one more holder.
   const holders = (src.holders.length ? src.holders : [src.holder]).map(ctx.holderLabel).join(', ');
   const kinds = src.kinds.join(', ');
+  const longList = src.holders.length > 4;
+  const holderText = longList ? w.num(src.holders.length) + (w.lang === 'de' ? ' Verwahrern' : ' holders') : holders;
   const where = el(
     'p',
     { class: 'where' },
-    el('span', { lang, text: kinds ? `${cap(kinds)} ${w.heldAt} ${holders}` : holders }),
+    el('span', {
+      lang,
+      text: kinds
+        ? ctx.holders.get(src.holder)?.kind === 'none'
+          ? cap(kinds)
+          : `${cap(kinds)} ${w.heldAt} ${holderText}`
+        : longList
+          ? ctx.holderLabel(src.holder)
+          : holders,
+    }),
   );
   if (src.address) where.append(' ', el('a', { href: src.address, text: w.sourceLink }));
 
@@ -47,7 +58,12 @@ export function partDetail(p: Part, ctx: PageContext): HTMLElement {
       icon(proof.producerKind),
       el('span', {
         translate: 'no',
-        text: [producer?.label ?? producerWord(proof.producerKind, w), producer?.version].filter(Boolean).join(' '),
+        text: [
+          producer?.label ?? producerWord(proof.producerKind, w),
+          producer?.version?.startsWith('sha256:') ? null : producer?.version,
+        ]
+          .filter(Boolean)
+          .join(' '),
       }),
     );
   }
@@ -57,6 +73,26 @@ export function partDetail(p: Part, ctx: PageContext): HTMLElement {
   if (notes) made.append(made.childNodes.length ? `, ${notes}` : notes);
 
   const box = el('div', { class: 'detail' }, where, made.childNodes.length ? made : null);
+  if (producer?.version?.startsWith('sha256:')) {
+    box.append(
+      el(
+        'details',
+        {},
+        el('summary', { text: w.lang === 'de' ? 'Prüfsumme des Regelprogramms' : 'Producer checksum' }),
+        el('code', { text: producer.version }),
+      ),
+    );
+  }
+  if (longList) {
+    box.append(
+      el(
+        'details',
+        {},
+        el('summary', { text: w.lang === 'de' ? 'Alle Verwahrer der Quelle' : 'All holders of this source' }),
+        el('p', { text: holders }),
+      ),
+    );
+  }
   const records = ctx.recordsOf.get(src.key) ?? [];
   if (records.length) {
     const list = el('ul', { class: 'records' });
@@ -88,7 +124,20 @@ export function partDetail(p: Part, ctx: PageContext): HTMLElement {
         ),
       );
     }
-    box.append(el('p', { class: 'records-head', text: w.records(w.num(records.length)) }), list);
+    const heading = w.records(w.num(records.length));
+    if (records.length > 10) {
+      const scope = w.lang === 'de' ? 'Nachweise der gesamten Quelle' : 'Records of the entire source';
+      box.append(
+        el(
+          'details',
+          {},
+          el('summary', { class: 'records-head', text: scope + ' (' + w.num(records.length) + ')' }),
+          list,
+        ),
+      );
+    } else {
+      box.append(el('p', { class: 'records-head', text: heading }), list);
+    }
   }
   return box;
 }

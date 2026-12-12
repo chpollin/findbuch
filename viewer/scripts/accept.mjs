@@ -1,31 +1,35 @@
-// Acceptance of the built work page against its projection. Serves dist/ on the loopback interface, opens it in a
-// headless browser and compares what the page shows with what the projection says, computed here from the JSON alone
-// and not through the viewer's own modules, so that a fault shared by both cannot hide. It runs on Musterland and on
-// the invented stress case of the design book, which is served here and never copied into dist/.
-//
-// Usage: npm run build && node scripts/accept.mjs [--shots <dir>]
-// Exit code 0 only when every check passed. With --shots it writes screenshots of the states the web house rules ask
-// for at 1280 x 800 and 360 x 740. PLAYWRIGHT_CHANNEL=chromium uses the bundled browser instead of installed Chrome.
+// Test synthetic data only in the isolated test build. The regular page must refuse it.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { build } from 'vite';
 
 const HERE = fileURLToPath(import.meta.url);
-const ROOT = resolve(HERE, '../../dist');
-const STRESS = resolve(HERE, '../../../design-book/figures/d-arbeitsseite/stress.json');
-const shotsAt = process.argv.indexOf('--shots');
-const SHOTS = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
+const dist = resolve(process.env.FINDBUCH_DIST ?? resolve(HERE, '../../dist'));
+const entries = await readdir(join(dist, 'cases'));
+if (
+  entries.join() !== 'index.json' ||
+  JSON.parse(await readFile(join(dist, 'cases/index.json'), 'utf8')).cases.length
+) {
+  throw Error('The regular build must have an empty catalogue.');
+}
+const ROOT = await mkdtemp(join(tmpdir(), 'findbuch-test-'));
+await build({ mode: 'test', build: { outDir: ROOT, emptyOutDir: false } });
+const STRESS = join(await mkdtemp(join(tmpdir(), 'findbuch-input-')), 'stress.json');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 
-const musterland = JSON.parse(await readFile(join(ROOT, 'cases/musterland.json'), 'utf-8'));
+const musterland = JSON.parse(await readFile(resolve(HERE, '../../../tests/fixtures/musterland.json'), 'utf-8'));
 // The stress case is not versioned; its generator is, and it writes the same file from a fixed seed.
-if (!existsSync(STRESS)) execFileSync(process.execPath, [resolve(STRESS, '../make_stress.cjs')], { stdio: 'inherit' });
+execFileSync(process.execPath, [resolve(HERE, '../../../tests/fixtures/make_stress.cjs'), STRESS], {
+  stdio: 'inherit',
+});
 const stress = JSON.parse(await readFile(STRESS, 'utf-8'));
-const index = JSON.parse(await readFile(join(ROOT, 'cases/index.json'), 'utf-8'));
+const index = { cases: [{ key: musterland.case.key, title: musterland.case.title, file: 'fixture.json' }] };
 const emptyCase = {
   ...musterland,
   case: { ...musterland.case, key: 'empty', title: 'Leerer Fall' },
@@ -38,6 +42,8 @@ const emptyCase = {
 const secondCase = { ...musterland, case: { ...musterland.case, key: 'second', title: 'Zweiter Fall' } };
 // Test files exist only in this server, never in dist/.
 const VIRTUAL = {
+  '/cases/index.json': index,
+  '/cases/fixture.json': musterland,
   '/test/stress.json': stress,
   '/test/empty.json': emptyCase,
   '/test/second.json': secondCase,
@@ -47,6 +53,13 @@ const VIRTUAL = {
 
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (path.startsWith('/regular/')) {
+    const file = resolve(dist, path.slice(9) || 'index.html');
+    if (!file.startsWith(dist + (process.platform === 'win32' ? '\\' : '/')) || !existsSync(file))
+      return res.writeHead(404).end();
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] }).end(await readFile(file));
+    return;
+  }
   if (VIRTUAL[path]) {
     res.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(VIRTUAL[path]));
     return;
@@ -114,13 +127,6 @@ const browser = await chromium.launch({
 });
 const WIDE = { width: 1280, height: 800 };
 const NARROW = { width: 360, height: 740 };
-async function shot(page, name) {
-  if (!SHOTS) return;
-  await page.waitForTimeout(100);
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-}
-if (SHOTS) await mkdir(SHOTS, { recursive: true });
-
 async function open(url, viewport, { expectErrors = false } = {}) {
   const page = await browser.newPage({ viewport });
   const errors = [];
@@ -240,20 +246,35 @@ async function workPage(name, url, data) {
         }
       }
       check(await noSideways(page), `${label}: sideways scroll`);
-      if (lang === 'de') await shot(page, `${name}-${vpName}`);
-      else await shot(page, `${name}-${vpName}-en`);
-      if (SHOTS) {
-        await page.locator('#parties').scrollIntoViewIfNeeded();
-        await page.evaluate(() => document.getElementById('parties').scrollIntoView());
-        await shot(page, `${name}-${vpName}-parties${lang === 'de' ? '' : '-en'}`);
-      }
       await page.done(label);
     }
   }
 }
 
+for (const vp of [WIDE, NARROW]) {
+  const page = await open('regular/', vp);
+  check(await page.locator('#projection').isVisible(), 'empty build must offer local import');
+  await page.locator('#projection').setInputFiles(resolve(HERE, '../../../tests/fixtures/musterland.json'));
+  await page.locator('#error').waitFor();
+  check(!(await page.locator('#work').isVisible()), 'invented projection reached regular page');
+  await page.done('regular');
+}
 await workPage('musterland', '', musterland);
 await workPage('stress', '?data=/test/stress.json', stress);
+{
+  const page = await open('?data=/test/stress.json', WIDE);
+  const field = page.locator('#part-query');
+  const label = await page.locator('#list tr.part .t').first().innerText();
+  await field.fill(label.trim().slice(0, 3));
+  check((await page.locator('#list tr.part:visible').count()) > 0, 'matching part');
+  check(
+    await page.locator('#nk-section, #parties').evaluateAll((nodes) => nodes.every((n) => n.hidden)),
+    'source scope hidden during search',
+  );
+  await field.fill('');
+  check(await page.locator('#nk-section').isVisible(), 'restore source scope');
+  await page.done('part search');
+}
 
 // Musterland answers the four task questions in words the reader sees.
 {
@@ -321,7 +342,6 @@ for (const vp of [WIDE, NARROW]) {
   check((await page.locator('#list tr.part').count()) === e.total, 'filter status: rows removed');
   check((await dimmedRows(page)) === e.total - e.byStatus.doubted, 'filter status: wrong rows dimmed');
   check(page.url().includes('status=doubted'), 'filter status: address lacks status');
-  await shot(page, 'musterland-wide-filter');
   await page.keyboard.press('Escape');
   check((await dimmedRows(page)) === 0, 'filter status: Escape does not clear');
 
@@ -391,7 +411,6 @@ for (const vp of [WIDE, NARROW]) {
     }, k),
     'detail: not directly below its row',
   );
-  await shot(page, 'musterland-wide-detail');
   await page.keyboard.press('Escape');
   check(!(await detail.isVisible().catch(() => false)), 'detail: Escape does not close');
   check(
@@ -412,7 +431,6 @@ for (const vp of [WIDE, NARROW]) {
   check(box && box.y >= 0 && box.y + box.height <= NARROW.height, 'narrow detail: the row leaves the view');
   check(await page.locator(`#detail-${k}`).isVisible(), 'narrow detail: detail not shown');
   check(await noSideways(page), 'narrow detail: sideways scroll');
-  await shot(page, 'musterland-narrow-detail');
   await page.done('narrow detail');
 }
 
@@ -447,20 +465,17 @@ for (const [vpName, vp] of [
   check((await empty.evaluate(() => document.body.dataset.ready)) === 'empty', `empty ${vpName}: state`);
   check((await empty.locator('#lead').innerText()).length > 0, `empty ${vpName}: no sentence`);
   check((await empty.locator('#list tr').count()) === 0, `empty ${vpName}: list rows`);
-  await shot(empty, `empty-${vpName}`);
   await empty.done(`empty ${vpName}`);
 
   const bad = await open('?data=/test/bad.json', vp, { expectErrors: true });
   check((await bad.evaluate(() => document.body.dataset.ready)) === 'error', `contract ${vpName}: state`);
   check(await bad.locator('#error').isVisible(), `contract ${vpName}: no message`);
   check(!(await bad.locator('#work').isVisible()), `contract ${vpName}: work page still shown`);
-  await shot(bad, `error-contract-${vpName}`);
   await bad.done(`contract ${vpName}`);
 
   const missing = await open('?data=/test/missing.json', vp, { expectErrors: true });
   check((await missing.evaluate(() => document.body.dataset.ready)) === 'error', `missing ${vpName}: state`);
   check(await missing.locator('#error').isVisible(), `missing ${vpName}: no message`);
-  await shot(missing, `error-missing-${vpName}`);
   await missing.done(`missing ${vpName}`);
 }
 

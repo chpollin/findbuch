@@ -50,8 +50,8 @@ The build fails fast at its trust boundaries: an unreadable graph, a missing sta
 projection the schema rejects stops it with a message, and nothing is written.
 
 Usage:
-    python -X utf8 tools/build_projection.py build/graph.ttl --case musterland --title "Musterland" \
-        --language de --out viewer/public/cases/musterland.json
+    python -X utf8 tools/build_projection.py build/graph.ttl --case "$CASE" --title "$TITLE" \
+        --language de --out "$OUTPUT"
 Options: --invented marks invented data, --release local|public (default local), --count-unit names the unit the
 case counts in (local name of a findbuch: unit, default records), --built fixes the build time (UTC, written with Z)
 for a reproducible file, --withhold names a file with one key per line. The exit code is 0 only if the projection

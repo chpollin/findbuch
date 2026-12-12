@@ -13,6 +13,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (v === null || v === undefined) continue;
+    if (k === 'href' && !/^https?:\/\//i.test(v)) continue;
     if (k === 'class') node.className = v;
     else if (k === 'text') node.textContent = v;
     else node.setAttribute(k, v);

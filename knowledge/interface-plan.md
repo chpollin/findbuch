@@ -290,11 +290,11 @@ The regime is Vite with TypeScript. Three thresholds of the house rules hold. Se
 - A build step in the case writes a projection JSON from the graph. It holds every aggregate per level and per proof state, so that the page counts nothing. A JSON Schema in the template defines the projection and is checked by the build and by the viewer at load.
 - An acceptance script compares the rendered instance buffers and SVG marks with the projection, as the regional view already does for its scene.
 - Search fields are normalised at build time with diacritics stripped and umlauts folded, and the page matches substrings.
-- The local and public projections follow grant files with positive selection, from which the case derives the keys the build withholds, as [release](procedure/release.md) describes. A public build of the archive and letters case runs on the invented fixture only.
+- A case derives the keys to withhold from its grant files as [release](procedure/release.md) describes. The template ships with an empty catalogue. Private registers and invented cases stay outside public builds.
 
 ## First worked slice
 
-The first slice is the landscape with its table and detail panel on the invented fixture of the archive and letters case, extended so that every kind of not-knowing and every status occurs. The fixture holds no content of the private register, only its structure. The museums case follows as soon as its survey has written holdings for a bounded set of institutions, which is the factual dependency of every view on that case. The pattern to confirm on the slice is the mark language of the encoding tables.
+The first tests used an invented fixture to cover every status. The working interface now requires an authorised real projection or opens with a file chooser. The museums projection can test source scope and search locally.
 
 ## Evaluation
 
@@ -310,7 +310,7 @@ The researcher decided four of the five questions of this plan on 10 December 20
 
 1. A provenance event and a gap in the history of a thing come in a later model version. Until then, the thing track draws only holder statements.
 2. The viewer uses Vite with TypeScript, and the regional Depot view moves into it as the landscape. The first slice stands in `viewer/`, its data in the [viewer contract](viewer-contract.md) and its marks in the [design document](design.md).
-3. Still open: should the talk show the museums case or the invented fixture of the archive and letters case? Recommendation the museums case, because it is open data from the audience's own institutions, provided its survey has holdings by then, and the fixture otherwise.
+3. A presentation requires a real case cleared for that use. The museums case remains a candidate. If no case is cleared, show the import workflow without data.
 4. The space-time cube stays out of the first release.
 5. Bridges of persons and places wait until local nodes across cases are modelled.
 

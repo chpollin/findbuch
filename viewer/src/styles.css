@@ -6,6 +6,52 @@
    content an LLM produced alone. Lines appear only where they carry meaning or separate a control (yardstick rule
    12): the head rules of the work list and the matrix, and the marks. */
 
+#import {
+  max-width: 42rem;
+  margin: var(--gap-section) auto;
+  padding: var(--p-space-16);
+}
+#import input {
+  max-width: 100%;
+  margin-top: var(--p-space-16);
+}
+#import input::file-selector-button {
+  background: var(--interaction-accent);
+  color: var(--surface-ground);
+  border: none;
+  padding: var(--p-space-12) var(--p-space-16);
+  cursor: pointer;
+}
+
+#nk-section[hidden],
+#parties[hidden],
+#list tr[hidden] {
+  display: none;
+}
+#list .t {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#find-parts:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-12);
+  flex-wrap: wrap;
+  margin-block: var(--p-space-16);
+}
+#part-query {
+  width: min(100%, 32rem);
+  min-width: 0;
+  padding: var(--p-space-12);
+  border: 1px solid var(--text-muted);
+  background: var(--surface-ground);
+  border-radius: var(--p-space-4);
+}
+#part-total {
+  font-size: var(--type-small);
+  color: var(--text-muted);
+}
+
 @layer reset {
   *,
   *::before,
@@ -516,6 +562,8 @@
   }
   .detail {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
     gap: var(--p-space-4);
     font-size: var(--type-small);
     color: var(--ink);
@@ -524,6 +572,10 @@
   }
   .detail .made .sign {
     margin-inline: var(--p-space-2);
+  }
+  .detail summary {
+    cursor: pointer;
+    padding-block: 0.45rem;
   }
   .records-head {
     margin-block-start: var(--p-space-4);

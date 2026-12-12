@@ -25,10 +25,10 @@ import {
 import { readHash, writeHash } from '../src/state.ts';
 
 const data = JSON.parse(
-  readFileSync(new URL('../public/cases/musterland.json', import.meta.url), 'utf-8'),
+  readFileSync(new URL('../../tests/fixtures/musterland.json', import.meta.url), 'utf-8'),
 ) as Projection;
 const questions = JSON.parse(
-  readFileSync(new URL('../../design-book/figures/questions.json', import.meta.url), 'utf-8'),
+  readFileSync(new URL('../../tests/fixtures/questions.json', import.meta.url), 'utf-8'),
 ) as {
   parts: number;
   questions: {

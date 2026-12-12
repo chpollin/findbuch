@@ -20,7 +20,7 @@ This document records how the viewer in `viewer/` is built, which budgets its vi
 
 ## Regime and structure
 
-The viewer uses Vite with TypeScript, as the researcher decided on 10 December 2026. It has no runtime dependency, and the page loads no script, font or style from another host. It reads prebuilt projection JSON from `viewer/public/cases/` and computes no relation, status or holder.
+The Vite and TypeScript viewer reads a user-selected JSON projection or a case catalogue. The default catalogue is empty. The page loads no remote scripts, fonts or styles.
 
 - `src/contract.ts` holds the types of the projection and a check of its contract version and keys at load.
 - `src/marks.ts` turns the rows of a projection into source parts and holds their order, breakdown, filters and the decade axis as pure functions.
@@ -40,7 +40,7 @@ The researcher accepted the work page D of the design book on 11 December 2026 a
 
 The page has a fixed reading order:
 
-1. A head sentence that names the open source parts and breaks them down, in Musterland „15 von 18 Quellenteilen offen: 14 ungeprüft, 1 bezweifelt“.
+1. A sentence summarises the open parts. When a large list has one status, the heading and a single mark replace repeated identical cells.
 2. A work bar with one cell per source part, ordered doubted, proposal, confirmed, confirmed by rule and rejected. It is legend and filter at once. From 100 source parts it becomes one small bar per holder, sorted by open parts, and only there the holder takes position.
 3. A work list with one row per source part, sorted by status, with columns for source and part, holder, producer, judgement and completeness.
 4. A matrix of sources against the kinds of not-knowing.
@@ -57,7 +57,7 @@ Its marks follow these rules.
 - Completeness is a dot at the entries taken and a back wall at the size of the source on one axis in decade steps, labelled once, with a labelled place for zero and the number beside it. An unknown size ends in a break line and keeps its full row. The head of the column keys dot, wall and break once. The page draws no area and no percent bar.
 - The kinds of not-knowing are grouped by who speaks: „unsere Erhebung“ over not counted, not checked and no result, „laut Quelle“ over stated absence. The page writes „laut Quelle: fehlt“, and a search without result quotes its query. The short label Fehlanzeige stays in the model and in tooltips.
 - At 360 px legend, bar and key wrap and never scroll sideways, and the small multiples show the four holders with the most open parts as one line each with their doubted cells, followed by one sentence for the rest. A row stacks into three lines, and its last line reads „erzeugt von Mensch, bestätigt von …“, so that producer and judgement stand as two parallel verbs and no word reads as a name. The scale of the axis is hidden there, since the row states its counts in words.
-- A case of invented data says so beside the language switch.
+- Regular views refuse invented data. Synthetic inputs are confined to tests.
 
 The list of parties follows the same marks, as the researcher decided on 11 December 2026.
 
@@ -74,7 +74,7 @@ The mark language of the 3D landscape, which the viewer showed until 11 December
 
 ## Views and states
 
-- The header holds the case title, the note on invented data, a case select when the index lists at least two cases, and the language switch.
+- The header holds the case title, a selector for multiple cases and the language switch.
 - The work bar and its keys filter by status, the producer signs beside pencil and ink filter by producer kind, the holder select filters by holder, and an item of the matrix filters by source and kind of not-knowing. Every filter dims and never removes, a live region states how many parts are highlighted, and Escape clears all filters. A cell of the bar filters by its status, in the small multiples by its status and holder.
 - The bar is one tab stop whose cells move with the arrow keys, Home and End. Hovering or focusing a cell lights its row and its matrix item, and the other way round.
 - The work list has five columns, source and part, holder, producer, judgement and completeness, under group rows per status. Its rows are in the tab order. Enter, Space or a click opens the detail of a part as a row directly below it, and Escape on the row or in the detail closes it and returns the focus to the row. The row stays in view on every screen.
@@ -84,7 +84,7 @@ The mark language of the 3D landscape, which the viewer showed until 11 December
 - An empty case shows its header and one sentence. A projection that cannot be loaded or follows another contract version shows one sentence in the language of the page, writes the problems to the console and hides the controls.
 - Each party is one tab stop. The arrow keys move left and right along its identity and its source cells, up and down to the party before or after, and Home and End to its ends. A focused cell shows its tooltip.
 - The address fragment holds case, holder, state, status, producer, source, the open part and the interface language. The keys of the regional Depot view still resolve, and the page writes the new keys back. The key of the former view switch is read and dropped.
-- A projection on the same host opens through `?data=` and an index through `?cases=` on a local development host only, as the README describes. The stress case of the design book opens that way and never enters `viewer/public/cases/`.
+- Loopback hosts support same-origin `?data=` and `?cases=`. The [viewer instructions](../viewer/README.md) describe local import and isolated test builds.
 
 ## Budgets
 

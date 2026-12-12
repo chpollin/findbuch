@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // The viewer of a Findbuch case, a work page in a fixed reading order: the sentence with the work bar, the work list,
 // the matrix of not-knowing and the parties per source (knowledge/design.md, Work page). It loads the list of cases and one
 // prebuilt projection, keeps the shared state in the address fragment, and draws the page from it. Every relation,
@@ -27,7 +28,7 @@ const TIP_DELAY = 350;
 const SECTIONS = ['work', 'list-section', 'nk-section', 'parties'];
 
 // Another index or projection only on the local machine and from the same origin, so that the owner can open the
-// projection of a private build or a stress case locally while the address of a published copy can never point the
+// projection of a private build locally while the address of a published copy can never point the
 // page at other data.
 function localOverride(name: string): string | null {
   const asked = new URLSearchParams(location.search).get(name);
@@ -37,7 +38,8 @@ function localOverride(name: string): string | null {
 }
 
 async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetch(url);
+  if (new URL(url, location.href).origin !== location.origin) throw new Error('Origin');
+  const response = await fetch(url, { mode: 'same-origin', redirect: 'error' });
   if (!response.ok) throw new Error(`${response.status}`);
   return response.json();
 }
@@ -116,14 +118,27 @@ function wireTips(): void {
 
 let current: { dispose: () => void } | null = null;
 
+let imported: unknown;
+
+function showImport(lang: Lang) {
+  document.documentElement.lang = lang;
+  for (const id of [...SECTIONS, 'switches']) $(id).hidden = true;
+  $('import').hidden = false;
+  if (lang === 'en') {
+    $('import-title').textContent = 'Open a finding aid';
+    $('import-note').textContent = 'Choose a local Findbuch projection in JSON format. The file stays in this browser.';
+  }
+  document.body.dataset.ready = 'import';
+}
+
 async function open(cases: CaseEntry[], state: ViewState): Promise<void> {
   const entry = cases.find((c) => c.key === state.case) ?? cases[0];
   const fallback: Lang = state.lang ?? 'de';
   if (!entry) {
-    showError(wordsFor(fallback, LABELS).loadError('no case'), fallback);
+    showImport(fallback);
     return;
   }
-  const data = await fetchJson(new URL(entry.file, new URL('cases/', location.href)).href);
+  const data = entry.file ? await fetchJson(new URL(entry.file, new URL('cases/', location.href)).href) : imported;
   current?.dispose();
   current = null;
   const problems = contractProblems(data);
@@ -134,7 +149,23 @@ async function open(cases: CaseEntry[], state: ViewState): Promise<void> {
     showError(wordsFor(lang, LABELS).contractError, lang);
     return;
   }
-  current = start(data as Projection, cases, entry.key, state);
+  const projection = data as Projection;
+  if (import.meta.env.MODE !== 'test' && projection.case.invented !== false) {
+    showImport(fallback);
+    showError(
+      fallback === 'de'
+        ? 'Bitte eine Projektion mit echten Bestandsdaten auswählen.'
+        : 'Select a projection with real records.',
+      fallback,
+    );
+    return;
+  }
+  if (entry.file && projection.release !== 'public' && !LOCAL.has(location.hostname)) {
+    showError(wordsFor(fallback, LABELS).contractError, fallback);
+    return;
+  }
+  current = start(projection, cases, entry.key, state);
+  $('import').hidden = true;
 }
 
 function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: ViewState) {
@@ -183,12 +214,51 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
 
   const list = $<HTMLTableElement>('list');
   const live = $('live');
+  const query = $<HTMLInputElement>('part-query');
+  const prompt = lang === 'de' ? 'Quelle oder Quellenteil suchen' : 'Find a source or part';
+  query.value = '';
+  query.setAttribute('aria-label', prompt);
+  query.placeholder = prompt;
+  $('find-parts').hidden = !ctx.multiples;
+  const titles = new Map(ctx.parts.map((p) => [p.k, ctx.partTitle(p).toLocaleLowerCase(lang)]));
+  function searchList() {
+    if (!ctx.multiples) return;
+    const term = query.value.trim().toLocaleLowerCase(lang);
+    const statuses = new Set<string>();
+
+    let count = 0;
+    for (const row of list.querySelectorAll<HTMLTableRowElement>('tr.part, tr.detail-row')) {
+      const k = row.dataset.k ?? row.dataset.detail ?? '';
+      row.hidden = !!term && !titles.get(k)?.includes(term);
+      if (!row.hidden && row.dataset.k) {
+        count++;
+        statuses.add(ctx.byK.get(k)?.status ?? '');
+      }
+    }
+    for (const heading of list.querySelectorAll<HTMLTableRowElement>('tr.status-row')) {
+      heading.hidden = !statuses.has(heading.dataset.status ?? '');
+    }
+    // Source-wide gaps and parties cannot be assigned to a matching part.
+    for (const id of ['nk-section', 'parties']) $(id).hidden = empty || !!term;
+    $('part-total').textContent =
+      w.num(count) +
+      (lang === 'de'
+        ? count === 1
+          ? ' Quellenteil'
+          : ' Quellenteile'
+        : count === 1
+          ? ' source part'
+          : ' source parts');
+  }
+  listen(query, 'input', searchList);
 
   function render() {
     // A dense case keeps the short form of the uncounted extent in the narrow stacked rows.
     document.body.classList.toggle('dense', ctx.multiples);
     renderHead(ctx, $('lead'), $('bar'), $('samples'), state.holder);
     renderMultiples(ctx, $('multiples'));
+    // Identical marks add no distinctions. Keep the existing status and holder filters.
+    if (ctx.multiples && new Set(ctx.parts.map((p) => p.status)).size === 1) $('multiples').hidden = true;
     renderList(ctx, list, state.part);
     renderMatrix(ctx, $<HTMLTableElement>('matrix'));
     renderParties(ctx, $('parties-list'));
@@ -198,6 +268,7 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
 
   // Filters dim and never remove. A status, a holder, a producer, a survey state and a source can be active at once.
   function applyFilter() {
+    searchList();
     const active = filterActive(state);
     const hit = (p: Part | undefined) => !active || (p !== undefined && matches(p, state));
     for (const node of document.querySelectorAll<HTMLElement>(
@@ -227,6 +298,7 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   }
 
   const clearFilter = () => {
+    query.value = '';
     state.status = null;
     state.holder = null;
     state.producer = null;
@@ -236,7 +308,9 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   };
 
   const firstMatchIntoView = () => {
-    const first = [...list.querySelectorAll<HTMLElement>('tr.part')].find((tr) => !tr.classList.contains('is-dim'));
+    const first = [...list.querySelectorAll<HTMLElement>('tr.part')].find(
+      (tr) => !tr.hidden && !tr.classList.contains('is-dim'),
+    );
     first?.scrollIntoView({ block: 'nearest', behavior: REDUCED.matches ? 'auto' : 'smooth' });
   };
 
@@ -431,6 +505,24 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     },
   };
 }
+
+const input = $<HTMLInputElement>('projection');
+input.onchange = async () => {
+  const file = input.files?.[0];
+  if (!file) return;
+  const state = readHash(location.hash);
+  const lang = state.lang ?? 'de';
+  input.disabled = true;
+  try {
+    imported = JSON.parse(await file.text());
+    await open([{ key: 'local', title: '', file: '' }], state);
+  } catch {
+    showError(wordsFor(lang, LABELS).contractError, lang);
+  } finally {
+    input.value = '';
+    input.disabled = false;
+  }
+};
 
 wireTips();
 loadCases()

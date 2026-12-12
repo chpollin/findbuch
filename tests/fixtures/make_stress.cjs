@@ -7,7 +7,7 @@
 //
 // Usage: node make_stress.cjs   (deterministic, the seed is fixed)
 const fs = require('node:fs');
-const path = require('node:path');
+
 
 // Mulberry32: a small seeded generator, so that the file is the same on every run.
 let seed = 20261211;
@@ -232,7 +232,7 @@ const out = {
   links: [],
   parties: partyList,
 };
-fs.writeFileSync(path.join(__dirname, 'stress.json'), `${JSON.stringify(out, null, 1)}\n`);
+fs.writeFileSync(process.argv[2], `${JSON.stringify(out, null, 1)}\n`);
 const unknown = sources.filter((s) => s.rows.some((r) => r.kind === 'reach' && r.inSource === null) || s.rows.every((r) => r.kind === 'gap')).length;
 console.log(
   `stress.json: ${out.holders.length} holders, ${sources.length} sources, ${unknown} of unknown size, ${partyList.length} parties`,

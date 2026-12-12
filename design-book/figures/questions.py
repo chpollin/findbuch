@@ -7,7 +7,7 @@ reach or a gap), which the design book calls a source part. The fourth question 
 party and source, and reads the parties of contract findbuch-viewer/0.2.
 
 Usage: python -X utf8 design-book/figures/questions.py [projection.json] [out.json]. Defaults are the Musterland
-fixture and questions.json beside this script. The exit code is 1 when the projection lacks a field a question
+fixture and questions.json beside the fixture. The exit code is 1 when the projection lacks a field a question
 needs, so that a contract change cannot silently empty an answer.
 """
 
@@ -18,8 +18,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-DEFAULT_IN = ROOT / "viewer" / "public" / "cases" / "musterland.json"
-DEFAULT_OUT = HERE / "questions.json"
+DEFAULT_IN = ROOT / "tests" / "fixtures" / "musterland.json"
+DEFAULT_OUT = DEFAULT_IN.with_name("questions.json")
 
 # A proposal awaits a decision, and a doubted item was questioned without settling the question, so both are open.
 OPEN = ("doubted", "proposal")

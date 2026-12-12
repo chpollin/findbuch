@@ -48,7 +48,7 @@ FILES = [
     ROOT / "tests" / "fixtures" / "viewer-extension.ttl",
 ]
 MODEL = Graph().parse(ROOT / "model" / "core.ttl")
-COMMITTED = ROOT / "viewer" / "public" / "cases" / "musterland.json"
+COMMITTED = ROOT / "tests" / "fixtures" / "musterland.json"
 # The arguments the committed projection was built with, which viewer/README.md names.
 ARGS = {
     "case_key": "musterland",

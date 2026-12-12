@@ -7,7 +7,18 @@ import { defineConfig, searchForWorkspaceRoot } from 'vite';
 export default defineConfig({
   base: './',
   server: {
-    fs: { allow: [searchForWorkspaceRoot(process.cwd()), fileURLToPath(new URL('../design', import.meta.url))] },
+    fs: {
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem}',
+        '**/.git/**',
+        '**/tests/fixtures/**',
+        '**/viewer/local/**',
+        '**/design-book/**',
+      ],
+      allow: [searchForWorkspaceRoot(process.cwd()), fileURLToPath(new URL('../design', import.meta.url))],
+    },
   },
   build: { target: 'es2022' },
 });
