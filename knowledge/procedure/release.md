@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-12
 language: en
 version: "0.1.1"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -17,6 +17,19 @@ related: [overview, case-files, human-decisions, explore]
 # Release
 
 The agent of the build role prepares which records, fields and claims reach which audience for which purpose, builds the projection the researcher grants, and proves that nothing withheld can be read or inferred from what is delivered. It decides nothing in this step. The template ships `tools/build_projection.py`, which writes the projection the viewer reads and strips the words of the keys it is told to withhold. Which keys those are follows from the grant files, and that selection is code the case writes in `scripts/`. No reference case has yet run this step on a graph in the model, and the public projection of the regional reference case has been tested with invented data only.
+
+## Synthetic correspondence export
+
+[export_cmif.py](../../tools/export_cmif.py) projects one invented online edition onto a local [CMIF](https://correspsearch.net/en/documentation.html) test for CorrespExplorer. Use the validated [built graph](../../tests/fixtures/correspondence/graph.ttl) and the separate [test grant](../../tests/fixtures/correspondence/grant.json). The grant is a trusted fixture. It supplies the header, including the licence of the example, and permits each listed record's existence and outcome to be counted. Its identifiers and URLs are invented. It gives no permission to export a case. Never feed a private register to this example.
+
+    python -X utf8 tests/check_cmif.py
+    python -X utf8 tools/export_cmif.py tests/fixtures/correspondence/graph.ttl tests/fixtures/correspondence/grant.json <new-directory>
+
+The [XML](../../tests/fixtures/correspondence/example.cmif.xml) represents individual records selected as letters at piece level. The case maps the letter kind explicitly. A confirmed source connection for each role must match the granted claim, person and literal name. The grant chooses one sender and one addressee. No name matching or identity reconciliation takes place. For a day on the sending action the grant must name a confirmed source dating and its value. Both bounds must coincide at day precision. Inferences, partial dates and postmarks leave the action undated. The example tests one such undated return letter.
+
+The local record key in `correspDesc/@xml:id` and the namespace of the grant recover the record. Follow `findbuch:evidence` to its locator. The approved edition page is `@ref`, and `@source` points to the bibliographic entry in the header. Each record is one description. Detecting duplicate descriptions and handling multiple parties are outside this test.
+
+The [summary](../../tests/fixtures/correspondence/summary.json) counts mutually exclusive outcomes for the admitted records. Only dated and undated records become edges. Aggregates, missing levels, unusable source links, unavailable roles and other ineligible records are counted separately when present. A missing role may mean either no claim or no permission to use one. The test changes protected free text and adds a hidden child and an unapproved name, then requires byte equality of both outputs. A permitted control name must appear. The check covers the local XML structure and the graph shapes. It does not validate the XML against an external Relax NG schema or establish eligibility for correspSearch.
 
 ## Keep the audiences apart
 

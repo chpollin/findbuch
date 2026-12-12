@@ -1,6 +1,6 @@
 # tests
 
-The checks of the template run from a fresh checkout. They need `rdflib` and, for three of them, `pyshacl`, which each script declares as inline metadata. Each exits with 0 only if all its checks pass and prints its counts. Run them one at a time. The example check validates every variation on its own and spreads them over the processor cores, so it takes a few minutes on a machine with several cores.
+The checks of the template run from a fresh checkout. They need `rdflib` and, for the graph checks, `pyshacl`, which each script declares as inline metadata. Each exits with 0 only if all its checks pass and prints its counts. Run them one at a time. The example check validates every variation on its own and spreads them over the processor cores, so it takes a few minutes on a machine with several cores.
 
     python -X utf8 tests/check_example.py
     python -X utf8 tests/check_questions.py
@@ -14,8 +14,9 @@ The checks of the template run from a fresh checkout. They need `rdflib` and, fo
     python -X utf8 tests/check_validate.py
     python -X utf8 tests/check_acquire.py
     python -X utf8 tests/check_projection.py
+    python -X utf8 tests/check_cmif.py
 
-The last four check the reference code in `tools/`. They keep the form of the other checks, plain scripts with an exit code, so that one way of running checks serves the whole repository and no test runner is needed beside `rdflib` and `pyshacl`.
+The last five check the reference code in `tools/`. They keep the form of the other checks, plain scripts with an exit code, so that one way of running checks serves the whole repository and no test runner is needed beside `rdflib` and `pyshacl`.
 
 ## What each check does
 

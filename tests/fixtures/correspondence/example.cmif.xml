@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Findbuch – erfundene Briefnachweise</title>
+        <editor>Beispielredaktion</editor>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Musterverlag</publisher>
+        <idno type="url">https://example.org/edition/example.cmif.xml</idno>
+        <date when="2026-01-25T12:00:00Z" />
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <bibl type="online" xml:id="d1387e65-e9a2-4cfa-9af7-385b6bb111ca">Briefwechsel Beispiel und Muster</bibl>
+      </sourceDesc>
+    </fileDesc>
+    <profileDesc>
+      <correspDesc xml:id="r1" ref="https://example.org/edition/1" source="#d1387e65-e9a2-4cfa-9af7-385b6bb111ca">
+        <correspAction type="sent">
+          <persName>Anna Beispiel</persName>
+          <date when="1921-05-03" />
+        </correspAction>
+        <correspAction type="received">
+          <persName>Carl Muster</persName>
+        </correspAction>
+      </correspDesc>
+      <correspDesc xml:id="r2" ref="https://example.org/edition/2" source="#d1387e65-e9a2-4cfa-9af7-385b6bb111ca">
+        <correspAction type="sent">
+          <persName>Carl Muster</persName>
+        </correspAction>
+        <correspAction type="received">
+          <persName>Anna Beispiel</persName>
+        </correspAction>
+      </correspDesc>
+    </profileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <p />
+    </body>
+  </text>
+</TEI>

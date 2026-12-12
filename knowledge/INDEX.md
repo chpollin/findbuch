@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-10
+updated: 2026-12-12
 language: en
 version: "0.1.2"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -52,6 +52,8 @@ The steps between scope and derive are [sources](procedure/sources.md), [survey]
 - `register/`, `snapshots/`, `checks/`, `release/`, `scripts/` and `build/` exist only in a case, as [Case files](procedure/case-files.md#where-the-case-lives) describes. `register/` is working data, `snapshots/` frozen states that never change, and `build/` generated output that is never edited.
 
 ## Reading paths
+
+- For a local letter index in CMIF, see [Synthetic correspondence export](procedure/release.md#synthetic-correspondence-export).
 
 - Starting a case: [../SETUP.md](../SETUP.md), then [procedure/overview.md](procedure/overview.md), [procedure/case-files.md](procedure/case-files.md) and [model.md](model.md), then the step at hand. The building blocks in model.md follow once the case has chosen them.
 - Continuing a case: `knowledge/case/journal.md` for what is open, then the step at hand and the case documents it names.

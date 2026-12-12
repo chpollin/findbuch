@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: active
 created: 2026-12-05
-updated: 2026-12-11
+updated: 2026-12-12
 language: en
 version: "0.2.5"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -47,6 +47,12 @@ This journal records what is open in the template and how it reached its state. 
 - The status word of a record in the detail has no tooltip, although the design document asks for the model's definition where it is short enough, and `breakTip` in `viewer/src/labels.ts` is unused.
 
 ## Entries
+
+### 2026-12-12 Synthetic correspondence export
+
+- Trigger: test whether a Findbuch description can enter CorrespExplorer without turning a group of letters into a single communication.
+- Changed: added a [local CMIF projection](procedure/release.md#synthetic-correspondence-export), an invented graph and a grant for this test alone. The model stays unchanged.
+- Evidence: [check_cmif.py](../tests/check_cmif.py) checks the source path, record selection, handling of dates and byte stability under changes to withheld data. No real records or release decisions enter the test.
 
 ### 2026-12-11 German archival labels renamed
 

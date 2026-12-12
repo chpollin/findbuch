@@ -1,0 +1,56 @@
+# Synthetic graph to test the CMIF adapter. All decisions and names are invented.
+@prefix f: <https://chpollin.github.io/findbuch#> .
+@prefix e: <https://example.org/case/> .
+@prefix schema: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+e:kinds a skos:ConceptScheme ; f:extends f:objectKindList ; skos:prefLabel "Kinds"@en .
+e:letter a skos:Concept ; skos:inScheme e:kinds ; skos:prefLabel "Letter"@en .
+e:anna a schema:Person ; schema:name "Anna Beispiel" .
+e:carl a schema:Person ; schema:name "Carl Muster" .
+e:edition a f:Source ; f:sourceKind f:sourceKind-edition ; dcterms:title "Briefwechsel Beispiel und Muster" .
+e:editor a f:PersonProducer ; f:function "Fictional editor" .
+e:snap a f:Snapshot ; f:checksum "sha256:0000 (invented)" ; dcterms:created "2026-01-25T12:00:00Z"^^xsd:dateTime .
+e:rule a f:Rule ; f:ruleText "Read each entry" ; f:producedBy e:editor ; f:status f:status-proposal .
+e:reach a f:Reach ; f:assertedBy f:asserter-survey ; f:inSource e:edition ; f:byRule e:rule ; f:unit f:unit-records ; f:entriesTaken 4 ;
+    f:producedBy e:editor ; f:status f:status-proposal .
+e:review a f:Decision ; f:decides e:r1, e:r2, e:r3, e:r4, e:a1, e:b1, e:a2, e:b2, e:d1 ;
+    f:verdict f:status-confirmed ; f:producedBy e:editor ; f:decidedOn "2026-01-20T14:00:00Z"^^xsd:dateTime ;
+    f:answer "Invented entries match the invented online edition." .
+
+e:p1 a f:PlaceOfEvidence ; f:inSource e:edition ; f:locator "Nr. 1" ; f:readOn "2026-01-09"^^xsd:date .
+e:r1 a f:Record ; f:inSource e:edition ; f:evidence e:p1 ; f:level f:level-piece ;
+    f:selectionState f:selectionState-selected ; f:objectKind e:letter ;
+    f:landingPage <https://example.org/edition/1> ; f:quote "Anna Beispiel an Carl Muster, 3. Mai 1921" ;
+    f:producedBy e:editor ; f:status f:status-confirmed .
+e:p2 a f:PlaceOfEvidence ; f:inSource e:edition ; f:locator "Nr. 2" ; f:readOn "2026-01-09"^^xsd:date .
+e:r2 a f:Record ; f:inSource e:edition ; f:evidence e:p2 ; f:level f:level-piece ;
+    f:selectionState f:selectionState-selected ; f:objectKind e:letter ;
+    f:landingPage <https://example.org/edition/2> ; f:quote "Carl Muster an Anna Beispiel" ;
+    f:producedBy e:editor ; f:status f:status-confirmed .
+e:p3 a f:PlaceOfEvidence ; f:inSource e:edition ; f:locator "Nr. 3" ; f:readOn "2026-01-09"^^xsd:date .
+e:r3 a f:Record ; f:inSource e:edition ; f:evidence e:p3 ; f:level f:level-file ;
+    f:selectionState f:selectionState-selected ; f:objectKind e:letter ;
+    f:landingPage <https://example.org/edition/3> ; f:quote "Briefwechsel, Konvolut" ;
+    f:producedBy e:editor ; f:status f:status-confirmed .
+e:p4 a f:PlaceOfEvidence ; f:inSource e:edition ; f:locator "Nr. 4" ; f:readOn "2026-01-09"^^xsd:date .
+e:r4 a f:Record ; f:inSource e:edition ; f:evidence e:p4 ; f:level f:level-piece ;
+    f:selectionState f:selectionState-selected ; f:objectKind e:letter ;
+    f:landingPage <https://example.org/edition/4> ; f:quote "Brief ohne bekannte Beteiligte" ;
+    f:producedBy e:editor ; f:status f:status-confirmed .
+e:a1 a f:Connection ; f:ofRecord e:r1 ; f:entity e:anna ; f:role f:role-sender ;
+    f:assertedBy f:asserter-source ; f:identityControl f:identityControl-sourceTerm ; f:evidence e:p1 ;
+    f:producedBy e:editor ; f:status f:status-confirmed .
+e:b1 a f:Connection ; f:ofRecord e:r1 ; f:entity e:carl ; f:role f:role-addressee ;
+    f:assertedBy f:asserter-source ; f:identityControl f:identityControl-sourceTerm ; f:evidence e:p1 ;
+    f:producedBy e:editor ; f:status f:status-confirmed .
+e:a2 a f:Connection ; f:ofRecord e:r2 ; f:entity e:carl ; f:role f:role-sender ;
+    f:assertedBy f:asserter-source ; f:identityControl f:identityControl-sourceTerm ; f:evidence e:p2 ;
+    f:producedBy e:editor ; f:status f:status-confirmed .
+e:b2 a f:Connection ; f:ofRecord e:r2 ; f:entity e:anna ; f:role f:role-addressee ;
+    f:assertedBy f:asserter-source ; f:identityControl f:identityControl-sourceTerm ; f:evidence e:p2 ;
+    f:producedBy e:editor ; f:status f:status-confirmed .
+e:d1 a f:Dating ; f:ofRecord e:r1 ; f:earliest "1921-05-03"^^xsd:date ; f:latest "1921-05-03"^^xsd:date ;
+    f:assertedBy f:asserter-source ; f:evidence e:p1 ; f:producedBy e:editor ; f:status f:status-confirmed .

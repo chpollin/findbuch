@@ -1,0 +1,50 @@
+{
+  "audience": "synthetic-test",
+  "namespace": "https://example.org/case/",
+  "source": "edition",
+  "letterKind": "letter",
+  "title": "Findbuch – erfundene Briefnachweise",
+  "editor": "Beispielredaktion",
+  "publisher": "Musterverlag",
+  "index": "https://example.org/edition/example.cmif.xml",
+  "updated": "2026-01-25T12:00:00Z",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "bibl": "Briefwechsel Beispiel und Muster",
+  "uuid": "d1387e65-e9a2-4cfa-9af7-385b6bb111ca",
+  "records": {
+    "r1": {
+      "page": "https://example.org/edition/1",
+      "sent": {
+        "claim": "a1",
+        "person": "anna"
+      },
+      "received": {
+        "claim": "b1",
+        "person": "carl"
+      },
+      "sentDate": {
+        "claim": "d1",
+        "when": "1921-05-03"
+      }
+    },
+    "r2": {
+      "page": "https://example.org/edition/2",
+      "sent": {
+        "claim": "a2",
+        "person": "carl"
+      },
+      "received": {
+        "claim": "b2",
+        "person": "anna"
+      }
+    },
+    "r3": {},
+    "r4": {
+      "page": "https://example.org/edition/4"
+    }
+  },
+  "names": {
+    "anna": "Anna Beispiel",
+    "carl": "Carl Muster"
+  }
+}
