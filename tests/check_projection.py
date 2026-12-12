@@ -288,6 +288,29 @@ def check_variations(projection: dict) -> None:
         groups.get("report") == "_none", "a rejected holder connection derived a holder"
     )
 
+    # A record and its scope can coexist. Reuse words from the isolated fixture.
+    graph = _graph()
+    scope = graph.value(EX.reach2, FB.refersTo)
+    graph.add((EX.reach3, FB.refersTo, scope))
+
+    def scope_label(data: dict) -> str:
+        return next(
+            row["part"]["label"]
+            for source in data["sources"]
+            for row in source["rows"]
+            if row["key"] == "reach3"
+        )
+
+    base = scope_label(projection)
+    for labels, suffix in [
+        ({}, str(scope)),
+        ({str(scope): "Personenregister"}, "Personenregister"),
+    ]:
+        result = build(graph, model=MODEL, scope_labels=labels, **ARGS)
+        check(scope_label(result) == f"{base} ({suffix})", "lost record scope")
+    hidden = build(graph, model=MODEL, withheld={"reach3"}, **ARGS)
+    check(scope_label(hidden) == "reach3", "withheld row leaked its record scope")
+
     withheld = build(
         _graph(), model=MODEL, withheld={"catalogue", "empty-search"}, **ARGS
     )

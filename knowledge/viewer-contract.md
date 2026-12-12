@@ -44,7 +44,7 @@ A place is a pair of latitude and longitude on the local node of the holder. The
 
 ## Rows of a source
 
-Every reach and gap of a source is one row. A row that names no record, no part in words, no concept and no local node concerns the whole source, and every other row is a part named by what it concerns: the identifier and label of its record, its words, the label of its local node or the labels of its concepts. Rows stand whole first and then by key.
+Every reach and gap of a source is one row. A row that names no record, no part in words, no concept and no local node concerns the whole source, and every other row is a part named by what it concerns: the identifier and label of its record, its words, the label of its local node or the labels of its concepts. When a row targets both a record and a narrower scope in `findbuch:refersTo`, the label keeps the record and appends the scope in parentheses. A case calling `build()` may supply `scope_labels` as a dictionary mapping exact scope strings to concise display labels in the case language. Unknown and empty translations fall back to the original wording. The mapping changes neither the record nor the counts. Withholding a row suppresses both parts of its label. Rows stand whole first and then by key.
 
 A reach row carries its unit, the entries taken, the entries in the source where measured, the deepest level, and a state from its two counts.
 

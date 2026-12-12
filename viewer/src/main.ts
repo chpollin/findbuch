@@ -131,7 +131,7 @@ function showImport(lang: Lang) {
   document.body.dataset.ready = 'import';
 }
 
-async function open(cases: CaseEntry[], state: ViewState): Promise<void> {
+async function open(cases: CaseEntry[], state: ViewState, search = ''): Promise<void> {
   const entry = cases.find((c) => c.key === state.case) ?? cases[0];
   const fallback: Lang = state.lang ?? 'de';
   if (!entry) {
@@ -164,6 +164,8 @@ async function open(cases: CaseEntry[], state: ViewState): Promise<void> {
     showError(wordsFor(fallback, LABELS).contractError, fallback);
     return;
   }
+  // Keep local search terms out of URLs and never carry them to a different case.
+  $<HTMLInputElement>('part-query').value = search;
   current = start(projection, cases, entry.key, state);
   $('import').hidden = true;
 }
@@ -216,7 +218,6 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   const live = $('live');
   const query = $<HTMLInputElement>('part-query');
   const prompt = lang === 'de' ? 'Quelle oder Quellenteil suchen' : 'Find a source or part';
-  query.value = '';
   query.setAttribute('aria-label', prompt);
   query.placeholder = prompt;
   $('find-parts').hidden = !ctx.multiples;
@@ -240,6 +241,7 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     }
     // Source-wide gaps and parties cannot be assigned to a matching part.
     for (const id of ['nk-section', 'parties']) $(id).hidden = empty || !!term;
+    $('part-total').hidden = !term || count === ctx.parts.length;
     $('part-total').textContent =
       w.num(count) +
       (lang === 'de'
@@ -469,15 +471,20 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   });
   // The language switch rebuilds the page in the other language and keeps every other part of the state.
   listen(langButton, 'click', () => {
-    void open(cases, { ...state, case: caseKey, lang: w.otherLang }).then(() => $('lang').focus());
+    void open(cases, { ...state, case: caseKey, lang: w.otherLang }, query.value).then(() => $('lang').focus());
   });
+  function showLinkedPart() {
+    // Leave room for the source immediately below the linked row.
+    if (state.part)
+      list.querySelector(`tr.part[data-k="${CSS.escape(state.part)}"]`)?.scrollIntoView({ block: 'center' });
+  }
   listen(window, 'hashchange', () => {
     const next = readHash(location.hash);
     if (
       (next.case && next.case !== caseKey && cases.some((c) => c.key === next.case)) ||
       (next.lang && next.lang !== lang)
     ) {
-      void open(cases, next);
+      void open(cases, next, next.case && next.case !== caseKey ? '' : query.value);
       return;
     }
     const reopen = next.part !== state.part;
@@ -485,6 +492,7 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
     sanitise();
     if (reopen) renderList(ctx, list, state.part);
     applyFilter();
+    if (reopen) showLinkedPart();
   });
   // The narrow layout writes dates in numbers, so the page is drawn again when the width crosses it.
   listen(NARROW, 'change', () => {
@@ -493,8 +501,7 @@ function start(data: Projection, cases: CaseEntry[], caseKey: string, initial: V
   });
 
   render();
-  if (state.part)
-    list.querySelector(`tr.part[data-k="${CSS.escape(state.part)}"]`)?.scrollIntoView({ block: 'nearest' });
+  showLinkedPart();
   document.body.dataset.ready = empty ? 'empty' : 'work';
 
   return {

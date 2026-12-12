@@ -161,6 +161,7 @@ class _Projector:
         self.g = graph
         self.model = model
         self.language = language
+        self.scope_labels: dict[str, str] = {}
         self.problems: list[str] = []
         names = Counter(
             _local(n)
@@ -308,14 +309,16 @@ def _record_label(p: _Projector, record: Node) -> str:
 def _part(p: _Projector, node: Node) -> dict | None:
     """What a reach or gap is about when it is not the whole source, or None for the whole source."""
     record = p.one(node, FB.ofRecord)
+    words = p.text(node, FB.refersTo)
     if record is not None:
         ident = p.text(record, DCTERMS.identifier)
         title = _record_label(p, record)
-        return {
-            "by": "record",
-            "label": f"{ident}, {title}" if ident and ident != title else title,
-        }
-    words = p.text(node, FB.refersTo)
+        label = f"{ident}, {title}" if ident and ident != title else title
+        # The same record can describe the denominator and a narrower survey.
+        if words and words != title:
+            scope = p.scope_labels.get(words, "").strip() or words
+            label = f"{label} ({scope})"
+        return {"by": "record", "label": label}
     if words:
         return {"by": "text", "label": words}
     entity = p.one(node, FB.entity)
@@ -666,6 +669,7 @@ def build(
     built: str | None = None,
     withheld: set[str] | None = None,
     model: Graph | None = None,
+    scope_labels: dict[str, str] | None = None,
 ) -> dict:
     """Return the projection of a built graph. Raises ProjectionError with every problem found."""
     if language not in GROUP_LABELS:
@@ -677,6 +681,7 @@ def build(
         model = Graph().parse(MODEL_FILE)
     withheld = withheld or set()
     p = _Projector(graph, model, language)
+    p.scope_labels = scope_labels or {}
     _check_statuses(p)
     if p.problems:
         raise ProjectionError(sorted(set(p.problems)))

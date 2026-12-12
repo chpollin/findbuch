@@ -271,8 +271,26 @@ await workPage('stress', '?data=/test/stress.json', stress);
     await page.locator('#nk-section, #parties').evaluateAll((nodes) => nodes.every((n) => n.hidden)),
     'source scope hidden during search',
   );
+  const term = await field.inputValue();
+  const matches = await page.locator('#list tr.part:visible').count();
+  await page.locator('#lang').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'en');
+  check((await field.inputValue()) === term, 'language switch lost part search');
+  check((await page.locator('#list tr.part:visible').count()) === matches, 'language switch changed matches');
+  check(!new URL(page.url()).hash.includes(encodeURIComponent(term)), 'local query leaked to URL');
   await field.fill('');
+  check(await page.locator('#part-total').isHidden(), 'duplicate total after clearing');
   check(await page.locator('#nk-section').isVisible(), 'restore source scope');
+  const middle = page.locator('#list tr.part').nth(Math.floor((await page.locator('#list tr.part').count()) / 2));
+  const key = await middle.getAttribute('data-k');
+  await page.setViewportSize(NARROW);
+  await page.evaluate((k) => {
+    location.hash = new URLSearchParams({ part: k }).toString();
+  }, key);
+  const detail = page.locator('#list tr.detail-row .where');
+  await detail.waitFor();
+  const box = await detail.boundingBox();
+  check(box && box.y >= 0 && box.y < NARROW.height, 'linked part: source starts outside viewport');
   await page.done('part search');
 }
 

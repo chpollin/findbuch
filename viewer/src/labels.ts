@@ -190,6 +190,12 @@ export function wordsFor(lang: Lang, labels: ModelLabels): Words {
     caseSwitch: L('Fall', 'Case'),
     // Open mixes two things, parts nobody has judged and parts a person doubts; the sentence names both.
     lead: (open, total, n, doubted) => {
+      if (n === total && total !== '0') {
+        return L(
+          `${total} ${total === '1' ? 'Quellenteil' : 'Quellenteile'} ungeprüft`,
+          `${total} unreviewed source ${total === '1' ? 'part' : 'parts'}`,
+        );
+      }
       const parts = [
         n !== '0' ? `${n} ${unreviewed}` : '',
         doubted !== '0' ? `${doubted} ${L('bezweifelt', 'doubted')}` : '',

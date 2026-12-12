@@ -48,6 +48,10 @@ This journal records what is open in the template and how it reached its state. 
 
 ## Entries
 
+### 2026-12-12 Distinguish a holding from its subset
+
+In the museums case a holding and its subset with provenance information appeared under the same title. The [viewer projection](viewer-contract.md) now keeps the scope alongside the record label. A search can distinguish the two. The language switch keeps the search in memory within the same case. The overview states a uniform unreviewed total once. Neither an unreviewed count nor a field value confirms a historical attribution.
+
 ### 2026-12-12 Real cases in working views
 
 The researcher ruled out invented data in working views, screenshots and presentations. The regular viewer opens with a local file chooser and refuses invented input. The [test workflow](../viewer/README.md) isolates the synthetic examples. The museums projection exposed two problems. A single status filled a large grid without distinguishing any parts, and the records of an entire aggregator could be mistaken for those of one institution. The work page groups that status, supports text search and identifies the scope of the record list. The local browser check opened a source by keyboard at desktop and phone widths. Institutional attribution still requires evidence in the graph.

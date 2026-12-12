@@ -66,10 +66,12 @@ export function renderHead(
     bar.append(group);
   }
 
-  samples.append(
-    el('span', { class: 'sample pencil', text: w.pencil }),
-    el('span', { class: 'sample ink', text: w.ink }),
-  );
+  if (parts.some((p) => p.decided) && parts.some((p) => !p.decided)) {
+    samples.append(
+      el('span', { class: 'sample pencil', text: w.pencil }),
+      el('span', { class: 'sample ink', text: w.ink }),
+    );
+  }
   // Every row carries its producer; the producer kinds of the legend filter the page.
   for (const kind of PRODUCER_KEYS) {
     if (!parts.some((p) => p.producer === kind)) continue;

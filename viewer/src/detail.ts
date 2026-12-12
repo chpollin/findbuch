@@ -52,18 +52,16 @@ export function partDetail(p: Part, ctx: PageContext): HTMLElement {
   const proof = p.row.proof;
   const producer = proof.producer ? ctx.producers.get(proof.producer) : undefined;
   const made = el('p', { class: 'made' });
-  if (proof.producerKind) {
+  const version = producer?.version?.startsWith('sha256:') ? null : producer?.version;
+  const kind = proof.producerKind;
+  const name = kind && producer?.label !== producerWord(kind, w) ? producer?.label : null;
+  if (kind && (name || version)) {
     made.append(
       `${w.producedBy} `,
-      icon(proof.producerKind),
+      icon(kind),
       el('span', {
         translate: 'no',
-        text: [
-          producer?.label ?? producerWord(proof.producerKind, w),
-          producer?.version?.startsWith('sha256:') ? null : producer?.version,
-        ]
-          .filter(Boolean)
-          .join(' '),
+        text: [name ?? producerWord(kind, w), version].filter(Boolean).join(' '),
       }),
     );
   }
@@ -128,12 +126,7 @@ export function partDetail(p: Part, ctx: PageContext): HTMLElement {
     if (records.length > 10) {
       const scope = w.lang === 'de' ? 'Nachweise der gesamten Quelle' : 'Records of the entire source';
       box.append(
-        el(
-          'details',
-          {},
-          el('summary', { class: 'records-head', text: scope + ' (' + w.num(records.length) + ')' }),
-          list,
-        ),
+        el('details', {}, el('summary', { class: 'records-head', text: `${scope} (${w.num(records.length)})` }), list),
       );
     } else {
       box.append(el('p', { class: 'records-head', text: heading }), list);

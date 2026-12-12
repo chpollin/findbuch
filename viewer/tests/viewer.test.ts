@@ -222,6 +222,8 @@ test('the head sentence always breaks open down', () => {
   const de = wordsFor('de', LABELS);
   assert.equal(de.lead('15', '18', '14', '1'), '15 von 18 Quellenteilen offen: 14 ungeprüft, 1 bezweifelt');
   assert.equal(de.lead('3', '5', '3', '0'), '3 von 5 Quellenteilen offen: 3 ungeprüft');
+  assert.equal(de.lead('3', '3', '3', '0'), '3 Quellenteile ungeprüft');
+  assert.equal(wordsFor('en', LABELS).lead('1', '1', '1', '0'), '1 unreviewed source part');
   assert.equal(
     wordsFor('en', LABELS).lead('15', '18', '14', '1'),
     '15 of 18 source parts open: 14 unreviewed, 1 doubted',
