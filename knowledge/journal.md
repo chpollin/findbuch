@@ -48,6 +48,10 @@ This journal records what is open in the template and how it reached its state. 
 
 ## Entries
 
+### 2026-12-12 Independent CMIF schema check
+
+The [offline check](../tests/README.md#optional-offline-cmif-schema-check) verified the invented fixture against the original v1.1.0 grammar and the XPath assertions of its companion rule file. Negative controls cover the missing header, each missing action, a dangling source reference, an empty date and the identifier warning. The model and grant remain unchanged.
+
 ### 2026-12-12 Synthetic correspondence export
 
 - Trigger: test whether a Findbuch description can enter CorrespExplorer without turning a group of letters into a single communication.

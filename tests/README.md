@@ -18,6 +18,14 @@ The checks of the template run from a fresh checkout. They need `rdflib` and, fo
 
 The last five check the reference code in `tools/`. They keep the form of the other checks, plain scripts with an exit code, so that one way of running checks serves the whole repository and no test runner is needed beside `rdflib` and `pyshacl`.
 
+## Optional offline CMIF schema check
+
+Use the [CMIF v1.1.0 release](https://github.com/TEI-Correspondence-SIG/CMIF/tree/d171133e2ca7a0b987ba0564577ec79077b8d908). Put `schema/cmi-customization.rng` and `odd/cmif.sch` together in a local directory outside the checkout. The script verifies their SHA-256 digests before parsing them.
+
+    uv run tests/check_cmif_schema.py PATH_TO_DIRECTORY
+
+The test reads the same fixture that `check_cmif.py` reproduces. It runs Relax NG and evaluates the XPath 2 assertions of this pinned Schematron file with elementpath. It checks each rule against a damaged copy in memory. It does not implement a general Schematron processor. No records are sent to any service.
+
 ## What each check does
 
 - `check_example.py` holds the model test and the data test of the SAMOD cycle in [knowledge/model-method.md](../knowledge/model-method.md). It validates the fixture against the shapes with inference none and the model file in the data graph. It then applies planted errors, each to a fresh copy of the fixture, and counts one as caught only if the shape named for it reports a violation whose focus node is the node the entry names and whose message contains the fragment the entry names, so that an error caught for another reason counts as missed. A second group applies correct variations and requires each to conform. Last, every class and property of the model must be used by the fixture or by an accepted variation, since the data of a planted error are wrong, and an abstract class counts as used through its subclasses. Several entries of both groups come from independent reviews, which found wrong datasets that passed and correct ones that were rejected. The check parses the model, the shapes and the fixture once per worker process, validates one copy of the fixture per variation, and runs the variations in parallel worker processes, so it is faster without merging or skipping a validation. It switches literal normalisation of rdflib off before every variation, since rdflib would rewrite the zone Z of a time as +00:00 and pyshacl switches normalisation back on after each validation.
