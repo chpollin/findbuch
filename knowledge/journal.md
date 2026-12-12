@@ -48,6 +48,10 @@ This journal records what is open in the template and how it reached its state. 
 
 ## Entries
 
+### 2026-12-12 Search scope and exchange evidence
+
+The [viewer](../viewer/README.md) already filters source parts. The template describes person searches separately from that filter. The [exchange test](procedure/release.md) checks a fixture and confers no release rights. The earlier museums plan now links to the later check of record scope.
+
 ### 2026-12-12 Distinguish a holding from its subset
 
 In the museums case a holding and its subset with provenance information appeared under the same title. The [viewer projection](viewer-contract.md) now keeps the scope alongside the record label. A search can distinguish the two. The language switch keeps the search in memory within the same case. The overview states a uniform unreviewed total once. Neither an unreviewed count nor a field value confirms a historical attribution.

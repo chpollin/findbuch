@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-12
 language: en
 version: "0.1.1"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -16,7 +16,7 @@ related: [overview, release, checks, human-decisions]
 ---
 # Explore
 
-The agent of the build role builds the views and the search from a released projection, so that a person with a research question and no shelfmark can find records, judge how deeply and how reliably each source documents them, and follow a record to its place of evidence. The template ships a general viewer in `viewer/`, which draws the projection as a work page, and no search code, which the case writes in `scripts/`. No reference case has yet run this step on a graph in the model, so the rules below come from views built on earlier data structures.
+The agent of the build role builds the views and the search from a released projection, so that a person with a research question and no shelfmark can find records, judge how deeply and how reliably each source documents them, and follow a record to its place of evidence. The [viewer](../../viewer/README.md) filters source parts and preserves the scope of each record. A case supplies any additional person or item search. A source-level match alone cannot place an item in a particular part.
 
 ## Build a static page with a fixed search
 

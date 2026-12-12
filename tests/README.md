@@ -16,7 +16,7 @@ The checks of the template run from a fresh checkout. They need `rdflib` and, fo
     python -X utf8 tests/check_projection.py
     python -X utf8 tests/check_cmif.py
 
-The last five check the reference code in `tools/`. They keep the form of the other checks, plain scripts with an exit code, so that one way of running checks serves the whole repository and no test runner is needed beside `rdflib` and `pyshacl`.
+The checks from status through CMIF exercise the reference code in `tools/`. They keep the form of the other checks, plain scripts with an exit code, so that one way of running checks serves the whole repository and no test runner is needed beside `rdflib` and `pyshacl`.
 
 ## Optional offline CMIF schema check
 

@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-12
 language: en
 version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -68,7 +68,7 @@ Count unit
 
 The two cases differ in shape, and the viewer reads both through the same projection.
 
-- The Austrian museums case has institutions as holders, an institution list with locations and sector codes, and holdings derived from object records by a stated rule. Single objects are not records, and their datings and connections stay out. Its register holds no records yet, so every view below runs on it only after its survey has written holdings.
+- The Austrian museums case has institutions as holders, an institution list with locations and sector codes, and holdings derived from object records by a stated rule. Single objects are not records, and their datings and connections stay out. At the planning stage the register had no records. The [later projection check](journal.md#2026-12-12-distinguish-a-holding-from-its-subset) distinguishes a holding from a subset. That check gives no permission to publish case data.
 - The Styrian archive and letters case has a private register with sources, nested records down to the piece, holder statements per record, records linked as the same thing across sources, and datings. It may be shown publicly only with invented data of the same shape, which the existing stress fixture of the regional case already provides in part.
 
 ## Tasks

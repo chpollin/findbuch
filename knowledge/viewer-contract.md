@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-12
 language: en
 version: "0.2.0"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -111,7 +111,7 @@ A source or row whose key the build is given with `--withhold` keeps its key, co
 
 ## Search fields
 
-Holders, sources and records carry a search field in lower case, with German umlauts folded and other diacritics stripped, so that a view can match substrings without a search library. The work page has no search.
+Holders, sources and records carry a search field in lower case, with German umlauts folded and other diacritics stripped, so that a view can match substrings without a search library. The work page filters the list of source parts. Counts in the overview retain the scope of the whole selection. A record in the detail belongs to the source unless separate evidence locates it more precisely.
 
 ## Checks
 
