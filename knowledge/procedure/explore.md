@@ -8,9 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-12
+updated: 2026-12-22
 language: en
-version: "0.1.1"
+version: "0.1.2"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, release, checks, human-decisions]
 ---
@@ -52,6 +52,17 @@ The check role derives the expected ids of each view independently from the snap
 ## Word search and classification apart
 
 A word search finds every record in which a word occurs, including a note that a letter was sent by fax. A filter on object kind or role finds what a source or a confirmed claim classified. Offer both as separate tools, say in each which question it answers, show for each hit the field the word was found in, and show for each filter how many records have no value in its field.
+
+## Probe the search with the researcher's words
+
+A search can leave out entries in two ways that its hit list does not show. The word stands in another form, or the survey took only the description of a holding and none of its pieces. [Sources](sources.md#probe-every-selection-rule) probes the rule that selected the entries. This probe concerns the search a reader runs on them afterwards.
+
+1. Before looking at the register, write down a few persons and a few kinds of document a reader would look for, each with the form the reader would type first and further documented forms, such as inflected and older spellings, initials, pseudonyms and plurals.
+2. Run every form through the search the reader uses, and read the entries found only by a further form. Record them as misses or as false hits.
+3. Decide per kind of miss. A regular change of form, such as a German plural with umlaut, belongs into the search as a rule. A synonym or a pseudonym is offered to the reader as a further search and never added silently, since it changes the question.
+4. For every holding among the hits, compare the extent the source states with the entries the survey took. Where pieces were not taken, say so at the hit in words, such as "described as a whole, single letters not recorded", with the extent in the words of the source. A total of gaps elsewhere on the page does not tell the reader which hit it concerns.
+
+In the regional case further forms of personal names added almost nothing, because the survey had written the names in one form. The plural with umlaut of a common kind of document was missed, and a holding with a large stated extent and few entries taken looked like any other hit. The person case had shown the opposite, since its museum aggregator gave most entries only under inflected or Latin forms. The probe therefore has to be run for each case. Its forms and results stay with the case, because they can quote the register.
 
 ## Views by kind of case
 

@@ -8,9 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-22
 language: en
-version: "0.1.0"
+version: "0.1.1"
 generated-with: Claude Code (Claude Opus 5.5)
 related: [overview, survey, derive, graph, checks, release, explore]
 ---
@@ -34,5 +34,6 @@ These failures occurred in the two reference cases described in [project.md](../
 - The header of the application named another data state than the one embedded, prevented in [Checks](checks.md#write-the-case-catalogue-and-run-it). Regional case, working records, not verified at its files.
 - Validating the whole case graph with pyshacl in one run was too slow, prevented by validating in partitions as [Graph](graph.md#build-and-validate) describes. Regional case, build of the whole register.
 - A value composed from an identifier and a label was written as the quote of a claim and looked like words of the source, prevented in [Derive](derive.md#point-every-claim-to-its-record-and-field). A quote repeats the words of the source unchanged, and no shape can tell a composed value from them. Person case, export of the register.
+- A holding described as a whole appeared among the hits like a fully recorded one, and the singular of a word did not find its plural with umlaut, prevented in [Explore](explore.md#probe-the-search-with-the-researchers-words). Regional case, probe of the local search.
 
 A register surveyed before the model existed lacks values the model requires, such as the name of the LLM of an agent or the day a place of evidence was read. The graph built from it shows these as data gaps that cannot be filled later, and its validation reports them. This is intended, since inventing the value would hide that it was never recorded. The case lists these gaps in `knowledge/case/data.md` and does not count them as failures of the build.

@@ -48,6 +48,13 @@ This journal records what is open in the template and how it reached its state. 
 
 ## Entries
 
+### 2026-12-22 Probe of the search a reader runs
+
+- Trigger: the researcher decided to carry the check for omitted entries of the person case into the template if it proves useful in the regional case.
+- Found: the template already probes the selection rule of each source. It had no probe for the later search. An agent ran five persons and five kinds of document, with forms fixed beforehand, through the local search of the regional case. Forms of names added almost nothing. A plural with umlaut was missed, and the hit list did not say where a holding was recorded only as a whole.
+- Changed: [Explore](procedure/explore.md#probe-the-search-with-the-researchers-words) describes the probe, and [Pitfalls](procedure/pitfalls.md) names the failure. Model, viewer and tools are unchanged.
+- Limits: ten subjects, one register, read by an agent and confirmed by no person. Terms and counts stay outside this public repository. The local search of the regional case has not been changed.
+
 ### 2026-12-22 German wording of record
 
 The German definition of `findbuch:Record` now says „Er ist kein Archivgut“, because the check of 11 December found Unterlage in the singular only in a draft GND guide. „Bestandsteil“ stays the short label. An agent took both from a list of questions after the researcher had cleared in general what could safely be answered with yes. The researcher has not confirmed them one by one. The [changelog](../CHANGELOG.md) records the change.
