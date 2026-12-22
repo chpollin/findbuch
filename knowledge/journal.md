@@ -8,7 +8,7 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: active
 created: 2026-12-05
-updated: 2026-12-12
+updated: 2026-12-22
 language: en
 version: "0.2.5"
 generated-with: Claude Code (Claude Opus 5.5)
@@ -39,7 +39,7 @@ This journal records what is open in the template and how it reached its state. 
 - To weigh by the researcher: a core field for the shelfmark as the source gives it, which the fixture keeps as a field of the case; a core role author beside the roles of letters, which the fixture keeps as a case role; the order of records under one parent, which the model does not record.
 - To decide by the maintainer, listed in [model-method.md](model-method.md#versions-and-publication): the creator as an address.
 - The projection build `tools/build_projection.py` labels concepts with the preferred label and does not yet use the short labels the model now gives for interfaces, so the viewer still shows the long words. Adopting them changes the projection of the fixture and its expected file in `viewer/public/cases/`.
-- The German definitions and scope notes and the short labels of 11 December 2026 were written by an agent and wait for the researcher's reading. A check against RNAB, the German ISAD(G), the GND documentation and the terminology of the Archivschule Marburg on 11 December 2026 found Bestandsbildner, Verwahrer, Sachbegriff and Abgleich in established use, and Fehlanzeige, Mensch, Arbeitsanweisung and fraglich in none of these sources and in conflict with none. Unterlage in the singular occurs only in a draft GND guide, and the definition of record, „keine Unterlage im archivischen Sinn“, could say „kein Archivgut“ instead.
+- The German definitions and scope notes and the short labels of 11 December 2026 were written by an agent and wait for the researcher's reading. A check against RNAB, the German ISAD(G), the GND documentation and the terminology of the Archivschule Marburg on 11 December 2026 found Bestandsbildner, Verwahrer, Sachbegriff and Abgleich in established use, and Fehlanzeige, Mensch, Arbeitsanweisung and fraglich in none of these sources and in conflict with none.
 - The two reference cases migrate to draft 0.9.1 in their own repositories, with the namespace `https://chpollin.github.io/findbuch#` in place of the placeholder address under example.org and the renames and rule changes of the CHANGELOG for drafts 0.8.5 and 0.9, among them the status confirmed by rule, one role per connection and one candidate per reconciliation, holder connections inherited from the nearest record, counts of entries and hits on reaches, decisions as UTC times with Z, licences as addresses and rights in words, and their tests reading the model from a pinned state.
 - The interface plan still describes the landscape in its sections from candidate views to technique, and a note at its head marks them as superseded where the work page differs. Rewriting those sections for the work page, or reducing the plan to users, data and tasks, is open.
 - Fields of the viewer contract that only the landscape used, the holder counts and places and the search fields, are no longer read by the viewer. The contract keeps them for other views. Whether they stay is open, and `noHolderStatement` and `unplaced` are not shown anywhere although the contract says the viewer names them.
@@ -47,6 +47,10 @@ This journal records what is open in the template and how it reached its state. 
 - The status word of a record in the detail has no tooltip, although the design document asks for the model's definition where it is short enough, and `breakTip` in `viewer/src/labels.ts` is unused.
 
 ## Entries
+
+### 2026-12-22 German wording of record
+
+The German definition of `findbuch:Record` now says „Er ist kein Archivgut“, because the check of 11 December found Unterlage in the singular only in a draft GND guide. „Bestandsteil“ stays the short label. An agent took both from a list of questions after the researcher had cleared in general what could safely be answered with yes. The researcher has not confirmed them one by one. The [changelog](../CHANGELOG.md) records the change.
 
 ### 2026-12-12 Search scope and exchange evidence
 
