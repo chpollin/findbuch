@@ -8,29 +8,29 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: draft
 created: 2026-12-10
-updated: 2026-12-12
+updated: 2026-12-25
 language: en
-version: "0.2.0"
-generated-with: Claude Code (Claude Opus 5.5)
+version: "0.3.0"
+generated-with: Claude Code (Claude Opus 5.5, Claude Opus 5.6)
 related: [project, model, specification, procedure/explore, procedure/release, journal, viewer-contract, design]
 ---
 # Interface plan
 
-This plan describes a general Findbuch viewer, a static page that reads the projection of any case graph written in the [model](model.md) and turns it into a coordinated set of views. Every part of it is a proposal of an LLM (Large Language Model) agent for the researcher's acceptance. Nothing here is decided until the researcher accepts it. The decisions taken so far stand under [Decisions and open questions](#decisions-and-open-questions). On 11 December 2026 the researcher replaced the landscape with the work page as the main view, so the sections on candidate views, coordinated views, semantic zoom, encoding, layout, states and technique describe the landscape slice and are superseded by the [work page](design.md#work-page) where they differ. Users, data abstraction, tasks and stories still hold. The plan follows the nested model (Munzner, 2009), the what-why-how abstraction (Munzner, 2014), the task typology of Brehmer and Munzner (2013) and the design study methodology (Sedlmair et al., 2012). Its form follows the interface plan of the house rules for frontend work.
+This plan describes a general Findbuch viewer, a static page that reads the projection of any case graph written in the [model](model.md) and turns it into a coordinated set of views. Every part of it is a proposal of an LLM (Large Language Model) agent for the researcher's acceptance. Nothing here is decided until the researcher accepts it. The decisions taken so far stand under [Decisions and open questions](#decisions-and-open-questions). On 11 December 2026 the researcher replaced the landscape with the work page as the main view, so the sections on candidate views, coordinated views, semantic zoom, encoding, layout, states and technique describe the landscape slice and are superseded by the [work page](design.md#work-page) where they differ. Users, data abstraction and tasks still hold, and the stories moved to the [specification](specification.md#epics-and-user-stories). The plan follows the nested model (Munzner, 2009), the what-why-how abstraction (Munzner, 2014), the task typology of Brehmer and Munzner (2013) and the design study methodology (Sedlmair et al., 2012). Its form follows the interface plan of the house rules for frontend work.
 
 The viewer has two uses. It is the reading surface of every case, as [explore](procedure/explore.md) requires, and it opens an online talk on 28 January 2027 to staff of Austrian museums, many from small houses, as a demonstration of what LLM agents in an AI harness can build. The second use raises the visual ambition. It does not change which tasks the views serve, because a demonstration that misstates what the graph knows would contradict the talk's own argument about labelled machine output.
 
 ## Users
 
-The personas below are hypotheses. Their source is the target group named in the project text of the talk (reported), the procedure documents of this template (derived) and the researcher's feedback on the first view of the regional case (observed). None of them has been checked against a person doing their own work, which the nested model names as the main threat at the abstraction level. The evaluation section says how they are to be checked.
+The first four personas stand in the [specification](specification.md#personas), where the stories refer to them. The table keeps their material and unit and their origin for the design of the views, and adds the viewer of the talk. The personas are hypotheses. Their source is the target group named in the project text of the talk (reported), the procedure documents of this template (derived) and the researcher's feedback on the first view of the regional case (observed). None of them has been checked against a person doing their own work, which the nested model names as the main threat at the abstraction level. The evaluation section says how they are to be checked.
 
-| Persona | Research episode | Material and unit | Decision the view supports | Origin |
-|---|---|---|---|---|
-| Registrar of a small museum | Checks whether and how the house appears in an aggregated survey | Own institution as holder, its holdings and their quantities | Whether the survey's picture of the house is right and what is missing | reported (talk target group), derived |
-| Provenance researcher | Follows one thing or one holding across sources and decades | Records linked as the same thing, their holder statements and datings | Where the documented history has an interval without statement, and whether that interval is a survey gap or lies in the material | reported, derived from the vault's knowledge on provenance research |
-| Collection or documentation lead of a state museum | Compares holdings across institutions of a region | Holdings per holder, levels and quantities with precision | Which institutions hold comparable material and how deeply it is described | reported |
-| Case researcher | Runs a Findbuch survey and decides claims | All claims of the case, their producers, status and decisions | Which proposals to confirm or reject next, which sources are not yet checked | derived from [human decisions](procedure/human-decisions.md), observed in the regional case |
-| Talk viewer | Watches the demonstration once, without operating it | Whatever the presenter shows | Whether it is visible what an agent proposed and what a person confirmed | derived from the talk's purpose |
+| Persona | Material and unit | Origin |
+|---|---|---|
+| Registrar of a small museum | Own institution as holder, its holdings and their quantities | reported (talk target group), derived |
+| Provenance researcher | Records linked as the same thing, their holder statements and datings | reported, derived from the vault's knowledge on provenance research |
+| Collection or documentation lead of a state museum | Holdings per holder, levels and quantities with precision | reported |
+| Case researcher | All claims of the case, their producers, status and decisions | derived from [human decisions](procedure/human-decisions.md), observed in the regional case |
+| Talk viewer, who watches the demonstration once without operating it and should see what an agent proposed and what a person confirmed | Whatever the presenter shows | derived from the talk's purpose |
 
 The fifth persona is a reader of screenshots and live navigation. It justifies the first-look test and the legibility of the proof state at a distance, and it justifies no view of its own.
 
@@ -91,34 +91,22 @@ T1, T5 and T6 are the core. They are the tasks where the Findbuch model holds mo
 
 ## Epics and user stories
 
-Each story names its persona, its task and its acceptance criterion. A criterion is decidable on the rendered page against the projection.
+The epics and stories of the viewer stand in the [specification](specification.md#epics-and-user-stories) since 25 December 2026, together with the stories of the model. The table shows where each story of this plan went. What a person must be able to decide is the acceptance criterion there. The conditions below add how the marks of the planned views meet it, and they are decidable on the rendered page against the projection.
 
-### E1 Coverage of the survey
-
-- As a registrar I want to see my institution among all holders, so that I can tell whether the survey reached it (T1, T2). Accepted when every holder of the projection has exactly one mark at the holder level, holders with only a not-checked gap included, and a search for the holder's name in any spelling with or without umlauts selects that mark.
-- As a case researcher I want to see per source how much was taken and how much the source states, so that I can plan the next step (T1). Accepted when each source shows taken entries and entries in source as two separable quantities, an unmeasured source shows no height for the source side, and the number in the detail equals the projection value.
-- As any reader I want the four survey states of a source to look different, so that I do not read an unchecked source as an empty one (T6). Accepted when taken, only in source, unmeasured and not checked each have their own mark form and a reader in the first-look test names them apart without the legend text.
-
-### E2 Holdings and levels
-
-- As a documentation lead I want holdings of several institutions side by side with their deepest described level, so that I can compare how deeply each is described (T3). Accepted when each holding has one cell, the level ladder fills to the deepest level the reach states, and cells of different quantity units never stack.
-- As a documentation lead I want quantities with their precision, so that an approximate shelf length does not look exact (T3). Accepted when approximate, lower bound and upper bound values carry their own marks and the tooltip states the precision in words.
-
-### E3 Proof state
-
-- As a case researcher I want every claim to show producer kind and status, so that I know what an agent proposed and what a person confirmed (T5, T9). Accepted when every mark below the source level carries status by texture and producer kind by glyph, and the detail names the producer, the version where recorded and the person of the latest decision.
-- As a case researcher I want to filter to proposals and doubted claims without losing the context, so that I can work through them (T5). Accepted when the filter dims non-matching marks and removes none, and the count of matching claims is shown with its unit.
-- As a talk viewer I want one figure that shows the share of confirmed, proposed and doubted claims per holder, so that the difference between agent and person is visible at once (T9). Accepted when the figure counts claims, names the unit and the denominator, and a reader of a 1280 px screenshot names the status of the largest share correctly.
-
-### E4 Things across sources
-
-- As a provenance researcher I want to see all records linked as the same thing in one row with their datings and holders, so that changing custody becomes visible (T4). Accepted when every record of a same-thing cluster appears in the row, holder statements keep their own date and are never merged into one current holder, and rejected links are drawn only when the reader switches them on.
-- As a provenance researcher I want an interval without any holder statement to look different from a survey gap that touches the same period, so that I do not read a research omission as a gap in the history (T4, T6). Accepted when an interval between datable statements is drawn as empty time and a gap of the survey attached to the thing is drawn with its own mark beside it.
-
-### E5 Bridges and representations
-
-- As a curator I want to select a person, place or concept and see which holders have records connected to it, with role and identity control, so that I find related material elsewhere (T7). Accepted when the selection highlights connected records in all open views and a name match is visibly weaker than an authority match.
-- As any reader I want to open the facsimile or transcription of a record from its detail (T8). Accepted when the detail lists each representation with form, content kind, portion and rights, and restricted rights show the key only.
+| Story of this plan | Now | Condition on the marks |
+|---|---|---|
+| Own institution among all holders (T1, T2) | US-13 | Exactly one mark per holder of the projection at the holder level, holders with only a not-checked gap included. A search for the name in any spelling, with or without umlauts, selects that mark. |
+| Taken and stated entries per source (T1) | US-08 | Two separable quantities per source, no height for the source side where it is unmeasured, and the number in the detail equals the projection value. |
+| Survey states of a source (T6) | US-05 | Taken, only in source, unmeasured and not checked each have their own mark form, and a reader in the first-look test names them apart without the legend text. |
+| Holdings with their deepest level (T3) | US-24 | One cell per holding, the ladder filled to the deepest level the reach states, and cells of different quantity units never stack. |
+| Quantities with precision (T3) | US-04 | Own marks for approximate, lower bound and upper bound, with the precision in words in the tooltip. |
+| Producer kind and status of every claim (T5, T9) | US-20 | Status by texture and producer kind by glyph on every mark below the source level. The detail names the producer, the version where recorded and the person of the latest decision. |
+| Filter to proposals and doubted claims (T5) | US-19 | The filter dims non-matching marks and removes none, and the count of matching claims is shown with its unit. |
+| Share of confirmed, proposed and doubted claims per holder (T9) | US-23 | The figure counts claims and names the unit and the denominator. A reader of a 1280 px screenshot names the status of the largest share correctly. |
+| Records of the same thing in one row (T4) | US-06 | Every record of a same-thing cluster appears in the row, holder statements keep their own date and are never merged, and rejected links are drawn only when switched on. |
+| Interval without holder statement against survey gap (T4, T6) | US-25 | The interval between datable statements is drawn as empty time, and a gap of the survey attached to the thing has its own mark beside it. |
+| Person, place or concept across holders (T7) | US-01 | The selection highlights connected records in all open views, and a name match is visibly weaker than an authority match. |
+| Facsimile or transcription from the detail (T8) | US-07 | The detail lists each representation with form, content kind, portion and rights, and restricted rights show the key only. |
 
 ## Candidate views
 

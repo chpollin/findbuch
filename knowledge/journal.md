@@ -8,9 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: active
 created: 2026-12-05
-updated: 2026-12-22
+updated: 2026-12-25
 language: en
-version: "0.2.5"
+version: "0.2.6"
 generated-with: Claude Code (Claude Opus 5.5)
 template:
   name: Journal template
@@ -47,6 +47,13 @@ This journal records what is open in the template and how it reached its state. 
 - The status word of a record in the detail has no tooltip, although the design document asks for the model's definition where it is short enough, and `breakTip` in `viewer/src/labels.ts` is unused.
 
 ## Entries
+
+### 2026-12-25 One place for personas, epics and stories
+
+- Trigger: the operator ordered that every specification holds epics and user stories that start from research questions.
+- Changed: the [specification](specification.md#epics-and-user-stories) now holds the personas and epics that stood only in the [interface plan](interface-plan.md#epics-and-user-stories). The plan keeps a table that says where each of its stories went, with the conditions on the marks. US-01 to US-23 keep their identifiers, wording and queries and gain acceptance criterion, status, comparison with the work page and derivation. US-24 and US-25 come from the plan and have no query.
+- Found: the page shows no quantities, links, representations, readings or rules, so the stories on things across sources and on readings behind a claim are not met there, although the model answers their questions.
+- Limits: every story is a proposal of an agent, and no person has confirmed one. The comparison read documents and code. The checks in `tests/`, among them `check_questions.py` and `check_links.py`, were not run after the change.
 
 ### 2026-12-22 Probe of the search a reader runs
 
